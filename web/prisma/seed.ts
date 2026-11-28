@@ -90,7 +90,7 @@ async function main() {
             "/products/v3-slides/InShot_20260212_195535113.jpg",
             "/products/v3-slides/InShot_20260212_195649672.jpg",
           ],
-          primaryColors: ["tan", "pink"],
+          primaryColors: ["peach", "pink"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
@@ -100,7 +100,7 @@ async function main() {
               { color: "grey", sku: "V3-GRY", stock: 0 },
               { color: "green", sku: "V3-GRN", stock: 0 },
               { color: "pink", sku: "V3-PNK", stock: 999 },
-              { color: "tan", sku: "V3-TAN", stock: 999 },
+              { color: "peach", sku: "V3-TAN", stock: 999 },
             ],
           },
         },
@@ -125,22 +125,22 @@ async function main() {
             "/products/v3-slides/InShot_20260212_195535113.jpg",
             "/products/v3-slides/InShot_20260212_195649672.jpg",
           ],
-          primaryColors: ["tan", "pink"],
+          primaryColors: ["peach", "pink"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
       });
       console.log('Product arrays updated.');
 
-      // Upsert variants for each primary color — tan and pink in stock only
-      const primaryColors = ["black", "white", "grey", "green", "pink", "tan"];
+      // Upsert variants for each primary color — peach and pink in stock only
+      const primaryColors = ["black", "white", "grey", "green", "pink", "peach"];
       const stockMap = {
         black: 0,
         white: 0,
         grey: 0,
         green: 0,
         pink: 999,
-        tan: 999,
+        peach: 999,
       };
 
       const skuMap: Record<string, string> = {
@@ -149,7 +149,7 @@ async function main() {
         grey: "V3-GRY",
         green: "V3-GRN",
         pink: "V3-PNK",
-        tan: "V3-TAN",
+        peach: "V3-TAN",
       };
 
       console.log('Starting variant upserts...');
@@ -158,7 +158,10 @@ async function main() {
         console.log(`Upserting variant for ${color} (SKU: ${sku})`);
         await prisma.variant.upsert({
           where: { sku },
-          update: { stock: stockMap[color as keyof typeof stockMap] },
+          update: {
+            stock: stockMap[color as keyof typeof stockMap],
+            color,
+          },
           create: {
             product: { connect: { id: existing.id } },
             color,
@@ -193,7 +196,7 @@ async function main() {
             "/products/dragonfly/InShot_20260212_155809942.jpg",
             "/products/dragonfly/InShot_20260212_160512335.jpg",
           ],
-          primaryColors: ["tan", "pink"],
+          primaryColors: ["peach", "pink"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
@@ -203,7 +206,7 @@ async function main() {
               { color: "red", sku: "DF-RED", stock: 0, priceCents: 16000 },
               { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: 16000 },
               { color: "pink", sku: "DF-PNK", stock: 999, priceCents: 16000 },
-              { color: "tan", sku: "DF-TAN", stock: 999, priceCents: 16000 },
+              { color: "peach", sku: "DF-TAN", stock: 999, priceCents: 16000 },
             ],
           },
         },
@@ -229,25 +232,25 @@ async function main() {
             "/products/dragonfly/InShot_20260212_155809942.jpg",
             "/products/dragonfly/InShot_20260212_160512335.jpg",
           ],
-          primaryColors: ["tan", "pink"],
+          primaryColors: ["peach", "pink"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
       });
 
-      // Upsert Dragonfly variants — tan and pink in stock only
+      // Upsert Dragonfly variants — peach and pink in stock only
       const dfVariants = [
         { color: "black", sku: "DF-BLK", stock: 0, priceCents: 16000 },
         { color: "white", sku: "DF-WHT", stock: 0, priceCents: 16000 },
         { color: "red", sku: "DF-RED", stock: 0, priceCents: 16000 },
         { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: 16000 },
         { color: "pink", sku: "DF-PNK", stock: 999, priceCents: 16000 },
-        { color: "tan", sku: "DF-TAN", stock: 999, priceCents: 16000 },
+        { color: "peach", sku: "DF-TAN", stock: 999, priceCents: 16000 },
       ];
       for (const v of dfVariants) {
         await prisma.variant.upsert({
           where: { sku: v.sku },
-          update: { stock: v.stock, priceCents: v.priceCents },
+          update: { stock: v.stock, priceCents: v.priceCents, color: v.color },
           create: {
             product: { connect: { id: existingDf.id } },
             color: v.color,
@@ -283,7 +286,7 @@ async function main() {
           priceCents: SLIP_ONS_PRICE_CENTS,
           currency: "usd",
           images: slipOnImages,
-          primaryColors: ["tan", "pink"],
+          primaryColors: ["peach", "pink"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
@@ -293,7 +296,7 @@ async function main() {
               { color: "white", sku: "SO-WHT", stock: 0 },
               { color: "orange", sku: "SO-ORG", stock: 0 },
               { color: "pink", sku: "SO-PNK", stock: 999 },
-              { color: "tan", sku: "SO-TAN", stock: 999 },
+              { color: "peach", sku: "SO-TAN", stock: 999 },
             ],
           },
         },
@@ -309,7 +312,7 @@ async function main() {
           description: SLIP_ONS_DESCRIPTION,
           priceCents: SLIP_ONS_PRICE_CENTS,
           images: slipOnImages,
-          primaryColors: ["tan", "pink"],
+          primaryColors: ["peach", "pink"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
@@ -320,12 +323,12 @@ async function main() {
         { color: "white", sku: "SO-WHT", stock: 0 },
         { color: "orange", sku: "SO-ORG", stock: 0 },
         { color: "pink", sku: "SO-PNK", stock: 999 },
-        { color: "tan", sku: "SO-TAN", stock: 999 },
+        { color: "peach", sku: "SO-TAN", stock: 999 },
       ];
       for (const v of soVariants) {
         await prisma.variant.upsert({
           where: { sku: v.sku },
-          update: { stock: v.stock },
+          update: { stock: v.stock, color: v.color },
           create: {
             product: { connect: { id: existingSo.id } },
             color: v.color,

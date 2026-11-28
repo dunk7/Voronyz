@@ -46,13 +46,13 @@ const studio = [
   "/products/slip-ons/InShot_20260405_203151152.jpg",
 ];
 
-test("footwear body colors: only tan and pink are available", () => {
-  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["tan", "pink"]);
-  assert.deepEqual([...GATORS_PRIMARY_COLORS], ["tan", "pink"]);
-  assert.deepEqual([...LATTICE_INSOLES_PRIMARY_COLORS], ["tan", "pink"]);
+test("footwear body colors: only peach and pink are available", () => {
+  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["peach", "pink"]);
+  assert.deepEqual([...GATORS_PRIMARY_COLORS], ["peach", "pink"]);
+  assert.deepEqual([...LATTICE_INSOLES_PRIMARY_COLORS], ["peach", "pink"]);
 
   for (const variant of SLIP_ONS_VARIANTS) {
-    if (variant.color === "tan" || variant.color === "pink") {
+    if (variant.color === "peach" || variant.color === "pink") {
       assert.ok(variant.stock > 0, `${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `${variant.color} should be sold out`);
@@ -60,7 +60,7 @@ test("footwear body colors: only tan and pink are available", () => {
   }
 
   for (const variant of GATORS_VARIANTS) {
-    if (variant.color === "tan" || variant.color === "pink") {
+    if (variant.color === "peach" || variant.color === "pink") {
       assert.ok(variant.stock > 0, `gators ${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `gators ${variant.color} should be sold out`);
@@ -68,7 +68,7 @@ test("footwear body colors: only tan and pink are available", () => {
   }
 
   for (const variant of LATTICE_INSOLES_VARIANTS) {
-    if (variant.color === "tan" || variant.color === "pink") {
+    if (variant.color === "peach" || variant.color === "pink") {
       assert.ok(variant.stock > 0, `insoles ${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `insoles ${variant.color} should be sold out`);

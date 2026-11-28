@@ -99,7 +99,7 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "grey", sku: "V3-GRY", stock: 0 },
     { color: "green", sku: "V3-GRN", stock: 0 },
     { color: "pink", sku: "V3-PNK", stock: 999 },
-    { color: "tan", sku: "V3-TAN", stock: 999 },
+    { color: "peach", sku: "V3-TAN", stock: 999 },
   ],
   dragonfly: [
     { color: "black", sku: "DF-BLK", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
@@ -107,7 +107,7 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "red", sku: "DF-RED", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
     { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
     { color: "pink", sku: "DF-PNK", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
-    { color: "tan", sku: "DF-TAN", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
+    { color: "peach", sku: "DF-TAN", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
   ],
   "slip-ons": [
     { color: "black", sku: "SO-BLK", stock: 0 },
@@ -115,15 +115,15 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "white", sku: "SO-WHT", stock: 0 },
     { color: "orange", sku: "SO-ORG", stock: 0 },
     { color: "pink", sku: "SO-PNK", stock: 999 },
-    { color: "tan", sku: "SO-TAN", stock: 999 },
+    { color: "peach", sku: "SO-TAN", stock: 999 },
   ],
 };
 
-/** Only colors shown on PDPs / listings — tan and pink. */
+/** Only colors shown on PDPs / listings — peach and pink. */
 const FOOTWEAR_COLORS: Record<string, string[]> = {
-  "v3-slides": ["tan", "pink"],
-  dragonfly: ["tan", "pink"],
-  "slip-ons": ["tan", "pink"],
+  "v3-slides": ["peach", "pink"],
+  dragonfly: ["peach", "pink"],
+  "slip-ons": ["peach", "pink"],
 };
 
 const FOOTWEAR_SECONDARY: Record<string, string[]> = {
@@ -236,7 +236,7 @@ const FOOTWEAR_STOCK_SYNC: Array<{
       { color: "grey", sku: "V3-GRY", stock: 0 },
       { color: "green", sku: "V3-GRN", stock: 0 },
       { color: "pink", sku: "V3-PNK", stock: 999 },
-      { color: "tan", sku: "V3-TAN", stock: 999 },
+      { color: "peach", sku: "V3-TAN", stock: 999 },
     ],
   },
   {
@@ -247,7 +247,7 @@ const FOOTWEAR_STOCK_SYNC: Array<{
       { color: "red", sku: "DF-RED", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
       { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
       { color: "pink", sku: "DF-PNK", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
-      { color: "tan", sku: "DF-TAN", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
+      { color: "peach", sku: "DF-TAN", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
     ],
   },
   {
@@ -258,7 +258,7 @@ const FOOTWEAR_STOCK_SYNC: Array<{
       { color: "white", sku: "SO-WHT", stock: 0 },
       { color: "orange", sku: "SO-ORG", stock: 0 },
       { color: "pink", sku: "SO-PNK", stock: 999 },
-      { color: "tan", sku: "SO-TAN", stock: 999 },
+      { color: "peach", sku: "SO-TAN", stock: 999 },
     ],
   },
 ];
@@ -273,6 +273,7 @@ async function ensureFootwearStock(): Promise<void> {
         where: { sku: variant.sku },
         update: {
           stock: variant.stock,
+          color: variant.color,
           ...(variant.priceCents !== undefined ? { priceCents: variant.priceCents } : {}),
         },
         create: {

@@ -3,13 +3,13 @@ import { getStlFilesCatalogProduct } from "@/lib/stlFiles";
 
 export const FILAMENT_SLUG = "tpu-90a-filament";
 export const FILAMENT_NAME = "Filament";
-/** Base unit price for in-stock TPU 90A (tan / pink). */
+/** Base unit price for in-stock TPU 90A (peach / pink). */
 export const FILAMENT_PRICE_CENTS = 4500; // $45
 /** Unit price when the line quantity is more than FILAMENT_BULK_QTY_THRESHOLD. */
 export const FILAMENT_BULK_PRICE_CENTS = 3000; // $30
 /** More than this many spools → bulk unit price. */
 export const FILAMENT_BULK_QTY_THRESHOLD = 10;
-/** @deprecated Pink matches tan at FILAMENT_PRICE_CENTS; kept for older imports. */
+/** @deprecated Pink matches peach at FILAMENT_PRICE_CENTS; kept for older imports. */
 export const FILAMENT_PINK_PRICE_CENTS = FILAMENT_PRICE_CENTS;
 /** Shown only on the filament product page — crossed out next to the sale price. */
 export const FILAMENT_COMPARE_AT_CENTS = 20000;
@@ -33,10 +33,10 @@ export const FILAMENT_THUMBNAIL_URL =
   "/products/tpu-90a-filament/filament-clear-spool.jpg";
 
 export const FILAMENT_DESCRIPTION_SHORT =
-  "1kg spools of TPU 90A (tan and pink in stock), foaming TPU Air, and rigid PLA. Free US shipping.";
+  "1kg spools of TPU 90A (peach and pink in stock), foaming TPU Air, and rigid PLA. Free US shipping.";
 
 export const FILAMENT_DESCRIPTION =
-  "One listing, three materials. TPU 90A stays flexible at a fixed 90 Shore A and prints footwear great — not only TPU Air makes shoes (black sold out; tan and pink in stock). TPU Air foams as the nozzle gets hotter, so the part gets lighter and softer (sold out). PLA stays rigid, holds detail, and prints faster (sold out). Each spool is 1kg of 1.75mm. $45 each, or $30 each when you order more than 10 spools. Free US shipping.";
+  "One listing, three materials. TPU 90A stays flexible at a fixed 90 Shore A and prints footwear great — not only TPU Air makes shoes (black sold out; peach and pink in stock). TPU Air foams as the nozzle gets hotter, so the part gets lighter and softer (sold out). PLA stays rigid, holds detail, and prints faster (sold out). Each spool is 1kg of 1.75mm. $45 each, or $30 each when you order more than 10 spools. Free US shipping.";
 
 export const FILAMENT_HOW_ITS_MADE =
   "TPU 90A holds a steady 90 Shore A and prints footwear great. TPU Air foams as the nozzle gets hotter. PLA stays firm and prints faster than either TPU.";
@@ -57,10 +57,10 @@ const BLACK_90A_IMAGES = [
   "/products/tpu-90a-filament/tpu-90a-black-spool.jpg",
 ] as const;
 
-/** Actually tan face-on + matching three-quarter side roll. */
-const TAN_90A_IMAGES = [
-  "/products/tpu-90a-filament/tpu-90a-tan-spool.jpg",
-  "/products/tpu-90a-filament/tpu-90a-tan-spool-angle.jpg",
+/** Actually peach face-on + matching three-quarter side roll. */
+const PEACH_90A_IMAGES = [
+  "/products/tpu-90a-filament/tpu-90a-peach-spool.jpg",
+  "/products/tpu-90a-filament/tpu-90a-peach-spool-angle.jpg",
 ] as const;
 
 /** Matching pink face-on side view + three-quarter roll. */
@@ -76,9 +76,9 @@ export const FILAMENT_MATERIALS = [
     id: FILAMENT_MATERIAL_90A,
     label: "TPU 90A",
     description:
-      "Flexible filament that holds a steady 90 Shore A — and it prints footwear great. People sometimes think only foaming TPU Air can make shoes; TPU 90A does too. It bends and springs back for printable shoes, wearables, and anything that should flex without foaming. 1.75mm, 1kg — tan and pink in stock; black sold out. $45 per spool, or $30 each when you order more than 10. Free US shipping.",
+      "Flexible filament that holds a steady 90 Shore A — and it prints footwear great. People sometimes think only foaming TPU Air can make shoes; TPU 90A does too. It bends and springs back for printable shoes, wearables, and anything that should flex without foaming. 1.75mm, 1kg — peach and pink in stock; black sold out. $45 per spool, or $30 each when you order more than 10. Free US shipping.",
     summary:
-      "Regular flexible TPU at a fixed 90 Shore A. Prints footwear great — same job as TPU Air for shoes, without the foam. 1.75mm, 1kg. Tan and pink in stock; black sold out.",
+      "Regular flexible TPU at a fixed 90 Shore A. Prints footwear great — same job as TPU Air for shoes, without the foam. 1.75mm, 1kg. Peach and pink in stock; black sold out.",
     printNotes: [
       "Nozzle 220–240°C. Start around 225°C.",
       "Bed 40–60°C. A cool bed works if you use a glue stick.",
@@ -88,7 +88,7 @@ export const FILAMENT_MATERIALS = [
     ],
     colors: [
       { id: "black", label: "Black", swatch: "#111111", images: BLACK_90A_IMAGES },
-      { id: "tan", label: "Tan", swatch: "#d2b48c", images: TAN_90A_IMAGES },
+      { id: "peach", label: "Peach", swatch: "#d2b48c", images: PEACH_90A_IMAGES },
       {
         id: "pink",
         label: "Pink",
@@ -142,10 +142,10 @@ export const FILAMENT_PRIMARY_COLORS = FILAMENT_MATERIALS.flatMap((material) =>
   material.colors.map((color) => filamentVariantColor(material.id, color.id)),
 );
 
-/** Default PDP / gallery selection — tan (black is sold out). */
+/** Default PDP / gallery selection — peach (black is sold out). */
 export const FILAMENT_DEFAULT_COLOR = filamentVariantColor(
   FILAMENT_MATERIAL_90A,
-  "tan",
+  "peach",
 );
 
 /** One Size = 1kg spool — buy UI hides footwear size selectors. */
@@ -159,7 +159,7 @@ export const FILAMENT_VARIANTS = [
     priceCents: FILAMENT_PRICE_CENTS,
   },
   {
-    color: filamentVariantColor(FILAMENT_MATERIAL_90A, "tan"),
+    color: filamentVariantColor(FILAMENT_MATERIAL_90A, "peach"),
     sku: "TPU90-TAN",
     stock: 40,
     priceCents: FILAMENT_PRICE_CENTS,
