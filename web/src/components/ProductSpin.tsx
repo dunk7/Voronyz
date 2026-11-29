@@ -2,13 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-/** Soft double-density cushion layers — side view, no outer lattice. */
-const LAYERS_MP4 = "/graphics/v3-slides-layers-v4.mp4";
-const LAYERS_POSTER = "/graphics/v3-slides-layers-v4-poster.png";
+/** Slide silhouette + soft/firm sole split — no outer lattice. */
+const LAYERS_MP4 = "/graphics/v3-slides-layers-v5.mp4";
+const LAYERS_POSTER = "/graphics/v3-slides-layers-v5-poster.png";
 
 /**
- * Side-view double-density cushion loop.
- * Two soft layers press together, then split apart and reassemble —
+ * Recognizable slide: footprint sole + midfoot strap.
+ * Soft footbed over firm base splits apart and reassembles —
  * no spin, no outer Voronyz lattice shell, no jagged tread.
  */
 export default function ProductSpin() {
@@ -48,7 +48,7 @@ export default function ProductSpin() {
       playsInline
       autoPlay
       preload="auto"
-      aria-label="Voronyz double density cushion layers splitting apart and closing"
+      aria-label="Voronyz slide with soft over firm cushion layers splitting apart and closing"
     />
   );
 }
