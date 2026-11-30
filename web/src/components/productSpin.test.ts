@@ -22,21 +22,20 @@ test("All Footwear uses the V3 cushion-layer loop, not the sprint canvas", () =>
 });
 
 test("cushion layers ship as a smooth white-on-black MP4 with no GIF fallback", () => {
-  const mp4 = join(root, "v3-slides-layers-v5.mp4");
-  const poster = join(root, "v3-slides-layers-v5-poster.png");
-  assert.ok(existsSync(mp4), "expected v3-slides-layers-v5.mp4");
-  assert.ok(existsSync(poster), "expected v3-slides-layers-v5-poster.png");
+  const mp4 = join(root, "v3-slides-layers-v6.mp4");
+  const poster = join(root, "v3-slides-layers-v6-poster.png");
+  assert.ok(existsSync(mp4), "expected v3-slides-layers-v6.mp4");
+  assert.ok(existsSync(poster), "expected v3-slides-layers-v6-poster.png");
   assert.ok(statSync(mp4).size > 20_000, "MP4 too small");
-  assert.equal(existsSync(join(root, "v3-slides-layers-v4.mp4")), false);
+  assert.equal(existsSync(join(root, "v3-slides-layers-v5.mp4")), false);
   assert.equal(existsSync(join(root, "v3-slides-spin.gif")), false);
   assert.equal(existsSync(join(root, "v3-slides-spin.mp4")), false);
   assert.equal(existsSync(join(root, "v3-slides-spin-v2.mp4")), false);
-  assert.match(productSpin, /v3-slides-layers-v5\.mp4/);
-  assert.match(productSpin, /Recognizable slide/);
+  assert.match(productSpin, /v3-slides-layers-v6\.mp4/);
+  assert.match(productSpin, /Real V3 double-density slide/);
   assert.doesNotMatch(productSpin, /\.gif/);
   assert.doesNotMatch(productSpin, /spinning 360/);
   assert.match(productSpin, /bg-black/);
-  assert.match(productSpin, /no outer Voronyz lattice/);
   assert.match(css, /\.glow-poster-sheet-spin \{[\s\S]*?#000000/);
 });
 
