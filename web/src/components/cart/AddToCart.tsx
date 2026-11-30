@@ -567,7 +567,7 @@ export default function AddToCart({
       "wild-berry": "Wild Berry",
       "super-protein": "Super Protein",
       chocolate: "Chocolate",
-      tan: "Tan",
+      peach: "Peach",
       grey: "Grey",
       gray: "Grey",
     };
@@ -578,7 +578,7 @@ export default function AddToCart({
     const map: Record<string, string> = {
       grey: "#a2a4aa",
       gray: "#a2a4aa",
-      tan: "#c4a574",
+      peach: "#c4a574",
       pink: "#d67aa0",
       orange: "#cc763a",
       green: "#4a7c59",

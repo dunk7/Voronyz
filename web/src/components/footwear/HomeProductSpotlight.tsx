@@ -185,7 +185,7 @@ export default function HomeProductSpotlight({
                 const css = colorToCss(color);
                 const isLight =
                   color.trim().toLowerCase() === "white" ||
-                  color.trim().toLowerCase() === "tan";
+                  color.trim().toLowerCase() === "peach";
                 return (
                   <button
                     key={color}

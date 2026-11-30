@@ -17,19 +17,19 @@ import {
   isFilamentProductSlug,
 } from "./filament";
 
-test("tan and pink list at $45; pink matches the shared filament price", () => {
+test("peach and pink list at $45; pink matches the shared filament price", () => {
   assert.equal(FILAMENT_PRICE_CENTS, 4500);
   assert.equal(FILAMENT_PINK_PRICE_CENTS, FILAMENT_PRICE_CENTS);
   assert.equal(FILAMENT_BULK_PRICE_CENTS, 3000);
   assert.equal(FILAMENT_BULK_QTY_THRESHOLD, 10);
 });
 
-test("black TPU 90A and PLA are sold out; tan and pink stay in stock", () => {
+test("black TPU 90A and PLA are sold out; peach and pink stay in stock", () => {
   const black = FILAMENT_VARIANTS.find(
     (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_90A, "black"),
   );
-  const tan = FILAMENT_VARIANTS.find(
-    (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_90A, "tan"),
+  const peach = FILAMENT_VARIANTS.find(
+    (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_90A, "peach"),
   );
   const pink = FILAMENT_VARIANTS.find(
     (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_90A, "pink"),
@@ -37,13 +37,13 @@ test("black TPU 90A and PLA are sold out; tan and pink stay in stock", () => {
   const pla = FILAMENT_VARIANTS.find(
     (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_PLA, "white"),
   );
-  assert.ok(black && tan && pink && pla);
+  assert.ok(black && peach && pink && pla);
   assert.equal(black.stock, 0);
-  assert.ok(tan.stock > 0);
+  assert.ok(peach.stock > 0);
   assert.ok(pink.stock > 0);
   assert.equal(pla.stock, 0);
   assert.equal(filamentMaterialSoldOut(FILAMENT_MATERIAL_PLA), true);
-  assert.equal(FILAMENT_DEFAULT_COLOR, filamentVariantColor(FILAMENT_MATERIAL_90A, "tan"));
+  assert.equal(FILAMENT_DEFAULT_COLOR, filamentVariantColor(FILAMENT_MATERIAL_90A, "peach"));
 });
 
 test("filament unit price is $45, or $30 when quantity is more than 10", () => {
