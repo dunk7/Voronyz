@@ -2,14 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
-/** Slide silhouette + soft/firm sole split — no outer lattice. */
-const LAYERS_MP4 = "/graphics/v3-slides-layers-v5.mp4";
-const LAYERS_POSTER = "/graphics/v3-slides-layers-v5-poster.png";
+/** Actual V3 slide mesh — soft footbed over firm base, exploding. */
+const LAYERS_MP4 = "/graphics/v3-slides-layers-v6.mp4";
+const LAYERS_POSTER = "/graphics/v3-slides-layers-v6-poster.png";
 
 /**
- * Recognizable slide: footprint sole + midfoot strap.
- * Soft footbed over firm base splits apart and reassembles —
- * no spin, no outer Voronyz lattice shell, no jagged tread.
+ * Real V3 double-density slide (v3_44t soft over v3_38b firm).
+ * Layers split apart and reassemble — no spin.
  */
 export default function ProductSpin() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -48,7 +47,7 @@ export default function ProductSpin() {
       playsInline
       autoPlay
       preload="auto"
-      aria-label="Voronyz slide with soft over firm cushion layers splitting apart and closing"
+      aria-label="Voronyz V3 slide double-density cushion layers splitting apart and closing"
     />
   );
 }
