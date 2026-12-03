@@ -23,6 +23,7 @@ export const VALID_DISCOUNT_CODES = [
   "nicole50",
   "andy50",
   "young",
+  "winter25",
 ] as const;
 
 /** Makes exactly one cart unit free (highest-priced item). */
@@ -36,6 +37,7 @@ export const KNOWN_DISCOUNTED_UNIT_PRICES = new Set<number>([
   3500,
   3200,
   3000,
+  2500,
   2000,
   1000,
 ]);
@@ -83,6 +85,8 @@ export function getDiscountCodeDescription(
       return "$50 fixed unit price";
     case "young":
       return "$20/spool TPU-90A (checkout-only)";
+    case "winter25":
+      return "$25 fixed unit price";
     default:
       return "$5 off the whole order";
   }
@@ -112,6 +116,8 @@ export function getDiscountCodeShopperDescription(
       return "All items just $30 each";
     case "super20":
       return "All items just $20 each";
+    case "winter25":
+      return "All items just $25 each";
     case "aryan50":
     case "arabella50":
       return "$5 off every item";
@@ -165,6 +171,7 @@ export function getDiscountedUnitPriceCents(
   if (normalizedCode === "pedro30") return 3000;
   if (normalizedCode === "nicole50") return 5000;
   if (normalizedCode === "andy50") return 5000;
+  if (normalizedCode === "winter25") return 2500;
 
   return baseUnitPriceCents;
 }
