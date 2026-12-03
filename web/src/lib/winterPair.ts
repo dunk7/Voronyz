@@ -4,9 +4,21 @@
  * Active Nov 8, 2026 – Jan 5, 2027 (Pacific). Seasonal / not holiday-exclusive.
  */
 
+import { normalizeDiscountCode } from "@/lib/discountPricing";
+
 export const WINTER_PAIR_STORAGE_KEY = "voronyz-winter-pair-2026";
 export const WINTER_PAIR_EVENT = "voronyz-winter-pair";
 export const WINTER_PAIR_LABEL = "Winter pair · 50% off";
+
+/**
+ * WINTER25 is a hard $25 unit floor. Half-off would drop a paired unit to $12.50,
+ * so winter pair must not stack with that catalog code. Other codes still stack.
+ */
+export function winterPairStacksWithDiscountCode(
+  discountCode: string | null | undefined
+): boolean {
+  return normalizeDiscountCode(discountCode) !== "winter25";
+}
 
 type PricedQty = {
   quantity: number;

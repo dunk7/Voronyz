@@ -9,6 +9,7 @@ import {
 import {
   applyWinterPairToQuantityPricedLines,
   isWinterPairSeason,
+  winterPairStacksWithDiscountCode,
 } from "@/lib/winterPair";
 import { resolveActiveDiscountCode } from "@/lib/discountDisabled";
 import { getOrderLevelDiscountCentsForCode } from "@/lib/affiliateDiscounts";
@@ -177,7 +178,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (winterPair === true && isWinterPairSeason()) {
+    if (
+      winterPair === true &&
+      isWinterPairSeason() &&
+      winterPairStacksWithDiscountCode(normalizedDiscountCode)
+    ) {
       applyWinterPairToQuantityPricedLines(lineItems);
       productSubtotalCents = lineItems.reduce(
         (sum, line) => sum + line.unitCents * line.quantity,
