@@ -4,6 +4,7 @@ import {
   applyOneFreeItemToQuantityPricedLines,
   applyOneFreeItemToStripeLineItems,
   getDiscountCodeDescription,
+  getDiscountCodeShopperDescription,
   getDiscountedUnitPriceCents,
   getOneFreeItemLineIndex,
   getOneFreeItemOffCents,
@@ -19,6 +20,38 @@ test("famzero is a live catalog code", () => {
   assert.equal(getDiscountCodeDescription("famzero"), "One item completely free");
   assert.equal(isOneItemFreeDiscountCode("famzero"), true);
   assert.equal(isOneItemFreeDiscountCode("fam45"), false);
+});
+
+test("winter25 is a fixed $25 unit price for any item", () => {
+  assert.equal(isValidDiscountCode("WINTER25"), true);
+  assert.equal(isValidDiscountCode("winter25"), true);
+  assert.ok((VALID_DISCOUNT_CODES as readonly string[]).includes("winter25"));
+  assert.equal(getDiscountCodeDescription("winter25"), "$25 fixed unit price");
+  assert.equal(getDiscountCodeShopperDescription("winter25"), "All items just $25 each");
+  assert.equal(getDiscountedUnitPriceCents(7500, "winter25"), 2500);
+  assert.equal(getDiscountedUnitPriceCents(5000, "WINTER25"), 2500);
+  assert.equal(
+    getDiscountedUnitPriceCents(7500, "winter25", { productSlug: "dragonfly" }),
+    2500
+  );
+  assert.equal(
+    getDiscountedUnitPriceCents(7500, "winter25", {
+      productSlug: "v3-slides",
+      productName: "V3 Slides",
+    }),
+    2500
+  );
+});
+
+test("existing fixed-price catalog codes keep their unit prices", () => {
+  assert.equal(getDiscountedUnitPriceCents(7500, "super20"), 2000);
+  assert.equal(getDiscountedUnitPriceCents(7500, "pedro30"), 3000);
+  assert.equal(getDiscountedUnitPriceCents(7500, "chud25"), 5000);
+  assert.equal(getDiscountedUnitPriceCents(7500, "superdeal35"), 3500);
+  assert.equal(getDiscountedUnitPriceCents(7500, "maximus27"), 3200);
+  assert.equal(getDiscountedUnitPriceCents(7500, "fam45"), 5000);
+  assert.equal(getDiscountedUnitPriceCents(7500, "nicole50"), 5000);
+  assert.equal(getDiscountedUnitPriceCents(7500, "andy50"), 5000);
 });
 
 test("famzero does not rewrite every unit price", () => {
