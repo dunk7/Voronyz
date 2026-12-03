@@ -9,6 +9,7 @@ import {
 import {
   applyWinterPairToStripeLineItems,
   isWinterPairSeason,
+  winterPairStacksWithDiscountCode,
 } from "@/lib/winterPair";
 import { resolveActiveDiscountCode } from "@/lib/discountDisabled";
 import { getOrderLevelDiscountCentsForCode } from "@/lib/affiliateDiscounts";
@@ -298,7 +299,11 @@ export async function POST(request: NextRequest) {
       applyOneFreeItemToStripeLineItems(lineItems);
     }
 
-    if (winterPair === true && isWinterPairSeason()) {
+    if (
+      winterPair === true &&
+      isWinterPairSeason() &&
+      winterPairStacksWithDiscountCode(activeDiscountCode)
+    ) {
       applyWinterPairToStripeLineItems(lineItems);
     }
 

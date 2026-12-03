@@ -6,7 +6,9 @@ import {
   getWinterPairTarget,
   halfOffUnitCents,
   isWinterPairSeason,
+  winterPairStacksWithDiscountCode,
 } from "./winterPair";
+import { getDiscountedUnitPriceCents } from "./discountPricing";
 
 test("season is Nov 8, 2026 through Jan 5, 2027 Pacific", () => {
   // Nov 7 noon PST — still before the window
@@ -68,4 +70,28 @@ test("Stripe lines split one half-price unit", () => {
   assert.equal(lines[0].price_data?.unit_amount, 7500);
   assert.equal(lines[1].quantity, 1);
   assert.equal(lines[1].price_data?.unit_amount, 3750);
+});
+
+test("winter pair does not stack with WINTER25 (keeps $25 floor)", () => {
+  assert.equal(winterPairStacksWithDiscountCode("winter25"), false);
+  assert.equal(winterPairStacksWithDiscountCode("WINTER25"), false);
+  assert.equal(winterPairStacksWithDiscountCode("super20"), true);
+  assert.equal(winterPairStacksWithDiscountCode("pedro30"), true);
+  assert.equal(winterPairStacksWithDiscountCode("chud25"), true);
+  assert.equal(winterPairStacksWithDiscountCode(null), true);
+
+  const winter25Unit = getDiscountedUnitPriceCents(7500, "winter25");
+  assert.equal(winter25Unit, 2500);
+  // Without the stack guard, winter pair would half a $25 unit to $12.50.
+  assert.equal(halfOffUnitCents(winter25Unit), 1250);
+
+  const lines = [
+    { quantity: 1, unitCents: winter25Unit },
+    { quantity: 1, unitCents: winter25Unit },
+  ];
+  if (winterPairStacksWithDiscountCode("winter25")) {
+    applyWinterPairToQuantityPricedLines(lines);
+  }
+  assert.equal(lines[0].unitCents, 2500);
+  assert.equal(lines[1].unitCents, 2500);
 });

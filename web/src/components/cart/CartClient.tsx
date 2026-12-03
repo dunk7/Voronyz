@@ -19,6 +19,7 @@ import {
   getWinterPairTarget,
   isWinterPairSeason,
   readWinterPairOptIn,
+  winterPairStacksWithDiscountCode,
   WINTER_PAIR_EVENT,
 } from "@/lib/winterPair";
 import { resolveIsPreOrder } from "@/lib/preorder";
@@ -365,7 +366,9 @@ export default function CartClient() {
     ? getOneFreeItemLineIndex(items.map((it) => unitPriceForItem(it, discountCode)))
     : -1;
   const orderLevelBase = itemDiscountedSubtotal - oneItemFreeOff;
-  const winterTarget = winterPair
+  const winterPairApplies =
+    winterPair && winterPairStacksWithDiscountCode(discountCode);
+  const winterTarget = winterPairApplies
     ? getWinterPairTarget(
         items.map((it) => ({
           quantity: it.quantity,
@@ -773,7 +776,7 @@ export default function CartClient() {
                 {message}
               </div>
             )}
-            {winterPair && (
+            {winterPairApplies && (
               <div className="mt-2 text-sm text-neutral-800 bg-neutral-50 p-2 rounded-md border border-black/10">
                 {winterOff > 0
                   ? `Winter pair · second item is half off. You save ${formatCentsAsCurrency(winterOff)}.`
