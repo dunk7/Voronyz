@@ -16,17 +16,17 @@ export const GATORS_HOW_ITS_MADE =
 
 export const GATORS_IMAGES = [GATORS_THUMBNAIL_URL] as const;
 
-/** Only colors shoppers can pick — tan and pink. */
-export const GATORS_PRIMARY_COLORS = ["tan", "pink"] as const;
+/** Only colors shoppers can pick — black and pink. */
+export const GATORS_PRIMARY_COLORS = ["black", "pink"] as const;
 
 export const GATORS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
 
-/** Tan and pink in stock; black and grey sold out. */
+/** Black and pink in stock; grey and tan sold out. */
 export const GATORS_VARIANTS = [
-  { color: "black", sku: "GT-BLK", stock: 0 },
+  { color: "black", sku: "GT-BLK", stock: 2 },
   { color: "pink", sku: "GT-PNK", stock: 2 },
   { color: "grey", sku: "GT-GRY", stock: 0 },
-  { color: "tan", sku: "GT-TAN", stock: 2 },
+  { color: "tan", sku: "GT-TAN", stock: 0 },
 ] as const;
 
 /** In-memory listing when the catalog DB is unreachable. */
