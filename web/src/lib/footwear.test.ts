@@ -198,9 +198,8 @@ test("slip-ons non-black colors use one square hero image", () => {
   assert.deepEqual(slipOnsImagesForColor(studio, "pink"), [
     SLIP_ONS_COLOR_IMAGES.pink,
   ]);
-  assert.deepEqual(slipOnsImagesForColor(studio, "bisque"), [
-    SLIP_ONS_COLOR_IMAGES.bisque,
-  ]);
+  // Bisque has no dedicated shoe hero — keep the original studio gallery.
+  assert.deepEqual(slipOnsImagesForColor(studio, "bisque"), studio);
 });
 
 test("slip-ons color heroes exist on disk; black maps to the studio set", () => {
@@ -211,11 +210,12 @@ test("slip-ons color heroes exist on disk; black maps to the studio set", () => 
   for (const src of mapped.black!) {
     assert.ok(existsSync(join(publicDir, src)), src);
   }
-  for (const color of ["grey", "white", "orange", "pink", "bisque"] as const) {
+  for (const color of ["grey", "white", "orange", "pink"] as const) {
     assert.equal(mapped[color]?.length, 1);
     assert.equal(mapped[color]?.[0], SLIP_ONS_COLOR_IMAGES[color]);
     assert.ok(existsSync(join(publicDir, mapped[color]![0]!)), mapped[color]![0]);
   }
+  assert.equal(mapped.bisque, undefined);
   assert.equal(SLIP_ONS_COLOR_IMAGES.white, SLIP_ONS_WHITE_AD_IMAGE);
 });
 
@@ -245,7 +245,6 @@ test("slip-ons color heroes are square on disk", () => {
     SLIP_ONS_COLOR_IMAGES.white,
     SLIP_ONS_COLOR_IMAGES.orange,
     SLIP_ONS_COLOR_IMAGES.pink,
-    SLIP_ONS_COLOR_IMAGES.bisque,
   ]) {
     const { width, height } = jpegSize(join(publicDir, rel));
     assert.equal(width, height, `${rel} should be square (got ${width}x${height})`);

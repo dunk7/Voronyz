@@ -1,6 +1,3 @@
-import { LATTICE_INSOLES_SLUG } from "@/lib/latticeInsoles";
-import { GATORS_SLUG } from "@/lib/gators";
-
 /** Customer-facing name for the limited Skin/TPU peach-beige footwear color. */
 export const BISQUE_DISPLAY_NAME = "Bisque";
 
@@ -20,37 +17,4 @@ export function isBisqueColorKey(color: string | null | undefined): boolean {
 
 export function bisqueDisplayName(color: string | null | undefined): string {
   return isBisqueColorKey(color) ? BISQUE_DISPLAY_NAME : (color || "");
-}
-
-/**
- * Per-product Bisque studio heroes — same Skin filament color across the lineup
- * so the option never looks mismatched between slides / slip-ons / sneakers / etc.
- */
-export const BISQUE_FOOTWEAR_IMAGES: Record<string, readonly string[]> = {
-  "v3-slides": ["/products/v3-slides/color-bisque.jpg"],
-  "slip-ons": ["/products/slip-ons/color-bisque.jpg"],
-  dragonfly: ["/products/dragonfly/color-bisque.jpg"],
-  [GATORS_SLUG]: ["/products/gators/color-bisque.jpg"],
-  [LATTICE_INSOLES_SLUG]: [
-    "/products/lattice-insoles/color-bisque.jpg",
-    "/products/lattice-insoles/color-bisque-side.jpg",
-  ],
-};
-
-export function bisqueImagesForSlug(slug: string | null | undefined): string[] {
-  const key = (slug || "").trim().toLowerCase();
-  return [...(BISQUE_FOOTWEAR_IMAGES[key] ?? [])];
-}
-
-/** Merge Bisque (and optional other) color heroes into a PDP colorImages map. */
-export function withBisqueColorImages(
-  slug: string,
-  base?: Record<string, string[]> | null
-): Record<string, string[]> {
-  const next: Record<string, string[]> = { ...(base ?? {}) };
-  const shots = bisqueImagesForSlug(slug);
-  if (shots.length > 0) {
-    next[BISQUE_COLOR] = shots;
-  }
-  return next;
 }

@@ -32,7 +32,6 @@ export const SLIP_ONS_COLOR_IMAGES: Record<string, string> = {
   white: SLIP_ONS_WHITE_AD_IMAGE,
   orange: "/products/slip-ons/color-orange.jpg",
   pink: "/products/slip-ons/color-pink.jpg",
-  bisque: "/products/slip-ons/color-bisque.jpg",
 };
 
 /** All Slip On color hero paths (including aliases) — strip these from studio lists. */
@@ -85,7 +84,6 @@ export function slipOnsColorImages(): Record<string, string[]> {
     white: [SLIP_ONS_COLOR_IMAGES.white],
     orange: [SLIP_ONS_COLOR_IMAGES.orange],
     pink: [SLIP_ONS_COLOR_IMAGES.pink],
-    bisque: [SLIP_ONS_COLOR_IMAGES.bisque],
   };
 }
 

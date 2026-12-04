@@ -3,7 +3,6 @@ import { test } from "node:test";
 import {
   BISQUE_COLOR,
   BISQUE_DISPLAY_NAME,
-  BISQUE_FOOTWEAR_IMAGES,
   isBisqueColorKey,
 } from "./bisqueFootwear";
 import {
@@ -137,19 +136,4 @@ test("applyTanFootwearRemainingToVariants only rewrites Bisque stock", () => {
     { color: "bisque", stock: 2 },
     { color: "pink", stock: 999 },
   ]);
-});
-
-test("every footwear product has a Bisque product photo", () => {
-  for (const slug of [
-    "v3-slides",
-    "slip-ons",
-    "dragonfly",
-    "gators",
-    "voronyz-lattice-insoles",
-  ]) {
-    assert.ok(
-      (BISQUE_FOOTWEAR_IMAGES[slug]?.length ?? 0) > 0,
-      `${slug} needs Bisque photos`
-    );
-  }
 });

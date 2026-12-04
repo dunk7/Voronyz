@@ -9,7 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import V3Gallery from "@/components/V3Gallery";
-import { bisqueImagesForSlug, isBisqueColorKey } from "@/lib/bisqueFootwear";
+import { isBisqueColorKey } from "@/lib/bisqueFootwear";
 import {
   FOOTWEAR_CATALOG,
   isBlackSlipOnColor,
@@ -64,10 +64,6 @@ export default function HomeProductSpotlight({
         0,
         isBlackSlipOnColor(selectedColor) ? maxImages : 1,
       );
-    }
-    if (isBisqueColorKey(selectedColor)) {
-      const bisqueShots = bisqueImagesForSlug(slug);
-      if (bisqueShots.length > 0) return bisqueShots.slice(0, 1);
     }
     // Other footwear: keep a short gallery on black; collapse to the cover when
     // previewing a non-black swatch so shoppers aren't scrolling black shoes.

@@ -83,7 +83,6 @@ import {
   getTanFootwearRemaining,
   isTanFootwearSlug,
 } from "@/lib/tanFootwearStock";
-import { withBisqueColorImages } from "@/lib/bisqueFootwear";
 import {
   apparelCatalogProduct,
   apparelProductShopHref,
@@ -472,10 +471,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             isFilament
               ? filamentImagesByVariant()
               : isSlipOns
-                ? withBisqueColorImages(slug, slipOnsColorImages())
-                : isTanFootwearSlug(slug)
-                  ? withBisqueColorImages(slug, apparelColorImages)
-                  : apparelColorImages
+                ? slipOnsColorImages()
+                : apparelColorImages
           }
           leadWhiteSlipOns={isSlipOns}
           fit={isFootwearSlug(slug) || isPeppermintMist || isStlFiles || isFilament ? "contain" : "cover"}
