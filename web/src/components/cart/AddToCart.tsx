@@ -579,8 +579,8 @@ export default function AddToCart({
     const map: Record<string, string> = {
       grey: "#a2a4aa",
       gray: "#a2a4aa",
-      bisque: "#e2c0a0",
-      tan: "#e2c0a0",
+      bisque: "#d6b698",
+      tan: "#d6b698",
       pink: "#d67aa0",
       orange: "#cc763a",
       green: "#4a7c59",

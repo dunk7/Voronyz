@@ -30,8 +30,8 @@ const NAMED_SWATCH: Record<string, string> = {
   red: "#b83c3c",
   orange: "#cc763a",
   // Bisque = Skin TPU 90A pale peach-beige (legacy "tan" key maps here too).
-  bisque: "#e2c0a0",
-  tan: "#e2c0a0",
+  bisque: "#d6b698",
+  tan: "#d6b698",
 };
 
 export function footwearBrandLabel(_slug: string): string {

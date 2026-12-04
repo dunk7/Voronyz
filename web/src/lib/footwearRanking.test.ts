@@ -58,8 +58,8 @@ test("swatches map named colors to muted TPU CSS", () => {
   assert.deepEqual([...footwearSwatches("slip-ons")], ["black", "pink", "bisque"]);
   assert.equal(colorToCss("pink"), "#d67aa0");
   assert.equal(colorToCss("black"), "#1a1a1c");
-  assert.equal(colorToCss("bisque"), "#e2c0a0");
-  assert.equal(colorToCss("tan"), "#e2c0a0");
+  assert.equal(colorToCss("bisque"), "#d6b698");
+  assert.equal(colorToCss("tan"), "#d6b698");
   assert.equal(colorToCss("orange"), "#cc763a");
   assert.equal(colorToCss("green"), "#4a7c59");
   assert.equal(colorToCss("#007FFF"), "#007FFF");

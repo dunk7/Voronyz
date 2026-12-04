@@ -11,7 +11,7 @@ export const BISQUE_COLOR = "bisque";
 export const BISQUE_LEGACY_COLOR = "tan";
 
 /** Swatch for Bisque — pale warm peach-beige from the Skin TPU 90A filament. */
-export const BISQUE_SWATCH_HEX = "#e2c0a0";
+export const BISQUE_SWATCH_HEX = "#d6b698";
 
 export function isBisqueColorKey(color: string | null | undefined): boolean {
   const key = (color || "").trim().toLowerCase();
