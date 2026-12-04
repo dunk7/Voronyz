@@ -10,11 +10,11 @@ export type FootwearRankTab = (typeof FOOTWEAR_RANK_TABS)[number];
 
 export const FOOTWEAR_TOP_COUNT = 5;
 
-/** Body colors shown as ranking-card dots — black and pink only. */
+/** Body colors shown as ranking-card dots — black, pink, and limited tan. */
 export const FOOTWEAR_SWATCH_COLORS: Record<string, readonly string[]> = {
-  "v3-slides": ["black", "pink"],
-  dragonfly: ["black", "pink"],
-  "slip-ons": ["black", "pink"],
+  "v3-slides": ["black", "pink", "tan"],
+  dragonfly: ["black", "pink", "tan"],
+  "slip-ons": ["black", "pink", "tan"],
   [GATORS_SLUG]: GATORS_PRIMARY_COLORS,
   [LATTICE_INSOLES_SLUG]: LATTICE_INSOLES_PRIMARY_COLORS,
 };

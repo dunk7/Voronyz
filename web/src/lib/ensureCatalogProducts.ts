@@ -68,6 +68,7 @@ import {
   getApparelImages,
 } from "@/lib/apparel";
 import { DRAGONFLY_PRICE_CENTS, FOOTWEAR_CATALOG } from "@/lib/footwear";
+import { syncTanFootwearVariantStock } from "@/lib/tanFootwearStock";
 
 /**
  * Self-heal Product.category / Product.subcategory when the apparel migration
@@ -99,7 +100,8 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "grey", sku: "V3-GRY", stock: 0 },
     { color: "green", sku: "V3-GRN", stock: 0 },
     { color: "pink", sku: "V3-PNK", stock: 999 },
-    { color: "tan", sku: "V3-TAN", stock: 0 },
+    // Shared sitewide tan pool; syncTanFootwearVariantStock overwrites with remaining.
+    { color: "tan", sku: "V3-TAN", stock: 3 },
   ],
   dragonfly: [
     { color: "black", sku: "DF-BLK", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
@@ -107,7 +109,7 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "red", sku: "DF-RED", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
     { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
     { color: "pink", sku: "DF-PNK", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
-    { color: "tan", sku: "DF-TAN", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
+    { color: "tan", sku: "DF-TAN", stock: 3, priceCents: DRAGONFLY_PRICE_CENTS },
   ],
   "slip-ons": [
     { color: "black", sku: "SO-BLK", stock: 999 },
@@ -115,15 +117,15 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "white", sku: "SO-WHT", stock: 0 },
     { color: "orange", sku: "SO-ORG", stock: 0 },
     { color: "pink", sku: "SO-PNK", stock: 999 },
-    { color: "tan", sku: "SO-TAN", stock: 0 },
+    { color: "tan", sku: "SO-TAN", stock: 3 },
   ],
 };
 
-/** Only colors shown on PDPs / listings — black and pink. */
+/** Colors shown on PDPs / listings — black, pink, and limited tan. */
 const FOOTWEAR_COLORS: Record<string, string[]> = {
-  "v3-slides": ["black", "pink"],
-  dragonfly: ["black", "pink"],
-  "slip-ons": ["black", "pink"],
+  "v3-slides": ["black", "pink", "tan"],
+  dragonfly: ["black", "pink", "tan"],
+  "slip-ons": ["black", "pink", "tan"],
 };
 
 const FOOTWEAR_SECONDARY: Record<string, string[]> = {
@@ -236,7 +238,7 @@ const FOOTWEAR_STOCK_SYNC: Array<{
       { color: "grey", sku: "V3-GRY", stock: 0 },
       { color: "green", sku: "V3-GRN", stock: 0 },
       { color: "pink", sku: "V3-PNK", stock: 999 },
-      { color: "tan", sku: "V3-TAN", stock: 0 },
+      { color: "tan", sku: "V3-TAN", stock: 3 },
     ],
   },
   {
@@ -247,7 +249,7 @@ const FOOTWEAR_STOCK_SYNC: Array<{
       { color: "red", sku: "DF-RED", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
       { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
       { color: "pink", sku: "DF-PNK", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
-      { color: "tan", sku: "DF-TAN", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
+      { color: "tan", sku: "DF-TAN", stock: 3, priceCents: DRAGONFLY_PRICE_CENTS },
     ],
   },
   {
@@ -258,7 +260,7 @@ const FOOTWEAR_STOCK_SYNC: Array<{
       { color: "white", sku: "SO-WHT", stock: 0 },
       { color: "orange", sku: "SO-ORG", stock: 0 },
       { color: "pink", sku: "SO-PNK", stock: 999 },
-      { color: "tan", sku: "SO-TAN", stock: 0 },
+      { color: "tan", sku: "SO-TAN", stock: 3 },
     ],
   },
 ];
@@ -925,6 +927,12 @@ export async function ensureCatalogProducts(): Promise<void> {
           console.error("ensureCatalogProducts task failed:", result.reason);
         }
       }
+      // After footwear upserts, align every tan SKU to the shared remaining pool.
+      try {
+        await syncTanFootwearVariantStock();
+      } catch (error) {
+        console.error("syncTanFootwearVariantStock failed:", error);
+      }
       // Advance TTL after an attempt — Collaborative also has ensureHealthCatalog.
       lastEnsureAt = Date.now();
     } catch (error) {
@@ -958,6 +966,7 @@ export async function ensureFootwearCatalog(): Promise<void> {
       await ensureFootwearStock();
       await ensureGators();
       await ensureLatticeInsoles();
+      await syncTanFootwearVariantStock();
       await removeMagikidShoes();
       footwearEnsureAt = Date.now();
     } catch (error) {

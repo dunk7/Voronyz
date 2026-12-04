@@ -79,6 +79,11 @@ import {
   slipOnsColorImages,
 } from "@/lib/footwear";
 import {
+  applyTanFootwearRemainingToVariants,
+  getTanFootwearRemaining,
+  isTanFootwearSlug,
+} from "@/lib/tanFootwearStock";
+import {
   apparelCatalogProduct,
   apparelProductShopHref,
   apparelProductShopLabel,
@@ -218,6 +223,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   }
   if (!product) return <div className="container py-12 text-neutral-900">Not found.</div>;
   if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
+
+  // Shared sitewide tan pool: show remaining across all footwear, not per-SKU stock.
+  if (isTanFootwearSlug(slug)) {
+    try {
+      const tanRemaining = await getTanFootwearRemaining();
+      product = {
+        ...product,
+        variants: applyTanFootwearRemainingToVariants(product.variants, tanRemaining),
+      };
+    } catch (error) {
+      console.error("Failed to load shared tan footwear stock:", error);
+    }
+  }
 
   // First and third gallery frames swapped so the preferred cover leads.
   const defaultImages = [
@@ -617,13 +635,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "What filament should I use?", a: "TPU-90A, the same material we print footwear with. We sell it on Engineering." },
               { q: "How much is it?", a: "$1 per shoe file. Another shoe is another dollar. No shipping — it's a digital download." },
             ] : isDragonfly ? [
-              { q: "What colors are available?", a: "Black and pink. Laces can be any color you want!" },
+              { q: "What colors are available?", a: "Black, pink, and tan. Tan is limited across all footwear. Laces can be any color you want!" },
               { q: "Are they true to size?", a: "Yes — we offer Men's, Women's, and Kids' sizing. They're designed for a comfortable, snug fit right out of the box." },
               { q: "How long does production take?", a: "Each pair is 3D-printed to order. Production takes about 1-2 days, then ships out next business day." },
               { q: "Is shipping really free?", a: "Yes! We offer free shipping on all domestic US orders. No minimum purchase required. We currently only ship within the US." },
               { q: "Can I wash them?", a: "Absolutely. The lattice sole and upper are fully washable — toss them in the washer on a gentle cycle." },
             ] : isSlipOns ? [
-              { q: "What colors can I order?", a: "Black and pink. Each pair is one solid body color (no two-tone option)." },
+              { q: "What colors can I order?", a: "Black, pink, and tan. Tan is limited across all footwear. Each pair is one solid body color (no two-tone option)." },
               { q: "Are they true to size?", a: "Use the Men's / Women's / Kids' toggles on the product page to pick your usual US size." },
               { q: "How long does production take?", a: "About 1–2 days to print, then we ship the next business day." },
             ] : isTrailMix ? [
@@ -666,19 +684,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders once your pre-order ships." },
             ] : isGators ? [
               { q: "What is The Gators?", a: "A comfort clog named for the alligator 🐊 — closed toe, open back, thick cushioned platform, and easy slip-on wear for all-day comfort." },
-              { q: "What colors are available?", a: "Black and pink. This is a new listing with low stock, so grab your size while pairs last." },
+              { q: "What colors are available?", a: "Black, pink, and tan. Tan is limited across all footwear. This is a new listing with low stock, so grab your size while pairs last." },
               { q: "How much do they cost?", a: "$100 per pair." },
               { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog fit." },
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : isLatticeInsoles ? [
               { q: "What sizes are available?", a: "The same US Men's, Women's, and Kids' sizes as Voronyz shoes. Pick the size you wear in our footwear." },
-              { q: "What colors can I order?", a: "Black and pink." },
+              { q: "What colors can I order?", a: "Black, pink, and tan. Tan is limited across all footwear." },
               { q: "Will they fit my shoes?", a: "They're printed on the same size scale as Voronyz footwear. Order your usual US size for a drop-in fit in Voronyz shoes and everyday sneakers." },
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : [
-              { q: "What colors are available?", a: "Black and pink." },
+              { q: "What colors are available?", a: "Black, pink, and tan. Tan is limited across all footwear." },
               { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process" },
               { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
               { q: "How long does production take?", a: "After 24 hours of printing, orders are shipped out next day" },
