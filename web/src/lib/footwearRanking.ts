@@ -10,11 +10,11 @@ export type FootwearRankTab = (typeof FOOTWEAR_RANK_TABS)[number];
 
 export const FOOTWEAR_TOP_COUNT = 5;
 
-/** Body colors shown as ranking-card dots — black, pink, and limited tan. */
+/** Body colors shown as ranking-card dots — black, pink, and limited Bisque. */
 export const FOOTWEAR_SWATCH_COLORS: Record<string, readonly string[]> = {
-  "v3-slides": ["black", "pink", "tan"],
-  dragonfly: ["black", "pink", "tan"],
-  "slip-ons": ["black", "pink", "tan"],
+  "v3-slides": ["black", "pink", "bisque"],
+  dragonfly: ["black", "pink", "bisque"],
+  "slip-ons": ["black", "pink", "bisque"],
   [GATORS_SLUG]: GATORS_PRIMARY_COLORS,
   [LATTICE_INSOLES_SLUG]: LATTICE_INSOLES_PRIMARY_COLORS,
 };
@@ -29,7 +29,9 @@ const NAMED_SWATCH: Record<string, string> = {
   pink: "#d67aa0",
   red: "#b83c3c",
   orange: "#cc763a",
-  tan: "#c4a574",
+  // Bisque = Skin TPU 90A pale peach-beige (legacy "tan" key maps here too).
+  bisque: "#e2c0a0",
+  tan: "#e2c0a0",
 };
 
 export function footwearBrandLabel(_slug: string): string {

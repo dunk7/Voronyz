@@ -16,17 +16,17 @@ export const GATORS_HOW_ITS_MADE =
 
 export const GATORS_IMAGES = [GATORS_THUMBNAIL_URL] as const;
 
-/** Colors shoppers can pick — black, pink, and limited tan. */
-export const GATORS_PRIMARY_COLORS = ["black", "pink", "tan"] as const;
+/** Colors shoppers can pick — black, pink, and limited Bisque. */
+export const GATORS_PRIMARY_COLORS = ["black", "pink", "bisque"] as const;
 
 export const GATORS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
 
-/** Black/pink limited run; tan uses shared sitewide pool (TAN_FOOTWEAR_LIMIT). */
+/** Black/pink limited run; Bisque uses shared sitewide pool (BISQUE_FOOTWEAR_LIMIT). */
 export const GATORS_VARIANTS = [
   { color: "black", sku: "GT-BLK", stock: 2 },
   { color: "pink", sku: "GT-PNK", stock: 2 },
   { color: "grey", sku: "GT-GRY", stock: 0 },
-  { color: "tan", sku: "GT-TAN", stock: 3 },
+  { color: "bisque", sku: "GT-TAN", stock: 3 },
 ] as const;
 
 /** In-memory listing when the catalog DB is unreachable. */

@@ -1,13 +1,20 @@
+import {
+  BISQUE_COLOR,
+  BISQUE_DISPLAY_NAME,
+  isBisqueColorKey,
+} from "@/lib/bisqueFootwear";
 import { FOOTWEAR_SLUGS } from "@/lib/footwear";
 import { isRecord } from "@/lib/orderTypes";
 import { prisma } from "@/lib/prisma";
 
-/** Shared sitewide cap for tan footwear units (slides, slip-ons, sneakers, boots/clogs, insoles). */
+/** Shared sitewide cap for Bisque footwear units (slides, slip-ons, sneakers, boots/clogs, insoles). */
 export const TAN_FOOTWEAR_LIMIT = 3;
+export const BISQUE_FOOTWEAR_LIMIT = TAN_FOOTWEAR_LIMIT;
 
-export const TAN_FOOTWEAR_COLOR = "tan";
+/** Active catalog color key. Legacy paid orders may still say "tan". */
+export const TAN_FOOTWEAR_COLOR = BISQUE_COLOR;
 
-/** Order statuses that consume tan inventory (money collected / reserved). */
+/** Order statuses that consume Bisque inventory (money collected / reserved). */
 export const TAN_FOOTWEAR_CONSUMING_STATUSES = [
   "paid",
   "preorder",
@@ -27,7 +34,8 @@ export function isTanFootwearSlug(slug: string | null | undefined): boolean {
 }
 
 export function isTanColor(color: string | null | undefined): boolean {
-  return (color || "").trim().toLowerCase() === TAN_FOOTWEAR_COLOR;
+  // Counts both "bisque" (current) and legacy "tan" order/catalog keys.
+  return isBisqueColorKey(color);
 }
 
 function quantityOf(value: unknown): number {
@@ -45,7 +53,7 @@ export function extractLineItemColor(raw: Record<string, unknown>): string {
     }
   }
 
-  // Stripe description fallback: "V3 Slides - Tan size 10 (Men's)"
+  // Stripe description fallback: "V3 Slides - Bisque size 10 (Men's)" (or legacy Tan)
   if (typeof raw.name === "string") {
     const match = raw.name.match(/\s-\s+([A-Za-z#][A-Za-z0-9#-]*)\b/);
     if (match?.[1]) return match[1].trim().toLowerCase();
@@ -212,15 +220,15 @@ export async function assertCartTanFootwearWithinLimit(
   if (requested > remaining) {
     const message =
       remaining <= 0
-        ? "Tan footwear is sold out."
-        : `Only ${remaining} tan footwear unit${remaining === 1 ? "" : "s"} left across all styles.`;
+        ? `${BISQUE_DISPLAY_NAME} footwear is sold out.`
+        : `Only ${remaining} ${BISQUE_DISPLAY_NAME} footwear unit${remaining === 1 ? "" : "s"} left across all styles.`;
     return { ok: false, requested, remaining, message };
   }
 
   return { ok: true, requested, remaining };
 }
 
-/** Write the shared remaining count onto every footwear tan variant. */
+/** Write the shared remaining count onto every footwear Bisque variant. */
 export async function syncTanFootwearVariantStock(): Promise<number> {
   const remaining = await getTanFootwearRemaining({ fresh: true });
   const products = await prisma.product.findMany({
@@ -230,10 +238,18 @@ export async function syncTanFootwearVariantStock(): Promise<number> {
   const productIds = products.map((product) => product.id);
   if (productIds.length === 0) return remaining;
 
+  // Rename any legacy "tan" rows first, then set shared remaining on Bisque.
   await prisma.variant.updateMany({
     where: {
       productId: { in: productIds },
-      color: TAN_FOOTWEAR_COLOR,
+      color: "tan",
+    },
+    data: { color: BISQUE_COLOR },
+  });
+  await prisma.variant.updateMany({
+    where: {
+      productId: { in: productIds },
+      color: BISQUE_COLOR,
     },
     data: { stock: remaining },
   });
@@ -241,7 +257,7 @@ export async function syncTanFootwearVariantStock(): Promise<number> {
   return remaining;
 }
 
-/** Override tan variant stock on a loaded product for PDP / AddToCart. */
+/** Override Bisque variant stock on a loaded product for PDP / AddToCart. */
 export function applyTanFootwearRemainingToVariants<
   T extends { color: string; stock: number },
 >(variants: T[], remaining: number): T[] {

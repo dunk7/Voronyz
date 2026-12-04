@@ -46,13 +46,13 @@ const studio = [
   "/products/slip-ons/InShot_20260405_203151152.jpg",
 ];
 
-test("footwear body colors: black, pink, and limited tan are available", () => {
-  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "pink", "tan"]);
-  assert.deepEqual([...GATORS_PRIMARY_COLORS], ["black", "pink", "tan"]);
-  assert.deepEqual([...LATTICE_INSOLES_PRIMARY_COLORS], ["black", "pink", "tan"]);
+test("footwear body colors: black, pink, and limited Bisque are available", () => {
+  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "pink", "bisque"]);
+  assert.deepEqual([...GATORS_PRIMARY_COLORS], ["black", "pink", "bisque"]);
+  assert.deepEqual([...LATTICE_INSOLES_PRIMARY_COLORS], ["black", "pink", "bisque"]);
 
   for (const variant of SLIP_ONS_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink" || variant.color === "tan") {
+    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
       assert.ok(variant.stock > 0, `${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `${variant.color} should be sold out`);
@@ -60,7 +60,7 @@ test("footwear body colors: black, pink, and limited tan are available", () => {
   }
 
   for (const variant of GATORS_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink" || variant.color === "tan") {
+    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
       assert.ok(variant.stock > 0, `gators ${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `gators ${variant.color} should be sold out`);
@@ -68,7 +68,7 @@ test("footwear body colors: black, pink, and limited tan are available", () => {
   }
 
   for (const variant of LATTICE_INSOLES_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink" || variant.color === "tan") {
+    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
       assert.ok(variant.stock > 0, `insoles ${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `insoles ${variant.color} should be sold out`);
@@ -198,6 +198,9 @@ test("slip-ons non-black colors use one square hero image", () => {
   assert.deepEqual(slipOnsImagesForColor(studio, "pink"), [
     SLIP_ONS_COLOR_IMAGES.pink,
   ]);
+  assert.deepEqual(slipOnsImagesForColor(studio, "bisque"), [
+    SLIP_ONS_COLOR_IMAGES.bisque,
+  ]);
 });
 
 test("slip-ons color heroes exist on disk; black maps to the studio set", () => {
@@ -208,7 +211,7 @@ test("slip-ons color heroes exist on disk; black maps to the studio set", () => 
   for (const src of mapped.black!) {
     assert.ok(existsSync(join(publicDir, src)), src);
   }
-  for (const color of ["grey", "white", "orange", "pink"] as const) {
+  for (const color of ["grey", "white", "orange", "pink", "bisque"] as const) {
     assert.equal(mapped[color]?.length, 1);
     assert.equal(mapped[color]?.[0], SLIP_ONS_COLOR_IMAGES[color]);
     assert.ok(existsSync(join(publicDir, mapped[color]![0]!)), mapped[color]![0]);
@@ -242,6 +245,7 @@ test("slip-ons color heroes are square on disk", () => {
     SLIP_ONS_COLOR_IMAGES.white,
     SLIP_ONS_COLOR_IMAGES.orange,
     SLIP_ONS_COLOR_IMAGES.pink,
+    SLIP_ONS_COLOR_IMAGES.bisque,
   ]) {
     const { width, height } = jpegSize(join(publicDir, rel));
     assert.equal(width, height, `${rel} should be square (got ${width}x${height})`);

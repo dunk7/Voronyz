@@ -32,6 +32,7 @@ export const SLIP_ONS_COLOR_IMAGES: Record<string, string> = {
   white: SLIP_ONS_WHITE_AD_IMAGE,
   orange: "/products/slip-ons/color-orange.jpg",
   pink: "/products/slip-ons/color-pink.jpg",
+  bisque: "/products/slip-ons/color-bisque.jpg",
 };
 
 /** All Slip On color hero paths (including aliases) — strip these from studio lists. */
@@ -84,6 +85,7 @@ export function slipOnsColorImages(): Record<string, string[]> {
     white: [SLIP_ONS_COLOR_IMAGES.white],
     orange: [SLIP_ONS_COLOR_IMAGES.orange],
     pink: [SLIP_ONS_COLOR_IMAGES.pink],
+    bisque: [SLIP_ONS_COLOR_IMAGES.bisque],
   };
 }
 
@@ -212,20 +214,20 @@ export function getFootwearCatalogSeed(): FootwearListProduct[] {
   });
 }
 
-/** Slip Ons variants for catalog fallback. Black, pink, and shared-limit tan in stock; others sold out. */
+/** Slip Ons variants for catalog fallback. Black, pink, and shared-limit Bisque in stock; others sold out. */
 export const SLIP_ONS_VARIANTS = [
   { color: "black", sku: "SO-BLK", stock: 999 },
   { color: "grey", sku: "SO-GRY", stock: 0 },
   { color: "white", sku: "SO-WHT", stock: 0 },
   { color: "orange", sku: "SO-ORG", stock: 0 },
   { color: "pink", sku: "SO-PNK", stock: 999 },
-  // Shared sitewide tan pool (TAN_FOOTWEAR_LIMIT); live remaining synced from paid orders.
-  { color: "tan", sku: "SO-TAN", stock: 3 },
+  // Shared sitewide Bisque pool; live remaining synced from paid orders.
+  { color: "bisque", sku: "SO-TAN", stock: 3 },
 ] as const;
 
 export const SLIP_ONS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
-/** Colors shoppers can pick — black, pink, and limited tan. */
-export const SLIP_ONS_PRIMARY_COLORS = ["black", "pink", "tan"] as const;
+/** Colors shoppers can pick — black, pink, and limited Bisque. */
+export const SLIP_ONS_PRIMARY_COLORS = ["black", "pink", "bisque"] as const;
 
 /** In-memory listing when the catalog DB is unreachable. */
 export function slipOnsCatalogProduct() {

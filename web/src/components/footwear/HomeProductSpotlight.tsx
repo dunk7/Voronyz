@@ -9,6 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import V3Gallery from "@/components/V3Gallery";
+import { bisqueImagesForSlug, isBisqueColorKey } from "@/lib/bisqueFootwear";
 import {
   FOOTWEAR_CATALOG,
   isBlackSlipOnColor,
@@ -34,6 +35,7 @@ function colorLabel(color: string): string {
     if (key.toLowerCase() === "#007fff") return "Azure";
     return "Custom";
   }
+  if (isBisqueColorKey(key)) return "Bisque";
   return key.charAt(0).toUpperCase() + key.slice(1);
 }
 
@@ -62,6 +64,10 @@ export default function HomeProductSpotlight({
         0,
         isBlackSlipOnColor(selectedColor) ? maxImages : 1,
       );
+    }
+    if (isBisqueColorKey(selectedColor)) {
+      const bisqueShots = bisqueImagesForSlug(slug);
+      if (bisqueShots.length > 0) return bisqueShots.slice(0, 1);
     }
     // Other footwear: keep a short gallery on black; collapse to the cover when
     // previewing a non-black swatch so shoppers aren't scrolling black shoes.
@@ -185,7 +191,7 @@ export default function HomeProductSpotlight({
                 const css = colorToCss(color);
                 const isLight =
                   color.trim().toLowerCase() === "white" ||
-                  color.trim().toLowerCase() === "tan";
+                  isBisqueColorKey(color);
                 return (
                   <button
                     key={color}
