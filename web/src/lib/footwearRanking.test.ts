@@ -53,11 +53,13 @@ test("formats prices and brand labels", () => {
 });
 
 test("swatches map named colors to muted TPU CSS", () => {
-  assert.deepEqual([...footwearSwatches("dragonfly")], ["black", "pink"]);
-  assert.deepEqual([...footwearSwatches("v3-slides")], ["black", "pink"]);
-  assert.deepEqual([...footwearSwatches("slip-ons")], ["black", "pink"]);
+  assert.deepEqual([...footwearSwatches("dragonfly")], ["black", "pink", "bisque"]);
+  assert.deepEqual([...footwearSwatches("v3-slides")], ["black", "pink", "bisque"]);
+  assert.deepEqual([...footwearSwatches("slip-ons")], ["black", "pink", "bisque"]);
   assert.equal(colorToCss("pink"), "#d67aa0");
   assert.equal(colorToCss("black"), "#1a1a1c");
+  assert.equal(colorToCss("bisque"), "#d6b698");
+  assert.equal(colorToCss("tan"), "#d6b698");
   assert.equal(colorToCss("orange"), "#cc763a");
   assert.equal(colorToCss("green"), "#4a7c59");
   assert.equal(colorToCss("#007FFF"), "#007FFF");

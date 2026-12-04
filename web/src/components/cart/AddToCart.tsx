@@ -567,18 +567,20 @@ export default function AddToCart({
       "wild-berry": "Wild Berry",
       "super-protein": "Super Protein",
       chocolate: "Chocolate",
-      tan: "Tan",
+      bisque: "Bisque",
+      tan: "Bisque",
       grey: "Grey",
       gray: "Grey",
     };
-    return names[color] || color;
+    return names[color] || color.charAt(0).toUpperCase() + color.slice(1);
   };
 
   const colorSwatch = (color: string) => {
     const map: Record<string, string> = {
       grey: "#a2a4aa",
       gray: "#a2a4aa",
-      tan: "#c4a574",
+      bisque: "#d6b698",
+      tan: "#d6b698",
       pink: "#d67aa0",
       orange: "#cc763a",
       green: "#4a7c59",

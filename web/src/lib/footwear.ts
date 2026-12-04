@@ -212,19 +212,20 @@ export function getFootwearCatalogSeed(): FootwearListProduct[] {
   });
 }
 
-/** Slip Ons variants for catalog fallback. Black and pink in stock; others sold out. */
+/** Slip Ons variants for catalog fallback. Black, pink, and shared-limit Bisque in stock; others sold out. */
 export const SLIP_ONS_VARIANTS = [
   { color: "black", sku: "SO-BLK", stock: 999 },
   { color: "grey", sku: "SO-GRY", stock: 0 },
   { color: "white", sku: "SO-WHT", stock: 0 },
   { color: "orange", sku: "SO-ORG", stock: 0 },
   { color: "pink", sku: "SO-PNK", stock: 999 },
-  { color: "tan", sku: "SO-TAN", stock: 0 },
+  // Shared sitewide Bisque pool; live remaining synced from paid orders.
+  { color: "bisque", sku: "SO-TAN", stock: 3 },
 ] as const;
 
 export const SLIP_ONS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
-/** Only colors shoppers can pick — black and pink. */
-export const SLIP_ONS_PRIMARY_COLORS = ["black", "pink"] as const;
+/** Colors shoppers can pick — black, pink, and limited Bisque. */
+export const SLIP_ONS_PRIMARY_COLORS = ["black", "pink", "bisque"] as const;
 
 /** In-memory listing when the catalog DB is unreachable. */
 export function slipOnsCatalogProduct() {

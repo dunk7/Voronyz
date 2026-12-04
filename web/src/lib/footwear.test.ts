@@ -46,13 +46,13 @@ const studio = [
   "/products/slip-ons/InShot_20260405_203151152.jpg",
 ];
 
-test("footwear body colors: only black and pink are available", () => {
-  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "pink"]);
-  assert.deepEqual([...GATORS_PRIMARY_COLORS], ["black", "pink"]);
-  assert.deepEqual([...LATTICE_INSOLES_PRIMARY_COLORS], ["black", "pink"]);
+test("footwear body colors: black, pink, and limited Bisque are available", () => {
+  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "pink", "bisque"]);
+  assert.deepEqual([...GATORS_PRIMARY_COLORS], ["black", "pink", "bisque"]);
+  assert.deepEqual([...LATTICE_INSOLES_PRIMARY_COLORS], ["black", "pink", "bisque"]);
 
   for (const variant of SLIP_ONS_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink") {
+    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
       assert.ok(variant.stock > 0, `${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `${variant.color} should be sold out`);
@@ -60,7 +60,7 @@ test("footwear body colors: only black and pink are available", () => {
   }
 
   for (const variant of GATORS_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink") {
+    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
       assert.ok(variant.stock > 0, `gators ${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `gators ${variant.color} should be sold out`);
@@ -68,7 +68,7 @@ test("footwear body colors: only black and pink are available", () => {
   }
 
   for (const variant of LATTICE_INSOLES_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink") {
+    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
       assert.ok(variant.stock > 0, `insoles ${variant.color} should be in stock`);
     } else {
       assert.equal(variant.stock, 0, `insoles ${variant.color} should be sold out`);
@@ -198,6 +198,8 @@ test("slip-ons non-black colors use one square hero image", () => {
   assert.deepEqual(slipOnsImagesForColor(studio, "pink"), [
     SLIP_ONS_COLOR_IMAGES.pink,
   ]);
+  // Bisque has no dedicated shoe hero — keep the original studio gallery.
+  assert.deepEqual(slipOnsImagesForColor(studio, "bisque"), studio);
 });
 
 test("slip-ons color heroes exist on disk; black maps to the studio set", () => {
@@ -213,6 +215,7 @@ test("slip-ons color heroes exist on disk; black maps to the studio set", () => 
     assert.equal(mapped[color]?.[0], SLIP_ONS_COLOR_IMAGES[color]);
     assert.ok(existsSync(join(publicDir, mapped[color]![0]!)), mapped[color]![0]);
   }
+  assert.equal(mapped.bisque, undefined);
   assert.equal(SLIP_ONS_COLOR_IMAGES.white, SLIP_ONS_WHITE_AD_IMAGE);
 });
 
