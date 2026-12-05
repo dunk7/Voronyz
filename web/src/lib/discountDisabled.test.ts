@@ -21,6 +21,7 @@ const CATALOG_CREATOR_CODES = [
   "super20",
   "young",
   "winter25",
+  "pink2",
 ] as const;
 
 test("Arabella, Pedro, Andy, and the other catalog codes stay protected", () => {
