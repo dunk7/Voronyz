@@ -596,17 +596,17 @@ export default function ProductsContent({
             {/* Legacy hash target so /#aine-fern still lands on this partner block. */}
             <span id="aine-fern" className="sr-only" aria-hidden="true" />
             <div className="mb-8 sm:mb-10 text-center max-w-3xl mx-auto">
-              {/* text-black remaps to near-white under html.site-dark so the brand stays readable. */}
+              {/* Match Engineering: explicit light type so the brand stays readable on dark theme. */}
               <h2
                 id="home-celtic-mist-heading"
-                className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-black text-center"
+                className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-white text-center"
               >
                 Celtic Mist
               </h2>
-              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-700">
+              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-300">
                 {CELTIC_MIST_PARTNER_LEDE}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+              <p className="mt-2 text-sm leading-relaxed text-neutral-400">
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
@@ -689,10 +689,10 @@ export default function ProductsContent({
                         )}
                       </div>
                       <div className="mt-4 px-0.5 text-center">
-                        <h3 className="text-[15px] font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2">
+                        <h3 className="text-[15px] font-semibold text-neutral-100 transition-colors group-hover:text-white line-clamp-2">
                           {p.name}
                         </h3>
-                        <p className="mt-1 text-sm text-neutral-500">From $9.50</p>
+                        <p className="mt-1 text-sm text-neutral-400">From $9.50</p>
                       </div>
                     </Link>
                   );

@@ -157,7 +157,7 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /object-contain object-center/);
   assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES|use-shoes/);
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
-  assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-black/);
+  assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-white/);
   assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
 
   const pdpSource = readFileSync(
