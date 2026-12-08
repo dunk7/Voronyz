@@ -28,6 +28,8 @@ import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights
 import FootGlowSection from "@/components/FootGlowSection";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import {
+  CELTIC_MIST_HERO_EYEBROW,
+  CELTIC_MIST_HERO_LINE,
   CELTIC_MIST_LIFESTYLE_SHOES,
   CELTIC_MIST_PARTNER_LEDE,
   CELTIC_MIST_PARTNER_SUPPORT,
@@ -594,13 +596,17 @@ export default function ProductsContent({
             {/* Legacy hash target so /#aine-fern still lands on this partner block. */}
             <span id="aine-fern" className="sr-only" aria-hidden="true" />
             <div className="mb-8 sm:mb-10 text-center max-w-3xl mx-auto">
-              <h2 id="home-celtic-mist-heading" className={homeSectionTitleClass}>
+              {/* text-black remaps to near-white under html.site-dark so the brand stays readable. */}
+              <h2
+                id="home-celtic-mist-heading"
+                className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-black text-center"
+              >
                 Celtic Mist
               </h2>
-              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-600">
+              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-700">
                 {CELTIC_MIST_PARTNER_LEDE}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+              <p className="mt-2 text-sm leading-relaxed text-neutral-600">
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
@@ -621,10 +627,10 @@ export default function ProductsContent({
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 text-white">
                   <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/80">
-                    Made for footwear
+                    {CELTIC_MIST_HERO_EYEBROW}
                   </p>
                   <p className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight">
-                    Freshen the shoes you actually wear
+                    {CELTIC_MIST_HERO_LINE}
                   </p>
                 </div>
               </Link>

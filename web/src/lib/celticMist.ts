@@ -69,7 +69,7 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
     description:
       "Bright peppermint with a crisp green finish — a botanical freshening spray for shoes, gym bags, clothes, body, the car, and everyday spaces. Made with natural peppermint oil. 2 fl oz or 4 fl oz.",
     howItsMade:
-      "Celtic Mist partner spray on Voronyz. Botanical freshening spray with natural peppermint oil — for body, belongings, and everyday spaces, including the insides of shoes and sneakers. Shake well, spray lightly from 6–8 in., and allow to dry. Not for leather, silk, or delicate finishes. Spot-test skin and fabric first. Freshening spray for scent only — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections, athlete’s foot, or any disease.",
+      "From our partner brand Celtic Mist. Botanical freshening spray with natural peppermint oil — for body, belongings, and everyday spaces, including shoes and sneakers. Shake well, spray lightly from 6–8 in., and allow to dry. Not for leather, silk, or delicate finishes. Spot-test skin and fabric first. Freshening spray for scent only — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections, athlete’s foot, or any disease.",
     metaDescription:
       "Celtic Mist Emerald Rain — peppermint freshening spray for footwear, bags & belongings. From $9.50 on Voronyz Collaborative.",
     thumbnail: `/products/${EMERALD_RAIN_SLUG}/2oz-front.png`,
@@ -94,7 +94,7 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
     description:
       "Soft lavender with a floral, herbal edge — a botanical freshening spray for shoes, gym bags, clothes, body, the car, and everyday spaces. Made with natural lavender oil. 2 fl oz or 4 fl oz.",
     howItsMade:
-      "Celtic Mist partner spray on Voronyz. Botanical freshening spray with natural lavender oil — for body, belongings, and everyday spaces, including footwear. Shake well, spray lightly from 6–8 in., and allow to dry. Not for leather, silk, or delicate finishes. Spot-test skin and fabric first. Freshening spray for scent only — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections, athlete’s foot, or any disease.",
+      "From our partner brand Celtic Mist. Botanical freshening spray with natural lavender oil — for body, belongings, and everyday spaces, including shoes. Shake well, spray lightly from 6–8 in., and allow to dry. Not for leather, silk, or delicate finishes. Spot-test skin and fabric first. Freshening spray for scent only — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections, athlete’s foot, or any disease.",
     metaDescription:
       "Celtic Mist Amethyst Starlight — lavender freshening spray for footwear, bags & belongings. From $9.50 on Voronyz Collaborative.",
     thumbnail: `/products/${AMETHYST_STARLIGHT_SLUG}/2oz-front.png`,
@@ -119,7 +119,7 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
     description:
       "Bright red mandarin with a warm, sweet finish — a botanical freshening spray for shoes, gym bags, clothes, body, the car, and everyday spaces. Made with natural pure red mandarin oil. 2 fl oz or 4 fl oz.",
     howItsMade:
-      "Celtic Mist partner spray on Voronyz. Botanical freshening spray with natural pure red mandarin oil — for body, belongings, and everyday spaces, including footwear. Shake well, spray lightly from 6–8 in., and allow to dry. Not for leather, silk, or delicate finishes. Spot-test skin and fabric first. Freshening spray for scent only — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections, athlete’s foot, or any disease.",
+      "From our partner brand Celtic Mist. Botanical freshening spray with natural pure red mandarin oil — for body, belongings, and everyday spaces, including shoes. Shake well, spray lightly from 6–8 in., and allow to dry. Not for leather, silk, or delicate finishes. Spot-test skin and fabric first. Freshening spray for scent only — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections, athlete’s foot, or any disease.",
     metaDescription:
       "Celtic Mist Amber Sunshower — red mandarin freshening spray for footwear, bags & belongings. From $9.50 on Voronyz Collaborative.",
     thumbnail: `/products/${AMBER_SUNSHOWER_SLUG}/2oz-front.png`,
@@ -139,9 +139,11 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
 /** Homepage + Collaborative partner copy (paraphrased from shopcelticmist.com). */
 export const CELTIC_MIST_PARTNER_HEADLINE = "Celtic Mist";
 export const CELTIC_MIST_PARTNER_LEDE =
-  "A partner brand we work with, stand behind, and love to sell — botanical freshening sprays that shine on footwear first, then bags, body, and everyday spaces.";
+  "A partner brand we work with, stand behind, and love to sell — botanical freshening sprays for shoes, bags, body, and everyday spaces.";
 export const CELTIC_MIST_PARTNER_SUPPORT =
   "Three scents — Emerald Rain (peppermint), Amethyst Starlight (lavender), and Amber Sunshower (red mandarin) — each in 2 fl oz and 4 fl oz. Buy 2, Get 1 Free on any 3 of the same size; mix and match scents.";
+export const CELTIC_MIST_HERO_EYEBROW = "Made for footwear";
+export const CELTIC_MIST_HERO_LINE = "Keep every pair smelling fresh";
 
 export function getCelticMistProduct(
   slug: string | null | undefined,

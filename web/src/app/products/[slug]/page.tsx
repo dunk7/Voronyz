@@ -651,7 +651,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "How much does it cost?", a: "$60 per bag when back in stock." },
               { q: "When will it restock?", a: "We're restocking the next batch soon. Check back on Collaborative." },
             ] : isCelticMist && celticMist ? [
-              { q: "What is Celtic Mist?", a: `${celticMist.note} A botanical freshening spray from our partner brand Celtic Mist — for body, belongings, and everyday spaces, with footwear front and center.` },
+              { q: "What is Celtic Mist?", a: `${celticMist.note} A botanical freshening spray from our partner brand Celtic Mist — for body, belongings, and everyday spaces, including shoes.` },
               { q: "Does it work with shoes?", a: "Yes — spray lightly from 6–8 in. onto shoes, sneakers, slides, and gym shoes for a fresh scent. Not for leather, silk, or delicate finishes. Spot-test first." },
               { q: "Is this a sanitizer?", a: "No. This is a freshening spray for scent and everyday freshness — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections or any disease." },
               { q: "How do I use it?", a: "Shake well before each use. Spray lightly from 6–8 in. onto body, shoes, clothes, and belongings, then allow to dry. Spot-test skin and fabric first." },

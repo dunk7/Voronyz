@@ -12,7 +12,10 @@ import {
   applyCelticMistBogoToStripeLineItems,
   CELTIC_MIST_BOGO_GROUP,
   CELTIC_MIST_BRAND,
+  CELTIC_MIST_HERO_EYEBROW,
+  CELTIC_MIST_HERO_LINE,
   CELTIC_MIST_LIFESTYLE_SHOES,
+  CELTIC_MIST_PARTNER_LEDE,
   CELTIC_MIST_PRICE_2OZ_CENTS,
   CELTIC_MIST_PRICE_4OZ_CENTS,
   CELTIC_MIST_PRODUCTS,
@@ -132,6 +135,15 @@ test("Buy 2 Get 1 Free: 3 same-size bottles → 1 free; mix scents OK; mixed siz
   assert.equal(stripeTotal, 2900);
 });
 
+test("homepage Celtic Mist hero and partner copy stay plain and footwear-led", () => {
+  assert.equal(CELTIC_MIST_HERO_EYEBROW, "Made for footwear");
+  assert.equal(CELTIC_MIST_HERO_LINE, "Keep every pair smelling fresh");
+  assert.doesNotMatch(CELTIC_MIST_HERO_LINE, /shoes you actually wear/i);
+  assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /partner brand/);
+  assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /shoes/);
+  assert.doesNotMatch(CELTIC_MIST_PARTNER_LEDE, /shine on footwear first/i);
+});
+
 test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redirects", () => {
   const homeSource = readFileSync(
     new URL("../app/products/ProductsContent.tsx", import.meta.url),
@@ -144,6 +156,9 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /HOME_CELTIC_MIST_TEASER_SLUGS/);
   assert.match(homeSource, /object-contain object-center/);
   assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES|use-shoes/);
+  assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
+  assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-black/);
+  assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
 
   const pdpSource = readFileSync(
     new URL("../app/products/[slug]/page.tsx", import.meta.url),
@@ -152,6 +167,7 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(pdpSource, /isCelticMist/);
   assert.match(pdpSource, /fit=\{[^}]*isCelticMist[^}]*"contain"/);
   assert.match(pdpSource, /Celtic Mist/);
+  assert.doesNotMatch(pdpSource, /footwear front and center/);
 
   const nextConfig = readFileSync(
     new URL("../../next.config.ts", import.meta.url),
