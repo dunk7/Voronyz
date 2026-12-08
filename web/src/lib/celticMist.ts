@@ -143,7 +143,7 @@ export const CELTIC_MIST_PARTNER_LEDE =
 export const CELTIC_MIST_PARTNER_SUPPORT =
   "Three scents — Emerald Rain (peppermint), Amethyst Starlight (lavender), and Amber Sunshower (red mandarin) — each in 2 fl oz and 4 fl oz. Buy 2, Get 1 Free on any 3 of the same size; mix and match scents.";
 export const CELTIC_MIST_HERO_EYEBROW = "Made for footwear";
-export const CELTIC_MIST_HERO_LINE = "Keep every pair smelling fresh";
+export const CELTIC_MIST_HERO_LINE = "Keep every pair fresh";
 
 export function getCelticMistProduct(
   slug: string | null | undefined,

@@ -137,7 +137,8 @@ test("Buy 2 Get 1 Free: 3 same-size bottles → 1 free; mix scents OK; mixed siz
 
 test("homepage Celtic Mist hero and partner copy stay plain and footwear-led", () => {
   assert.equal(CELTIC_MIST_HERO_EYEBROW, "Made for footwear");
-  assert.equal(CELTIC_MIST_HERO_LINE, "Keep every pair smelling fresh");
+  assert.equal(CELTIC_MIST_HERO_LINE, "Keep every pair fresh");
+  assert.doesNotMatch(CELTIC_MIST_HERO_LINE, /smelling/i);
   assert.doesNotMatch(CELTIC_MIST_HERO_LINE, /shoes you actually wear/i);
   assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /partner brand/);
   assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /shoes/);
