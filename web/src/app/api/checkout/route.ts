@@ -41,6 +41,7 @@ import {
   INTERNATIONAL_SHIPPING_PRODUCT_NAME,
   internationalShippingCents,
 } from "@/lib/shippingAddress";
+import { assertCartTanFootwearWithinLimit } from "@/lib/tanFootwearStock";
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -114,6 +115,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "No items provided" },
         { status: 400 }
+      );
+    }
+
+    const tanFootwearCheck = await assertCartTanFootwearWithinLimit(items);
+    if (!tanFootwearCheck.ok) {
+      return NextResponse.json(
+        { error: tanFootwearCheck.message },
+        { status: 409 }
       );
     }
 

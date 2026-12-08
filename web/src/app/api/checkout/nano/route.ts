@@ -30,6 +30,7 @@ import {
   INTERNATIONAL_SHIPPING_PRODUCT_NAME,
   internationalShippingCents,
 } from "@/lib/shippingAddress";
+import { assertCartTanFootwearWithinLimit } from "@/lib/tanFootwearStock";
 
 const NANO_RECEIVE_ADDRESS = process.env.NANO_RECEIVE_ADDRESS;
 const NANO_DISCOUNT_RATE = 0.03;
@@ -56,6 +57,14 @@ export async function POST(request: NextRequest) {
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: "No items provided" }, { status: 400 });
+    }
+
+    const tanFootwearCheck = await assertCartTanFootwearWithinLimit(items);
+    if (!tanFootwearCheck.ok) {
+      return NextResponse.json(
+        { error: tanFootwearCheck.message },
+        { status: 409 }
+      );
     }
 
     const hasPickupOnly = items.every(
