@@ -1,4 +1,4 @@
-import { peppermintMistHealthCatalogSeed } from "@/lib/aineFernPeppermintMist";
+import { getCelticMistCatalogSeeds } from "@/lib/celticMist";
 import { catalogSeedListedAt } from "@/lib/newListing";
 
 export const TRAIL_MIX_SLUG = "antioxidant-trail-mix";
@@ -75,6 +75,7 @@ export type HealthListProduct = {
 /** Instant Collaborative seed so listings never flash empty while the API loads. */
 export function getHealthCatalogSeed(): HealthListProduct[] {
   return [
+    ...getCelticMistCatalogSeeds(),
     {
       id: `catalog-${TRAIL_MIX_SLUG}`,
       slug: TRAIL_MIX_SLUG,
@@ -87,6 +88,5 @@ export function getHealthCatalogSeed(): HealthListProduct[] {
       createdAt: catalogSeedListedAt(TRAIL_MIX_SLUG),
       updatedAt: catalogSeedListedAt(TRAIL_MIX_SLUG),
     },
-    peppermintMistHealthCatalogSeed(),
   ];
 }

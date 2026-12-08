@@ -11,7 +11,9 @@ const NEW_LISTING_MS = NEW_LISTING_DAYS * 24 * 60 * 60 * 1000;
  * after that launch.
  */
 export const PRODUCT_LISTED_AT: Record<string, string> = {
-  "aine-fern-peppermint-freshening-mist": "2026-11-09T00:00:00.000Z",
+  "emerald-rain-freshening-mist": "2026-12-08T00:00:00.000Z",
+  "amethyst-starlight-freshening-mist": "2026-12-08T00:00:00.000Z",
+  "amber-sunshower-freshening-mist": "2026-12-08T00:00:00.000Z",
 };
 
 /** Fallback for catalog seeds of established products (never “new”). */

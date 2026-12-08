@@ -10,15 +10,11 @@ import {
   TRAIL_MIX_VARIANTS,
 } from "../src/lib/trailMix";
 import {
-  PEPPERMINT_MIST_DESCRIPTION_SHORT,
-  PEPPERMINT_MIST_IMAGES,
-  PEPPERMINT_MIST_NAME,
-  PEPPERMINT_MIST_PRICE_CENTS,
-  PEPPERMINT_MIST_PRIMARY_COLORS,
-  PEPPERMINT_MIST_SIZES,
-  PEPPERMINT_MIST_SLUG,
-  PEPPERMINT_MIST_VARIANTS,
-} from "../src/lib/aineFernPeppermintMist";
+  CELTIC_MIST_PRICE_2OZ_CENTS,
+  CELTIC_MIST_PRODUCTS,
+  CELTIC_MIST_SIZES,
+  LEGACY_AINE_FERN_SLUG,
+} from "../src/lib/celticMist";
 import {
   FILAMENT_DESCRIPTION_SHORT,
   FILAMENT_IMAGES,
@@ -626,62 +622,78 @@ async function main() {
       console.log("Keychain product check: Not found (already removed)");
     }
 
-    // ── Peppermint Freshening Mist (Collaborative — Áine & Fern) ──
-    const existingMist = await prisma.product.findUnique({ where: { slug: PEPPERMINT_MIST_SLUG } });
-    console.log("Peppermint Freshening Mist product check:", existingMist ? "Found" : "Not found");
-    if (!existingMist) {
-      const mistProduct = await prisma.product.create({
-        data: {
-          slug: PEPPERMINT_MIST_SLUG,
-          name: PEPPERMINT_MIST_NAME,
-          description: PEPPERMINT_MIST_DESCRIPTION_SHORT,
-          priceCents: PEPPERMINT_MIST_PRICE_CENTS,
-          currency: "usd",
-          images: [...PEPPERMINT_MIST_IMAGES],
-          primaryColors: [...PEPPERMINT_MIST_PRIMARY_COLORS],
-          secondaryColors: [],
-          sizes: [...PEPPERMINT_MIST_SIZES],
-          variants: {
-            create: PEPPERMINT_MIST_VARIANTS.map((v) => ({ ...v })),
+    // ── Celtic Mist freshening sprays (Collaborative partner brand) ──
+    const legacyMist = await prisma.product.findUnique({
+      where: { slug: LEGACY_AINE_FERN_SLUG },
+      include: { variants: { select: { id: true } } },
+    });
+    if (legacyMist) {
+      const legacyVariantIds = legacyMist.variants.map((v) => v.id);
+      if (legacyVariantIds.length > 0) {
+        await prisma.cartItem.deleteMany({ where: { variantId: { in: legacyVariantIds } } });
+        await prisma.variant.deleteMany({ where: { id: { in: legacyVariantIds } } });
+      }
+      await prisma.product.delete({ where: { id: legacyMist.id } });
+      console.log("Removed legacy Áine & Fern mist product.");
+    }
+
+    for (const mist of CELTIC_MIST_PRODUCTS) {
+      const existingMist = await prisma.product.findUnique({ where: { slug: mist.slug } });
+      console.log(`${mist.name} product check:`, existingMist ? "Found" : "Not found");
+      if (!existingMist) {
+        const mistProduct = await prisma.product.create({
+          data: {
+            slug: mist.slug,
+            name: mist.name,
+            description: mist.descriptionShort,
+            priceCents: CELTIC_MIST_PRICE_2OZ_CENTS,
+            currency: "usd",
+            images: [...mist.images],
+            primaryColors: [...mist.primaryColors],
+            secondaryColors: [],
+            sizes: [...CELTIC_MIST_SIZES],
+            variants: {
+              create: mist.variants.map((v) => ({ ...v })),
+            },
           },
-        },
-        include: { variants: true },
-      });
-      console.log("Seeded product:", mistProduct.slug);
-    } else {
-      console.log("Updating existing Peppermint Freshening Mist product...");
-      await prisma.product.update({
-        where: { id: existingMist.id },
-        data: {
-          name: PEPPERMINT_MIST_NAME,
-          description: PEPPERMINT_MIST_DESCRIPTION_SHORT,
-          priceCents: PEPPERMINT_MIST_PRICE_CENTS,
-          images: [...PEPPERMINT_MIST_IMAGES],
-          primaryColors: [...PEPPERMINT_MIST_PRIMARY_COLORS],
-          secondaryColors: [],
-          sizes: [...PEPPERMINT_MIST_SIZES],
-        },
-      });
-      for (const v of PEPPERMINT_MIST_VARIANTS) {
-        await prisma.variant.upsert({
-          where: { sku: v.sku },
-          update: { stock: v.stock, color: v.color },
-          create: {
-            product: { connect: { id: existingMist.id } },
-            color: v.color,
-            sku: v.sku,
-            stock: v.stock,
+          include: { variants: true },
+        });
+        console.log("Seeded product:", mistProduct.slug);
+      } else {
+        console.log(`Updating existing ${mist.name}...`);
+        await prisma.product.update({
+          where: { id: existingMist.id },
+          data: {
+            name: mist.name,
+            description: mist.descriptionShort,
+            priceCents: CELTIC_MIST_PRICE_2OZ_CENTS,
+            images: [...mist.images],
+            primaryColors: [...mist.primaryColors],
+            secondaryColors: [],
+            sizes: [...CELTIC_MIST_SIZES],
           },
         });
+        for (const v of mist.variants) {
+          await prisma.variant.upsert({
+            where: { sku: v.sku },
+            update: { stock: v.stock, color: v.color },
+            create: {
+              product: { connect: { id: existingMist.id } },
+              color: v.color,
+              sku: v.sku,
+              stock: v.stock,
+            },
+          });
+        }
+        const keepMistSkus = mist.variants.map((v) => v.sku);
+        await prisma.variant.deleteMany({
+          where: {
+            productId: existingMist.id,
+            sku: { notIn: [...keepMistSkus] },
+          },
+        });
+        console.log(`Updated ${mist.name} product and variants.`);
       }
-      const keepMistSkus = PEPPERMINT_MIST_VARIANTS.map((v) => v.sku);
-      await prisma.variant.deleteMany({
-        where: {
-          productId: existingMist.id,
-          sku: { notIn: [...keepMistSkus] },
-        },
-      });
-      console.log("Updated Peppermint Freshening Mist product and variants.");
     }
 
     // ── The Gators (comfort clog footwear) ──

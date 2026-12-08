@@ -7,6 +7,7 @@ import {
   getDiscountedUnitPriceCents,
   isOneItemFreeDiscountCode,
 } from "@/lib/discountPricing";
+import { applyCelticMistBogoToStripeLineItems } from "@/lib/celticMist";
 import {
   applyWinterPairToStripeLineItems,
   isWinterPairSeason,
@@ -258,6 +259,8 @@ export async function POST(request: NextRequest) {
             unit_amount: unitAmount,
           },
           quantity: item.quantity,
+          __celticMistSlug: productSlug,
+          __celticMistSize: item.size ?? null,
         });
       } catch (dbError) {
         console.error(`Database error for variant ${item.variantId}:`, dbError);
@@ -317,9 +320,16 @@ export async function POST(request: NextRequest) {
             unit_amount: unitAmount,
           },
           quantity: item.quantity,
+          __celticMistSlug: fallbackSlug,
+          __celticMistSize: item.size ?? null,
         });
       }
     }
+
+    // Celtic Mist Buy 2 Get 1 Free (same size, mix & match scents) — before cart-level deals.
+    const celticMistPriced = applyCelticMistBogoToStripeLineItems(lineItems);
+    lineItems.length = 0;
+    lineItems.push(...celticMistPriced);
 
     if (isOneItemFreeDiscountCode(activeDiscountCode)) {
       applyOneFreeItemToStripeLineItems(lineItems);

@@ -10,15 +10,11 @@ import {
   TRAIL_MIX_VARIANTS,
 } from "@/lib/trailMix";
 import {
-  PEPPERMINT_MIST_DESCRIPTION_SHORT,
-  PEPPERMINT_MIST_IMAGES,
-  PEPPERMINT_MIST_NAME,
-  PEPPERMINT_MIST_PRICE_CENTS,
-  PEPPERMINT_MIST_PRIMARY_COLORS,
-  PEPPERMINT_MIST_SIZES,
-  PEPPERMINT_MIST_SLUG,
-  PEPPERMINT_MIST_VARIANTS,
-} from "@/lib/aineFernPeppermintMist";
+  CELTIC_MIST_PRICE_2OZ_CENTS,
+  CELTIC_MIST_PRODUCTS,
+  CELTIC_MIST_SIZES,
+  LEGACY_AINE_FERN_SLUG,
+} from "@/lib/celticMist";
 import {
   GATORS_DESCRIPTION_SHORT,
   GATORS_IMAGES,
@@ -429,68 +425,87 @@ export async function removeKeychain(): Promise<void> {
   });
 }
 
-/** Idempotently upsert Peppermint Freshening Mist so Collaborative shows it without a manual seed. */
-export async function ensurePeppermintMist(): Promise<void> {
-  let existing = await prisma.product.findUnique({ where: { slug: PEPPERMINT_MIST_SLUG } });
+/** Remove retired Áine & Fern listing once Celtic Mist products are live. */
+export async function removeLegacyAineFernMist(): Promise<void> {
+  const existing = await prisma.product.findUnique({
+    where: { slug: LEGACY_AINE_FERN_SLUG },
+    include: { variants: { select: { id: true } } },
+  });
+  if (!existing) return;
+  const variantIds = existing.variants.map((v) => v.id);
+  if (variantIds.length > 0) {
+    await prisma.cartItem.deleteMany({ where: { variantId: { in: variantIds } } });
+    await prisma.variant.deleteMany({ where: { id: { in: variantIds } } });
+  }
+  await prisma.product.delete({ where: { id: existing.id } });
+}
 
-  if (!existing) {
-    try {
-      await prisma.product.create({
-        data: {
-          slug: PEPPERMINT_MIST_SLUG,
-          name: PEPPERMINT_MIST_NAME,
-          description: PEPPERMINT_MIST_DESCRIPTION_SHORT,
-          priceCents: PEPPERMINT_MIST_PRICE_CENTS,
-          currency: "usd",
-          images: [...PEPPERMINT_MIST_IMAGES],
-          primaryColors: [...PEPPERMINT_MIST_PRIMARY_COLORS],
-          secondaryColors: [],
-          sizes: [...PEPPERMINT_MIST_SIZES],
-          variants: {
-            create: PEPPERMINT_MIST_VARIANTS.map((v) => ({ ...v })),
+/** Idempotently upsert Celtic Mist sprays so Collaborative shows them without a manual seed. */
+export async function ensureCelticMistProducts(): Promise<void> {
+  await removeLegacyAineFernMist();
+
+  for (const item of CELTIC_MIST_PRODUCTS) {
+    let existing = await prisma.product.findUnique({ where: { slug: item.slug } });
+
+    if (!existing) {
+      try {
+        await prisma.product.create({
+          data: {
+            slug: item.slug,
+            name: item.name,
+            description: item.descriptionShort,
+            priceCents: CELTIC_MIST_PRICE_2OZ_CENTS,
+            currency: "usd",
+            images: [...item.images],
+            primaryColors: [...item.primaryColors],
+            secondaryColors: [],
+            sizes: [...CELTIC_MIST_SIZES],
+            variants: {
+              create: item.variants.map((v) => ({ ...v })),
+            },
           },
+        });
+        continue;
+      } catch (error) {
+        existing = await prisma.product.findUnique({ where: { slug: item.slug } });
+        if (!existing) throw error;
+      }
+    }
+
+    await prisma.product.update({
+      where: { id: existing.id },
+      data: {
+        name: item.name,
+        description: item.descriptionShort,
+        priceCents: CELTIC_MIST_PRICE_2OZ_CENTS,
+        images: [...item.images],
+        primaryColors: [...item.primaryColors],
+        secondaryColors: [],
+        sizes: [...CELTIC_MIST_SIZES],
+      },
+    });
+
+    for (const v of item.variants) {
+      await prisma.variant.upsert({
+        where: { sku: v.sku },
+        update: { stock: v.stock, color: v.color },
+        create: {
+          product: { connect: { id: existing.id } },
+          color: v.color,
+          sku: v.sku,
+          stock: v.stock,
         },
       });
-      return;
-    } catch (error) {
-      existing = await prisma.product.findUnique({ where: { slug: PEPPERMINT_MIST_SLUG } });
-      if (!existing) throw error;
     }
-  }
 
-  await prisma.product.update({
-    where: { id: existing.id },
-    data: {
-      name: PEPPERMINT_MIST_NAME,
-      description: PEPPERMINT_MIST_DESCRIPTION_SHORT,
-      priceCents: PEPPERMINT_MIST_PRICE_CENTS,
-      images: [...PEPPERMINT_MIST_IMAGES],
-      primaryColors: [...PEPPERMINT_MIST_PRIMARY_COLORS],
-      secondaryColors: [],
-      sizes: [...PEPPERMINT_MIST_SIZES],
-    },
-  });
-
-  for (const v of PEPPERMINT_MIST_VARIANTS) {
-    await prisma.variant.upsert({
-      where: { sku: v.sku },
-      update: { stock: v.stock, color: v.color },
-      create: {
-        product: { connect: { id: existing.id } },
-        color: v.color,
-        sku: v.sku,
-        stock: v.stock,
+    const keepSkus = item.variants.map((v) => v.sku);
+    await prisma.variant.deleteMany({
+      where: {
+        productId: existing.id,
+        sku: { notIn: [...keepSkus] },
       },
     });
   }
-
-  const keepSkus = PEPPERMINT_MIST_VARIANTS.map((v) => v.sku);
-  await prisma.variant.deleteMany({
-    where: {
-      productId: existing.id,
-      sku: { notIn: [...keepSkus] },
-    },
-  });
 }
 
 /** Idempotently upsert The Gators so the listing appears without a manual seed run. */
@@ -919,7 +934,7 @@ export async function ensureCatalogProducts(): Promise<void> {
         ensureStlFiles(),
         ensureTrailMix(),
         removeKeychain(),
-        ensurePeppermintMist(),
+        ensureCelticMistProducts(),
         ensureApparelProducts(),
       ]);
       for (const result of results) {
@@ -994,7 +1009,7 @@ export async function ensureHealthCatalog(): Promise<void> {
       await ensureProductCategoryColumns();
       await removeKeychain();
       await ensureTrailMix();
-      await ensurePeppermintMist();
+      await ensureCelticMistProducts();
       healthEnsureAt = Date.now();
     } catch (error) {
       console.error("ensureHealthCatalog failed:", error);

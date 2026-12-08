@@ -133,6 +133,12 @@ const nextConfig: NextConfig = {
         destination: "/health",
         permanent: true,
       },
+      // Áine & Fern → Celtic Mist (Emerald Rain is the peppermint successor).
+      {
+        source: "/products/aine-fern-peppermint-freshening-mist",
+        destination: "/products/emerald-rain-freshening-mist",
+        permanent: true,
+      },
       // Removed Nice Shirt — keep Voronyz Tee as the shirts listing.
       {
         source: "/products/voronyz-nice-shirt",

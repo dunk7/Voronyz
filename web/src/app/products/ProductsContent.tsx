@@ -27,7 +27,13 @@ import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
 import FootGlowSection from "@/components/FootGlowSection";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
-import { PEPPERMINT_MIST_SLUG } from "@/lib/aineFernPeppermintMist";
+import {
+  CELTIC_MIST_LIFESTYLE_SHOES,
+  CELTIC_MIST_PARTNER_LEDE,
+  CELTIC_MIST_PARTNER_SUPPORT,
+  CELTIC_MIST_SLUGS,
+  isCelticMistSlug,
+} from "@/lib/celticMist";
 
 /** Homepage apparel teaser — a couple of highlights, not the full catalog. */
 const HOME_APPAREL_TEASER_SLUGS = [
@@ -35,13 +41,13 @@ const HOME_APPAREL_TEASER_SLUGS = [
   "voronyz-core-hoodie",
 ] as const;
 
-/** Homepage Áine & Fern teaser — peppermint mist only (still listed under Collaborative in the menu /health). */
-const HOME_AINE_FERN_TEASER_SLUGS = [PEPPERMINT_MIST_SLUG] as const;
+/** Homepage Celtic Mist teaser — footwear-first partner sprays (Collaborative /health). */
+const HOME_CELTIC_MIST_TEASER_SLUGS = [...CELTIC_MIST_SLUGS] as const;
 
 /** Keep framed product art fully visible — mist bottle + STL wireframe (no crop-zoom). */
 function productCardImageFitClass(slug: string, src: string): string {
   const key = (slug || "").trim().toLowerCase();
-  if (key === PEPPERMINT_MIST_SLUG || key === STL_FILES_SLUG) {
+  if (isCelticMistSlug(key) || key === STL_FILES_SLUG) {
     return "object-contain object-center";
   }
   return `object-cover ${apparelCoverObjectPositionClass(src)}`;
@@ -318,12 +324,17 @@ export default function ProductsContent({
     const images = (p.images as string[] | null) ?? [];
     const isV3 = slugKey === "v3-slides";
 
+    const celticMistThumb = isCelticMistSlug(slugKey)
+      ? (getHealthCatalogSeed().find((item) => item.slug === slugKey)?.thumbnail ?? images[0])
+      : undefined;
     const cover = slugKey === GATORS_SLUG
       ? GATORS_THUMBNAIL_URL
       : slugKey === FILAMENT_SLUG
       ? FILAMENT_THUMBNAIL_URL
       : slugKey === STL_FILES_SLUG
       ? STL_FILES_THUMBNAIL_URL
+      : celticMistThumb
+      ? celticMistThumb
       : isV3
       ? "/products/v3-slides/InShot_20260212_194352014.jpg"
       : (p.thumbnail || images[0]);
@@ -576,78 +587,111 @@ export default function ProductsContent({
         ) : null}
         {isHomeFootwearTeaser ? (
           <section
-            id="aine-fern"
-            aria-labelledby="home-aine-fern-heading"
+            id="celtic-mist"
+            aria-labelledby="home-celtic-mist-heading"
             className="mt-16 sm:mt-24"
           >
-            <div className="mb-8 sm:mb-10 text-center">
-              <h2 id="home-aine-fern-heading" className={homeSectionTitleClass}>
-                Áine & Fern
+            {/* Legacy hash target so /#aine-fern still lands on this partner block. */}
+            <span id="aine-fern" className="sr-only" aria-hidden="true" />
+            <div className="mb-8 sm:mb-10 text-center max-w-3xl mx-auto">
+              <h2 id="home-celtic-mist-heading" className={homeSectionTitleClass}>
+                Celtic Mist
               </h2>
+              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-600">
+                {CELTIC_MIST_PARTNER_LEDE}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+                {CELTIC_MIST_PARTNER_SUPPORT}
+              </p>
             </div>
-            {/* Match footwear spotlight width so the bottle fills the frame (still Collaborative in the menu). */}
-            <div className="mx-auto w-full max-w-3xl">
-              {HOME_AINE_FERN_TEASER_SLUGS.flatMap((slug) => {
-                const p = getHealthCatalogSeed().find(
-                  (item) => (item.slug || "").trim().toLowerCase() === slug,
-                );
-                return p ? [p] : [];
-              }).map((p) => {
-                const slugKey = (p.slug || "").trim().toLowerCase();
-                const { cover, alt } = getImages(p);
-                const isNavigating = navigatingSlug === p.slug;
-                return (
-                  <Link
-                    key={p.id}
-                    href={`/products/${p.slug}`}
-                    onClick={(e) => handleCardClick(e, p.slug)}
-                    className={`group block w-full outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-                      isNavigating ? "pointer-events-none" : ""
-                    }`}
-                  >
-                    <div
-                      className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 sm:rounded-3xl ${
-                        isNavigating ? "ring-black/10 shadow-xl" : ""
+            {/* Footwear-first lifestyle lead, then the three scents. */}
+            <div className="mx-auto w-full max-w-5xl space-y-8">
+              <Link
+                href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
+                onClick={(e) => handleCardClick(e, HOME_CELTIC_MIST_TEASER_SLUGS[0])}
+                className="group relative block w-full overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-black/5 transition-all duration-300 hover:shadow-xl hover:ring-black/10 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
+              >
+                <SoftImage
+                  src={CELTIC_MIST_LIFESTYLE_SHOES}
+                  alt="Celtic Mist freshening spray for shoes and footwear"
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  sizes="(max-width: 768px) 100vw, 64rem"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 text-white">
+                  <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/80">
+                    Made for footwear
+                  </p>
+                  <p className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight">
+                    Freshen the shoes you actually wear
+                  </p>
+                </div>
+              </Link>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-5">
+                {HOME_CELTIC_MIST_TEASER_SLUGS.flatMap((slug) => {
+                  const p = getHealthCatalogSeed().find(
+                    (item) => (item.slug || "").trim().toLowerCase() === slug,
+                  );
+                  return p ? [p] : [];
+                }).map((p) => {
+                  const slugKey = (p.slug || "").trim().toLowerCase();
+                  const { cover, alt } = getImages(p);
+                  const isNavigating = navigatingSlug === p.slug;
+                  return (
+                    <Link
+                      key={p.id}
+                      href={`/products/${p.slug}`}
+                      onClick={(e) => handleCardClick(e, p.slug)}
+                      className={`group block w-full outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
+                        isNavigating ? "pointer-events-none" : ""
                       }`}
                     >
-                      <div className="absolute inset-0">
-                        <SoftImage
-                          key={cover}
-                          src={cover}
-                          alt={p.name}
-                          fill
-                          className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
-                            alt ? "group-hover:opacity-0" : "group-hover:scale-105"
-                          } ${isNavigating ? "scale-105 brightness-90" : ""}`}
-                          sizes="(max-width: 768px) 100vw, 48rem"
-                        />
-                        {alt && (
+                      <div
+                        className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 sm:rounded-3xl ${
+                          isNavigating ? "ring-black/10 shadow-xl" : ""
+                        }`}
+                      >
+                        <div className="absolute inset-0">
                           <SoftImage
-                            key={alt}
-                            src={alt}
-                            alt={`${p.name} – alternate view`}
+                            key={cover}
+                            src={cover}
+                            alt={p.name}
                             fill
-                            showLogoPlaceholder={false}
-                            className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
-                            sizes="(max-width: 768px) 100vw, 48rem"
-                            loading="lazy"
+                            className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
+                              alt ? "group-hover:opacity-0" : "group-hover:scale-105"
+                            } ${isNavigating ? "scale-105 brightness-90" : ""}`}
+                            sizes="(max-width: 768px) 100vw, 20rem"
                           />
+                          {alt && (
+                            <SoftImage
+                              key={alt}
+                              src={alt}
+                              alt={`${p.name} – alternate view`}
+                              fill
+                              showLogoPlaceholder={false}
+                              className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
+                              sizes="(max-width: 768px) 100vw, 20rem"
+                              loading="lazy"
+                            />
+                          )}
+                        </div>
+                        {isNavigating && (
+                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">
+                            <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
+                          </div>
                         )}
                       </div>
-                      {isNavigating && (
-                        <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">
-                          <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-4 px-0.5 text-center">
-                      <h3 className="text-[15px] font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2">
-                        {p.name}
-                      </h3>
-                    </div>
-                  </Link>
-                );
-              })}
+                      <div className="mt-4 px-0.5 text-center">
+                        <h3 className="text-[15px] font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2">
+                          {p.name}
+                        </h3>
+                        <p className="mt-1 text-sm text-neutral-500">From $9.50</p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </section>
         ) : null}

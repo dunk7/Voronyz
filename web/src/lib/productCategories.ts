@@ -10,10 +10,12 @@ import { FOOTWEAR_SLUGS } from "@/lib/footwear";
 /** Product slugs in Engineering (`/accessories`) — filament left, files right. */
 export const ACCESSORY_SLUGS = ["tpu-90a-filament", "super-high-tech-stl"] as const;
 
-/** Product slugs in Collaborative (not footwear). */
+/** Product slugs in Collaborative (not footwear). Emerald Rain leads Celtic Mist. */
 export const HEALTH_SLUGS = [
+  "emerald-rain-freshening-mist",
+  "amethyst-starlight-freshening-mist",
+  "amber-sunshower-freshening-mist",
   "antioxidant-trail-mix",
-  "aine-fern-peppermint-freshening-mist",
 ] as const;
 
 export type AccessorySlug = (typeof ACCESSORY_SLUGS)[number];
@@ -70,7 +72,14 @@ export function filterAccessoryProducts<T extends { slug: string }>(products: T[
 }
 
 export function filterHealthProducts<T extends { slug: string }>(products: T[]): T[] {
-  return products.filter((p) => isHealthSlug(p.slug));
+  const order = new Map<string, number>(HEALTH_SLUGS.map((slug, index) => [slug, index]));
+  return products
+    .filter((p) => isHealthSlug(p.slug))
+    .sort((a, b) => {
+      const aKey = a.slug.trim().toLowerCase();
+      const bKey = b.slug.trim().toLowerCase();
+      return (order.get(aKey) ?? Number.MAX_SAFE_INTEGER) - (order.get(bKey) ?? Number.MAX_SAFE_INTEGER);
+    });
 }
 
 /** Apparel catalog only — never Engineering or Collaborative products. */
