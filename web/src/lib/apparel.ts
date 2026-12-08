@@ -2,6 +2,10 @@ import {
   filamentUnitPriceCents,
   isFilamentProductSlug,
 } from "@/lib/filament";
+import {
+  celticMistUnitPriceCents,
+  isCelticMistSlug,
+} from "@/lib/celticMist";
 
 export const APPAREL_SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 export const APPAREL_ONE_SIZE = ["One Size"] as const;
@@ -526,7 +530,8 @@ export function getApparelListingOffer(slug: string | null | undefined): Apparel
 
 /**
  * Checkout/cart unit price: apparel size map when present, filament bulk tiers
- * when the slug is filament, otherwise the database (or cart) fallback.
+ * when the slug is filament, Celtic Mist size prices when applicable,
+ * otherwise the database (or cart) fallback.
  */
 export function catalogUnitPriceCents(args: {
   productSlug?: string | null;
@@ -537,6 +542,9 @@ export function catalogUnitPriceCents(args: {
 }): number {
   if (isFilamentProductSlug(args.productSlug)) {
     return filamentUnitPriceCents(args.quantity ?? 1);
+  }
+  if (isCelticMistSlug(args.productSlug)) {
+    return celticMistUnitPriceCents(args.size, args.fallbackCents);
   }
   const item = getApparelItem(args.productSlug);
   if (!item) return args.fallbackCents;

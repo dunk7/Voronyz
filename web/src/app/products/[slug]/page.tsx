@@ -20,15 +20,13 @@ import {
   TRAIL_MIX_THUMBNAIL_URL,
 } from "@/lib/trailMix";
 import {
-  PEPPERMINT_MIST_DESCRIPTION,
-  PEPPERMINT_MIST_HOW_ITS_MADE,
-  PEPPERMINT_MIST_IMAGES,
-  PEPPERMINT_MIST_META_DESCRIPTION,
-  PEPPERMINT_MIST_NAME,
-  PEPPERMINT_MIST_SLUG,
-  PEPPERMINT_MIST_THUMBNAIL_URL,
-  peppermintMistCatalogProduct,
-} from "@/lib/aineFernPeppermintMist";
+  CELTIC_MIST_BRAND,
+  CELTIC_MIST_SIZE_PRICE_CENTS,
+  celticMistCatalogProduct,
+  getCelticMistProduct,
+  isCelticMistSlug,
+  type CelticMistSlug,
+} from "@/lib/celticMist";
 import {
   GATORS_DESCRIPTION,
   GATORS_HOW_ITS_MADE,
@@ -193,8 +191,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       product = latticeInsolesCatalogProduct();
     } else if (slug === GATORS_SLUG) {
       product = gatorsCatalogProduct();
-    } else if (slug === PEPPERMINT_MIST_SLUG) {
-      product = peppermintMistCatalogProduct();
+    } else if (isCelticMistSlug(slug)) {
+      product = celticMistCatalogProduct(slug as CelticMistSlug);
     } else if (slug === FILAMENT_SLUG) {
       product = filamentCatalogProduct();
     } else {
@@ -219,7 +217,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     else if (slug === LATTICE_INSOLES_SLUG) product = latticeInsolesCatalogProduct();
     else if (slug === GATORS_SLUG) product = gatorsCatalogProduct();
     else if (slug === FILAMENT_SLUG) product = filamentCatalogProduct();
-    else if (slug === PEPPERMINT_MIST_SLUG) product = peppermintMistCatalogProduct();
+    else if (isCelticMistSlug(slug)) product = celticMistCatalogProduct(slug as CelticMistSlug);
   }
   if (!product) return <div className="container py-12 text-neutral-900">Not found.</div>;
   if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
@@ -279,8 +277,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? slipOnsImages
     : slug === TRAIL_MIX_SLUG
     ? [...TRAIL_MIX_IMAGES]
-    : slug === PEPPERMINT_MIST_SLUG
-    ? [...PEPPERMINT_MIST_IMAGES]
+    : isCelticMistSlug(slug)
+    ? [...(getCelticMistProduct(slug)?.images ?? [])]
     : slug === GATORS_SLUG
     ? [...GATORS_IMAGES]
     : slug === FILAMENT_SLUG
@@ -304,7 +302,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const isDragonfly = slug === "dragonfly";
   const isSlipOns = slug === "slip-ons";
   const isTrailMix = slug === TRAIL_MIX_SLUG;
-  const isPeppermintMist = slug === PEPPERMINT_MIST_SLUG;
+  const celticMist = getCelticMistProduct(slug);
+  const isCelticMist = Boolean(celticMist);
   const isGators = slug === GATORS_SLUG;
   const isFilament = slug === FILAMENT_SLUG;
   const isStlFiles = slug === STL_FILES_SLUG;
@@ -332,8 +331,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         : "Back to Shop";
   const displayName = isTrailMix
       ? TRAIL_MIX_NAME
-      : isPeppermintMist
-        ? PEPPERMINT_MIST_NAME
+      : isCelticMist
+        ? celticMist!.name
       : isGators
         ? GATORS_NAME
         : isFilament
@@ -355,8 +354,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? SLIP_ONS_DESCRIPTION
     : isTrailMix
     ? TRAIL_MIX_DESCRIPTION
-    : isPeppermintMist
-    ? PEPPERMINT_MIST_DESCRIPTION
+    : isCelticMist
+    ? celticMist!.description
     : isGators
     ? GATORS_DESCRIPTION
     : isFilament
@@ -409,10 +408,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           Low Stock
         </span>
       )}
-      {isPeppermintMist && (
+      {isCelticMist && celticMist && (
         <>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Peppermint Mist</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">3 FL OZ</span>
+          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">{CELTIC_MIST_BRAND}</span>
+          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">{celticMist.noteLabel}</span>
+          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Buy 2, Get 1 Free</span>
         </>
       )}
       {isLatticeInsoles && (
@@ -421,12 +421,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">US shoe sizes</span>
         </>
       )}
-      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isLatticeInsoles && !isPeppermintMist && (
+      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isLatticeInsoles && !isCelticMist && (
         <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">
           Made to order in &lt;2 days
         </span>
       )}
-      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isLatticeInsoles && !isPeppermintMist && (
+      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isLatticeInsoles && !isCelticMist && (
         <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">500 miles or 2 years</span>
       )}
       {isTrailMix && (
@@ -475,7 +475,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 : apparelColorImages
           }
           leadWhiteSlipOns={isSlipOns}
-          fit={isFootwearSlug(slug) || isPeppermintMist || isStlFiles || isFilament ? "contain" : "cover"}
+          fit={isFootwearSlug(slug) || isCelticMist || isStlFiles || isFilament ? "contain" : "cover"}
           galleryClassName="[&>div:first-of-type]:rounded-none sm:[&>div:first-of-type]:rounded-2xl lg:[&>div:first-of-type]:rounded-3xl [&>div:first-of-type]:ring-0 sm:[&>div:first-of-type]:ring-1"
           addToCartProps={{
             variants: product.variants,
@@ -494,9 +494,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               soldOut: true,
               flavorOptions: TRAIL_MIX_FLAVORS,
             }),
-            ...(isPeppermintMist && {
-              hideSizeSelector: true,
+            ...(isCelticMist && {
+              useCatalogSizes: true,
               hideColorSelector: true,
+              sizePriceCents: { ...CELTIC_MIST_SIZE_PRICE_CENTS },
             }),
             ...(isFilament && {
               hideSizeSelector: true,
@@ -583,8 +584,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 ? "Print + finish"
                 : isTrailMix
                     ? "Collaborative"
-                    : isPeppermintMist
-                      ? "Áine & Fern"
+                    : isCelticMist
+                      ? CELTIC_MIST_BRAND
                     : isApparel
                       ? "Apparel"
                       : isGators
@@ -604,8 +605,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               ? "Printed in one piece per colorway, then finished for flex and daily wear."
               : isTrailMix
               ? TRAIL_MIX_HOW_ITS_MADE
-              : isPeppermintMist
-              ? PEPPERMINT_MIST_HOW_ITS_MADE
+              : isCelticMist
+              ? celticMist!.howItsMade
               : apparelItem?.slug === "voronyz-oversized-tee"
               ? "Cut oversized on purpose — soft hand-feel, roomy through the body and sleeves."
               : apparelItem?.slug === "voronyz-core-hoodie"
@@ -649,12 +650,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "Does it come in sizes?", a: "No sizes — choose a flavor instead." },
               { q: "How much does it cost?", a: "$60 per bag when back in stock." },
               { q: "When will it restock?", a: "We're restocking the next batch soon. Check back on Collaborative." },
-            ] : isPeppermintMist ? [
-              { q: "What is it?", a: "A bright minty freshening mist with natural peppermint oil from Áine & Fern. It pairs with printed footwear and works on bags, body, and everyday spaces." },
-              { q: "Does it work with shoes?", a: "Yes — lightly mist the insides of shoes, sneakers, slides, and gym shoes for a fresh minty scent. Spot-test first." },
-              { q: "Is this a sanitizer?", a: "No. This is a freshening mist for scent and everyday freshness — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections or any disease." },
-              { q: "How do I use it?", a: "Shake well, lightly mist as needed, and allow to dry. Test a small area of skin and an inconspicuous area of fabric before first use." },
-              { q: "How much does it cost?", a: "$20 for a 3 FL OZ (89 mL) bottle." },
+            ] : isCelticMist && celticMist ? [
+              { q: "What is Celtic Mist?", a: `${celticMist.note} A botanical freshening spray from our partner brand Celtic Mist — for body, belongings, and everyday spaces, with footwear front and center.` },
+              { q: "Does it work with shoes?", a: "Yes — spray lightly from 6–8 in. onto shoes, sneakers, slides, and gym shoes for a fresh scent. Not for leather, silk, or delicate finishes. Spot-test first." },
+              { q: "Is this a sanitizer?", a: "No. This is a freshening spray for scent and everyday freshness — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections or any disease." },
+              { q: "How do I use it?", a: "Shake well before each use. Spray lightly from 6–8 in. onto body, shoes, clothes, and belongings, then allow to dry. Spot-test skin and fabric first." },
+              { q: "What sizes and prices?", a: "2 fl oz for $9.50 and 4 fl oz for $14.50 — matching Celtic Mist’s shop. Buy 2, Get 1 Free on any 3 bottles of the same size (mix and match scents)." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : isApparel && !apparelItem?.comingSoon ? [
               { q: "What sizes are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
@@ -751,10 +752,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
   }
 
-  if (slug === PEPPERMINT_MIST_SLUG) {
-    const title = `${PEPPERMINT_MIST_NAME} – Voronyz`;
-    const description = PEPPERMINT_MIST_META_DESCRIPTION;
-    const images = [PEPPERMINT_MIST_THUMBNAIL_URL];
+  const celticMistMeta = getCelticMistProduct(slug);
+  if (celticMistMeta) {
+    const title = `${celticMistMeta.name} – Voronyz`;
+    const description = celticMistMeta.metaDescription;
+    const images = [celticMistMeta.thumbnail];
     return {
       title,
       description,

@@ -6,7 +6,9 @@ import {
   countSlidesQuantityInCart,
   getDiscountedUnitPriceCents,
   isOneItemFreeDiscountCode,
-} from "@/lib/discountPricing";import {
+} from "@/lib/discountPricing";
+import { applyCelticMistBogoToQuantityPricedLines } from "@/lib/celticMist";
+import {
   applyWinterPairToQuantityPricedLines,
   isWinterPairSeason,
   winterPairStacksWithDiscountCode,
@@ -95,6 +97,8 @@ export async function POST(request: NextRequest) {
       unitCents: number;
       image?: string;
       productSlug?: string;
+      productName?: string;
+      size?: string | null;
       isPreOrder?: boolean;
     }> = [];
     const normalizedDiscountCode = await resolveActiveDiscountCode(discountCode);
@@ -158,6 +162,8 @@ export async function POST(request: NextRequest) {
           unitCents: unitAmount,
           image: item.image || undefined,
           productSlug: slug,
+          productName: baseName,
+          size: item.size || null,
           isPreOrder,
         });
       } catch {
@@ -187,12 +193,21 @@ export async function POST(request: NextRequest) {
           unitCents: unitAmount,
           image: item.image || undefined,
           productSlug,
+          productName: baseName,
+          size: item.size || null,
           isPreOrder,
         });
       }
-
-      productSubtotalCents += unitAmount * item.quantity;
     }
+
+    // Celtic Mist Buy 2 Get 1 Free before cart-level deals.
+    const celticMistLines = applyCelticMistBogoToQuantityPricedLines(lineItems);
+    lineItems.length = 0;
+    lineItems.push(...celticMistLines);
+    productSubtotalCents = lineItems.reduce(
+      (sum, line) => sum + line.unitCents * line.quantity,
+      0
+    );
 
     if (isOneItemFreeDiscountCode(normalizedDiscountCode)) {
       applyOneFreeItemToQuantityPricedLines(lineItems);

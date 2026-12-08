@@ -49,7 +49,11 @@ import { catalogUnitPriceCents, getApparelSizeOffer } from "@/lib/apparel";
 import ComplementaryRecs from "@/components/products/ComplementaryRecs";
 import { getComplementaryRecommendations } from "@/lib/complementaryRecommendations";
 import { trailMixFlavorLabel } from "@/lib/trailMix";
-import { PEPPERMINT_MIST_SLUG } from "@/lib/aineFernPeppermintMist";
+import {
+  getCelticMistBogoOffCents,
+  getCelticMistProduct,
+  isCelticMistSlug,
+} from "@/lib/celticMist";
 
 interface CartItem {
   id: string;
@@ -372,7 +376,16 @@ export default function CartClient() {
   const freeItemLineIndex = isOneItemFreeDiscountCode(discountCode)
     ? getOneFreeItemLineIndex(items.map((it) => unitPriceForItem(it, discountCode)))
     : -1;
-  const orderLevelBase = itemDiscountedSubtotal - oneItemFreeOff;
+  const celticMistBogoOff = getCelticMistBogoOffCents(
+    items.map((it) => ({
+      productSlug: it.productSlug,
+      productName: it.productName,
+      size: it.attributes?.size != null ? String(it.attributes.size) : undefined,
+      quantity: it.quantity,
+      unitCents: unitPriceForItem(it, discountCode),
+    })),
+  );
+  const orderLevelBase = itemDiscountedSubtotal - oneItemFreeOff - celticMistBogoOff;
   const winterPairApplies =
     winterPair && winterPairStacksWithDiscountCode(discountCode);
   const winterTarget = winterPairApplies
@@ -569,7 +582,7 @@ export default function CartClient() {
                   {it.variant?.name && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-black/5 px-2 py-0.5 capitalize">
                       {it.productSlug !== "antioxidant-trail-mix" &&
-                        it.productSlug !== PEPPERMINT_MIST_SLUG &&
+                        !isCelticMistSlug(it.productSlug) &&
                         it.productSlug !== "tpu-90a-filament" &&
                         it.productSlug !== STL_FILES_SLUG && (
                         <span
@@ -579,19 +592,20 @@ export default function CartClient() {
                       )}
                       {it.productSlug === "antioxidant-trail-mix"
                         ? trailMixFlavorLabel(it.variant.name)
-                        : it.productSlug === PEPPERMINT_MIST_SLUG
-                          ? "Peppermint"
+                        : isCelticMistSlug(it.productSlug)
+                          ? (getCelticMistProduct(it.productSlug)?.noteLabel ?? it.variant.name)
                           : it.variant.name}
                     </span>
                   )}
                   {it.attributes?.size !== undefined &&
-                    it.productSlug !== "antioxidant-trail-mix" &&
-                    it.productSlug !== PEPPERMINT_MIST_SLUG && (
+                    it.productSlug !== "antioxidant-trail-mix" && (
                     <span className="rounded-full bg-black/5 px-2 py-0.5">
                       {it.productSlug === "tpu-90a-filament"
                         ? "1kg spool"
                         : it.productSlug === STL_FILES_SLUG
                         ? "Digital file"
+                        : isCelticMistSlug(it.productSlug)
+                        ? String(it.attributes.size)
                         : (
                           <>
                             Size {String(it.attributes.size)}
@@ -788,6 +802,18 @@ export default function CartClient() {
                 {winterOff > 0
                   ? `Winter pair · second item is half off. You save ${formatCentsAsCurrency(winterOff)}.`
                   : "Winter pair · add a second item and it’s half off."}
+              </div>
+            )}
+            {celticMistBogoOff > 0 && (
+              <div className="mt-2 text-sm text-neutral-800 bg-neutral-50 p-2 rounded-md border border-black/10">
+                Celtic Mist · Buy 2, Get 1 Free (same size). You save{" "}
+                {formatCentsAsCurrency(celticMistBogoOff)}.
+              </div>
+            )}
+            {celticMistBogoOff === 0 &&
+              items.some((it) => isCelticMistSlug(it.productSlug)) && (
+              <div className="mt-2 text-sm text-neutral-800 bg-neutral-50 p-2 rounded-md border border-black/10">
+                Celtic Mist · Buy 2, Get 1 Free on any 3 bottles of the same size — mix &amp; match scents.
               </div>
             )}
             {discountCode && (
