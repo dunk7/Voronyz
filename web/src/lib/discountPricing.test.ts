@@ -47,33 +47,29 @@ test("winter25 is a fixed $25 unit price for any item", () => {
   );
 });
 
-test("pink2 is a group deal: 2+ pairs of slides at $60 each", () => {
+test("pink2 prices any quantity of slides at $60 each", () => {
   assert.equal(isValidDiscountCode("PINK2"), true);
   assert.equal(isValidDiscountCode("pink2"), true);
   assert.ok((VALID_DISCOUNT_CODES as readonly string[]).includes("pink2"));
   assert.equal(isPink2GroupDealCode("pink2"), true);
-  assert.equal(PINK2_MIN_SLIDES_PAIRS, 2);
+  assert.equal(PINK2_MIN_SLIDES_PAIRS, 1);
   assert.equal(PINK2_SLIDES_UNIT_CENTS, 6000);
-  assert.equal(
-    getDiscountCodeDescription("pink2"),
-    "Group deal: 2+ pairs of slides at $60 each"
-  );
+  assert.equal(getDiscountCodeDescription("pink2"), "PINK2: slides $60 each");
   assert.equal(
     getDiscountCodeShopperDescription("pink2"),
-    "Group deal: 2 pairs of slides at $60 each"
+    "PINK2: slides $60 each"
   );
 
-  // One pair: no deal yet.
+  // One pair unlocks $60.
   assert.equal(
     getDiscountedUnitPriceCents(7500, "pink2", {
       productSlug: "v3-slides",
       productName: "V3 Slides",
       slidesQuantityInCart: 1,
     }),
-    7500
+    6000
   );
 
-  // Two pairs unlock $60 each.
   assert.equal(
     getDiscountedUnitPriceCents(7500, "pink2", {
       productSlug: "v3-slides",
@@ -90,7 +86,7 @@ test("pink2 is a group deal: 2+ pairs of slides at $60 each", () => {
     6000
   );
 
-  // Non-slides stay full price even with 2+ pairs in cart.
+  // Non-slides stay full price even with slides in cart.
   assert.equal(
     getDiscountedUnitPriceCents(16000, "pink2", {
       productSlug: "dragonfly",

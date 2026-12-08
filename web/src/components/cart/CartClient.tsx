@@ -11,7 +11,6 @@ import {
   isValidDiscountCode,
   KNOWN_DISCOUNTED_UNIT_PRICES,
   normalizeDiscountCode,
-  PINK2_MIN_SLIDES_PAIRS,
 } from "@/lib/discountPricing";
 import {
   AFFILIATE_ORDER_DISCOUNT_CENTS,
@@ -321,12 +320,11 @@ export default function CartClient() {
       const savings = itemSavings + oneItemFreeOff + orderOff;
       saveCart({ items: migratedItems, discountCode: normalized, shippingInsurance });
       setInputValue("");
-      const slidesInCart = countSlidesQuantityInCart(migratedItems);
       setMessage(
         savings > 0
           ? `Discount applied — you save ${formatCentsAsCurrency(savings)}!`
-          : isPink2GroupDealCode(normalized) && slidesInCart < PINK2_MIN_SLIDES_PAIRS
-            ? `PINK2 is ready — add ${PINK2_MIN_SLIDES_PAIRS} pairs of slides to unlock $60 each.`
+          : isPink2GroupDealCode(normalized)
+            ? "PINK2: slides $60 each"
             : "Discount applied successfully!"
       );
       setTimeout(clearMessage, 3000);
@@ -823,9 +821,7 @@ export default function CartClient() {
                   {isOneItemFreeDiscountCode(discountCode)
                     ? " — one item free"
                     : isPink2GroupDealCode(discountCode)
-                      ? countSlidesQuantityInCart(items) >= PINK2_MIN_SLIDES_PAIRS
-                        ? " — group deal: slides $60 each"
-                        : ` — add ${PINK2_MIN_SLIDES_PAIRS} pairs of slides for $60 each`
+                      ? " — PINK2: slides $60 each"
                       : orderLevelOff > 0
                         ? " — $5 off the whole order"
                         : ""}

@@ -32,8 +32,8 @@ export const VALID_DISCOUNT_CODES = [
 /** Makes exactly one cart unit free (highest-priced item). */
 export const ONE_ITEM_FREE_DISCOUNT_CODE = "famzero";
 
-/** Group deal: at least this many slides pairs unlock $60 each. */
-export const PINK2_MIN_SLIDES_PAIRS = 2;
+/** Any quantity of slides at this unit price when pink2 is applied. */
+export const PINK2_MIN_SLIDES_PAIRS = 1;
 export const PINK2_SLIDES_UNIT_CENTS = 6000;
 
 const validDiscountCodeSet = new Set<string>(VALID_DISCOUNT_CODES);
@@ -96,7 +96,7 @@ export function getDiscountCodeDescription(
     case "winter25":
       return "$25 fixed unit price";
     case "pink2":
-      return "Group deal: 2+ pairs of slides at $60 each";
+      return "PINK2: slides $60 each";
     default:
       return "$5 off the whole order";
   }
@@ -138,7 +138,7 @@ export function getDiscountCodeShopperDescription(
     case "young":
       return "TPU-90A filament $20/spool";
     case "pink2":
-      return "Group deal: 2 pairs of slides at $60 each";
+      return "PINK2: slides $60 each";
     default:
       return "$5 off your whole order";
   }
@@ -188,7 +188,7 @@ export function getDiscountedUnitPriceCents(
 
   if (normalizedCode === "emptyaus" && productSlug === "dragonfly") return 2000;
   if (normalizedCode === "aryan10" && isSlidesProduct(productSlug, productName)) return 1000;
-  // pink2 group deal: 2+ pairs of slides at $60 each.
+  // pink2: any quantity of slides at $60 each.
   if (
     normalizedCode === "pink2" &&
     isSlidesProduct(productSlug, productName) &&

@@ -23,7 +23,7 @@ export const INFLUENCER_DISCOUNT_LINKS = [
   { slug: "famzero", code: "famzero", label: "Fam (free item)" },
   { slug: "superdeal", code: "superdeal35", label: "Superdeal" },
   { slug: "super20", code: "super20", label: "Super20" },
-  { slug: "pink2", code: "pink2", label: "Pink2 (2 pairs slides $60)" },
+  { slug: "pink2", code: "pink2", label: "Pink2 (slides $60 each)" },
 ] as const;
 
 export type InfluencerDiscountLink = (typeof INFLUENCER_DISCOUNT_LINKS)[number];
