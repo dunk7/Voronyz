@@ -2,13 +2,16 @@
 import { useState, useEffect } from "react";
 import { formatCentsAsCurrency } from "@/lib/money";
 import {
+  countSlidesQuantityInCart,
   getDiscountedUnitPriceCents,
   getOneFreeItemLineIndex,
   getOneFreeItemOffCents,
   isOneItemFreeDiscountCode,
+  isPink2GroupDealCode,
   isValidDiscountCode,
   KNOWN_DISCOUNTED_UNIT_PRICES,
   normalizeDiscountCode,
+  PINK2_MIN_SLIDES_PAIRS,
 } from "@/lib/discountPricing";
 import {
   AFFILIATE_ORDER_DISCOUNT_CENTS,
@@ -116,6 +119,7 @@ export default function CartClient() {
     getDiscountedUnitPriceCents(getBaseUnitPriceCents(it), code, {
       productSlug: it.productSlug,
       productName: it.productName,
+      slidesQuantityInCart: countSlidesQuantityInCart(items),
     });
 
   useEffect(() => {
@@ -313,10 +317,13 @@ export default function CartClient() {
       const savings = itemSavings + oneItemFreeOff + orderOff;
       saveCart({ items: migratedItems, discountCode: normalized, shippingInsurance });
       setInputValue("");
+      const slidesInCart = countSlidesQuantityInCart(migratedItems);
       setMessage(
         savings > 0
           ? `Discount applied — you save ${formatCentsAsCurrency(savings)}!`
-          : "Discount applied successfully!"
+          : isPink2GroupDealCode(normalized) && slidesInCart < PINK2_MIN_SLIDES_PAIRS
+            ? `PINK2 is ready — add ${PINK2_MIN_SLIDES_PAIRS} pairs of slides to unlock $60 each.`
+            : "Discount applied successfully!"
       );
       setTimeout(clearMessage, 3000);
     } else {
@@ -772,7 +779,7 @@ export default function CartClient() {
               </button>
             </div>
             {message && (
-              <div className={`mt-2 text-sm p-2 rounded-md bg-white ${message.includes('applied') || message.includes('removed') ? 'text-green-700 border border-green-200' : 'text-red-700 border border-red-200'}`}>
+              <div className={`mt-2 text-sm p-2 rounded-md bg-white ${message.includes('applied') || message.includes('removed') || message.includes('ready') ? 'text-green-700 border border-green-200' : 'text-red-700 border border-red-200'}`}>
                 {message}
               </div>
             )}
@@ -789,9 +796,13 @@ export default function CartClient() {
                   Discount &quot;{discountCode}&quot; applied
                   {isOneItemFreeDiscountCode(discountCode)
                     ? " — one item free"
-                    : orderLevelOff > 0
-                      ? " — $5 off the whole order"
-                      : ""}
+                    : isPink2GroupDealCode(discountCode)
+                      ? countSlidesQuantityInCart(items) >= PINK2_MIN_SLIDES_PAIRS
+                        ? " — group deal: slides $60 each"
+                        : ` — add ${PINK2_MIN_SLIDES_PAIRS} pairs of slides for $60 each`
+                      : orderLevelOff > 0
+                        ? " — $5 off the whole order"
+                        : ""}
                   {discountSavings > 0 ? ` — you save ${formatCentsAsCurrency(discountSavings)}` : ""}
                 </span>
                 <button onClick={clearDiscount} className="text-sm underline shrink-0">Remove</button>

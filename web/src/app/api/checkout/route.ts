@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import {
   applyOneFreeItemToStripeLineItems,
+  countSlidesQuantityInCart,
   getDiscountedUnitPriceCents,
   isOneItemFreeDiscountCode,
 } from "@/lib/discountPricing";
@@ -148,6 +149,20 @@ export async function POST(request: NextRequest) {
 
     // Deleted/disabled codes must not reduce checkout prices.
     const activeDiscountCode = await resolveActiveDiscountCode(discountCode);
+    // Client cart always sends productSlug for slides; pink2 needs the total pairs.
+    const slidesQuantityInCart = countSlidesQuantityInCart(
+      (Array.isArray(items) ? items : []).map(
+        (item: {
+          productSlug?: string;
+          productName?: string;
+          quantity?: number;
+        }) => ({
+          productSlug: item.productSlug,
+          productName: item.productName,
+          quantity: item.quantity,
+        })
+      )
+    );
 
     // Get variant details from database
     const lineItems = [];
@@ -194,6 +209,7 @@ export async function POST(request: NextRequest) {
           {
             productSlug,
             productName: productNameForDiscount,
+            slidesQuantityInCart,
           }
         );
 
@@ -261,6 +277,7 @@ export async function POST(request: NextRequest) {
           {
             productSlug: fallbackSlug,
             productName: fallbackProductName,
+            slidesQuantityInCart,
           }
         );
 

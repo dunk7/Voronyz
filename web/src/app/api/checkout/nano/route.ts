@@ -3,10 +3,10 @@ import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 import {
   applyOneFreeItemToQuantityPricedLines,
+  countSlidesQuantityInCart,
   getDiscountedUnitPriceCents,
   isOneItemFreeDiscountCode,
-} from "@/lib/discountPricing";
-import {
+} from "@/lib/discountPricing";import {
   applyWinterPairToQuantityPricedLines,
   isWinterPairSeason,
   winterPairStacksWithDiscountCode,
@@ -98,6 +98,19 @@ export async function POST(request: NextRequest) {
       isPreOrder?: boolean;
     }> = [];
     const normalizedDiscountCode = await resolveActiveDiscountCode(discountCode);
+    const slidesQuantityInCart = countSlidesQuantityInCart(
+      items.map(
+        (item: {
+          productSlug?: string;
+          productName?: string;
+          quantity?: number;
+        }) => ({
+          productSlug: item.productSlug,
+          productName: item.productName,
+          quantity: item.quantity,
+        })
+      )
+    );
 
     for (const item of items) {
       const productSlug = item.productSlug || "";
@@ -134,6 +147,7 @@ export async function POST(request: NextRequest) {
         unitAmount = getDiscountedUnitPriceCents(baseUnitAmount, normalizedDiscountCode, {
           productSlug: slug,
           productName: productNameForDiscount,
+          slidesQuantityInCart,
         });
 
         const baseName = variant?.product?.name || item.productName || "Product";
@@ -161,6 +175,7 @@ export async function POST(request: NextRequest) {
           {
             productSlug,
             productName: item.productName || "",
+            slidesQuantityInCart,
           }
         );
 
