@@ -53,7 +53,8 @@ export type CelticMistProduct = {
 
 const brandFolder = "/products/celtic-mist";
 
-export const CELTIC_MIST_LIFESTYLE_SHOES = `${brandFolder}/use-shoes.jpg`;
+/** Cache-bust when the hero lifestyle photo is replaced in place. */
+export const CELTIC_MIST_LIFESTYLE_SHOES = `${brandFolder}/use-shoes.jpg?v=20261208`;
 export const CELTIC_MIST_LIFESTYLE_GYM_BAG = `${brandFolder}/use-gym-bag.jpg`;
 export const CELTIC_MIST_LIFESTYLE_ON_THE_GO = `${brandFolder}/use-on-the-go.jpg`;
 export const CELTIC_MIST_OG_IMAGE = `${brandFolder}/og-image.jpg`;

@@ -619,7 +619,7 @@ export default function ProductsContent({
               >
                 <SoftImage
                   src={CELTIC_MIST_LIFESTYLE_SHOES}
-                  alt="Celtic Mist freshening spray for shoes and footwear"
+                  alt="Celtic Mist with black 3D-printed Voronyz lattice slip-ons"
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   sizes="(max-width: 768px) 100vw, 64rem"

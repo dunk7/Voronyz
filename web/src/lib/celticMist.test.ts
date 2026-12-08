@@ -47,12 +47,16 @@ test("Celtic Mist catalog matches shopcelticmist.com prices and footwear-first o
     const product = getCelticMistProduct(slug);
     assert.ok(product);
     assert.match(product!.description.toLowerCase(), /shoe|footwear/);
-    assert.ok(existsSync(join(publicDir, product!.thumbnail.slice(1))));
+    assert.ok(existsSync(join(publicDir, product!.thumbnail.slice(1).split("?")[0]!)));
     for (const url of product!.images) {
-      assert.ok(existsSync(join(publicDir, url.slice(1))), `missing ${url}`);
+      const path = url.slice(1).split("?")[0]!;
+      assert.ok(existsSync(join(publicDir, path)), `missing ${url}`);
     }
   }
-  assert.ok(existsSync(join(publicDir, CELTIC_MIST_LIFESTYLE_SHOES.slice(1))));
+  assert.ok(
+    existsSync(join(publicDir, CELTIC_MIST_LIFESTYLE_SHOES.slice(1).split("?")[0]!)),
+  );
+  assert.match(CELTIC_MIST_LIFESTYLE_SHOES, /use-shoes\.jpg\?v=/);
 });
 
 test("Celtic Mist appears in Collaborative seed; Emerald Rain leads", () => {
@@ -157,6 +161,8 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /HOME_CELTIC_MIST_TEASER_SLUGS/);
   assert.match(homeSource, /object-contain object-center/);
   assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES|use-shoes/);
+  assert.match(homeSource, /black 3D-printed Voronyz lattice slip-ons/);
+  assert.doesNotMatch(homeSource, /sneakers/);
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
   assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-white/);
   assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
