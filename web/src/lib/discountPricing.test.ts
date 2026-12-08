@@ -3,13 +3,17 @@ import { test } from "node:test";
 import {
   applyOneFreeItemToQuantityPricedLines,
   applyOneFreeItemToStripeLineItems,
+  countSlidesQuantityInCart,
   getDiscountCodeDescription,
   getDiscountCodeShopperDescription,
   getDiscountedUnitPriceCents,
   getOneFreeItemLineIndex,
   getOneFreeItemOffCents,
   isOneItemFreeDiscountCode,
+  isPink2GroupDealCode,
   isValidDiscountCode,
+  PINK2_MIN_SLIDES_PAIRS,
+  PINK2_SLIDES_UNIT_CENTS,
   VALID_DISCOUNT_CODES,
 } from "./discountPricing";
 
@@ -40,6 +44,68 @@ test("winter25 is a fixed $25 unit price for any item", () => {
       productName: "V3 Slides",
     }),
     2500
+  );
+});
+
+test("pink2 is a group deal: 2+ pairs of slides at $60 each", () => {
+  assert.equal(isValidDiscountCode("PINK2"), true);
+  assert.equal(isValidDiscountCode("pink2"), true);
+  assert.ok((VALID_DISCOUNT_CODES as readonly string[]).includes("pink2"));
+  assert.equal(isPink2GroupDealCode("pink2"), true);
+  assert.equal(PINK2_MIN_SLIDES_PAIRS, 2);
+  assert.equal(PINK2_SLIDES_UNIT_CENTS, 6000);
+  assert.equal(
+    getDiscountCodeDescription("pink2"),
+    "Group deal: 2+ pairs of slides at $60 each"
+  );
+  assert.equal(
+    getDiscountCodeShopperDescription("pink2"),
+    "Group deal: 2 pairs of slides at $60 each"
+  );
+
+  // One pair: no deal yet.
+  assert.equal(
+    getDiscountedUnitPriceCents(7500, "pink2", {
+      productSlug: "v3-slides",
+      productName: "V3 Slides",
+      slidesQuantityInCart: 1,
+    }),
+    7500
+  );
+
+  // Two pairs unlock $60 each.
+  assert.equal(
+    getDiscountedUnitPriceCents(7500, "pink2", {
+      productSlug: "v3-slides",
+      productName: "V3 Slides",
+      slidesQuantityInCart: 2,
+    }),
+    6000
+  );
+  assert.equal(
+    getDiscountedUnitPriceCents(7500, "PINK2", {
+      productSlug: "v3-slides",
+      slidesQuantityInCart: 3,
+    }),
+    6000
+  );
+
+  // Non-slides stay full price even with 2+ pairs in cart.
+  assert.equal(
+    getDiscountedUnitPriceCents(16000, "pink2", {
+      productSlug: "dragonfly",
+      slidesQuantityInCart: 2,
+    }),
+    16000
+  );
+
+  assert.equal(
+    countSlidesQuantityInCart([
+      { productSlug: "v3-slides", quantity: 1 },
+      { productSlug: "dragonfly", quantity: 2 },
+      { productSlug: "v3-slides", productName: "V3 Slides", quantity: 1 },
+    ]),
+    2
   );
 });
 

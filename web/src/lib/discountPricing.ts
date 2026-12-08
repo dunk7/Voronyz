@@ -6,6 +6,8 @@ import {
 type DiscountPricingContext = {
   productSlug?: string;
   productName?: string;
+  /** Total slides units in the cart (needed for pink2 group deal). */
+  slidesQuantityInCart?: number;
 };
 
 export const VALID_DISCOUNT_CODES = [
@@ -24,14 +26,20 @@ export const VALID_DISCOUNT_CODES = [
   "andy50",
   "young",
   "winter25",
+  "pink2",
 ] as const;
 
 /** Makes exactly one cart unit free (highest-priced item). */
 export const ONE_ITEM_FREE_DISCOUNT_CODE = "famzero";
 
+/** Group deal: at least this many slides pairs unlock $60 each. */
+export const PINK2_MIN_SLIDES_PAIRS = 2;
+export const PINK2_SLIDES_UNIT_CENTS = 6000;
+
 const validDiscountCodeSet = new Set<string>(VALID_DISCOUNT_CODES);
 
 export const KNOWN_DISCOUNTED_UNIT_PRICES = new Set<number>([
+  6000,
   5000,
   4500,
   3500,
@@ -87,6 +95,8 @@ export function getDiscountCodeDescription(
       return "$20/spool TPU-90A (checkout-only)";
     case "winter25":
       return "$25 fixed unit price";
+    case "pink2":
+      return "Group deal: 2+ pairs of slides at $60 each";
     default:
       return "$5 off the whole order";
   }
@@ -127,15 +137,42 @@ export function getDiscountCodeShopperDescription(
       return "V3 Slides for only $10";
     case "young":
       return "TPU-90A filament $20/spool";
+    case "pink2":
+      return "Group deal: 2 pairs of slides at $60 each";
     default:
       return "$5 off your whole order";
   }
 }
 
-function isSlidesProduct(productSlug?: string, productName?: string): boolean {
+export function isSlidesProduct(productSlug?: string, productName?: string): boolean {
   const slug = (productSlug || "").toLowerCase();
   const name = (productName || "").toLowerCase();
   return slug === "v3-slides" || slug.includes("slide") || name.includes("slide");
+}
+
+/** Count slide pairs across cart/checkout lines (for pink2). */
+export function countSlidesQuantityInCart(
+  lines: readonly {
+    productSlug?: string | null;
+    productName?: string | null;
+    quantity?: number | null;
+  }[]
+): number {
+  let total = 0;
+  for (const line of lines) {
+    if (!isSlidesProduct(line.productSlug || undefined, line.productName || undefined)) {
+      continue;
+    }
+    const qty = line.quantity;
+    if (typeof qty === "number" && Number.isFinite(qty) && qty > 0) {
+      total += Math.floor(qty);
+    }
+  }
+  return total;
+}
+
+export function isPink2GroupDealCode(code: string | null | undefined): boolean {
+  return normalizeDiscountCode(code) === "pink2";
 }
 
 export function getDiscountedUnitPriceCents(
@@ -151,6 +188,14 @@ export function getDiscountedUnitPriceCents(
 
   if (normalizedCode === "emptyaus" && productSlug === "dragonfly") return 2000;
   if (normalizedCode === "aryan10" && isSlidesProduct(productSlug, productName)) return 1000;
+  // pink2 group deal: 2+ pairs of slides at $60 each.
+  if (
+    normalizedCode === "pink2" &&
+    isSlidesProduct(productSlug, productName) &&
+    (context.slidesQuantityInCart ?? 0) >= PINK2_MIN_SLIDES_PAIRS
+  ) {
+    return PINK2_SLIDES_UNIT_CENTS;
+  }
   // Aryan50 / Arabella50: $5 off any item (per unit).
   if (normalizedCode === "aryan50" || normalizedCode === "arabella50") {
     return Math.max(0, baseUnitPriceCents - 500);
