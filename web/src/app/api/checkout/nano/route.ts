@@ -33,6 +33,7 @@ import {
   internationalShippingCents,
 } from "@/lib/shippingAddress";
 import { assertCartTanFootwearWithinLimit } from "@/lib/tanFootwearStock";
+import { footwearSizeDisplayLabel } from "@/lib/footwearSizing";
 
 const NANO_RECEIVE_ADDRESS = process.env.NANO_RECEIVE_ADDRESS;
 const NANO_DISCOUNT_RATE = 0.03;
@@ -99,6 +100,8 @@ export async function POST(request: NextRequest) {
       productSlug?: string;
       productName?: string;
       size?: string | null;
+      gender?: string | null;
+      sizeLabel?: string | null;
       isPreOrder?: boolean;
     }> = [];
     const normalizedDiscountCode = await resolveActiveDiscountCode(discountCode);
@@ -155,6 +158,9 @@ export async function POST(request: NextRequest) {
         });
 
         const baseName = variant?.product?.name || item.productName || "Product";
+        const sizeLabel = item.size
+          ? footwearSizeDisplayLabel(String(item.size), item.gender)
+          : null;
         lineItems.push({
           name: isPreOrder ? `Pre-order: ${baseName}` : baseName,
           variant: item.variantName || variant?.color || "",
@@ -164,6 +170,8 @@ export async function POST(request: NextRequest) {
           productSlug: slug,
           productName: baseName,
           size: item.size || null,
+          gender: item.gender || null,
+          sizeLabel,
           isPreOrder,
         });
       } catch {
@@ -186,6 +194,9 @@ export async function POST(request: NextRequest) {
         );
 
         const baseName = item.productName || "Product";
+        const sizeLabel = item.size
+          ? footwearSizeDisplayLabel(String(item.size), item.gender)
+          : null;
         lineItems.push({
           name: isPreOrder ? `Pre-order: ${baseName}` : baseName,
           variant: item.variantName || "",
@@ -195,6 +206,8 @@ export async function POST(request: NextRequest) {
           productSlug,
           productName: baseName,
           size: item.size || null,
+          gender: item.gender || null,
+          sizeLabel,
           isPreOrder,
         });
       }

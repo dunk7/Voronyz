@@ -10,6 +10,10 @@ import {
   isRecord,
   parseOrderMetadata,
 } from "@/lib/orderTypes";
+import {
+  footwearSizeDisplayLabel,
+  footwearSizeShortLabel,
+} from "@/lib/footwearSizing";
 
 const DEFAULT_ADMIN_EMAIL = "voronyz@gmail.com";
 
@@ -273,11 +277,18 @@ async function sendOrderPaidEmail(order: Order): Promise<boolean> {
   const orderKind = isPreOrder ? "pre-order" : "paid order";
 
   const itemLines = parsed.lineItems.map((item) => {
+    const sizeLabel = item.size
+      ? (() => {
+          const display = footwearSizeDisplayLabel(item.size, item.gender);
+          const short = footwearSizeShortLabel(item.size, item.gender);
+          return short && item.gender ? `${display} (${short})` : display;
+        })()
+      : null;
     const details = [
       item.isPreOrder ? "[Pre-order]" : null,
       item.productName ?? item.name,
       item.variantName,
-      item.size ? `size ${item.size}` : null,
+      sizeLabel,
       item.baseColor,
       item.secondaryColor ? `+ ${item.secondaryColor}` : null,
     ]
@@ -319,12 +330,19 @@ async function sendOrderPaidEmail(order: Order): Promise<boolean> {
 
   const htmlItems = parsed.lineItems
     .map((item) => {
+      const sizeLabel = item.size
+        ? (() => {
+            const display = footwearSizeDisplayLabel(item.size, item.gender);
+            const short = footwearSizeShortLabel(item.size, item.gender);
+            return short && item.gender ? `${display} (${short})` : display;
+          })()
+        : null;
       const label = escapeHtml(
         [
           item.isPreOrder ? "[Pre-order]" : null,
           item.productName ?? item.name,
           item.variantName,
-          item.size ? `size ${item.size}` : null,
+          sizeLabel,
         ]
           .filter(Boolean)
           .join(" · ")

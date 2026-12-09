@@ -32,6 +32,10 @@ import AffiliatesAdminPanel from "./AffiliatesAdminPanel";
 import GalleryAdminPanel from "./GalleryAdminPanel";
 import { formatCentsAsCurrency } from "@/lib/money";
 import {
+  footwearSizeDisplayLabel,
+  footwearSizeShortLabel,
+} from "@/lib/footwearSizing";
+import {
   formatShippingAddress,
   type AdminOrder,
   type OrderLineItem,
@@ -101,11 +105,16 @@ function formatDate(iso: string) {
 function itemDetails(item: OrderLineItem) {
   const parts: string[] = [];
   if (item.size) {
-    if (item.size === "OWB") parts.push("OWB — Outside the Waistband");
-    else if (item.size === "IWB") parts.push("IWB — Inside the Waistband");
-    else parts.push(`Size ${item.size}`);
+    if (item.size === "OWB" || item.size === "IWB") {
+      parts.push(footwearSizeDisplayLabel(item.size, item.gender));
+    } else {
+      const display = footwearSizeDisplayLabel(item.size, item.gender);
+      const short = footwearSizeShortLabel(item.size, item.gender);
+      parts.push(
+        short && item.gender ? `${display} (${short})` : display
+      );
+    }
   }
-  if (item.gender) parts.push(item.gender);
   if (item.baseColor) parts.push(item.baseColor);
   if (item.secondaryColor) parts.push(`+ ${item.secondaryColor}`);
   if (item.variantName && !item.baseColor) parts.push(item.variantName);

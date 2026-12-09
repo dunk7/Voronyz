@@ -53,6 +53,7 @@ import {
   getCelticMistProduct,
   isCelticMistSlug,
 } from "@/lib/celticMist";
+import { footwearSizeDisplayLabel } from "@/lib/footwearSizing";
 
 interface CartItem {
   id: string;
@@ -604,16 +605,10 @@ export default function CartClient() {
                         ? "Digital file"
                         : isCelticMistSlug(it.productSlug)
                         ? String(it.attributes.size)
-                        : (
-                          <>
-                            Size {String(it.attributes.size)}
-                            {it.attributes?.gender && (
-                              <span className="ml-1 text-neutral-600">
-                                ({it.attributes.gender === "men" ? "Men's" : it.attributes.gender === "women" ? "Women's" : "Kids'"})
-                              </span>
-                            )}
-                          </>
-                        )}
+                        : footwearSizeDisplayLabel(
+                            String(it.attributes.size),
+                            it.attributes?.gender ? String(it.attributes.gender) : undefined
+                          )}
                     </span>
                   )}
                   {it.attributes?.color && (

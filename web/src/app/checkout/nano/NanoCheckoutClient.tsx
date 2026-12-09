@@ -5,6 +5,17 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { formatCentsAsCurrency } from "@/lib/money";
+import { footwearSizeDisplayLabel } from "@/lib/footwearSizing";
+
+function nanoLineSizeLabel(li: {
+  size?: string | null;
+  gender?: string | null;
+  sizeLabel?: string | null;
+}): string {
+  if (li.sizeLabel) return li.sizeLabel;
+  if (li.size) return footwearSizeDisplayLabel(li.size, li.gender);
+  return "";
+}
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -16,6 +27,9 @@ interface LineItem {
   quantity: number;
   unitCents: number;
   image?: string;
+  size?: string | null;
+  gender?: string | null;
+  sizeLabel?: string | null;
 }
 
 interface CustomerInfo {
@@ -313,7 +327,9 @@ export default function NanoCheckoutClient() {
 
           {/* Order items with thumbnails */}
           <div className="bg-white/5 backdrop-blur rounded-xl ring-1 ring-white/10 p-6 text-left space-y-3">
-            {details.lineItems?.map((li, i) => (
+            {details.lineItems?.map((li, i) => {
+              const sizeLabel = nanoLineSizeLabel(li);
+              return (
               <div key={i} className="flex items-center gap-3 text-sm">
                 {li.image && (
                   <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg ring-1 ring-white/10">
@@ -325,13 +341,16 @@ export default function NanoCheckoutClient() {
                     {li.name}
                     {li.variant ? ` — ${li.variant}` : ""}
                   </div>
-                  <div className="text-neutral-400 text-xs">Qty: {li.quantity}</div>
+                  <div className="text-neutral-400 text-xs">
+                    {sizeLabel ? `${sizeLabel} · ` : ""}Qty: {li.quantity}
+                  </div>
                 </div>
                 <span className="font-medium text-white whitespace-nowrap">
                   {formatCentsAsCurrency(li.unitCents * li.quantity)}
                 </span>
               </div>
-            ))}
+              );
+            })}
 
             <div className="pt-3 border-t border-white/10 space-y-2 text-sm">
               {hasNanoDiscount && (
@@ -447,7 +466,9 @@ export default function NanoCheckoutClient() {
         {details.lineItems && details.lineItems.length > 0 && (
           <div className="bg-white/5 backdrop-blur rounded-xl ring-1 ring-white/10 p-5 space-y-3">
             <h3 className="text-sm font-semibold text-white">Order Summary</h3>
-            {details.lineItems.map((li, i) => (
+            {details.lineItems.map((li, i) => {
+              const sizeLabel = nanoLineSizeLabel(li);
+              return (
               <div key={i} className="flex items-center gap-3 text-sm">
                 {li.image ? (
                   <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg ring-1 ring-white/10">
@@ -461,13 +482,16 @@ export default function NanoCheckoutClient() {
                     {li.name}
                     {li.variant ? ` — ${li.variant}` : ""}
                   </div>
-                  <div className="text-neutral-400 text-xs">Qty: {li.quantity}</div>
+                  <div className="text-neutral-400 text-xs">
+                    {sizeLabel ? `${sizeLabel} · ` : ""}Qty: {li.quantity}
+                  </div>
                 </div>
                 <span className="font-medium text-white whitespace-nowrap">
                   {formatCentsAsCurrency(li.unitCents * li.quantity)}
                 </span>
               </div>
-            ))}
+              );
+            })}
             <div className="pt-3 border-t border-white/10 space-y-2 text-sm">
               {hasNanoDiscount && (
                 <>

@@ -43,6 +43,7 @@ import {
   internationalShippingCents,
 } from "@/lib/shippingAddress";
 import { assertCartTanFootwearWithinLimit } from "@/lib/tanFootwearStock";
+import { footwearSizeDisplayLabel } from "@/lib/footwearSizing";
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -216,8 +217,9 @@ export async function POST(request: NextRequest) {
 
         const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
-        const genderLabel = item.gender === "men" ? "Men's" : item.gender === "women" ? "Women's" : item.gender === "kids" ? "Kids'" : "";
-        const sizeLabel = item.size ? `${item.size}${genderLabel ? ` (${genderLabel})` : ''}` : 'N/A';
+        const sizeLabel = item.size
+          ? footwearSizeDisplayLabel(item.size, item.gender)
+          : "N/A";
         const fulfillmentLabel = item.fulfillment === 'pickup' ? ' — Pickup' : '';
         const studentLabel = item.studentName?.trim() ? ` — Student: ${item.studentName.trim()}` : '';
         const isPreOrder = resolveIsPreOrder({
@@ -226,9 +228,9 @@ export async function POST(request: NextRequest) {
         });
         const preOrderLabel = isPreOrder ? "Pre-order: " : "";
         const productName = variant 
-          ? `${preOrderLabel}${variant.product.name} - ${capitalize(variant.color)}${item.secondaryColor ? ` with ${capitalize(item.secondaryColor)}` : ''} size ${sizeLabel}${fulfillmentLabel}${studentLabel}`
+          ? `${preOrderLabel}${variant.product.name} - ${capitalize(variant.color)}${item.secondaryColor ? ` with ${capitalize(item.secondaryColor)}` : ''} ${sizeLabel}${fulfillmentLabel}${studentLabel}`
           : (item.productName && item.variantName 
-            ? `${preOrderLabel}${item.productName} - ${capitalize(item.variantName)}${item.secondaryColor ? ` with ${capitalize(item.secondaryColor)}` : ''} size ${sizeLabel}${fulfillmentLabel}${studentLabel}`
+            ? `${preOrderLabel}${item.productName} - ${capitalize(item.variantName)}${item.secondaryColor ? ` with ${capitalize(item.secondaryColor)}` : ''} ${sizeLabel}${fulfillmentLabel}${studentLabel}`
             : `Product Variant ${item.variantId || 'unknown'}`);
 
         console.log(`Generated line item: ${productName} @ ${unitAmount} cents x ${item.quantity}`);
@@ -286,8 +288,9 @@ export async function POST(request: NextRequest) {
 
         const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
-        const genderLabel = item.gender === "men" ? "Men's" : item.gender === "women" ? "Women's" : item.gender === "kids" ? "Kids'" : "";
-        const sizeLabel = item.size ? `${item.size}${genderLabel ? ` (${genderLabel})` : ''}` : 'N/A';
+        const sizeLabel = item.size
+          ? footwearSizeDisplayLabel(item.size, item.gender)
+          : "N/A";
         const fulfillmentLabel = item.fulfillment === 'pickup' ? ' — Pickup' : '';
         const studentLabel = item.studentName?.trim() ? ` — Student: ${item.studentName.trim()}` : '';
         const isPreOrder = resolveIsPreOrder({
@@ -296,7 +299,7 @@ export async function POST(request: NextRequest) {
         });
         const preOrderLabel = isPreOrder ? "Pre-order: " : "";
         const productName = item.productName && item.variantName
-          ? `${preOrderLabel}${item.productName} - ${capitalize(item.variantName)}${item.secondaryColor ? ` with ${capitalize(item.secondaryColor)}` : ''} size ${sizeLabel}${fulfillmentLabel}${studentLabel}`
+          ? `${preOrderLabel}${item.productName} - ${capitalize(item.variantName)}${item.secondaryColor ? ` with ${capitalize(item.secondaryColor)}` : ''} ${sizeLabel}${fulfillmentLabel}${studentLabel}`
           : `Product Variant ${item.variantId || 'unknown'}`;
 
         console.log(`Fallback line item: ${productName} @ ${unitAmount} cents x ${item.quantity}`);

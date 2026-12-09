@@ -12,6 +12,15 @@ function normalizeStudentName(value: string): string | null {
 }
 import SalePrice from "@/components/ui/SalePrice";
 import { slipOnsHeroForColor } from "@/lib/footwear";
+import {
+  footwearSizeConversionHint,
+  parseFootwearGender,
+  readStoredFootwearGender,
+  resolveSizeAfterGenderChange,
+  sizesForFootwearGender,
+  writeStoredFootwearGender,
+  type FootwearGender,
+} from "@/lib/footwearSizing";
 import { useFilamentSelection } from "@/components/products/FilamentSelection";
 import ShareProductButton from "@/components/products/ShareProductButton";
 import {
@@ -121,20 +130,11 @@ export type AddToCartProps = {
   sizePriceCents?: Record<string, number>;
 };
 
-const MENS_SIZES = ["6", "7", "8", "9", "10", "11", "12", "13"];
-const WOMENS_SIZES = ["4", "5", "6", "7", "8", "9", "10", "11"];
-const KIDS_SIZES = ["1", "2", "3", "4", "5", "6", "7"];
-
-function sizesForGender(gender: "men" | "women" | "kids") {
-  if (gender === "women") return WOMENS_SIZES;
-  if (gender === "kids") return KIDS_SIZES;
-  return MENS_SIZES;
-}
-
-function parseGenderParam(value: string | null): "men" | "women" | "kids" | null {
-  if (value === "men" || value === "women" || value === "kids") return value;
-  return null;
-}
+const FOOTWEAR_GENDER_OPTIONS: { id: FootwearGender; label: string }[] = [
+  { id: "men", label: "Men's" },
+  { id: "women", label: "Women's" },
+  { id: "kids", label: "Kids'" },
+];
 
 interface CartItem {
   id: string;
@@ -345,8 +345,8 @@ export default function AddToCart({
     () => fulfillmentOptions[0]?.id ?? "shipping"
   );
 
-  const [gender, setGender] = useState<"men" | "women" | "kids">(() => {
-    return parseGenderParam(searchParams.get("gender")) ?? defaultGender;
+  const [gender, setGender] = useState<FootwearGender>(() => {
+    return parseFootwearGender(searchParams.get("gender")) ?? defaultGender;
   });
 
   const [selectedSize, setSelectedSize] = useState<string | undefined>(() => {
@@ -369,8 +369,8 @@ export default function AddToCart({
       }
       return firstAvailableSize;
     }
-    const initialGender = parseGenderParam(searchParams.get("gender")) ?? defaultGender;
-    const initialSizes = sizesForGender(initialGender);
+    const initialGender = parseFootwearGender(searchParams.get("gender")) ?? defaultGender;
+    const initialSizes = sizesForFootwearGender(initialGender);
     if (sizeParam && initialSizes.includes(sizeParam)) {
       return sizeParam;
     }
@@ -469,18 +469,34 @@ export default function AddToCart({
 
   // Get display sizes based on gender
   const displaySizes = useMemo(
-    () => (useCatalogSizes ? catalogSizes : sizesForGender(gender)),
+    () => (useCatalogSizes ? catalogSizes : [...sizesForFootwearGender(gender)]),
     [useCatalogSizes, catalogSizes, gender]
   );
 
-  // Get size label based on gender
-  const sizeLabel = useCatalogSizes
-    ? "Size"
-    : gender === "men"
-      ? "Men's"
-      : gender === "women"
-        ? "Women's"
-        : "Kids'";
+  const sizeConversionHint =
+    !useCatalogSizes && !hideSizeSelector && !hasCarryStyles
+      ? footwearSizeConversionHint(selectedSize, gender)
+      : "";
+
+  // Remember last footwear gender across PDPs (URL ?gender= still wins on first paint).
+  useEffect(() => {
+    if (hideSizeSelector || hasCarryStyles || useCatalogSizes) return;
+    if (parseFootwearGender(searchParams.get("gender"))) return;
+    const stored = readStoredFootwearGender();
+    if (stored && stored !== gender) {
+      setGender(stored);
+      setSelectedSize(resolveSizeAfterGenderChange(stored, selectedSize, unavailableSizes));
+    }
+    // Intentionally once on mount for hydration from localStorage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function selectFootwearGender(next: FootwearGender) {
+    if (next === gender) return;
+    setGender(next);
+    writeStoredFootwearGender(next);
+    setSelectedSize(resolveSizeAfterGenderChange(next, selectedSize, unavailableSizes));
+  }
 
   // Keep controlled carry-style selection in sync with the parent gallery.
   useEffect(() => {
@@ -490,21 +506,20 @@ export default function AddToCart({
     }
   }, [hasCarryStyles, selectedCarryStyleId, selectedSize]);
 
-  // Reset selected size when gender changes if current size is not in new array
+  // Keep selected size valid if the unavailable list changes.
   useEffect(() => {
-    if (hideSizeSelector || hasCarryStyles) return;
-    if (selectedSize && !displaySizes.includes(selectedSize)) {
-      const firstAvailable =
-        displaySizes.find((size) => !unavailableSizes.includes(size)) ?? displaySizes[0];
-      setSelectedSize(firstAvailable);
-      return;
-    }
+    if (hideSizeSelector || hasCarryStyles || useCatalogSizes) return;
     if (selectedSize && unavailableSizes.includes(selectedSize)) {
-      const firstAvailable =
-        displaySizes.find((size) => !unavailableSizes.includes(size)) ?? displaySizes[0];
-      setSelectedSize(firstAvailable);
+      setSelectedSize(resolveSizeAfterGenderChange(gender, selectedSize, unavailableSizes));
     }
-  }, [gender, displaySizes, selectedSize, hideSizeSelector, hasCarryStyles, unavailableSizes]);
+  }, [
+    gender,
+    selectedSize,
+    hideSizeSelector,
+    hasCarryStyles,
+    useCatalogSizes,
+    unavailableSizes,
+  ]);
 
   // Reset added if selections change
   useEffect(() => {
@@ -977,97 +992,118 @@ export default function AddToCart({
 
         {/* Size */}
         {!hideSizeSelector && !hasCarryStyles && (
-        <div className="grid gap-2">
-          <div className="flex items-center justify-between">
-            <label className="text-sm text-neutral-700">
-              {useCatalogSizes ? "Size" : `Size (US ${sizeLabel})`}
-            </label>
-            {!useCatalogSizes && (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setGender("men")}
-                className={`text-xs px-2 py-1 rounded-full transition ${
-                  gender === "men"
-                    ? "bg-black text-white"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                }`}
+        <div className="grid gap-3">
+          {!useCatalogSizes && (
+            <div className="grid gap-2">
+              <span id="footwear-sizing-label" className="text-sm font-medium text-neutral-800">
+                Sizing
+              </span>
+              <div
+                role="radiogroup"
+                aria-labelledby="footwear-sizing-label"
+                className="grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 ring-1 ring-black/5"
               >
-                Men&apos;s
-              </button>
-              <button
-                onClick={() => setGender("women")}
-                className={`text-xs px-2 py-1 rounded-full transition ${
-                  gender === "women"
-                    ? "bg-black text-white"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                }`}
-              >
-                Women&apos;s
-              </button>
-              <button
-                onClick={() => setGender("kids")}
-                className={`text-xs px-2 py-1 rounded-full transition ${
-                  gender === "kids"
-                    ? "bg-black text-white"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                }`}
-              >
-                Kids&apos;
-              </button>
+                {FOOTWEAR_GENDER_OPTIONS.map((option) => {
+                  const selected = gender === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-pressed={selected}
+                      onClick={() => selectFootwearGender(option.id)}
+                      className={`rounded-lg px-3 py-2.5 text-sm font-medium tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
+                        selected
+                          ? "bg-white text-neutral-950 shadow-sm ring-1 ring-black/10"
+                          : "text-neutral-600 hover:text-neutral-900"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {displaySizes.map((displaySize) => {
-              const isSelected = selectedSize === displaySize;
-              const available = isSizeAvailable(displaySize);
-              const sizedOffer = getApparelSizeOffer(productSlug, displaySize, selectedPrimary);
-              const sizePrice = sizedOffer?.priceCents ?? sizePriceCents[displaySize];
-              const sizePriceLabel =
-                hasSizePrices && typeof sizePrice === "number"
-                  ? formatCentsAsCurrency(sizePrice)
-                  : null;
-              return (
-                <button
-                  key={`size-${displaySize}-${useCatalogSizes ? "catalog" : gender}`}
-                  onClick={() => {
-                    if (!available) return;
-                    setSelectedSize(displaySize);
-                  }}
-                  disabled={!available}
-                  title={
-                    available
-                      ? sizePriceLabel
-                        ? `${displaySize} — ${sizePriceLabel}`
-                        : displaySize
-                      : `${displaySize} — Out of Stock`
-                  }
-                  aria-label={
-                    available
-                      ? sizePriceLabel
-                        ? `${displaySize}, ${sizePriceLabel}`
-                        : displaySize
-                      : `${displaySize} out of stock`
-                  }
-                  className={`rounded-full ${
-                    sizePriceLabel ? "h-12 min-w-12 px-2.5 py-1" : "h-10 min-w-10 px-2"
-                  } text-sm ring-1 transition flex flex-col items-center justify-center leading-tight ${
-                    isSelected
-                      ? "bg-black text-white ring-black glow"
-                      : available
-                        ? "text-neutral-900 ring-black/10 hover:bg-black/5"
-                        : "bg-red-50 text-red-600 ring-red-300 cursor-not-allowed opacity-50 line-through"
-                  }`}
-                >
-                  <span>{displaySize}</span>
-                  {sizePriceLabel ? (
-                    <span className={`text-[10px] tabular-nums ${isSelected ? "text-white/80" : "text-neutral-500"}`}>
-                      {sizePriceLabel}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
+          )}
+
+          <div className="grid gap-2">
+            <label className="text-sm text-neutral-700">
+              {useCatalogSizes
+                ? "Size"
+                : gender === "women"
+                  ? "Women's US size"
+                  : gender === "kids"
+                    ? "Kids' US size"
+                    : "Men's US size"}
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {displaySizes.map((displaySize) => {
+                const isSelected = selectedSize === displaySize;
+                const available = isSizeAvailable(displaySize);
+                const sizedOffer = getApparelSizeOffer(productSlug, displaySize, selectedPrimary);
+                const sizePrice = sizedOffer?.priceCents ?? sizePriceCents[displaySize];
+                const sizePriceLabel =
+                  hasSizePrices && typeof sizePrice === "number"
+                    ? formatCentsAsCurrency(sizePrice)
+                    : null;
+                const genderPrefix =
+                  useCatalogSizes
+                    ? ""
+                    : gender === "women"
+                      ? "Women's "
+                      : gender === "kids"
+                        ? "Kids' "
+                        : "Men's ";
+                return (
+                  <button
+                    key={`size-${displaySize}-${useCatalogSizes ? "catalog" : gender}`}
+                    type="button"
+                    onClick={() => {
+                      if (!available) return;
+                      setSelectedSize(displaySize);
+                    }}
+                    disabled={!available}
+                    title={
+                      available
+                        ? sizePriceLabel
+                          ? `${genderPrefix}${displaySize} — ${sizePriceLabel}`
+                          : `${genderPrefix}${displaySize}`
+                        : `${genderPrefix}${displaySize} — Out of Stock`
+                    }
+                    aria-label={
+                      available
+                        ? sizePriceLabel
+                          ? `${genderPrefix}${displaySize}, ${sizePriceLabel}`
+                          : `${genderPrefix}${displaySize}`
+                        : `${genderPrefix}${displaySize} out of stock`
+                    }
+                    aria-pressed={isSelected}
+                    className={`rounded-full ${
+                      sizePriceLabel ? "h-12 min-w-12 px-2.5 py-1" : "h-10 min-w-10 px-2"
+                    } text-sm ring-1 transition flex flex-col items-center justify-center leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
+                      isSelected
+                        ? "bg-black text-white ring-black"
+                        : available
+                          ? "text-neutral-900 ring-black/10 hover:bg-black/5"
+                          : "bg-red-50 text-red-600 ring-red-300 cursor-not-allowed opacity-50 line-through"
+                    }`}
+                  >
+                    <span>{displaySize}</span>
+                    {sizePriceLabel ? (
+                      <span className={`text-[10px] tabular-nums ${isSelected ? "text-white/80" : "text-neutral-500"}`}>
+                        {sizePriceLabel}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+            {sizeConversionHint ? (
+              <p className="text-xs text-neutral-500" aria-live="polite">
+                {sizeConversionHint}
+              </p>
+            ) : null}
           </div>
         </div>
         )}
