@@ -21,7 +21,7 @@ The app uses static export, so all features work client-side with localStorage f
 
 This project is configured for deployment on Netlify. The Next.js app is located in the `web/` folder, and the `netlify.toml` file in the root configures Netlify to build from that directory.
 
-See `web/README.md` for detailed setup and deployment instructions.
+See `web/README.md` for detailed setup and deployment instructions, including marketplace order ingest (`POST /api/orders/ingest` + `ORDER_INGEST_SECRET`).
 
 ### Custom domain (voronyz.com) and HTTPS
 

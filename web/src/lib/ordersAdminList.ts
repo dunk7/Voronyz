@@ -37,6 +37,8 @@ function orderSearchHaystack(order: AdminOrder) {
   return [
     order.orderNumber,
     order.id,
+    order.source,
+    order.externalOrderId,
     order.customer?.name,
     order.customer?.email,
     order.customer?.phone,
@@ -83,12 +85,14 @@ export function filterAndSortAdminOrders(
   {
     ordersView,
     statusFilter,
+    sourceFilter = "all",
     search,
     sortKey,
     sortDir,
   }: {
     ordersView: OrdersView;
     statusFilter: string;
+    sourceFilter?: string;
     search: string;
     sortKey: OrdersSortKey;
     sortDir: OrdersSortDir;
@@ -108,6 +112,13 @@ export function filterAndSortAdminOrders(
 
   if (statusFilter !== "all") {
     list = list.filter((order) => order.status === statusFilter);
+  }
+
+  if (sourceFilter !== "all") {
+    const wanted = sourceFilter.trim().toLowerCase();
+    list = list.filter(
+      (order) => (order.source || "voronyz.com").toLowerCase() === wanted
+    );
   }
 
   const q = search.trim().toLowerCase();

@@ -21,6 +21,8 @@ function order(partial: Partial<AdminOrder> & Pick<AdminOrder, "id" | "status">)
     customer: { name: partial.id },
     shipping: { name: partial.id, address: null },
     lineItems: [{ name: "Tee", quantity: 1, amount: 1000 }],
+    source: "voronyz.com",
+    amountPaidCents: 1000,
     ...partial,
   };
 }
@@ -142,5 +144,50 @@ test("all and completed views hide expired unpaid checkouts", () => {
   assert.deepEqual(
     expired.map((item) => item.id),
     ["ghost"]
+  );
+});
+
+test("source filter keeps matching marketplace and site orders", () => {
+  const orders = [
+    order({
+      id: "site",
+      status: "paid",
+      source: "voronyz.com",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    }),
+    order({
+      id: "etsy",
+      status: "paid",
+      source: "etsy",
+      externalOrderId: "E-1",
+      amountPaidCents: 7500,
+      createdAt: "2026-02-01T00:00:00.000Z",
+    }),
+  ];
+
+  const etsyOnly = filterAndSortAdminOrders(orders, {
+    ordersView: "all",
+    statusFilter: "all",
+    sourceFilter: "etsy",
+    search: "",
+    sortKey: "date",
+    sortDir: "desc",
+  });
+  assert.deepEqual(
+    etsyOnly.map((item) => item.id),
+    ["etsy"]
+  );
+
+  const siteOnly = filterAndSortAdminOrders(orders, {
+    ordersView: "all",
+    statusFilter: "all",
+    sourceFilter: "voronyz.com",
+    search: "",
+    sortKey: "date",
+    sortDir: "desc",
+  });
+  assert.deepEqual(
+    siteOnly.map((item) => item.id),
+    ["site"]
   );
 });

@@ -32,11 +32,13 @@ import UploadsAdminPanel from "./UploadsAdminPanel";
 import QuizResultsAdminPanel from "./QuizResultsAdminPanel";
 import AffiliatesAdminPanel from "./AffiliatesAdminPanel";
 import GalleryAdminPanel from "./GalleryAdminPanel";
+import MarketplaceOrderForm from "./MarketplaceOrderForm";
 import { formatCentsAsCurrency } from "@/lib/money";
 import {
   footwearSizeDisplayLabel,
   footwearSizeShortLabel,
 } from "@/lib/footwearSizing";
+import { SITE_ORDER_SOURCE } from "@/lib/marketplaceOrders";
 import {
   formatShippingAddress,
   type AdminOrder,
@@ -108,7 +110,9 @@ function formatDate(iso: string) {
 
 function itemDetails(item: OrderLineItem) {
   const parts: string[] = [];
-  if (item.size) {
+  if (item.sizeLabel) {
+    parts.push(item.sizeLabel);
+  } else if (item.size) {
     if (item.size === "OWB" || item.size === "IWB") {
       parts.push(footwearSizeDisplayLabel(item.size, item.gender));
     } else {
@@ -124,6 +128,13 @@ function itemDetails(item: OrderLineItem) {
   if (item.variantName && !item.baseColor) parts.push(item.variantName);
   if (item.studentName) parts.push(`Student: ${item.studentName}`);
   return parts.join(" · ");
+}
+
+function sourceBadgeClass(source: string) {
+  if (source === SITE_ORDER_SOURCE) {
+    return "bg-sky-50 text-sky-900 ring-1 ring-sky-200/80";
+  }
+  return "bg-orange-50 text-orange-900 ring-1 ring-orange-200/80";
 }
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -287,6 +298,7 @@ export default function OrdersAdminClient() {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sourceFilter, setSourceFilter] = useState("all");
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [ordersView, setOrdersView] = useState<OrdersView>("open");
@@ -605,12 +617,20 @@ export default function OrdersAdminClient() {
       filterAndSortAdminOrders(orders, {
         ordersView,
         statusFilter,
+        sourceFilter,
         search,
         sortKey,
         sortDir,
       }),
-    [orders, ordersView, search, statusFilter, sortKey, sortDir]
+    [orders, ordersView, search, statusFilter, sourceFilter, sortKey, sortDir]
   );
+
+  const sourceOptions = useMemo(() => {
+    const set = new Set(
+      orders.map((o) => (o.source || SITE_ORDER_SOURCE).toLowerCase())
+    );
+    return ["all", ...Array.from(set).sort((a, b) => a.localeCompare(b))];
+  }, [orders]);
 
   const statusOptions = useMemo(() => {
     const scoped =
@@ -956,6 +976,19 @@ export default function OrdersAdminClient() {
 
           {ordersOpen ? (
             <div className="border-t border-black/5 px-4 sm:px-5 pb-4 sm:pb-5 pt-4 space-y-4 print:border-0">
+        <MarketplaceOrderForm
+          onAuthLost={() => setAuthenticated(false)}
+          onCreated={(order) => {
+            setOrders((prev) => {
+              const without = prev.filter((o) => o.id !== order.id);
+              return [order, ...without];
+            });
+            setOrdersView("open");
+            setSourceFilter(order.source || "all");
+            setExpandedId(order.id);
+          }}
+        />
+
         <div className="space-y-2 print:hidden">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
             Filter
@@ -1040,6 +1073,18 @@ export default function OrdersAdminClient() {
               ))}
             </select>
           ) : null}
+          <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm"
+            aria-label="Filter by source"
+          >
+            {sourceOptions.map((s) => (
+              <option key={s} value={s}>
+                {s === "all" ? "All sources" : s}
+              </option>
+            ))}
+          </select>
           {ordersView === "all" ? (
             <div className="flex flex-wrap items-center gap-2">
               <SortButton
@@ -1156,6 +1201,16 @@ export default function OrdersAdminClient() {
                         >
                           {order.status.replace(/_/g, " ")}
                         </span>
+                        <span
+                          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${sourceBadgeClass(order.source || SITE_ORDER_SOURCE)}`}
+                          title={
+                            order.externalOrderId
+                              ? `External id: ${order.externalOrderId}`
+                              : undefined
+                          }
+                        >
+                          {order.source || SITE_ORDER_SOURCE}
+                        </span>
                         {order.adminNotes ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">
                             <StickyNote className="h-3 w-3" />
@@ -1180,7 +1235,10 @@ export default function OrdersAdminClient() {
                           {formatDate(order.createdAt)}
                         </p>
                         <p className="text-sm font-semibold tabular-nums">
-                          {formatCentsAsCurrency(order.totalCents, order.currency)}
+                          {formatCentsAsCurrency(
+                            order.amountPaidCents ?? order.totalCents,
+                            order.currency
+                          )}
                         </p>
                       </div>
                     </div>
@@ -1227,6 +1285,24 @@ export default function OrdersAdminClient() {
                           )}
                         </div>
                       )}
+                      <div className="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-800 ring-1 ring-black/5">
+                        <p>
+                          Source:{" "}
+                          <span className="font-semibold">
+                            {order.source || SITE_ORDER_SOURCE}
+                          </span>
+                          {order.externalOrderId ? (
+                            <>
+                              {" "}
+                              · External id:{" "}
+                              <span className="font-mono text-xs">
+                                {order.externalOrderId}
+                              </span>
+                            </>
+                          ) : null}
+                        </p>
+                      </div>
+
                       {order.creatorCode ? (
                         <div className="rounded-xl bg-fuchsia-50 px-4 py-3 text-sm text-fuchsia-950 ring-1 ring-fuchsia-200">
                           <p className="font-semibold">
@@ -1324,9 +1400,33 @@ export default function OrdersAdminClient() {
                             <span>{formatCentsAsCurrency(order.subtotalCents, order.currency)}</span>
                           </div>
                           <div className="flex justify-between font-semibold">
-                            <span>Total</span>
-                            <span>{formatCentsAsCurrency(order.totalCents, order.currency)}</span>
+                            <span>Amount paid</span>
+                            <span>
+                              {formatCentsAsCurrency(
+                                order.amountPaidCents ?? order.totalCents,
+                                order.currency
+                              )}
+                            </span>
                           </div>
+                          {order.marketplaceFeeCents != null ? (
+                            <div className="flex justify-between text-neutral-600">
+                              <span>Marketplace fee</span>
+                              <span>
+                                {formatCentsAsCurrency(
+                                  order.marketplaceFeeCents,
+                                  order.currency
+                                )}
+                              </span>
+                            </div>
+                          ) : null}
+                          {order.netCents != null ? (
+                            <div className="flex justify-between text-neutral-600">
+                              <span>Net</span>
+                              <span>
+                                {formatCentsAsCurrency(order.netCents, order.currency)}
+                              </span>
+                            </div>
+                          ) : null}
                         </div>
                       </div>
                       </div>

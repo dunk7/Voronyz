@@ -45,8 +45,15 @@ function toAdminOrder(order: {
     lineItems: parsed.lineItems.map(enrichLineItemImage),
     paymentMethod: parsed.paymentMethod,
     discountCode: parsed.discountCode,
+    creatorCode: parsed.creatorCode,
+    creatorName: parsed.creatorName,
     hasPreOrder: parsed.hasPreOrder,
     adminNotes: parsed.adminNotes,
+    source: parsed.source,
+    externalOrderId: parsed.externalOrderId,
+    amountPaidCents: parsed.amountPaidCents ?? order.totalCents,
+    marketplaceFeeCents: parsed.marketplaceFeeCents,
+    netCents: parsed.netCents,
   };
 }
 

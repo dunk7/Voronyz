@@ -54,6 +54,61 @@ For **production deployment**, set these environment variables in your Netlify d
 - `NEXT_PUBLIC_SITE_URL`: Your site's base URL (use `https://voronyz.com` in production) for metadata and redirects
 - `AUTH_STUB_ENABLED`: Set to "false" to disable demo auth (enabled by default)
 - `ORDERS_ADMIN_PASSWORD`: Password for the private `/orders` admin page (server-only; never use `NEXT_PUBLIC_`). Required to view and manage orders at `https://voronyz.com/orders`.
+- `ORDER_INGEST_SECRET`: Shared secret for `POST /api/orders/ingest` (marketplace connectors). When unset, the ingest endpoint returns **503** (no-op). Never use `NEXT_PUBLIC_`.
+
+### Marketplace order ingest
+
+External marketplaces (Etsy, eBay, Amazon, TikTok Shop, Depop, Poshmark, Grailed, Instagram/Facebook, other) can push paid orders into `/orders` via:
+
+`POST /api/orders/ingest`
+
+**Auth** (pick one):
+
+- `Authorization: Bearer <ORDER_INGEST_SECRET>`
+- `X-Voronyz-Ingest-Signature: sha256=<hmac-sha256-hex-of-raw-body>` (HMAC key = `ORDER_INGEST_SECRET`)
+
+**Idempotency:** upserts on `(source, externalOrderId)`. Re-posts update the same order.
+
+**Example payload:**
+
+```json
+{
+  "source": "etsy",
+  "externalOrderId": "1234567890",
+  "amountPaidCents": 7500,
+  "marketplaceFeeCents": 500,
+  "netCents": 7000,
+  "currency": "usd",
+  "status": "paid",
+  "buyerName": "Jane Doe",
+  "buyer": { "name": "Jane Doe", "email": "jane@example.com" },
+  "shipping": {
+    "name": "Jane Doe",
+    "address": {
+      "line1": "1 Main St",
+      "city": "Austin",
+      "state": "TX",
+      "postal_code": "78701",
+      "country": "US"
+    }
+  },
+  "items": [
+    {
+      "product": "V3 Slides",
+      "sizeLabel": "M11",
+      "color": "black",
+      "quantity": 1,
+      "amountCents": 7500
+    }
+  ],
+  "notes": "Optional fulfillment note"
+}
+```
+
+- `source`: marketplace slug (`etsy`, `ebay`, `amazon`, `tiktok`, `depop`, `poshmark`, `grailed`, `instagram`, `facebook`, `other`, …). Site checkouts stay `voronyz.com` and are **not** created through this endpoint.
+- `amountPaidCents`: what the buyer paid (order is stored as **paid** with this total).
+- `status`: `paid` (default), or `shipped` / `completed` (maps to completed in `/orders`).
+- Manual entry: use **Add marketplace order** on `/orders` (same admin password). That path does not need `ORDER_INGEST_SECRET`.
 
 ### Testing Without Environment Variables
 

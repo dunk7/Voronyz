@@ -13,6 +13,7 @@
     "db:migrate": "node scripts/migrate-deploy.mjs",
     "prisma:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
+    "test": "node --import tsx --test src/lib/**/*.test.ts",
     "test:orders": "tsx test-order-creation.ts",
     "create:test-order": "tsx create-test-order.ts"
   },

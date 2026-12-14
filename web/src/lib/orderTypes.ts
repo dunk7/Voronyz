@@ -15,6 +15,8 @@ export type OrderLineItem = {
   variantName?: string;
   size?: string;
   gender?: string;
+  /** Marketplace / printer label e.g. M11, W9 — when set, prefer over computed short label. */
+  sizeLabel?: string;
   baseColor?: string;
   secondaryColor?: string;
   quantity: number;
@@ -56,6 +58,14 @@ export type AdminOrder = {
   hasPreOrder?: boolean;
   /** Internal admin-only notes (not shown to customers). */
   adminNotes?: string | null;
+  /** Order channel: voronyz.com or marketplace name (etsy, ebay, …). */
+  source: string;
+  /** Marketplace / external platform order id (null for site orders). */
+  externalOrderId?: string | null;
+  /** Amount the buyer actually paid (cents); defaults to totalCents. */
+  amountPaidCents: number;
+  marketplaceFeeCents?: number | null;
+  netCents?: number | null;
 };
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -203,6 +213,11 @@ export function parseOrderMetadata(metadata: unknown): {
   creatorName: string | null;
   hasPreOrder: boolean;
   adminNotes: string | null;
+  source: string;
+  externalOrderId: string | null;
+  amountPaidCents: number | null;
+  marketplaceFeeCents: number | null;
+  netCents: number | null;
 } {
   if (!isRecord(metadata)) {
     return {
@@ -216,6 +231,11 @@ export function parseOrderMetadata(metadata: unknown): {
       creatorName: null,
       hasPreOrder: false,
       adminNotes: null,
+      source: "voronyz.com",
+      externalOrderId: null,
+      amountPaidCents: null,
+      marketplaceFeeCents: null,
+      netCents: null,
     };
   }
 
@@ -247,6 +267,12 @@ export function parseOrderMetadata(metadata: unknown): {
           typeof raw.variantName === "string" ? raw.variantName : undefined,
         size: raw.size != null ? String(raw.size) : undefined,
         gender: typeof raw.gender === "string" ? raw.gender : undefined,
+        sizeLabel:
+          typeof raw.sizeLabel === "string"
+            ? raw.sizeLabel
+            : typeof raw.size_label === "string"
+              ? raw.size_label
+              : undefined,
         baseColor:
           typeof raw.baseColor === "string"
             ? raw.baseColor
@@ -287,6 +313,38 @@ export function parseOrderMetadata(metadata: unknown): {
     typeof metadata.adminNotes === "string" ? metadata.adminNotes : "";
   const adminNotes = adminNotesRaw.trim() ? adminNotesRaw : null;
 
+  const sourceRaw =
+    typeof metadata.source === "string" ? metadata.source.trim().toLowerCase() : "";
+  const source = sourceRaw || "voronyz.com";
+
+  const externalOrderIdRaw =
+    typeof metadata.externalOrderId === "string"
+      ? metadata.externalOrderId.trim()
+      : typeof metadata.external_order_id === "string"
+        ? metadata.external_order_id.trim()
+        : "";
+  const externalOrderId = externalOrderIdRaw || null;
+
+  const amountPaidCents =
+    typeof metadata.amountPaidCents === "number" &&
+    Number.isFinite(metadata.amountPaidCents)
+      ? Math.round(metadata.amountPaidCents)
+      : typeof metadata.amount_paid_cents === "number" &&
+          Number.isFinite(metadata.amount_paid_cents)
+        ? Math.round(metadata.amount_paid_cents)
+        : null;
+
+  const marketplaceFeeCents =
+    typeof metadata.marketplaceFeeCents === "number" &&
+    Number.isFinite(metadata.marketplaceFeeCents)
+      ? Math.round(metadata.marketplaceFeeCents)
+      : null;
+
+  const netCents =
+    typeof metadata.netCents === "number" && Number.isFinite(metadata.netCents)
+      ? Math.round(metadata.netCents)
+      : null;
+
   return {
     orderNumber,
     customer,
@@ -298,6 +356,11 @@ export function parseOrderMetadata(metadata: unknown): {
     creatorName,
     hasPreOrder,
     adminNotes,
+    source,
+    externalOrderId,
+    amountPaidCents,
+    marketplaceFeeCents,
+    netCents,
   };
 }
 

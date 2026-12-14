@@ -42,6 +42,7 @@ export async function GET(request: NextRequest) {
 
   const payload: AdminOrder[] = orders.map((order) => {
     const parsed = parseOrderMetadata(order.metadata);
+    const amountPaidCents = parsed.amountPaidCents ?? order.totalCents;
     return {
       id: order.id,
       status: order.status,
@@ -60,6 +61,11 @@ export async function GET(request: NextRequest) {
       creatorName: parsed.creatorName,
       hasPreOrder: parsed.hasPreOrder,
       adminNotes: parsed.adminNotes,
+      source: parsed.source,
+      externalOrderId: parsed.externalOrderId,
+      amountPaidCents,
+      marketplaceFeeCents: parsed.marketplaceFeeCents,
+      netCents: parsed.netCents,
     };
   });
 
