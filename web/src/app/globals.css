@@ -683,6 +683,56 @@ html.site-dark main input,
 html.site-dark main textarea,
 html.site-dark main select {
   color-scheme: dark;
+  background-color: #1a1a1a;
+  color: #f5f5f5;
+  border-color: rgb(255 255 255 / 0.2);
+  caret-color: #f5f5f5;
+}
+
+html.site-dark main input::placeholder,
+html.site-dark main textarea::placeholder {
+  color: #a3a3a3;
+  opacity: 1;
+}
+
+/* Cart / checkout: keep success + error chips readable on the black shop. */
+html.site-dark main .bg-emerald-50 {
+  background-color: rgb(6 78 59 / 0.35);
+}
+html.site-dark main .border-emerald-200,
+html.site-dark main .border-green-200 {
+  border-color: rgb(52 211 153 / 0.35);
+}
+html.site-dark main .text-emerald-900,
+html.site-dark main .text-emerald-800,
+html.site-dark main .text-emerald-800\/80,
+html.site-dark main .text-emerald-700,
+html.site-dark main .text-emerald-700\/80,
+html.site-dark main .text-emerald-600,
+html.site-dark main .text-green-700 {
+  color: #6ee7b7;
+}
+html.site-dark main .bg-red-50,
+html.site-dark main .border-red-200 {
+  background-color: rgb(127 29 29 / 0.35);
+  border-color: rgb(248 113 113 / 0.35);
+}
+html.site-dark main .text-red-700 {
+  color: #fca5a5;
+}
+
+/*
+  Cart pay CTA must stay high-contrast on phones (light button on black shop,
+  black button on light shop). Avoid washed-out disabled states looking blank.
+*/
+html.site-dark main .cart-pay-button {
+  background-color: #f5f5f5 !important;
+  color: #111111 !important;
+}
+html.site-dark main .cart-pay-button:disabled {
+  background-color: #d4d4d4 !important;
+  color: #111111 !important;
+  opacity: 0.7;
 }
 
 html.site-dark ::selection {

@@ -9,6 +9,13 @@ const css = readFileSync(join(dir, "globals.css"), "utf8");
 const home = readFileSync(join(dir, "page.tsx"), "utf8");
 const footer = readFileSync(join(dir, "../components/Footer.tsx"), "utf8");
 
+test("dark mode keeps cart inputs and pay CTA readable", () => {
+  assert.match(css, /html\.site-dark main input/);
+  assert.match(css, /background-color:\s*#1a1a1a/);
+  assert.match(css, /\.cart-pay-button/);
+  assert.match(css, /html\.site-dark main \.cart-pay-button/);
+});
+
 test("dark mode paints hex panels black and keeps the tiny traces light", () => {
   const darkHex = css.match(/html\.site-dark \.bg-texture-white \{[^}]+\}/);
   assert.ok(darkHex, "expected a dark-mode rule for .bg-texture-white");
