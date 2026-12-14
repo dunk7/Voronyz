@@ -3,17 +3,25 @@ import { test } from "node:test";
 import {
   applyOneFreeItemToQuantityPricedLines,
   applyOneFreeItemToStripeLineItems,
+  applyTonight10ToQuantityPricedLines,
+  applyTonight10ToStripeLineItems,
   countSlidesQuantityInCart,
   getDiscountCodeDescription,
   getDiscountCodeShopperDescription,
   getDiscountedUnitPriceCents,
   getOneFreeItemLineIndex,
   getOneFreeItemOffCents,
+  getTonight10OffCents,
+  getTonight10SlidesLineIndex,
   isOneItemFreeDiscountCode,
   isPink2GroupDealCode,
+  isTonight10DiscountCode,
   isValidDiscountCode,
   PINK2_MIN_SLIDES_PAIRS,
   PINK2_SLIDES_UNIT_CENTS,
+  TONIGHT10_DISCOUNT_CODE,
+  TONIGHT10_OFF_CENTS,
+  tonight10UnitCents,
   VALID_DISCOUNT_CODES,
 } from "./discountPricing";
 
@@ -195,4 +203,127 @@ test("Stripe line items split one free unit and leave insurance-priced lines alo
   assert.equal(lines[0].price_data?.unit_amount, 7500);
   assert.equal(lines[1].quantity, 1);
   assert.equal(lines[1].price_data?.unit_amount, 0);
+});
+
+test("tonight10 is a live catalog code with $10-off-one-pair copy", () => {
+  assert.equal(isValidDiscountCode("TONIGHT10"), true);
+  assert.equal(isValidDiscountCode("tonight10"), true);
+  assert.ok((VALID_DISCOUNT_CODES as readonly string[]).includes("tonight10"));
+  assert.equal(TONIGHT10_DISCOUNT_CODE, "tonight10");
+  assert.equal(TONIGHT10_OFF_CENTS, 1000);
+  assert.equal(isTonight10DiscountCode("TONIGHT10"), true);
+  assert.equal(isTonight10DiscountCode("famzero"), false);
+  assert.equal(
+    getDiscountCodeDescription("tonight10"),
+    "$10 off one pair of slides"
+  );
+  assert.equal(
+    getDiscountCodeShopperDescription("tonight10"),
+    "$10 off one pair of slides"
+  );
+});
+
+test("tonight10 does not rewrite every unit price", () => {
+  assert.equal(getDiscountedUnitPriceCents(7500, "tonight10"), 7500);
+  assert.equal(
+    getDiscountedUnitPriceCents(7500, "tonight10", {
+      productSlug: "v3-slides",
+      productName: "V3 Slides",
+    }),
+    7500
+  );
+  assert.equal(tonight10UnitCents(7500), 6500);
+  assert.equal(tonight10UnitCents(1000), 0);
+  assert.equal(tonight10UnitCents(500), 0);
+});
+
+test("tonight10 prices exactly one slides unit $10 off (qty split)", () => {
+  const lines = [
+    {
+      productSlug: "v3-slides",
+      productName: "V3 Slides",
+      quantity: 2,
+      unitCents: 7500,
+    },
+    {
+      productSlug: "dragonfly",
+      productName: "Dragonfly",
+      quantity: 1,
+      unitCents: 12000,
+    },
+  ];
+  applyTonight10ToQuantityPricedLines(lines);
+  assert.equal(lines.length, 3);
+  assert.equal(lines[0]!.quantity, 1);
+  assert.equal(lines[0]!.unitCents, 7500);
+  assert.equal(lines[1]!.quantity, 1);
+  assert.equal(lines[1]!.unitCents, 6500);
+  assert.equal(lines[2]!.productSlug, "dragonfly");
+  assert.equal(lines[2]!.unitCents, 12000);
+
+  const total = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
+  assert.equal(total, 7500 + 6500 + 12000);
+});
+
+test("tonight10 on a single $75 slides pair becomes $65", () => {
+  const lines = [
+    {
+      productSlug: "v3-slides",
+      quantity: 1,
+      unitCents: 7500,
+    },
+  ];
+  applyTonight10ToQuantityPricedLines(lines);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0]!.unitCents, 6500);
+});
+
+test("tonight10 does not alter non-slides carts", () => {
+  const lines = [
+    { productSlug: "dragonfly", quantity: 1, unitCents: 12000 },
+  ];
+  applyTonight10ToQuantityPricedLines(lines);
+  assert.equal(lines[0]!.unitCents, 12000);
+  assert.equal(
+    getTonight10OffCents([
+      { productSlug: "dragonfly", quantity: 1, unitCents: 12000 },
+    ]),
+    0
+  );
+});
+
+test("getTonight10OffCents is $10 for one slides pair", () => {
+  assert.equal(
+    getTonight10OffCents([
+      { productSlug: "v3-slides", quantity: 2, unitCents: 7500 },
+      { productSlug: "dragonfly", quantity: 1, unitCents: 12000 },
+    ]),
+    1000
+  );
+  assert.equal(
+    getTonight10SlidesLineIndex([
+      { productSlug: "dragonfly", quantity: 1 },
+      { productSlug: "v3-slides", quantity: 1 },
+    ]),
+    1
+  );
+});
+
+test("Stripe tonight10 splits one discounted slides unit", () => {
+  const lineItems = [
+    {
+      quantity: 2,
+      __productSlug: "v3-slides",
+      __productName: "V3 Slides",
+      price_data: {
+        unit_amount: 7500,
+        product_data: { name: "V3 Slides" },
+      },
+    },
+  ];
+  applyTonight10ToStripeLineItems(lineItems);
+  assert.equal(lineItems[0]!.quantity, 1);
+  assert.equal(lineItems[0]!.price_data!.unit_amount, 7500);
+  assert.equal(lineItems[1]!.quantity, 1);
+  assert.equal(lineItems[1]!.price_data!.unit_amount, 6500);
 });

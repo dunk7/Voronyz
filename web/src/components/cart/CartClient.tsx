@@ -6,8 +6,11 @@ import {
   getDiscountedUnitPriceCents,
   getOneFreeItemLineIndex,
   getOneFreeItemOffCents,
+  getTonight10OffCents,
+  getTonight10SlidesLineIndex,
   isOneItemFreeDiscountCode,
   isPink2GroupDealCode,
+  isTonight10DiscountCode,
   isValidDiscountCode,
   KNOWN_DISCOUNTED_UNIT_PRICES,
   normalizeDiscountCode,
@@ -509,10 +512,20 @@ export default function CartClient() {
             migratedItems.map((it) => unitPriceForItem(it, normalized))
           )
         : 0;
+      const tonight10Off = isTonight10DiscountCode(normalized)
+        ? getTonight10OffCents(
+            migratedItems.map((it) => ({
+              productSlug: it.productSlug,
+              productName: it.productName,
+              quantity: it.quantity,
+              unitCents: unitPriceForItem(it, normalized),
+            }))
+          )
+        : 0;
       const orderOff = affiliateDiscountCodes.has(normalized || "")
         ? applyOrderLevelDiscountCents(itemSubtotal, AFFILIATE_ORDER_DISCOUNT_CENTS)
         : 0;
-      const savings = itemSavings + oneItemFreeOff + orderOff;
+      const savings = itemSavings + oneItemFreeOff + tonight10Off + orderOff;
       saveCart({ items: migratedItems, discountCode: normalized, shippingInsurance });
       setInputValue("");
       setMessage(
@@ -571,6 +584,19 @@ export default function CartClient() {
   const freeItemLineIndex = isOneItemFreeDiscountCode(pricingCode)
     ? getOneFreeItemLineIndex(items.map((it) => unitPriceForItem(it, pricingCode)))
     : -1;
+  const tonight10Off = isTonight10DiscountCode(pricingCode)
+    ? getTonight10OffCents(
+        items.map((it) => ({
+          productSlug: it.productSlug,
+          productName: it.productName,
+          quantity: it.quantity,
+          unitCents: unitPriceForItem(it, pricingCode),
+        }))
+      )
+    : 0;
+  const tonight10LineIndex = isTonight10DiscountCode(pricingCode)
+    ? getTonight10SlidesLineIndex(items)
+    : -1;
   const creatorDepositOff = creatorCodeActive
     ? getCreatorDepositOffCents(
         items.map((it) => ({
@@ -591,7 +617,11 @@ export default function CartClient() {
     })),
   );
   const orderLevelBase =
-    itemDiscountedSubtotal - oneItemFreeOff - celticMistBogoOff - creatorDepositOff;
+    itemDiscountedSubtotal -
+    oneItemFreeOff -
+    tonight10Off -
+    celticMistBogoOff -
+    creatorDepositOff;
   const winterPairApplies =
     winterPair &&
     !creatorCodeActive &&
@@ -943,6 +973,9 @@ export default function CartClient() {
                   let discountedLine = unit * it.quantity;
                   if (idx === freeItemLineIndex && oneItemFreeOff > 0) {
                     discountedLine = Math.max(0, discountedLine - unit);
+                  }
+                  if (idx === tonight10LineIndex && tonight10Off > 0) {
+                    discountedLine = Math.max(0, discountedLine - tonight10Off);
                   }
                   if (winterTarget && idx === winterTarget.index) {
                     discountedLine = Math.max(0, discountedLine - winterTarget.savingsCents);

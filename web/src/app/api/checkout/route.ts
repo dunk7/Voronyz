@@ -3,9 +3,11 @@ import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import {
   applyOneFreeItemToStripeLineItems,
+  applyTonight10ToStripeLineItems,
   countSlidesQuantityInCart,
   getDiscountedUnitPriceCents,
   isOneItemFreeDiscountCode,
+  isTonight10DiscountCode,
 } from "@/lib/discountPricing";
 import { applyCelticMistBogoToStripeLineItems } from "@/lib/celticMist";
 import {
@@ -375,6 +377,10 @@ export async function POST(request: NextRequest) {
 
     if (isOneItemFreeDiscountCode(activeDiscountCode)) {
       applyOneFreeItemToStripeLineItems(lineItems);
+    }
+
+    if (isTonight10DiscountCode(activeDiscountCode)) {
+      applyTonight10ToStripeLineItems(lineItems);
     }
 
     if (

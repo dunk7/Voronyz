@@ -3,9 +3,11 @@ import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 import {
   applyOneFreeItemToQuantityPricedLines,
+  applyTonight10ToQuantityPricedLines,
   countSlidesQuantityInCart,
   getDiscountedUnitPriceCents,
   isOneItemFreeDiscountCode,
+  isTonight10DiscountCode,
 } from "@/lib/discountPricing";
 import { applyCelticMistBogoToQuantityPricedLines } from "@/lib/celticMist";
 import {
@@ -256,6 +258,14 @@ export async function POST(request: NextRequest) {
 
     if (isOneItemFreeDiscountCode(normalizedDiscountCode)) {
       applyOneFreeItemToQuantityPricedLines(lineItems);
+      productSubtotalCents = lineItems.reduce(
+        (sum, line) => sum + line.unitCents * line.quantity,
+        0
+      );
+    }
+
+    if (isTonight10DiscountCode(normalizedDiscountCode)) {
+      applyTonight10ToQuantityPricedLines(lineItems);
       productSubtotalCents = lineItems.reduce(
         (sum, line) => sum + line.unitCents * line.quantity,
         0

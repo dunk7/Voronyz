@@ -27,10 +27,15 @@ export const VALID_DISCOUNT_CODES = [
   "young",
   "winter25",
   "pink2",
+  "tonight10",
 ] as const;
 
 /** Makes exactly one cart unit free (highest-priced item). */
 export const ONE_ITEM_FREE_DISCOUNT_CODE = "famzero";
+
+/** $10 off exactly one slides pair (other pairs stay full price). */
+export const TONIGHT10_DISCOUNT_CODE = "tonight10";
+export const TONIGHT10_OFF_CENTS = 1000;
 
 /** Any quantity of slides at this unit price when pink2 is applied. */
 export const PINK2_MIN_SLIDES_PAIRS = 1;
@@ -97,6 +102,8 @@ export function getDiscountCodeDescription(
       return "$25 fixed unit price";
     case "pink2":
       return "PINK2: slides $60 each";
+    case "tonight10":
+      return "$10 off one pair of slides";
     default:
       return "$5 off the whole order";
   }
@@ -139,6 +146,8 @@ export function getDiscountCodeShopperDescription(
       return "TPU-90A filament $20/spool";
     case "pink2":
       return "PINK2: slides $60 each";
+    case "tonight10":
+      return "$10 off one pair of slides";
     default:
       return "$5 off your whole order";
   }
@@ -209,6 +218,7 @@ export function getDiscountedUnitPriceCents(
   }
   if (normalizedCode === "fam45") return 5000;
   // famzero is cart-level (one unit free), not a per-unit price rewrite.
+  // tonight10 is cart-level ($10 off one slides unit), not a per-unit rewrite.
   if (normalizedCode === "superdeal35") return 3500;
   if (normalizedCode === "maximus27") return 3200;
   if (normalizedCode === "super20") return 2000;
@@ -225,6 +235,18 @@ export function isOneItemFreeDiscountCode(
   code: string | null | undefined
 ): boolean {
   return normalizeDiscountCode(code) === ONE_ITEM_FREE_DISCOUNT_CODE;
+}
+
+export function isTonight10DiscountCode(
+  code: string | null | undefined
+): boolean {
+  return normalizeDiscountCode(code) === TONIGHT10_DISCOUNT_CODE;
+}
+
+/** Discounted unit price for one slides pair under TONIGHT10 ($10 off, floor 0). */
+export function tonight10UnitCents(baseUnitCents: number): number {
+  if (!Number.isFinite(baseUnitCents) || baseUnitCents <= 0) return 0;
+  return Math.max(0, Math.floor(baseUnitCents) - TONIGHT10_OFF_CENTS);
 }
 
 /**
@@ -331,4 +353,153 @@ export function applyOneFreeItemToStripeLineItems<T extends StripeLikePricedLine
   } as T;
   lineItems.splice(idx + 1, 0, freeLine);
   return lineItems;
+}
+
+type Tonight10QuantityPricedLine = {
+  quantity: number;
+  unitCents: number;
+  productSlug?: string | null;
+  productName?: string | null;
+  name?: string | null;
+};
+
+/**
+ * Price exactly one slides unit at $10 off; leave other units/items full price.
+ * Same qty-split pattern as creator deposit (CREATOR-* codes).
+ */
+export function applyTonight10ToQuantityPricedLines<
+  T extends Tonight10QuantityPricedLine,
+>(lines: T[]): T[] {
+  const idx = lines.findIndex((line) =>
+    isSlidesProduct(
+      line.productSlug || undefined,
+      line.productName || line.name || undefined
+    )
+  );
+  if (idx < 0) return lines;
+  const item = lines[idx]!;
+  const qty = item.quantity > 0 ? Math.floor(item.quantity) : 1;
+  const discounted = tonight10UnitCents(item.unitCents);
+  if (qty === 1) {
+    lines[idx] = { ...item, unitCents: discounted };
+    return lines;
+  }
+  lines[idx] = { ...item, quantity: qty - 1 };
+  lines.splice(idx + 1, 0, {
+    ...item,
+    quantity: 1,
+    unitCents: discounted,
+  });
+  return lines;
+}
+
+type Tonight10StripeLikePricedLine = {
+  quantity?: number;
+  __productSlug?: string | null;
+  __productName?: string | null;
+  price_data?: {
+    unit_amount?: number;
+    product_data?: {
+      name?: string;
+      description?: string;
+      images?: string[];
+    };
+  };
+};
+
+/** Apply $10 off to one slides unit on Stripe Checkout line items. */
+export function applyTonight10ToStripeLineItems<
+  T extends Tonight10StripeLikePricedLine,
+>(lineItems: T[]): T[] {
+  const idx = lineItems.findIndex((line) =>
+    isSlidesProduct(
+      line.__productSlug || undefined,
+      line.__productName || line.price_data?.product_data?.name || undefined
+    )
+  );
+  if (idx < 0) return lineItems;
+  const item = lineItems[idx]!;
+  if (!item.price_data) return lineItems;
+  const qty = item.quantity && item.quantity > 0 ? item.quantity : 1;
+  const base = item.price_data.unit_amount ?? 0;
+  const discounted = tonight10UnitCents(base);
+  if (qty === 1) {
+    item.price_data.unit_amount = discounted;
+    if (item.price_data.product_data) {
+      const existing = item.price_data.product_data.description;
+      item.price_data.product_data.description = [
+        existing,
+        "$10 off with TONIGHT10",
+      ]
+        .filter(Boolean)
+        .join(" — ");
+    }
+    return lineItems;
+  }
+  item.quantity = qty - 1;
+  const productData = item.price_data.product_data
+    ? { ...item.price_data.product_data }
+    : {};
+  const discountedLine = {
+    ...item,
+    quantity: 1,
+    price_data: {
+      ...item.price_data,
+      unit_amount: discounted,
+      product_data: {
+        ...productData,
+        name: productData.name || "V3 Slides",
+        description: [productData.description, "$10 off with TONIGHT10"]
+          .filter(Boolean)
+          .join(" — "),
+      },
+    },
+  } as T;
+  lineItems.splice(idx + 1, 0, discountedLine);
+  return lineItems;
+}
+
+/**
+ * Cart display: cents saved by applying TONIGHT10 to one slides unit.
+ * Other lines stay full price.
+ */
+export function getTonight10OffCents(
+  lines: readonly {
+    productSlug?: string | null;
+    productName?: string | null;
+    quantity?: number | null;
+    unitCents: number;
+  }[]
+): number {
+  for (const line of lines) {
+    if (!isSlidesProduct(line.productSlug || undefined, line.productName || undefined)) {
+      continue;
+    }
+    const qty = line.quantity;
+    if (typeof qty !== "number" || !Number.isFinite(qty) || qty <= 0) continue;
+    if (!Number.isFinite(line.unitCents) || line.unitCents <= 0) return 0;
+    return Math.min(TONIGHT10_OFF_CENTS, Math.floor(line.unitCents));
+  }
+  return 0;
+}
+
+/** First slides line index that receives the TONIGHT10 unit discount. */
+export function getTonight10SlidesLineIndex(
+  lines: readonly {
+    productSlug?: string | null;
+    productName?: string | null;
+    quantity?: number | null;
+  }[]
+): number {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    if (!isSlidesProduct(line.productSlug || undefined, line.productName || undefined)) {
+      continue;
+    }
+    const qty = line.quantity;
+    if (typeof qty === "number" && Number.isFinite(qty) && qty > 0) {
+      return i;
+    }
+  }
+  return -1;
 }

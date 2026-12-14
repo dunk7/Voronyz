@@ -5,6 +5,7 @@ import {
   omitProtectedCatalogCodes,
 } from "@/lib/discountCatalogProtect";
 import {
+  TONIGHT10_DISCOUNT_CODE,
   VALID_DISCOUNT_CODES,
   normalizeDiscountCode,
 } from "@/lib/discountPricing";
@@ -13,6 +14,14 @@ export {
   isProtectedCatalogDiscountCode,
   omitProtectedCatalogCodes,
 } from "@/lib/discountCatalogProtect";
+
+/** Inclusive end of TONIGHT10: 11:59:59 PM PT Dec 14, 2026. */
+export const TONIGHT10_EXPIRES_AT_MS = Date.parse("2026-12-15T07:59:59.000Z");
+
+/** TONIGHT10 is live only until 2026-12-15T07:59:59Z. */
+export function isTonight10Active(now: Date = new Date()): boolean {
+  return now.getTime() <= TONIGHT10_EXPIRES_AT_MS;
+}
 
 let disabledTableReady: Promise<void> | null = null;
 let catalogRestore: Promise<string[]> | null = null;
@@ -90,7 +99,7 @@ export async function isDiscountCodeDisabled(
   return disabled.has(normalized);
 }
 
-/** Catalog codes are always live. Approved-affiliate codes stay live unless admin-deleted. */
+/** Catalog codes are always live (except time-boxed tonight10). Affiliate codes stay live unless admin-deleted. */
 export async function isActiveDiscountCode(
   code: string | null | undefined
 ): Promise<boolean> {
@@ -99,6 +108,12 @@ export async function isActiveDiscountCode(
   // Catalog short links (arabella, pedro, andy, …) cannot be turned off.
   if (isProtectedCatalogDiscountCode(normalized)) {
     await restoreProtectedCatalogDiscountCodes();
+    if (
+      normalized === TONIGHT10_DISCOUNT_CODE &&
+      !isTonight10Active()
+    ) {
+      return false;
+    }
     return true;
   }
   if (await isDiscountCodeDisabled(normalized)) return false;
@@ -109,8 +124,11 @@ export async function isActiveDiscountCode(
 export async function getActiveDiscountCodes(): Promise<string[]> {
   await restoreProtectedCatalogDiscountCodes();
   const disabled = await getDisabledDiscountCodes();
-  const catalog = [...VALID_DISCOUNT_CODES];
-  const catalogSet = new Set<string>(catalog);
+  const catalog = [...VALID_DISCOUNT_CODES].filter(
+    (code) =>
+      code !== TONIGHT10_DISCOUNT_CODE || isTonight10Active()
+  );
+  const catalogSet = new Set<string>(VALID_DISCOUNT_CODES);
   const affiliates = (await listApprovedAffiliateDiscountCodes()).filter(
     (code) => !disabled.has(code) && !catalogSet.has(code)
   );
