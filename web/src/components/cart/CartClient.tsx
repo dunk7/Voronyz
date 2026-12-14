@@ -61,6 +61,11 @@ import {
   isCelticMistSlug,
 } from "@/lib/celticMist";
 import { footwearSizeDisplayLabel } from "@/lib/footwearSizing";
+import {
+  buildShareableCartPath,
+  parseShareableCartSearchParams,
+  type ShareableCartLine,
+} from "@/lib/shareableCart";
 
 interface CartItem {
   id: string;
@@ -110,6 +115,8 @@ export default function CartClient() {
     new Set()
   );
   const [validatingCreator, setValidatingCreator] = useState(false);
+  const [shareNotice, setShareNotice] = useState("");
+  const [shareImporting, setShareImporting] = useState(false);
   const stripeBusy = isCheckingOut || isCardCheckingOut;
 
   const codeIsActive = (code: string | null | undefined) => {
@@ -305,27 +312,93 @@ export default function CartClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-check when active list arrives/changes
   }, [activeDiscountCodes, discountCode]);
 
-  // Optional ?discount= toast (bio links now land on home; cart may still receive this param).
+  // Shareable cart links: ?items=slug:color:size:gender:qty&code=FAM45
+  // Also keeps legacy ?discount= toast support.
   useEffect(() => {
     if (isLoading) return;
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const fromLink = normalizeDiscountCode(params.get("discount"));
-      if (!fromLink || !codeIsActive(fromLink)) return;
-      if (discountCode === fromLink) {
-        setInputValue(fromLink);
-        setMessage(`Discount "${fromLink}" applied from your link!`);
+    let cancelled = false;
+    (async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const shared = parseShareableCartSearchParams(params);
+        const hasShareItems = shared.items.length > 0;
+        const fromLink = shared.code;
+
+        if (hasShareItems) {
+          setShareImporting(true);
+          const res = await fetch("/api/cart/resolve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ items: shared.items }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (cancelled) return;
+          if (!res.ok || !Array.isArray(data.items) || data.items.length === 0) {
+            setMessage(
+              typeof data.error === "string"
+                ? data.error
+                : "Could not open that shared cart."
+            );
+            setShareImporting(false);
+            return;
+          }
+          const nextCode =
+            fromLink && (isValidDiscountCode(fromLink) || codeIsActive(fromLink))
+              ? fromLink
+              : null;
+          const nextItems = (data.items as CartItem[]).map((it) => ({
+            ...it,
+            basePriceCents:
+              typeof it.basePriceCents === "number" ? it.basePriceCents : it.priceCents,
+          }));
+          saveCart({
+            items: nextItems,
+            discountCode: nextCode,
+            shippingInsurance: false,
+          });
+          if (nextCode) {
+            setInputValue(nextCode);
+            setMessage(`Cart loaded with "${nextCode}" applied.`);
+          } else {
+            setMessage("Shared cart loaded. Review sizes and pay when ready.");
+          }
+          setShareImporting(false);
+        } else if (fromLink && codeIsActive(fromLink)) {
+          if (discountCode !== fromLink) {
+            const migratedItems = items.map((it) => {
+              const base = getBaseUnitPriceCents(it);
+              return { ...it, basePriceCents: base, priceCents: base };
+            });
+            saveCart({
+              items: migratedItems,
+              discountCode: fromLink,
+              shippingInsurance,
+            });
+          }
+          setInputValue(fromLink);
+          setMessage(`Discount "${fromLink}" applied from your link!`);
+        }
+
+        const url = new URL(window.location.href);
+        let dirty = false;
+        for (const key of ["items", "code", "discount"]) {
+          if (url.searchParams.has(key)) {
+            url.searchParams.delete(key);
+            dirty = true;
+          }
+        }
+        if (dirty) {
+          window.history.replaceState({}, "", url.pathname + (url.search || ""));
+        }
+      } catch {
+        if (!cancelled) setShareImporting(false);
       }
-      // Clean the query so refresh doesn't re-flash the toast awkwardly.
-      const url = new URL(window.location.href);
-      if (url.searchParams.has("discount")) {
-        url.searchParams.delete("discount");
-        window.history.replaceState({}, "", url.pathname + (url.search || ""));
-      }
-    } catch {
-      /* ignore */
-    }
-  }, [isLoading, discountCode]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- import once after local cart load
+  }, [isLoading]);
 
   useEffect(() => {
     const sync = () => setWinterPair(readWinterPairOptIn() && isWinterPairSeason());
@@ -608,6 +681,7 @@ export default function CartClient() {
     }
     const setBusy = method === "ach" ? setIsCheckingOut : setIsCardCheckingOut;
     setBusy(true);
+    setMessage("");
     try {
       const checkoutItems = buildCheckoutItems();
       const response = await fetch("/api/checkout", {
@@ -651,19 +725,54 @@ export default function CartClient() {
     } catch (error) {
       console.error("Checkout failed:", error);
       setBusy(false);
-      // Same payment path as footwear/slides — surface the real failure reason.
-      const message =
+      const nextMessage =
         error instanceof Error && error.message
           ? error.message
           : "Checkout failed. Please try again.";
-      alert(message);
+      setMessage(nextMessage);
     }
   };
 
-  if (isLoading) {
+  const copyShareableCartLink = async () => {
+    const lines: ShareableCartLine[] = [];
+    for (const it of items) {
+      const size =
+        it.attributes?.size != null ? String(it.attributes.size) : "";
+      if (!it.productSlug || !size) continue;
+      lines.push({
+        productSlug: it.productSlug,
+        color: it.variant?.name || "black",
+        size,
+        gender: it.attributes?.gender ? String(it.attributes.gender) : "men",
+        quantity: it.quantity,
+      });
+    }
+    if (lines.length === 0) {
+      setShareNotice("Add sized products before sharing this cart.");
+      setTimeout(() => setShareNotice(""), 3000);
+      return;
+    }
+    const url = buildShareableCartPath({
+      code: discountCode,
+      items: lines,
+      origin: window.location.origin,
+    });
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareNotice("Cart link copied — send it to reopen this cart.");
+    } catch {
+      setShareNotice(url);
+    }
+    setTimeout(() => setShareNotice(""), 4000);
+  };
+
+  if (isLoading || shareImporting) {
     return (
       <div className="flex min-h-[30vh] items-center justify-center py-12">
-        <LogoLoader size="md" label="Loading cart" />
+        <LogoLoader
+          size="md"
+          label={shareImporting ? "Opening shared cart" : "Loading cart"}
+        />
       </div>
     );
   }
@@ -678,6 +787,11 @@ export default function CartClient() {
             <p className="mt-1 text-sm text-emerald-800/80">
               Add products and it will apply automatically at checkout.
             </p>
+          </div>
+        ) : null}
+        {message ? (
+          <div className="rounded-md border border-red-200 bg-white p-2 text-sm text-red-700">
+            {message}
           </div>
         ) : null}
         <p>Your cart is empty.</p>
@@ -908,15 +1022,21 @@ export default function CartClient() {
             you pay now to reserve your spot. Pre-order items ship when we receive them — timing can range from a day to much longer.
           </div>
         )}
-        {/* Combined Discount and Subtotal Section */}
         <div className="rounded-xl border border-black/10 p-4 space-y-4 bg-white">
-          {/* Discount Input */}
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-2">Discount Code</label>
+            <label
+              htmlFor="cart-discount-code"
+              className="block text-sm font-medium text-neutral-700 mb-2"
+            >
+              Discount code
+            </label>
             <div className="flex gap-2">
               <input
+                id="cart-discount-code"
                 type="text"
                 value={inputValue}
+                autoComplete="off"
+                autoCapitalize="characters"
                 onChange={(e) => {
                   setInputValue(e.target.value);
                   clearMessage();
@@ -927,78 +1047,70 @@ export default function CartClient() {
                     void applyDiscount();
                   }
                 }}
-                placeholder="Enter code"
-                className="flex-1 rounded-md border border-black/10 px-3 py-2 text-sm text-neutral-900 bg-white"
+                placeholder="FAM45"
+                className="flex-1 rounded-md border border-black/10 px-3 py-3 text-base text-neutral-900 bg-white"
               />
               <button
+                type="button"
                 onClick={() => void applyDiscount()}
                 disabled={validatingCreator}
-                className="px-4 py-2 bg-black text-white rounded-md text-sm hover:bg-neutral-800 disabled:opacity-50"
+                className="px-5 py-3 bg-black text-white rounded-md text-sm font-medium hover:bg-neutral-800 disabled:opacity-50"
               >
                 {validatingCreator ? "…" : "Apply"}
               </button>
             </div>
             {message && (
-              <div className={`mt-2 text-sm p-2 rounded-md bg-white ${message.includes('applied') || message.includes('removed') || message.includes('ready') ? 'text-green-700 border border-green-200' : 'text-red-700 border border-red-200'}`}>
+              <div
+                role="status"
+                className={`mt-2 text-sm p-2 rounded-md ${
+                  message.toLowerCase().includes("applied") ||
+                  message.toLowerCase().includes("removed") ||
+                  message.toLowerCase().includes("ready") ||
+                  message.toLowerCase().includes("loaded") ||
+                  message.toLowerCase().includes("save")
+                    ? "text-green-700 border border-green-200 bg-emerald-50"
+                    : "text-red-700 border border-red-200 bg-white"
+                }`}
+              >
                 {message}
               </div>
             )}
-            {winterPairApplies && (
+            {winterPairApplies && winterOff > 0 && (
               <div className="mt-2 text-sm text-neutral-800 bg-neutral-50 p-2 rounded-md border border-black/10">
-                {winterOff > 0
-                  ? `Winter pair · second item is half off. You save ${formatCentsAsCurrency(winterOff)}.`
-                  : "Winter pair · add a second item and it’s half off."}
+                Winter pair · you save {formatCentsAsCurrency(winterOff)}.
               </div>
             )}
             {celticMistBogoOff > 0 && (
               <div className="mt-2 text-sm text-neutral-800 bg-neutral-50 p-2 rounded-md border border-black/10">
-                Celtic Mist · Buy 2, Get 1 Free (same size). You save{" "}
-                {formatCentsAsCurrency(celticMistBogoOff)}.
-              </div>
-            )}
-            {celticMistBogoOff === 0 &&
-              items.some((it) => isCelticMistSlug(it.productSlug)) && (
-              <div className="mt-2 text-sm text-neutral-800 bg-neutral-50 p-2 rounded-md border border-black/10">
-                Celtic Mist · Buy 2, Get 1 Free on any 3 bottles of the same size — mix &amp; match scents.
+                Celtic Mist BOGO · you save {formatCentsAsCurrency(celticMistBogoOff)}.
               </div>
             )}
             {discountCode && (
               <div className="mt-2 text-sm text-green-700 flex justify-between items-center gap-3 bg-emerald-50 p-2 rounded-md border border-green-200">
                 <span>
                   {creatorCodeActive
-                    ? `Creator code "${discountCode}" — one pair of slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)}`
-                    : `Discount "${discountCode}" applied`}
-                  {!creatorCodeActive &&
-                    (isOneItemFreeDiscountCode(discountCode)
-                      ? " — one item free"
-                      : isPink2GroupDealCode(discountCode)
-                        ? " — PINK2: slides $60 each"
-                        : orderLevelOff > 0
-                          ? " — $5 off the whole order"
-                          : "")}
+                    ? `Creator code "${discountCode}" — slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)}`
+                    : `"${discountCode}" applied`}
                   {discountSavings > 0
-                    ? ` — you save ${formatCentsAsCurrency(discountSavings)}`
+                    ? ` · save ${formatCentsAsCurrency(discountSavings)}`
                     : ""}
                 </span>
-                <button onClick={clearDiscount} className="text-sm underline shrink-0">Remove</button>
+                <button
+                  type="button"
+                  onClick={clearDiscount}
+                  className="text-sm underline shrink-0"
+                >
+                  Remove
+                </button>
               </div>
             )}
           </div>
-          {/* Totals */}
           <div className="space-y-2 pt-2 border-t border-black/10 text-sm">
             {discountSavings > 0 && (
-              <>
-                <div className="flex items-center justify-between">
-                  <div className="text-neutral-700">Before discount</div>
-                  <div className="font-medium text-neutral-500 line-through">
-                    {formatCentsAsCurrency(subtotalBeforeDiscount)}
-                  </div>
-                </div>
-                <div className="flex items-center justify-between text-emerald-700">
-                  <div>Discount savings</div>
-                  <div className="font-medium">-{formatCentsAsCurrency(discountSavings)}</div>
-                </div>
-              </>
+              <div className="flex items-center justify-between text-emerald-700">
+                <div>Discount</div>
+                <div className="font-medium">-{formatCentsAsCurrency(discountSavings)}</div>
+              </div>
             )}
             <div className="flex items-center justify-between">
               <div className="text-neutral-700">Subtotal</div>
@@ -1011,122 +1123,96 @@ export default function CartClient() {
               </div>
             </div>
             {!digitalOnlyCart && (
-            <div className="flex items-center justify-between">
-              <div className="text-neutral-700">Shipping</div>
-              {internationalCents > 0 ? (
-                <div className="font-medium text-neutral-900">
-                  {formatCentsAsCurrency(internationalCents)}
-                </div>
-              ) : needsShippingAddress && !shipping ? (
-                <div className="text-neutral-500">Enter address</div>
-              ) : (
-                <div className="font-medium text-emerald-700">Free</div>
-              )}
-            </div>
+              <div className="flex items-center justify-between">
+                <div className="text-neutral-700">Shipping</div>
+                {internationalCents > 0 ? (
+                  <div className="font-medium text-neutral-900">
+                    {formatCentsAsCurrency(internationalCents)}
+                  </div>
+                ) : needsShippingAddress && !shipping ? (
+                  <div className="text-neutral-500">Enter address</div>
+                ) : (
+                  <div className="font-medium text-emerald-700">Free</div>
+                )}
+              </div>
             )}
             {insuranceEnabled && (
               <div className="flex items-center justify-between">
-                <div className="text-neutral-700">Shipping insurance</div>
-                <div className="font-medium text-neutral-900">{formatCentsAsCurrency(insuranceCents)}</div>
+                <div className="text-neutral-700">Insurance</div>
+                <div className="font-medium text-neutral-900">
+                  {formatCentsAsCurrency(insuranceCents)}
+                </div>
               </div>
             )}
             <div className="flex items-center justify-between pt-2 border-t border-black/10">
-              <div className="font-semibold text-neutral-900">Total</div>
-              <div className="font-bold text-neutral-900">{formatCentsAsCurrency(orderTotal)}</div>
+              <div className="text-base font-semibold text-neutral-900">Total</div>
+              <div className="text-lg font-bold text-neutral-900">
+                {formatCentsAsCurrency(orderTotal)}
+              </div>
             </div>
           </div>
         </div>
         {canOfferShippingInsurance && (
-          <button
-            type="button"
-            onClick={() => toggleShippingInsurance(!shippingInsurance)}
-            aria-pressed={shippingInsurance}
-            aria-describedby="shipping-insurance-help"
-            className={`box-border w-full rounded-2xl border-2 px-5 py-5 text-left transition-colors ${
-              shippingInsurance
-                ? "border-neutral-900 bg-neutral-900 text-white"
-                : "border-neutral-900/15 bg-white text-neutral-900 hover:border-neutral-900/40 hover:bg-neutral-50"
-            }`}
-          >
-            <span className="flex items-center justify-between gap-4">
-              <span className="min-w-0">
-                <span className="block truncate text-lg font-semibold tracking-tight sm:text-xl">
-                  {shippingInsurance ? "Shipping insurance added" : "Add shipping insurance"}
-                </span>
-                <span
-                  id="shipping-insurance-help"
-                  className={`mt-1.5 block text-sm leading-snug sm:text-base ${
-                    shippingInsurance ? "text-white/75" : "text-neutral-600"
-                  }`}
-                >
-                  {SHIPPING_INSURANCE_DESCRIPTION}
-                </span>
+          <label className="flex items-start gap-3 rounded-xl border border-black/10 bg-white px-4 py-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4"
+              checked={shippingInsurance}
+              onChange={(e) => toggleShippingInsurance(e.target.checked)}
+            />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-neutral-900">
+                Shipping insurance ·{" "}
+                {formatCentsAsCurrency(
+                  getShippingInsuranceCents(items) || SHIPPING_INSURANCE_CENTS_PER_ITEM
+                )}
               </span>
-              <span className="shrink-0 text-right">
-                <span className="block text-2xl font-bold tabular-nums sm:text-3xl">
-                  {formatCentsAsCurrency(
-                    getShippingInsuranceCents(items) || SHIPPING_INSURANCE_CENTS_PER_ITEM
-                  )}
-                </span>
-                <span
-                  className={`mt-1 block text-xs font-medium uppercase tracking-[0.14em] ${
-                    shippingInsurance ? "text-white/60" : "text-neutral-500"
-                  }`}
-                >
-                  {formatCentsAsCurrency(SHIPPING_INSURANCE_CENTS_PER_ITEM)} / item
-                </span>
+              <span className="mt-0.5 block text-xs text-neutral-600">
+                {SHIPPING_INSURANCE_DESCRIPTION}
               </span>
             </span>
-            <span
-              className={`mt-4 inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm font-semibold ${
-                shippingInsurance
-                  ? "bg-white text-neutral-900"
-                  : "bg-neutral-900 text-white"
-              }`}
-            >
-              {shippingInsurance
-                ? "Tap to remove"
-                : `Tap to add · ${formatCentsAsCurrency(SHIPPING_INSURANCE_CENTS_PER_ITEM)}`}
-            </span>
-          </button>
+          </label>
         )}
         <button
           type="button"
           disabled={stripeBusy || isNanoCheckingOut || !shippingReady}
-          className="w-full rounded-full bg-black text-white px-6 py-3 text-sm font-medium hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-label="Continue"
-          onClick={() =>
-            startStripeCheckout(orderTotal < 50 || isInternational ? "card" : "ach")
-          }
+          className="cart-pay-button w-full rounded-full bg-black text-white px-6 py-4 text-base font-semibold tracking-tight hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-label="Pay"
+          onClick={() => startStripeCheckout("card")}
         >
-          {isCheckingOut || isCardCheckingOut
-            ? "Processing..."
+          {isCardCheckingOut
+            ? "Processing…"
             : orderTotal === 0
               ? "Complete free order"
-              : "Continue"}
+              : `Pay ${formatCentsAsCurrency(orderTotal)}`}
         </button>
         <p className="text-center text-xs text-neutral-500 -mt-1">
           {!shippingReady
-            ? "Enter a shipping address to continue"
-            : isInternational
-              ? "International orders are paid by card"
-              : orderTotal < 50
-                ? "Card checkout — bank transfer needs at least $0.50"
-                : "Bank transfer · usually lower fees than card"}
+            ? "Enter a shipping address to pay"
+            : "Card · Apple Pay · Google Pay"}
         </p>
         {orderTotal >= 50 && !isInternational ? (
+          <button
+            type="button"
+            disabled={stripeBusy || isNanoCheckingOut || !shippingReady}
+            className="mx-auto block text-sm text-neutral-500 underline underline-offset-2 hover:text-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-label="Pay with bank transfer"
+            onClick={() => startStripeCheckout("ach")}
+          >
+            {isCheckingOut ? "Processing…" : "Pay with bank transfer instead"}
+          </button>
+        ) : null}
         <button
           type="button"
-          disabled={stripeBusy || isNanoCheckingOut || !shippingReady}
-          className="mx-auto block text-sm text-neutral-500 underline underline-offset-2 hover:text-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed"
-          aria-label="Pay with card"
-          onClick={() => startStripeCheckout("card")}
+          onClick={() => void copyShareableCartLink()}
+          className="mx-auto block text-sm text-neutral-500 underline underline-offset-2 hover:text-neutral-800"
         >
-          {isCardCheckingOut ? "Processing…" : "Pay with card"}
+          Copy cart link
         </button>
+        {shareNotice ? (
+          <p className="text-center text-xs text-neutral-600 break-all">{shareNotice}</p>
         ) : null}
 
-        {/* Nano (XNO) payment option */}
         <div className="relative flex items-center gap-2">
           <div className="flex-1 border-t border-black/10" />
           <span className="text-xs text-neutral-400 uppercase tracking-wide">or</span>
@@ -1144,15 +1230,16 @@ export default function CartClient() {
               return;
             }
             setIsNanoCheckingOut(true);
+            setMessage("");
             try {
               const checkoutItems = buildCheckoutItems();
 
-              const response = await fetch('/api/checkout/nano', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+              const response = await fetch("/api/checkout/nano", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   items: checkoutItems,
-                  discountCode: discountCode || '',
+                  discountCode: discountCode || "",
                   shippingInsurance: insuranceEnabled,
                   shipping: shippingPayload,
                   winterPair: creatorCodeActive ? false : winterPair,
@@ -1163,27 +1250,37 @@ export default function CartClient() {
               if (!response.ok) {
                 const rawText = await response.text();
                 let errorData: { error?: string } = {};
-                try { errorData = JSON.parse(rawText); } catch { /* ignore */ }
-                throw new Error(errorData.error || rawText || 'Unknown error');
+                try {
+                  errorData = JSON.parse(rawText);
+                } catch {
+                  /* ignore */
+                }
+                throw new Error(errorData.error || rawText || "Unknown error");
               }
 
               const { orderId } = await response.json();
               window.location.href = `/checkout/nano?orderId=${orderId}`;
             } catch (error) {
-              console.error('Nano checkout failed:', error);
+              console.error("Nano checkout failed:", error);
               setIsNanoCheckingOut(false);
-              alert(
+              setMessage(
                 error instanceof Error && error.message
                   ? error.message
-                  : 'Nano checkout failed. Please try again.'
+                  : "Nano checkout failed. Please try again."
               );
             }
           }}
         >
           <svg viewBox="0 0 1080 1080" className="h-5 w-5 flex-shrink-0" aria-hidden="true">
-            <circle cx="540" cy="540" r="540" fill="#209CE9"/>
-            <path d="M792.9,881h-52.5L541.1,570.6L338.8,881h-52.1l226.8-351.7L306.9,206.2h53.5L542,490.4l185.4-284.2h50.2L568.8,528.4L792.9,881z" fill="white"/>
-            <path d="M336.5,508.7h408.3v38.4H336.5V508.7zM336.5,623.9h408.3v38.4H336.5V623.9z" fill="white"/>
+            <circle cx="540" cy="540" r="540" fill="#209CE9" />
+            <path
+              d="M792.9,881h-52.5L541.1,570.6L338.8,881h-52.1l226.8-351.7L306.9,206.2h53.5L542,490.4l185.4-284.2h50.2L568.8,528.4L792.9,881z"
+              fill="white"
+            />
+            <path
+              d="M336.5,508.7h408.3v38.4H336.5V508.7zM336.5,623.9h408.3v38.4H336.5V623.9z"
+              fill="white"
+            />
           </svg>
           {isNanoCheckingOut
             ? "Processing…"

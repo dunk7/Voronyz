@@ -121,6 +121,37 @@ test("famzero does not rewrite every unit price", () => {
   assert.equal(getDiscountedUnitPriceCents(5000, "famzero"), 5000);
 });
 
+test("FAM45 prices a 3-slide cart at $50 each ($150 total)", () => {
+  const lines = [
+    { productSlug: "v3-slides", productName: "V3 Slides", quantity: 1, base: 7500 },
+    { productSlug: "v3-slides", productName: "V3 Slides", quantity: 1, base: 7500 },
+    { productSlug: "v3-slides", productName: "V3 Slides", quantity: 1, base: 7500 },
+  ];
+  const slidesQuantityInCart = countSlidesQuantityInCart(lines);
+  assert.equal(slidesQuantityInCart, 3);
+  const total = lines.reduce(
+    (sum, line) =>
+      sum +
+      getDiscountedUnitPriceCents(line.base, "fam45", {
+        productSlug: line.productSlug,
+        productName: line.productName,
+        slidesQuantityInCart,
+      }) *
+        line.quantity,
+    0
+  );
+  assert.equal(total, 15000);
+});
+
+test("super20 and winter25 keep multi-item fixed unit prices", () => {
+  assert.equal(getDiscountedUnitPriceCents(7500, "super20"), 2000);
+  assert.equal(getDiscountedUnitPriceCents(7500, "winter25"), 2500);
+  assert.equal(
+    getDiscountedUnitPriceCents(7500, "winter25") * 3,
+    7500
+  );
+});
+
 test("famzero takes one highest-priced unit off the order", () => {
   assert.equal(getOneFreeItemOffCents([7500, 5000, 7500]), 7500);
   assert.equal(getOneFreeItemOffCents([2000, 2000]), 2000);

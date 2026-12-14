@@ -32,6 +32,7 @@ import {
   buildStripeCartItemsMetadata,
   stripeHttpsImages,
 } from "@/lib/checkoutCartMetadata";
+import { toStripeCheckoutLineItems } from "@/lib/stripeCheckoutLineItems";
 import {
   buildShippingInsuranceLineItem,
   cartNeedsShippingAddress,
@@ -83,11 +84,12 @@ export async function POST(request: NextRequest) {
     trybeClick: rawTrybeClick,
     trybeVid: rawTrybeVid,
   } = requestBody;
-  // ACH is the default / expected method; card is an opt-in alternate.
+  // Card (Apple Pay / Google Pay / Link when enabled in Stripe) is the default.
+  // ACH remains available as an explicit alternate from the cart.
   const paymentMethod =
     rawPaymentMethod === "card" || rawPaymentMethod === "ach"
       ? rawPaymentMethod
-      : "ach";
+      : "card";
   
   // Get base URL for converting relative image paths to absolute URLs
   const baseUrl =
@@ -449,6 +451,10 @@ export async function POST(request: NextRequest) {
     // Stripe's $0.50 minimum (including a $0 famzero cart).
     const effectivePaymentMethod = shipsInternationally ? "card" : paymentMethod;
     const isAch = effectivePaymentMethod === "ach" && payableCents >= 50;
+    // Card Checkout also surfaces Apple Pay / Google Pay / Link when the Stripe
+    // account and customer device support them — do not pass ACH-only types for
+    // the default path (that blocked wallets and looked broken on phones).
+    const stripeLineItems = toStripeCheckoutLineItems(lineItems);
 
     const trybeVid = resolveTrybeVid(
       typeof rawTrybeClick === "string" ? rawTrybeClick : null,
@@ -456,7 +462,6 @@ export async function POST(request: NextRequest) {
     );
 
     const session = await stripe.checkout.sessions.create({
-      // Explicit method types so cart can lead with ACH and offer card as a secondary path.
       // $0 orders (famzero with a single item) skip method types so Stripe does not collect a charge.
       ...(payableCents > 0
         ? {
@@ -473,7 +478,7 @@ export async function POST(request: NextRequest) {
             }),
           }
         : {}),
-      line_items: lineItems,
+      line_items: stripeLineItems,
       mode: 'payment',
       ...(sessionDiscounts && { discounts: sessionDiscounts }),
       ...(shippingAddress &&
