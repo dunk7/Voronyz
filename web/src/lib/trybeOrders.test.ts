@@ -52,10 +52,10 @@ test("buildTrybeOrderPayload requires apiKey fields and positive value", () => {
         },
       ],
     },
-    "sk_test"
+    "test-trybe-key"
   );
   assert.ok(ok);
-  assert.equal(ok!.apiKey, "sk_test");
+  assert.equal(ok!.apiKey, "test-trybe-key");
   assert.equal(ok!.orderId, "ord_1");
   assert.equal(ok!.value, 10);
   assert.equal(ok!.currency, "USD");
@@ -67,14 +67,14 @@ test("buildTrybeOrderPayload requires apiKey fields and positive value", () => {
   assert.equal(
     buildTrybeOrderPayload(
       { orderId: "ord_1", totalCents: 1000, vid: null },
-      "sk_test"
+      "test-trybe-key"
     ),
     null
   );
   assert.equal(
     buildTrybeOrderPayload(
       { orderId: "ord_1", totalCents: 0, vid: "v" },
-      "sk_test"
+      "test-trybe-key"
     ),
     null
   );

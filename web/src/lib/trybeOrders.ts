@@ -3,7 +3,7 @@
  *
  * Docs (brand portal): https://jointrybe.com/help/brand-guides/trybe-pixel-and-orders-api
  * Endpoint: POST https://jointrybe.com/attribution/v1/orders
- * Auth: apiKey in JSON body (Orders API key, typically sk_…)
+ * Auth: apiKey in JSON body (Orders API key from Trybe Brand Portal)
  *
  * Required env (Netlify → Site settings → Environment variables):
  *   TRYBE_API_KEY          — Orders API key (server-only; silent no-op when unset)

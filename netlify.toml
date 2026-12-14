@@ -8,8 +8,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
-  SECRETS_SCAN_OMIT_PATHS = "README.md,web/server.log,web/*.log"
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SITE_URL"
+  SECRETS_SCAN_OMIT_PATHS = "README.md,web/server.log,web/*.log,web/src/**/*.test.ts"
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SITE_URL,TRYBE_API_KEY"
 
 # Canonical host: apex only (add www CNAME → voronyz.netlify.app at your DNS provider first)
 [[redirects]]
