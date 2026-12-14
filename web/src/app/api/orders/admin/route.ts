@@ -56,6 +56,8 @@ export async function GET(request: NextRequest) {
       lineItems: parsed.lineItems.map(enrichLineItemImage),
       paymentMethod: parsed.paymentMethod,
       discountCode: parsed.discountCode,
+      creatorCode: parsed.creatorCode,
+      creatorName: parsed.creatorName,
       hasPreOrder: parsed.hasPreOrder,
       adminNotes: parsed.adminNotes,
     };

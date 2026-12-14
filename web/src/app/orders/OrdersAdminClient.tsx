@@ -18,6 +18,7 @@ import {
   ImageIcon,
   Package,
   Search,
+  Sparkles,
   StickyNote,
   Tag,
   TrendingUp,
@@ -25,6 +26,7 @@ import {
   Users,
 } from "lucide-react";
 import DiscountCodesAdminPanel from "./DiscountCodesAdminPanel";
+import CreatorCodesAdminPanel from "./CreatorCodesAdminPanel";
 import OrdersStatsPanel from "./OrdersStatsPanel";
 import UploadsAdminPanel from "./UploadsAdminPanel";
 import QuizResultsAdminPanel from "./QuizResultsAdminPanel";
@@ -58,6 +60,7 @@ type AdminTab =
   | "orders"
   | "stats"
   | "discounts"
+  | "creators"
   | "uploads"
   | "gallery"
   | "quiz"
@@ -67,6 +70,7 @@ const ADMIN_SECTIONS = [
   { id: "orders" as const, label: "Orders", icon: Package },
   { id: "stats" as const, label: "Stats", icon: TrendingUp },
   { id: "discounts" as const, label: "Discount codes", icon: Tag },
+  { id: "creators" as const, label: "Creator codes", icon: Sparkles },
   { id: "uploads" as const, label: "Uploads", icon: Upload },
   { id: "gallery" as const, label: "Gallery", icon: ImageIcon },
   { id: "quiz" as const, label: "Quiz results", icon: BarChart3 },
@@ -297,6 +301,7 @@ export default function OrdersAdminClient() {
   const [quizRefresh, setQuizRefresh] = useState(0);
   const [affiliatesRefresh, setAffiliatesRefresh] = useState(0);
   const [discountsRefresh, setDiscountsRefresh] = useState(0);
+  const [creatorsRefresh, setCreatorsRefresh] = useState(0);
   const [messageEnabled, setMessageEnabled] = useState<boolean | null>(null);
   const [messageToggleSaving, setMessageToggleSaving] = useState(false);
   const [messageToggleError, setMessageToggleError] = useState<string | null>(null);
@@ -437,6 +442,8 @@ export default function OrdersAdminClient() {
     else if (tab === "discounts") {
       loadOrders();
       setDiscountsRefresh((n) => n + 1);
+    } else if (tab === "creators") {
+      setCreatorsRefresh((n) => n + 1);
     } else if (tab === "gallery") setGalleryRefresh((n) => n + 1);
     else if (tab === "quiz") setQuizRefresh((n) => n + 1);
     else if (tab === "affiliates") setAffiliatesRefresh((n) => n + 1);
@@ -444,6 +451,20 @@ export default function OrdersAdminClient() {
     loadMessageSetting();
     loadThemeSetting();
   }
+
+  useEffect(() => {
+    function onOpenOrder(event: Event) {
+      const detail = (event as CustomEvent<{ orderId?: string }>).detail;
+      const orderId = detail?.orderId;
+      if (!orderId) return;
+      selectTab("orders");
+      setExpandedId(orderId);
+      setSearch(orderId);
+    }
+    window.addEventListener("orders-admin-open-order", onOpenOrder);
+    return () =>
+      window.removeEventListener("orders-admin-open-order", onOpenOrder);
+  }, []);
 
   async function toggleMessageApp() {
     if (messageEnabled === null || messageToggleSaving) return;
@@ -794,7 +815,7 @@ export default function OrdersAdminClient() {
               )}
             </button>
             {sectionsOpen ? (
-              <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7">
+              <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-8">
                 {ADMIN_SECTIONS.map(({ id, label, icon: Icon }) => {
                   const active = tab === id;
                   const badge =
@@ -888,6 +909,13 @@ export default function OrdersAdminClient() {
             orders={orders}
             loading={loadingOrders}
             refreshToken={discountsRefresh}
+          />
+        ) : null}
+
+        {tab === "creators" ? (
+          <CreatorCodesAdminPanel
+            refreshToken={creatorsRefresh}
+            onAuthLost={() => setAuthenticated(false)}
           />
         ) : null}
 
@@ -1134,6 +1162,12 @@ export default function OrdersAdminClient() {
                             Note
                           </span>
                         ) : null}
+                        {order.creatorCode ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-fuchsia-50 px-1.5 py-0.5 text-[11px] font-medium text-fuchsia-900">
+                            <Sparkles className="h-3 w-3" />
+                            Creator
+                          </span>
+                        ) : null}
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-neutral-800 truncate">{shipName}</p>
@@ -1193,6 +1227,27 @@ export default function OrdersAdminClient() {
                           )}
                         </div>
                       )}
+                      {order.creatorCode ? (
+                        <div className="rounded-xl bg-fuchsia-50 px-4 py-3 text-sm text-fuchsia-950 ring-1 ring-fuchsia-200">
+                          <p className="font-semibold">
+                            Creator code {order.creatorCode}
+                          </p>
+                          {order.creatorName ? (
+                            <p className="mt-0.5 text-fuchsia-900">
+                              Creator: {order.creatorName}
+                            </p>
+                          ) : null}
+                          <p className="mt-1 text-xs text-fuchsia-800">
+                            $10 refundable deposit program — one pair of slides.
+                          </p>
+                        </div>
+                      ) : order.discountCode ? (
+                        <div className="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-800 ring-1 ring-black/5">
+                          Discount code:{" "}
+                          <span className="font-semibold">{order.discountCode}</span>
+                        </div>
+                      ) : null}
+
                       <div className="grid gap-6 lg:grid-cols-2 print:grid-cols-2">
                       <div className="space-y-3">
                         <h3 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">

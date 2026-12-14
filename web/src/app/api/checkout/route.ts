@@ -20,6 +20,12 @@ import {
   subtractOrderLevelDiscountFromLineItems,
 } from "@/lib/affiliateApproveLogic";
 import { ensureAffiliateOrderCoupon } from "@/lib/stripeAffiliateCoupon";
+import {
+  applyCreatorDepositToStripeLineItems,
+  cartHasSlidesForCreatorCode,
+  claimCreatorCode,
+  resolveUnusedCreatorCode,
+} from "@/lib/creatorCodes";
 import { cartHasPreOrder, resolveIsPreOrder } from "@/lib/preorder";
 import { catalogUnitPriceCents } from "@/lib/apparel";
 import {
@@ -44,6 +50,7 @@ import {
 } from "@/lib/shippingAddress";
 import { assertCartTanFootwearWithinLimit } from "@/lib/tanFootwearStock";
 import { footwearSizeDisplayLabel } from "@/lib/footwearSizing";
+import { resolveTrybeVid } from "@/lib/trybeOrders";
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -73,6 +80,8 @@ export async function POST(request: NextRequest) {
     cancelUrl,
     paymentMethod: rawPaymentMethod,
     winterPair,
+    trybeClick: rawTrybeClick,
+    trybeVid: rawTrybeVid,
   } = requestBody;
   // ACH is the default / expected method; card is an opt-in alternate.
   const paymentMethod =
@@ -140,9 +149,26 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    const intlShippingCents = shippingAddress
+    // Creator codes cannot combine with catalog/affiliate discounts.
+    const creatorCode = await resolveUnusedCreatorCode(discountCode);
+    if (discountCode && !creatorCode) {
+      // Fall through to catalog resolution below when not a valid unused creator code.
+    }
+    if (creatorCode && !cartHasSlidesForCreatorCode(items)) {
+      return NextResponse.json(
+        {
+          error:
+            "Creator codes apply to one pair of V3 Slides. Add slides to your cart first.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const intlShippingCentsRaw = shippingAddress
       ? internationalShippingCents(shippingAddress.country)
       : 0;
+    // Creator sample orders waive the international flat shipping fee.
+    const intlShippingCents = creatorCode ? 0 : intlShippingCentsRaw;
     const shipsInternationally = intlShippingCents > 0;
 
     if (debug) {
@@ -150,7 +176,10 @@ export async function POST(request: NextRequest) {
     }
 
     // Deleted/disabled codes must not reduce checkout prices.
-    const activeDiscountCode = await resolveActiveDiscountCode(discountCode);
+    // Creator codes replace (do not stack with) catalog discounts.
+    const activeDiscountCode = creatorCode
+      ? null
+      : await resolveActiveDiscountCode(discountCode);
     // Client cart always sends productSlug for slides; pink2 needs the total pairs.
     const slidesQuantityInCart = countSlidesQuantityInCart(
       (Array.isArray(items) ? items : []).map(
@@ -263,6 +292,8 @@ export async function POST(request: NextRequest) {
           quantity: item.quantity,
           __celticMistSlug: productSlug,
           __celticMistSize: item.size ?? null,
+          __productSlug: productSlug,
+          __productName: productNameForDiscount || variant?.product?.name || item.productName,
         });
       } catch (dbError) {
         console.error(`Database error for variant ${item.variantId}:`, dbError);
@@ -325,6 +356,8 @@ export async function POST(request: NextRequest) {
           quantity: item.quantity,
           __celticMistSlug: fallbackSlug,
           __celticMistSize: item.size ?? null,
+          __productSlug: fallbackSlug,
+          __productName: fallbackProductName,
         });
       }
     }
@@ -333,6 +366,10 @@ export async function POST(request: NextRequest) {
     const celticMistPriced = applyCelticMistBogoToStripeLineItems(lineItems);
     lineItems.length = 0;
     lineItems.push(...celticMistPriced);
+
+    if (creatorCode) {
+      applyCreatorDepositToStripeLineItems(lineItems);
+    }
 
     if (isOneItemFreeDiscountCode(activeDiscountCode)) {
       applyOneFreeItemToStripeLineItems(lineItems);
@@ -413,6 +450,11 @@ export async function POST(request: NextRequest) {
     const effectivePaymentMethod = shipsInternationally ? "card" : paymentMethod;
     const isAch = effectivePaymentMethod === "ach" && payableCents >= 50;
 
+    const trybeVid = resolveTrybeVid(
+      typeof rawTrybeClick === "string" ? rawTrybeClick : null,
+      typeof rawTrybeVid === "string" ? rawTrybeVid : null
+    );
+
     const session = await stripe.checkout.sessions.create({
       // Explicit method types so cart can lead with ACH and offer card as a secondary path.
       // $0 orders (famzero with a single item) skip method types so Stripe does not collect a charge.
@@ -475,6 +517,18 @@ export async function POST(request: NextRequest) {
           internationalShippingCents: String(intlShippingCents),
         }),
         ...(activeDiscountCode && { discountCode: activeDiscountCode }),
+        ...(creatorCode && {
+          discountCode: creatorCode.code,
+          creatorCode: creatorCode.code,
+          creatorName: creatorCode.creatorName.slice(0, 200),
+          creatorDeposit: "true",
+          creatorShippingWaived: intlShippingCentsRaw > 0 ? "true" : "false",
+        }),
+        ...(trybeVid && { trybeVid: trybeVid.slice(0, 200) }),
+        ...(typeof rawTrybeClick === "string" &&
+          rawTrybeClick.trim() && {
+            trybeClick: rawTrybeClick.trim().slice(0, 200),
+          }),
         ...(hasPickupOnly && { fulfillment: 'pickup' }),
         ...(hasPreOrder && { hasPreOrder: 'true' }),
         ...(wantsInsurance && {
@@ -496,6 +550,28 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
+
+    if (creatorCode) {
+      const claimed = await claimCreatorCode({
+        code: creatorCode.code,
+        reservedStripeId: session.id,
+      });
+      if (!claimed) {
+        try {
+          await stripe.checkout.sessions.expire(session.id);
+        } catch (expireErr) {
+          console.error("Failed to expire session after creator claim race:", expireErr);
+        }
+        return NextResponse.json(
+          {
+            error:
+              "This creator code was just used. Please ask for a new code.",
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     return NextResponse.json({ url: session.url });
   } catch (error) {
     console.error("Full checkout error:", error);

@@ -16,7 +16,15 @@ import {
 import { resolveActiveDiscountCode } from "@/lib/discountDisabled";
 import { getOrderLevelDiscountCentsForCode } from "@/lib/affiliateDiscounts";
 import { applyOrderLevelDiscountCents } from "@/lib/affiliateApproveLogic";
+import {
+  applyCreatorDepositToQuantityPricedLines,
+  attachCreatorCodeOrder,
+  cartHasSlidesForCreatorCode,
+  claimCreatorCode,
+  resolveUnusedCreatorCode,
+} from "@/lib/creatorCodes";
 import { cartHasPreOrder, resolveIsPreOrder } from "@/lib/preorder";
+import { resolveTrybeVid } from "@/lib/trybeOrders";
 import { catalogUnitPriceCents } from "@/lib/apparel";
 import {
   buildShippingInsuranceLineItem,
@@ -56,6 +64,8 @@ export async function POST(request: NextRequest) {
       shippingInsurance,
       shipping: rawShipping,
       winterPair,
+      trybeClick: rawTrybeClick,
+      trybeVid: rawTrybeVid,
     } = await request.json();
 
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -84,9 +94,21 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    const intlShippingCents = shippingAddress
+    const creatorCode = await resolveUnusedCreatorCode(discountCode);
+    if (creatorCode && !cartHasSlidesForCreatorCode(items)) {
+      return NextResponse.json(
+        {
+          error:
+            "Creator codes apply to one pair of V3 Slides. Add slides to your cart first.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const intlShippingCentsRaw = shippingAddress
       ? internationalShippingCents(shippingAddress.country)
       : 0;
+    const intlShippingCents = creatorCode ? 0 : intlShippingCentsRaw;
 
     // Calculate subtotal in USD cents — same discount code logic as Stripe checkout.
     // A Nano-specific 3% discount is applied afterwards (products only; insurance is excluded).
@@ -104,7 +126,9 @@ export async function POST(request: NextRequest) {
       sizeLabel?: string | null;
       isPreOrder?: boolean;
     }> = [];
-    const normalizedDiscountCode = await resolveActiveDiscountCode(discountCode);
+    const normalizedDiscountCode = creatorCode
+      ? null
+      : await resolveActiveDiscountCode(discountCode);
     const slidesQuantityInCart = countSlidesQuantityInCart(
       items.map(
         (item: {
@@ -222,6 +246,14 @@ export async function POST(request: NextRequest) {
       0
     );
 
+    if (creatorCode) {
+      applyCreatorDepositToQuantityPricedLines(lineItems);
+      productSubtotalCents = lineItems.reduce(
+        (sum, line) => sum + line.unitCents * line.quantity,
+        0
+      );
+    }
+
     if (isOneItemFreeDiscountCode(normalizedDiscountCode)) {
       applyOneFreeItemToQuantityPricedLines(lineItems);
       productSubtotalCents = lineItems.reduce(
@@ -335,6 +367,26 @@ export async function POST(request: NextRequest) {
 
     const nanoOrderId = `nano_${crypto.randomUUID()}`;
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS).toISOString();
+    const trybeVid = resolveTrybeVid(
+      typeof rawTrybeClick === "string" ? rawTrybeClick : null,
+      typeof rawTrybeVid === "string" ? rawTrybeVid : null
+    );
+
+    if (creatorCode) {
+      const claimed = await claimCreatorCode({
+        code: creatorCode.code,
+        reservedStripeId: nanoOrderId,
+      });
+      if (!claimed) {
+        return NextResponse.json(
+          {
+            error:
+              "This creator code was just used. Please ask for a new code.",
+          },
+          { status: 409 }
+        );
+      }
+    }
 
     // Persist a pending order
     const order = await prisma.order.create({
@@ -376,7 +428,16 @@ export async function POST(request: NextRequest) {
             },
             shippingAddressLabel: formatAddressLine(shippingAddress),
           }),
-          discountCode: normalizedDiscountCode,
+          discountCode: creatorCode?.code ?? normalizedDiscountCode,
+          ...(creatorCode && {
+            creatorCode: creatorCode.code,
+            creatorName: creatorCode.creatorName,
+            creatorDeposit: true,
+            creatorShippingWaived: intlShippingCentsRaw > 0,
+          }),
+          ...(trybeVid && { trybeVid }),
+          ...(typeof rawTrybeClick === "string" &&
+            rawTrybeClick.trim() && { trybeClick: rawTrybeClick.trim() }),
           cartItems: JSON.stringify(
             items.map((item: {
               isPreOrder?: boolean;
@@ -395,6 +456,14 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    if (creatorCode) {
+      await attachCreatorCodeOrder({
+        code: creatorCode.code,
+        orderId: order.id,
+        reservedStripeId: nanoOrderId,
+      });
+    }
 
     console.log(
       `Nano payment session created: ${order.id} — ${xnoAmount} XNO ($${totalUsd}, 3% off from $${(productSubtotalCents / 100).toFixed(2)}${wantsInsurance ? ` + $${(insuranceCents / 100).toFixed(2)} insurance` : ""})`

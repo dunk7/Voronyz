@@ -3,9 +3,11 @@ import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { notifyPaidOrder } from "@/lib/adminNotifyEmail";
-import { preferNonEmptyShipping } from "@/lib/orderTypes";
+import { attachCreatorCodeOrder } from "@/lib/creatorCodes";
+import { preferNonEmptyShipping, parseOrderMetadata } from "@/lib/orderTypes";
 import { shippingFromStripeSession } from "@/lib/stripeShipping";
 import { paidStatusForCart, resolveIsPreOrder } from "@/lib/preorder";
+import { notifyTrybePaidOrder } from "@/lib/trybeOrders";
 import {
   buildShippingInsuranceLineItem,
   isShippingInsuranceRequested,
@@ -338,6 +340,17 @@ export async function POST(request: NextRequest) {
             ? actualSession.payment_intent
             : (actualSession.payment_intent as { id?: string })?.id || null,
         discountCode: actualSession.metadata?.discountCode || null,
+        ...(actualSession.metadata?.creatorCode && {
+          creatorCode: actualSession.metadata.creatorCode,
+          creatorName: actualSession.metadata.creatorName || null,
+          creatorDeposit: actualSession.metadata.creatorDeposit === "true",
+        }),
+        ...(actualSession.metadata?.trybeVid && {
+          trybeVid: actualSession.metadata.trybeVid,
+        }),
+        ...(actualSession.metadata?.trybeClick && {
+          trybeClick: actualSession.metadata.trybeClick,
+        }),
         tax: {
           amountCents: taxCents,
           currency,
@@ -369,7 +382,36 @@ export async function POST(request: NextRequest) {
         },
       });
       console.log(`✅ Order confirm: Order ${order.id} created/updated successfully`);
+
+      if (actualSession.metadata?.creatorCode) {
+        await attachCreatorCodeOrder({
+          code: actualSession.metadata.creatorCode,
+          orderId: order.id,
+          reservedStripeId: actualSession.id,
+        });
+      }
+
       notifyPaidOrder(order.id);
+      const parsed = parseOrderMetadata(order.metadata);
+      const trybeVid =
+        actualSession.metadata?.trybeVid ||
+        actualSession.metadata?.trybeClick ||
+        null;
+      notifyTrybePaidOrder({
+        orderId: order.id,
+        totalCents,
+        currency,
+        vid: trybeVid,
+        email: parsed.customer?.email,
+        orderTime: order.createdAt,
+        items: parsed.lineItems.map((item) => ({
+          productSlug: item.productSlug,
+          productName: item.productName || item.name,
+          name: item.name,
+          quantity: item.quantity,
+          amountCents: item.amount,
+        })),
+      });
     } catch (dbError) {
       console.error(`❌ Order confirm: Database error for session ${actualSession.id}:`, dbError);
       // If database fails, try to at least return the session data

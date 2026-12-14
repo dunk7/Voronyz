@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { notifyPaidOrder } from "@/lib/adminNotifyEmail";
+import { attachCreatorCodeOrder } from "@/lib/creatorCodes";
 import { prisma } from "@/lib/prisma";
 import { paidStatusForCart } from "@/lib/preorder";
+import { notifyTrybePaidOrder } from "@/lib/trybeOrders";
 
 const NANO_RPC_URL = process.env.NANO_RPC_URL || "https://rpc.nano.to/";
 const NANO_RECEIVE_ADDRESS = process.env.NANO_RECEIVE_ADDRESS;
@@ -272,6 +274,42 @@ async function markPaid(
 
   console.log(`Nano payment confirmed for order ${orderId}: block ${blockHash}`);
   notifyPaidOrder(orderId);
+
+  try {
+    const metaRecord =
+      metadata && typeof metadata === "object" && !Array.isArray(metadata)
+        ? (metadata as Record<string, unknown>)
+        : {};
+    const creatorCode =
+      typeof metaRecord.creatorCode === "string" ? metaRecord.creatorCode : null;
+    if (creatorCode) {
+      await attachCreatorCodeOrder({
+        code: creatorCode,
+        orderId,
+      });
+    }
+    const trybeVid =
+      (typeof metaRecord.trybeVid === "string" && metaRecord.trybeVid) ||
+      (typeof metaRecord.trybeClick === "string" && metaRecord.trybeClick) ||
+      null;
+    const orderRow = await prisma.order.findUnique({ where: { id: orderId } });
+    const customer =
+      metaRecord.customer &&
+      typeof metaRecord.customer === "object" &&
+      !Array.isArray(metaRecord.customer)
+        ? (metaRecord.customer as Record<string, unknown>)
+        : null;
+    notifyTrybePaidOrder({
+      orderId,
+      totalCents: orderRow?.totalCents ?? 0,
+      currency: orderRow?.currency ?? "usd",
+      vid: trybeVid,
+      email: typeof customer?.email === "string" ? customer.email : null,
+      orderTime: orderRow?.createdAt,
+    });
+  } catch (trybeErr) {
+    console.error("Nano Trybe/creator post-pay hook failed:", trybeErr);
+  }
 
   return NextResponse.json({
     status: orderStatus,

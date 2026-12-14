@@ -13,6 +13,13 @@ import {
   normalizeDiscountCode,
 } from "@/lib/discountPricing";
 import {
+  CREATOR_DEPOSIT_CENTS,
+  getCreatorDepositOffCents,
+  looksLikeCreatorCode,
+  normalizeCreatorCode,
+} from "@/lib/creatorCodes";
+import { readTrybeAttribution } from "@/lib/trybeClient";
+import {
   AFFILIATE_ORDER_DISCOUNT_CENTS,
   applyOrderLevelDiscountCents,
 } from "@/lib/affiliateApproveLogic";
@@ -98,14 +105,28 @@ export default function CartClient() {
   const [affiliateDiscountCodes, setAffiliateDiscountCodes] = useState<Set<string>>(
     new Set()
   );
+  /** Validated unused creator codes (CREATOR-XXXXXX) accepted in this session. */
+  const [creatorDiscountCodes, setCreatorDiscountCodes] = useState<Set<string>>(
+    new Set()
+  );
+  const [validatingCreator, setValidatingCreator] = useState(false);
   const stripeBusy = isCheckingOut || isCardCheckingOut;
 
   const codeIsActive = (code: string | null | undefined) => {
+    const creatorNormalized = normalizeCreatorCode(code);
+    if (creatorNormalized && creatorDiscountCodes.has(creatorNormalized)) {
+      return true;
+    }
     const normalized = normalizeDiscountCode(code);
     if (!normalized) return false;
     if (activeDiscountCodes) return activeDiscountCodes.has(normalized);
     // Until the live list loads, allow catalog codes; checkout still enforces.
     return isValidDiscountCode(normalized);
+  };
+
+  const isCreatorCodeApplied = (code: string | null | undefined) => {
+    const normalized = normalizeCreatorCode(code);
+    return Boolean(normalized && creatorDiscountCodes.has(normalized));
   };
 
   const getBaseUnitPriceCents = (it: CartItem) => {
@@ -229,9 +250,50 @@ export default function CartClient() {
     };
   }, []);
 
+  // Re-validate a creator code persisted in the cart.
+  useEffect(() => {
+    if (!discountCode || !looksLikeCreatorCode(discountCode)) return;
+    const normalized = normalizeCreatorCode(discountCode);
+    if (!normalized || creatorDiscountCodes.has(normalized)) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/creator-codes/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: normalized }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (data.valid && typeof data.code === "string") {
+          setCreatorDiscountCodes((prev) => new Set(prev).add(data.code));
+          return;
+        }
+        const migratedItems = items.map((it) => {
+          const base = getBaseUnitPriceCents(it);
+          return { ...it, basePriceCents: base, priceCents: base };
+        });
+        saveCart({ items: migratedItems, discountCode: null, shippingInsurance });
+        setMessage(
+          typeof data.error === "string"
+            ? data.error
+            : "That creator code is no longer valid."
+        );
+        setTimeout(clearMessage, 3000);
+      } catch {
+        /* keep code; checkout still enforces */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- validate once per stored creator code
+  }, [discountCode]);
+
   // Drop deleted codes that were already sitting in the cart.
   useEffect(() => {
     if (!activeDiscountCodes || !discountCode) return;
+    if (looksLikeCreatorCode(discountCode)) return;
     if (activeDiscountCodes.has(discountCode)) return;
     const migratedItems = items.map((it) => {
       const base = getBaseUnitPriceCents(it);
@@ -290,8 +352,67 @@ export default function CartClient() {
     }
   };
 
-  const applyDiscount = () => {
+  const applyCreatorCodeToCart = (code: string, savingsHint?: number) => {
+    clearDiscountUrgencySession();
+    const migratedItems = items.map((it) => {
+      const base = getBaseUnitPriceCents(it);
+      return { ...it, basePriceCents: base, priceCents: base };
+    });
+    const depositOff =
+      savingsHint ??
+      getCreatorDepositOffCents(
+        migratedItems.map((it) => ({
+          productSlug: it.productSlug,
+          productName: it.productName,
+          quantity: it.quantity,
+          unitCents: getBaseUnitPriceCents(it),
+        }))
+      );
+    setCreatorDiscountCodes((prev) => new Set(prev).add(code));
+    saveCart({ items: migratedItems, discountCode: code, shippingInsurance });
+    setInputValue("");
+    setMessage(
+      depositOff > 0
+        ? `Creator code applied — one pair of slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)} (save ${formatCentsAsCurrency(depositOff)}). Cannot combine with other codes.`
+        : `Creator code applied — one pair of slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)}.`
+    );
+    setTimeout(clearMessage, 4000);
+  };
+
+  const applyDiscount = async () => {
     clearMessage();
+    const creatorCandidate = normalizeCreatorCode(inputValue);
+    if (creatorCandidate && looksLikeCreatorCode(creatorCandidate)) {
+      if (creatorDiscountCodes.has(creatorCandidate)) {
+        applyCreatorCodeToCart(creatorCandidate);
+        return;
+      }
+      setValidatingCreator(true);
+      try {
+        const res = await fetch("/api/creator-codes/validate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: creatorCandidate }),
+        });
+        const data = await res.json();
+        if (data.valid && typeof data.code === "string") {
+          applyCreatorCodeToCart(data.code);
+          return;
+        }
+        setMessage(
+          typeof data.error === "string" ? data.error : "Invalid creator code."
+        );
+        setTimeout(clearMessage, 3000);
+        return;
+      } catch {
+        setMessage("Could not validate creator code.");
+        setTimeout(clearMessage, 3000);
+        return;
+      } finally {
+        setValidatingCreator(false);
+      }
+    }
+
     const normalized = normalizeDiscountCode(inputValue);
     if (codeIsActive(normalized)) {
       // Manual cart entry must not unlock the short-link urgency timer.
@@ -363,42 +484,57 @@ export default function CartClient() {
     saveCart({ items, discountCode, shippingInsurance: next });
   }
 
+  const creatorCodeActive = isCreatorCodeApplied(discountCode);
+  const pricingCode = creatorCodeActive ? null : discountCode;
   const subtotalBeforeDiscount = items.reduce((sum, it) => {
     return sum + getBaseUnitPriceCents(it) * it.quantity;
   }, 0);
   const itemDiscountedSubtotal = items.reduce((sum, it) => {
-    return sum + unitPriceForItem(it, discountCode) * it.quantity;
+    return sum + unitPriceForItem(it, pricingCode) * it.quantity;
   }, 0);
-  const oneItemFreeOff = isOneItemFreeDiscountCode(discountCode)
-    ? getOneFreeItemOffCents(items.map((it) => unitPriceForItem(it, discountCode)))
+  const oneItemFreeOff = isOneItemFreeDiscountCode(pricingCode)
+    ? getOneFreeItemOffCents(items.map((it) => unitPriceForItem(it, pricingCode)))
     : 0;
-  const freeItemLineIndex = isOneItemFreeDiscountCode(discountCode)
-    ? getOneFreeItemLineIndex(items.map((it) => unitPriceForItem(it, discountCode)))
+  const freeItemLineIndex = isOneItemFreeDiscountCode(pricingCode)
+    ? getOneFreeItemLineIndex(items.map((it) => unitPriceForItem(it, pricingCode)))
     : -1;
+  const creatorDepositOff = creatorCodeActive
+    ? getCreatorDepositOffCents(
+        items.map((it) => ({
+          productSlug: it.productSlug,
+          productName: it.productName,
+          quantity: it.quantity,
+          unitCents: getBaseUnitPriceCents(it),
+        }))
+      )
+    : 0;
   const celticMistBogoOff = getCelticMistBogoOffCents(
     items.map((it) => ({
       productSlug: it.productSlug,
       productName: it.productName,
       size: it.attributes?.size != null ? String(it.attributes.size) : undefined,
       quantity: it.quantity,
-      unitCents: unitPriceForItem(it, discountCode),
+      unitCents: unitPriceForItem(it, pricingCode),
     })),
   );
-  const orderLevelBase = itemDiscountedSubtotal - oneItemFreeOff - celticMistBogoOff;
+  const orderLevelBase =
+    itemDiscountedSubtotal - oneItemFreeOff - celticMistBogoOff - creatorDepositOff;
   const winterPairApplies =
-    winterPair && winterPairStacksWithDiscountCode(discountCode);
+    winterPair &&
+    !creatorCodeActive &&
+    winterPairStacksWithDiscountCode(pricingCode);
   const winterTarget = winterPairApplies
     ? getWinterPairTarget(
         items.map((it) => ({
           quantity: it.quantity,
-          unitCents: unitPriceForItem(it, discountCode),
+          unitCents: unitPriceForItem(it, pricingCode),
         })),
         freeItemLineIndex
       )
     : null;
   const winterOff = winterTarget?.savingsCents ?? 0;
   const orderLevelOff =
-    discountCode && affiliateDiscountCodes.has(discountCode)
+    pricingCode && affiliateDiscountCodes.has(pricingCode)
       ? applyOrderLevelDiscountCents(
           orderLevelBase - winterOff,
           AFFILIATE_ORDER_DISCOUNT_CENTS
@@ -418,10 +554,12 @@ export default function CartClient() {
     needsShippingAddress && shipping
       ? !isDomesticCountry(shipping.address.country)
       : false;
-  const internationalCents =
+  const internationalCentsRaw =
     needsShippingAddress && shipping
       ? internationalShippingCents(shipping.address.country)
       : 0;
+  // Creator sample orders waive the international flat shipping fee (server enforces too).
+  const internationalCents = creatorCodeActive ? 0 : internationalCentsRaw;
   const orderTotal = subtotal + insuranceCents + internationalCents;
   const shippingPayload = needsShippingAddress && shipping ? shipping : undefined;
   const hasPreOrderItems = items.some((it) =>
@@ -444,7 +582,7 @@ export default function CartClient() {
       gender: item.attributes?.gender,
       fulfillment: item.attributes?.fulfillment,
       quantity: item.quantity,
-      priceCents: unitPriceForItem(item, discountCode),
+      priceCents: unitPriceForItem(item, pricingCode),
       image: item.image,
       productSlug: item.productSlug,
       studentName: item.studentName,
@@ -453,6 +591,14 @@ export default function CartClient() {
         productSlug: item.productSlug,
       }),
     }));
+
+  const trybeAttributionPayload = () => {
+    const { trybeClick, trybeVid } = readTrybeAttribution();
+    return {
+      ...(trybeClick && { trybeClick }),
+      ...(trybeVid && { trybeVid }),
+    };
+  };
 
   const startStripeCheckout = async (method: "ach" | "card") => {
     if (stripeBusy || isNanoCheckingOut) return;
@@ -473,7 +619,8 @@ export default function CartClient() {
           paymentMethod: isInternational ? "card" : method,
           shippingInsurance: insuranceEnabled,
           shipping: shippingPayload,
-          winterPair,
+          winterPair: creatorCodeActive ? false : winterPair,
+          ...trybeAttributionPayload(),
           successUrl: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/checkout/success`,
           cancelUrl: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/checkout/cancel`,
         }),
@@ -678,7 +825,7 @@ export default function CartClient() {
               <div className="flex items-center gap-2 lg:gap-4 flex-1 lg:flex-none justify-end min-w-0 lg:min-w-[5rem]">
                 {(() => {
                   const baseLine = getBaseUnitPriceCents(it) * it.quantity;
-                  const unit = unitPriceForItem(it, discountCode);
+                  const unit = unitPriceForItem(it, pricingCode);
                   let discountedLine = unit * it.quantity;
                   if (idx === freeItemLineIndex && oneItemFreeOff > 0) {
                     discountedLine = Math.max(0, discountedLine - unit);
@@ -738,9 +885,14 @@ export default function CartClient() {
             {digitalOnlyCart
               ? "Digital download — no shipping"
               : "Free US shipping on all orders"}
-            {!digitalOnlyCart && (
+            {!digitalOnlyCart && !creatorCodeActive && (
               <span className="font-normal text-emerald-700/80">
                 {" "}· International +{formatCentsAsCurrency(INTERNATIONAL_SHIPPING_CENTS)}
+              </span>
+            )}
+            {!digitalOnlyCart && creatorCodeActive && internationalCentsRaw > 0 && (
+              <span className="font-normal text-emerald-700/80">
+                {" "}· Creator order: international shipping waived
               </span>
             )}
           </span>
@@ -772,17 +924,18 @@ export default function CartClient() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    applyDiscount();
+                    void applyDiscount();
                   }
                 }}
                 placeholder="Enter code"
                 className="flex-1 rounded-md border border-black/10 px-3 py-2 text-sm text-neutral-900 bg-white"
               />
               <button
-                onClick={applyDiscount}
-                className="px-4 py-2 bg-black text-white rounded-md text-sm hover:bg-neutral-800"
+                onClick={() => void applyDiscount()}
+                disabled={validatingCreator}
+                className="px-4 py-2 bg-black text-white rounded-md text-sm hover:bg-neutral-800 disabled:opacity-50"
               >
-                Apply
+                {validatingCreator ? "…" : "Apply"}
               </button>
             </div>
             {message && (
@@ -812,15 +965,20 @@ export default function CartClient() {
             {discountCode && (
               <div className="mt-2 text-sm text-green-700 flex justify-between items-center gap-3 bg-emerald-50 p-2 rounded-md border border-green-200">
                 <span>
-                  Discount &quot;{discountCode}&quot; applied
-                  {isOneItemFreeDiscountCode(discountCode)
-                    ? " — one item free"
-                    : isPink2GroupDealCode(discountCode)
-                      ? " — PINK2: slides $60 each"
-                      : orderLevelOff > 0
-                        ? " — $5 off the whole order"
-                        : ""}
-                  {discountSavings > 0 ? ` — you save ${formatCentsAsCurrency(discountSavings)}` : ""}
+                  {creatorCodeActive
+                    ? `Creator code "${discountCode}" — one pair of slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)}`
+                    : `Discount "${discountCode}" applied`}
+                  {!creatorCodeActive &&
+                    (isOneItemFreeDiscountCode(discountCode)
+                      ? " — one item free"
+                      : isPink2GroupDealCode(discountCode)
+                        ? " — PINK2: slides $60 each"
+                        : orderLevelOff > 0
+                          ? " — $5 off the whole order"
+                          : "")}
+                  {discountSavings > 0
+                    ? ` — you save ${formatCentsAsCurrency(discountSavings)}`
+                    : ""}
                 </span>
                 <button onClick={clearDiscount} className="text-sm underline shrink-0">Remove</button>
               </div>
@@ -997,7 +1155,8 @@ export default function CartClient() {
                   discountCode: discountCode || '',
                   shippingInsurance: insuranceEnabled,
                   shipping: shippingPayload,
-                  winterPair,
+                  winterPair: creatorCodeActive ? false : winterPair,
+                  ...trybeAttributionPayload(),
                 }),
               });
 

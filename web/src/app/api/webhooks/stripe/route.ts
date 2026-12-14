@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
 import Stripe from "stripe";
 import { notifyPaidOrder } from "@/lib/adminNotifyEmail";
+import {
+  attachCreatorCodeOrder,
+  releaseCreatorCodeReservation,
+} from "@/lib/creatorCodes";
 import { prisma } from "@/lib/prisma";
 import { paidStatusForCart, resolveIsPreOrder } from "@/lib/preorder";
 import {
@@ -13,6 +17,8 @@ import {
   INTERNATIONAL_SHIPPING_PRODUCT_NAME,
   shippingFromStripeMetadata,
 } from "@/lib/shippingAddress";
+import { notifyTrybePaidOrder } from "@/lib/trybeOrders";
+import { isRecord, parseOrderMetadata } from "@/lib/orderTypes";
 
 const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, {
@@ -76,6 +82,18 @@ export async function POST(request: NextRequest) {
             error: "Failed to process order",
             sessionId: session.id 
           }, { status: 500 });
+        }
+        break;
+      }
+      case "checkout.session.expired": {
+        const expiredSession = event.data.object as Stripe.Checkout.Session;
+        try {
+          await releaseCreatorCodeReservation(expiredSession.id);
+        } catch (releaseErr) {
+          console.error(
+            `Failed to release creator code for expired session ${expiredSession.id}:`,
+            releaseErr
+          );
         }
         break;
       }
@@ -360,6 +378,17 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
             ? fullSession.payment_intent 
             : fullSession.payment_intent?.id || null,
           discountCode: fullSession.metadata?.discountCode || null,
+          ...(fullSession.metadata?.creatorCode && {
+            creatorCode: fullSession.metadata.creatorCode,
+            creatorName: fullSession.metadata.creatorName || null,
+            creatorDeposit: fullSession.metadata.creatorDeposit === "true",
+          }),
+          ...(fullSession.metadata?.trybeVid && {
+            trybeVid: fullSession.metadata.trybeVid,
+          }),
+          ...(fullSession.metadata?.trybeClick && {
+            trybeClick: fullSession.metadata.trybeClick,
+          }),
           tax: {
             amountCents: taxCents,
             currency,
@@ -401,6 +430,17 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
             ? fullSession.payment_intent 
             : fullSession.payment_intent?.id || null,
           discountCode: fullSession.metadata?.discountCode || null,
+          ...(fullSession.metadata?.creatorCode && {
+            creatorCode: fullSession.metadata.creatorCode,
+            creatorName: fullSession.metadata.creatorName || null,
+            creatorDeposit: fullSession.metadata.creatorDeposit === "true",
+          }),
+          ...(fullSession.metadata?.trybeVid && {
+            trybeVid: fullSession.metadata.trybeVid,
+          }),
+          ...(fullSession.metadata?.trybeClick && {
+            trybeClick: fullSession.metadata.trybeClick,
+          }),
           tax: {
             amountCents: taxCents,
             currency,
@@ -415,12 +455,42 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
     });
 
     console.log(`✅ Order created/updated successfully: ${order.id} (Order #${preservedOrderNumber}) for session ${session.id}`);
+
+    if (fullSession.metadata?.creatorCode) {
+      await attachCreatorCodeOrder({
+        code: fullSession.metadata.creatorCode,
+        orderId: order.id,
+        reservedStripeId: session.id,
+      });
+    }
+
     const wasNewOrder = !existingOrder;
     const becamePaid =
       fullSession.payment_status === "paid" &&
       existingMeta.paymentStatus !== "paid";
     if (wasNewOrder || becamePaid) {
       notifyPaidOrder(order.id);
+      const parsed = parseOrderMetadata(order.metadata);
+      const meta = isRecord(order.metadata) ? order.metadata : {};
+      const trybeVid =
+        (typeof meta.trybeVid === "string" && meta.trybeVid) ||
+        (typeof meta.trybeClick === "string" && meta.trybeClick) ||
+        null;
+      notifyTrybePaidOrder({
+        orderId: order.id,
+        totalCents,
+        currency,
+        vid: trybeVid,
+        email: parsed.customer?.email,
+        orderTime: order.createdAt,
+        items: parsed.lineItems.map((item) => ({
+          productSlug: item.productSlug,
+          productName: item.productName || item.name,
+          name: item.name,
+          quantity: item.quantity,
+          amountCents: item.amount,
+        })),
+      });
     }
     return order;
   } catch (error) {

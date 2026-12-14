@@ -50,6 +50,9 @@ export type AdminOrder = {
   lineItems: OrderLineItem[];
   paymentMethod?: string | null;
   discountCode?: string | null;
+  /** One-time UGC creator sample code (CREATOR-XXXXXX). */
+  creatorCode?: string | null;
+  creatorName?: string | null;
   hasPreOrder?: boolean;
   /** Internal admin-only notes (not shown to customers). */
   adminNotes?: string | null;
@@ -196,6 +199,8 @@ export function parseOrderMetadata(metadata: unknown): {
   lineItems: OrderLineItem[];
   paymentMethod: string | null;
   discountCode: string | null;
+  creatorCode: string | null;
+  creatorName: string | null;
   hasPreOrder: boolean;
   adminNotes: string | null;
 } {
@@ -207,6 +212,8 @@ export function parseOrderMetadata(metadata: unknown): {
       lineItems: [],
       paymentMethod: null,
       discountCode: null,
+      creatorCode: null,
+      creatorName: null,
       hasPreOrder: false,
       adminNotes: null,
     };
@@ -265,6 +272,13 @@ export function parseOrderMetadata(metadata: unknown): {
     typeof metadata.discountCode === "string" ? metadata.discountCode.trim() : "";
   const discountCode = discountCodeRaw ? discountCodeRaw : null;
 
+  const creatorCodeRaw =
+    typeof metadata.creatorCode === "string" ? metadata.creatorCode.trim() : "";
+  const creatorCode = creatorCodeRaw ? creatorCodeRaw : null;
+  const creatorNameRaw =
+    typeof metadata.creatorName === "string" ? metadata.creatorName.trim() : "";
+  const creatorName = creatorNameRaw ? creatorNameRaw : null;
+
   const hasPreOrder =
     metadata.hasPreOrder === true ||
     lineItems.some((item) => item.isPreOrder);
@@ -280,6 +294,8 @@ export function parseOrderMetadata(metadata: unknown): {
     lineItems,
     paymentMethod,
     discountCode,
+    creatorCode,
+    creatorName,
     hasPreOrder,
     adminNotes,
   };

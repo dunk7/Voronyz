@@ -8,6 +8,8 @@ import DiscountUrgencyBanner from "@/components/discount/DiscountUrgencyBanner";
 import WinterPairPopup from "@/components/season/WinterPairPopup";
 import InitialSplash from "@/components/ui/InitialSplash";
 import SiteTheme from "@/components/SiteTheme";
+import TrybeCapture from "@/components/trybe/TrybeCapture";
+import TrybePixel from "@/components/trybe/TrybePixel";
 import { getSiteDarkMode } from "@/lib/siteTheme";
 import { siteThemeBootScript } from "@/lib/siteThemeValue";
 
@@ -174,6 +176,10 @@ export default async function RootLayout({
           />
         </noscript>
         <SiteTheme dark={darkMode} />
+        <TrybePixel />
+        <Suspense fallback={null}>
+          <TrybeCapture />
+        </Suspense>
         <InitialSplash />
         <DiscountUrgencyBanner />
         <WinterPairPopup />

@@ -210,6 +210,26 @@ model DiscountCodeDisabled {
   disabledAt DateTime @default(now())
 }
 
+/// One-time Trybe/UGC creator sample codes ($10 refundable deposit on one pair of slides).
+model CreatorCode {
+  id               String    @id @default(cuid())
+  /// Display form e.g. CREATOR-A1B2C3 — stored uppercase; lookups are case-insensitive.
+  code             String    @unique
+  creatorName      String
+  note             String?
+  depositRefunded  Boolean   @default(false)
+  usedAt           DateTime?
+  orderId          String?
+  /// Stripe Checkout session id while reserved / used (release on expired unpaid sessions).
+  reservedStripeId String?   @unique
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([createdAt])
+  @@index([usedAt])
+  @@index([orderId])
+}
+
 /// Public affiliate / influencer applications from /affiliates.
 model AffiliateApplication {
   id            String   @id @default(cuid())
