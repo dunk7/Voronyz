@@ -8,6 +8,7 @@ import { preferNonEmptyShipping, parseOrderMetadata } from "@/lib/orderTypes";
 import { shippingFromStripeSession } from "@/lib/stripeShipping";
 import { paidStatusForCart, resolveIsPreOrder } from "@/lib/preorder";
 import { notifyTrybePaidOrder } from "@/lib/trybeOrders";
+import { notifyPurchaseAnalytics } from "@/lib/analytics";
 import {
   buildShippingInsuranceLineItem,
   isShippingInsuranceRequested,
@@ -351,6 +352,15 @@ export async function POST(request: NextRequest) {
         ...(actualSession.metadata?.trybeClick && {
           trybeClick: actualSession.metadata.trybeClick,
         }),
+        ...(actualSession.metadata?.analyticsVisitorId && {
+          analyticsVisitorId: actualSession.metadata.analyticsVisitorId,
+        }),
+        ...(actualSession.metadata?.analyticsSessionId && {
+          analyticsSessionId: actualSession.metadata.analyticsSessionId,
+        }),
+        ...(actualSession.metadata?.analyticsSource && {
+          analyticsSource: actualSession.metadata.analyticsSource,
+        }),
         tax: {
           amountCents: taxCents,
           currency,
@@ -411,6 +421,14 @@ export async function POST(request: NextRequest) {
           quantity: item.quantity,
           amountCents: item.amount,
         })),
+      });
+      notifyPurchaseAnalytics({
+        orderId: order.id,
+        totalCents,
+        visitorId: actualSession.metadata?.analyticsVisitorId || null,
+        sessionId: actualSession.metadata?.analyticsSessionId || null,
+        source: actualSession.metadata?.analyticsSource || null,
+        productSlug: parsed.lineItems[0]?.productSlug || null,
       });
     } catch (dbError) {
       console.error(`❌ Order confirm: Database error for session ${actualSession.id}:`, dbError);

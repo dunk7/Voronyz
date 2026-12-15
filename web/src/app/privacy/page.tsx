@@ -6,7 +6,7 @@ export default function PrivacyPage() {
         <div>
           <p className="uppercase tracking-[0.25em] text-xs text-neutral-500">Voronyz Engineering</p>
           <h1 className="text-3xl font-bold mt-2 text-neutral-900">Privacy Policy</h1>
-          <p className="text-sm text-neutral-500 mt-1">Last updated: September 21, 2025</p>
+          <p className="text-sm text-neutral-500 mt-1">Last updated: December 15, 2026</p>
         </div>
 
         {/* Introduction */}
@@ -49,9 +49,19 @@ export default function PrivacyPage() {
 
             <div>
               <h3 className="text-lg font-medium text-neutral-900 mb-3">Cookies and Tracking Technologies</h3>
-              <p className="text-neutral-700">
+              <p className="text-neutral-700 mb-3">
                 We use cookies and similar technologies to enhance your browsing experience, analyze site traffic,
                 and personalize content. You can control cookie preferences through your browser settings.
+              </p>
+              <p className="text-neutral-700">
+                We also run a first-party analytics tracker on voronyz.com. It stores an anonymous visitor id
+                (cookie / localStorage) and a short-lived session id, then records page views, product interactions
+                (views, size/color selection, add to cart, checkout), scroll depth, and purchase events linked to
+                order ids. We do not use this tracker to collect names, emails, or other personal identifiers.
+                First-touch traffic sources (for example Meta, Google, TikTok, or direct) may be inferred from
+                landing URL parameters such as UTM tags or click ids (fbclid / gclid / ttclid) and the referrer.
+                Hashed IP addresses may be stored for abuse prevention. You can clear site data in your browser
+                to reset the anonymous visitor id.
               </p>
             </div>
           </div>

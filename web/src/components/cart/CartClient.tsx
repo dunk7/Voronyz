@@ -23,6 +23,13 @@ import {
 } from "@/lib/creatorCodes";
 import { readTrybeAttribution } from "@/lib/trybeClient";
 import {
+  getAnalyticsSessionId,
+  getAnalyticsVisitorId,
+  getFirstTouchSource,
+  trackCartView,
+  trackCheckoutStarted,
+} from "@/lib/analyticsClient";
+import {
   AFFILIATE_ORDER_DISCOUNT_CENTS,
   applyOrderLevelDiscountCents,
 } from "@/lib/affiliateApproveLogic";
@@ -175,6 +182,10 @@ export default function CartClient() {
       // Storage can be unavailable (private mode); the address just won't persist.
     }
   };
+
+  useEffect(() => {
+    trackCartView();
+  }, []);
 
   useEffect(() => {
     // Load cart from localStorage
@@ -703,6 +714,12 @@ export default function CartClient() {
     };
   };
 
+  const analyticsAttributionPayload = () => ({
+    analyticsVisitorId: getAnalyticsVisitorId(),
+    analyticsSessionId: getAnalyticsSessionId(),
+    analyticsSource: getFirstTouchSource(),
+  });
+
   const startStripeCheckout = async (method: "ach" | "card") => {
     if (stripeBusy || isNanoCheckingOut) return;
     if (!shippingReady) {
@@ -713,6 +730,7 @@ export default function CartClient() {
     setBusy(true);
     setMessage("");
     try {
+      trackCheckoutStarted({ method: isInternational ? "card" : method });
       const checkoutItems = buildCheckoutItems();
       const response = await fetch("/api/checkout", {
         method: "POST",
@@ -725,6 +743,7 @@ export default function CartClient() {
           shipping: shippingPayload,
           winterPair: creatorCodeActive ? false : winterPair,
           ...trybeAttributionPayload(),
+          ...analyticsAttributionPayload(),
           successUrl: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/checkout/success`,
           cancelUrl: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/checkout/cancel`,
         }),
@@ -1265,6 +1284,7 @@ export default function CartClient() {
             setIsNanoCheckingOut(true);
             setMessage("");
             try {
+              trackCheckoutStarted({ method: "nano" });
               const checkoutItems = buildCheckoutItems();
 
               const response = await fetch("/api/checkout/nano", {
@@ -1277,6 +1297,7 @@ export default function CartClient() {
                   shipping: shippingPayload,
                   winterPair: creatorCodeActive ? false : winterPair,
                   ...trybeAttributionPayload(),
+                  ...analyticsAttributionPayload(),
                 }),
               });
 

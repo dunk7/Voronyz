@@ -68,6 +68,9 @@ export async function POST(request: NextRequest) {
       winterPair,
       trybeClick: rawTrybeClick,
       trybeVid: rawTrybeVid,
+      analyticsVisitorId: rawAnalyticsVisitorId,
+      analyticsSessionId: rawAnalyticsSessionId,
+      analyticsSource: rawAnalyticsSource,
     } = await request.json();
 
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -448,6 +451,18 @@ export async function POST(request: NextRequest) {
           ...(trybeVid && { trybeVid }),
           ...(typeof rawTrybeClick === "string" &&
             rawTrybeClick.trim() && { trybeClick: rawTrybeClick.trim() }),
+          ...(typeof rawAnalyticsVisitorId === "string" &&
+            rawAnalyticsVisitorId.trim() && {
+              analyticsVisitorId: rawAnalyticsVisitorId.trim().slice(0, 80),
+            }),
+          ...(typeof rawAnalyticsSessionId === "string" &&
+            rawAnalyticsSessionId.trim() && {
+              analyticsSessionId: rawAnalyticsSessionId.trim().slice(0, 80),
+            }),
+          ...(typeof rawAnalyticsSource === "string" &&
+            rawAnalyticsSource.trim() && {
+              analyticsSource: rawAnalyticsSource.trim().slice(0, 32),
+            }),
           cartItems: JSON.stringify(
             items.map((item: {
               isPreOrder?: boolean;

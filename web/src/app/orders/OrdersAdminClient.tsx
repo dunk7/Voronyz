@@ -28,6 +28,7 @@ import {
 import DiscountCodesAdminPanel from "./DiscountCodesAdminPanel";
 import CreatorCodesAdminPanel from "./CreatorCodesAdminPanel";
 import OrdersStatsPanel from "./OrdersStatsPanel";
+import AnalyticsPanel from "./AnalyticsPanel";
 import UploadsAdminPanel from "./UploadsAdminPanel";
 import QuizResultsAdminPanel from "./QuizResultsAdminPanel";
 import AffiliatesAdminPanel from "./AffiliatesAdminPanel";
@@ -61,6 +62,7 @@ type SortDir = OrdersSortDir;
 type AdminTab =
   | "orders"
   | "stats"
+  | "analytics"
   | "discounts"
   | "creators"
   | "uploads"
@@ -71,11 +73,12 @@ type AdminTab =
 const ADMIN_SECTIONS = [
   { id: "orders" as const, label: "Orders", icon: Package },
   { id: "stats" as const, label: "Stats", icon: TrendingUp },
+  { id: "analytics" as const, label: "Analytics", icon: BarChart3 },
   { id: "discounts" as const, label: "Discount codes", icon: Tag },
   { id: "creators" as const, label: "Creator codes", icon: Sparkles },
   { id: "uploads" as const, label: "Uploads", icon: Upload },
   { id: "gallery" as const, label: "Gallery", icon: ImageIcon },
-  { id: "quiz" as const, label: "Quiz results", icon: BarChart3 },
+  { id: "quiz" as const, label: "Quiz results", icon: MessageSquare },
   { id: "affiliates" as const, label: "Affiliates", icon: Users },
 ] satisfies {
   id: AdminTab;
@@ -285,7 +288,11 @@ function OrderNotesEditor({
   );
 }
 
-export default function OrdersAdminClient() {
+export default function OrdersAdminClient({
+  initialTab = "orders",
+}: {
+  initialTab?: AdminTab;
+} = {}) {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [configured, setConfigured] = useState(true);
   const [password, setPassword] = useState("");
@@ -305,8 +312,8 @@ export default function OrdersAdminClient() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [statusUpdateError, setStatusUpdateError] = useState<string | null>(null);
-  const [tab, setTab] = useState<AdminTab>("orders");
-  const [ordersOpen, setOrdersOpen] = useState(true);
+  const [tab, setTab] = useState<AdminTab>(initialTab);
+  const [ordersOpen, setOrdersOpen] = useState(initialTab === "orders");
   const [sectionsOpen, setSectionsOpen] = useState(false);
   const [uploadsRefresh, setUploadsRefresh] = useState(0);
   const [galleryRefresh, setGalleryRefresh] = useState(0);
@@ -314,6 +321,7 @@ export default function OrdersAdminClient() {
   const [affiliatesRefresh, setAffiliatesRefresh] = useState(0);
   const [discountsRefresh, setDiscountsRefresh] = useState(0);
   const [creatorsRefresh, setCreatorsRefresh] = useState(0);
+  const [analyticsRefresh, setAnalyticsRefresh] = useState(0);
   const [messageEnabled, setMessageEnabled] = useState<boolean | null>(null);
   const [messageToggleSaving, setMessageToggleSaving] = useState(false);
   const [messageToggleError, setMessageToggleError] = useState<string | null>(null);
@@ -451,6 +459,7 @@ export default function OrdersAdminClient() {
 
   function handleRefresh() {
     if (tab === "orders" || tab === "stats") loadOrders();
+    else if (tab === "analytics") setAnalyticsRefresh((n) => n + 1);
     else if (tab === "discounts") {
       loadOrders();
       setDiscountsRefresh((n) => n + 1);
@@ -922,6 +931,13 @@ export default function OrdersAdminClient() {
 
         {tab === "stats" ? (
           <OrdersStatsPanel orders={orders} loading={loadingOrders} />
+        ) : null}
+
+        {tab === "analytics" ? (
+          <AnalyticsPanel
+            refreshToken={analyticsRefresh}
+            onAuthLost={() => setAuthenticated(false)}
+          />
         ) : null}
 
         {tab === "discounts" ? (
