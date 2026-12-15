@@ -85,6 +85,9 @@ export async function POST(request: NextRequest) {
     winterPair,
     trybeClick: rawTrybeClick,
     trybeVid: rawTrybeVid,
+    analyticsVisitorId: rawAnalyticsVisitorId,
+    analyticsSessionId: rawAnalyticsSessionId,
+    analyticsSource: rawAnalyticsSource,
   } = requestBody;
   // Card (Apple Pay / Google Pay / Link when enabled in Stripe) is the default.
   // ACH remains available as an explicit alternate from the cart.
@@ -539,6 +542,18 @@ export async function POST(request: NextRequest) {
         ...(typeof rawTrybeClick === "string" &&
           rawTrybeClick.trim() && {
             trybeClick: rawTrybeClick.trim().slice(0, 200),
+          }),
+        ...(typeof rawAnalyticsVisitorId === "string" &&
+          rawAnalyticsVisitorId.trim() && {
+            analyticsVisitorId: rawAnalyticsVisitorId.trim().slice(0, 80),
+          }),
+        ...(typeof rawAnalyticsSessionId === "string" &&
+          rawAnalyticsSessionId.trim() && {
+            analyticsSessionId: rawAnalyticsSessionId.trim().slice(0, 80),
+          }),
+        ...(typeof rawAnalyticsSource === "string" &&
+          rawAnalyticsSource.trim() && {
+            analyticsSource: rawAnalyticsSource.trim().slice(0, 32),
           }),
         ...(hasPickupOnly && { fulfillment: 'pickup' }),
         ...(hasPreOrder && { hasPreOrder: 'true' }),

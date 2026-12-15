@@ -13,6 +13,7 @@ import {
   spin360FrameSrc,
   spin360WrapIndex,
 } from "@/lib/spin360";
+import { trackViewer360Drag } from "@/lib/analyticsClient";
 
 type Props = {
   config: Spin360Config;
@@ -20,6 +21,8 @@ type Props = {
   className?: string;
   /** Pixels of horizontal drag per frame. Lower = more sensitive. */
   pixelsPerFrame?: number;
+  /** Product slug for analytics (defaults to v3-slides). */
+  productSlug?: string;
 };
 
 /**
@@ -31,6 +34,7 @@ export default function Spin360Viewer({
   alt = "360 degree product view — drag to spin",
   className = "",
   pixelsPerFrame = 8,
+  productSlug = "v3-slides",
 }: Props) {
   const frameCount = Math.max(1, config.frameCount);
 
@@ -61,7 +65,8 @@ export default function Spin360Viewer({
     if (interactedRef.current) return;
     interactedRef.current = true;
     setHintVisible(false);
-  }, []);
+    trackViewer360Drag(productSlug);
+  }, [productSlug]);
 
   const commitFrame = useCallback(
     (next: number) => {

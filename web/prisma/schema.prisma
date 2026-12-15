@@ -218,6 +218,32 @@ model DiscountCodeClick {
   @@index([createdAt])
 }
 
+/// First-party anonymous site analytics (no PII — visitor/session ids only).
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  name        String
+  visitorId   String
+  sessionId   String
+  path        String?
+  referrer    String?
+  productSlug String?
+  orderId     String?
+  amountCents Int?
+  source      String?
+  device      String?
+  payload     Json?
+  ipHash      String?
+  createdAt   DateTime @default(now())
+
+  @@index([name, createdAt])
+  @@index([visitorId, createdAt])
+  @@index([sessionId, createdAt])
+  @@index([createdAt])
+  @@index([source, createdAt])
+  @@index([path, createdAt])
+  @@index([orderId])
+}
+
 /// Discount codes soft-deleted from /orders admin — no longer accepted on the site.
 model DiscountCodeDisabled {
   code       String   @id

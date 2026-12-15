@@ -18,6 +18,7 @@ import {
   shippingFromStripeMetadata,
 } from "@/lib/shippingAddress";
 import { notifyTrybePaidOrder } from "@/lib/trybeOrders";
+import { notifyPurchaseAnalytics } from "@/lib/analytics";
 import { isRecord, parseOrderMetadata } from "@/lib/orderTypes";
 
 const stripe = process.env.STRIPE_SECRET_KEY
@@ -389,6 +390,15 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
           ...(fullSession.metadata?.trybeClick && {
             trybeClick: fullSession.metadata.trybeClick,
           }),
+          ...(fullSession.metadata?.analyticsVisitorId && {
+            analyticsVisitorId: fullSession.metadata.analyticsVisitorId,
+          }),
+          ...(fullSession.metadata?.analyticsSessionId && {
+            analyticsSessionId: fullSession.metadata.analyticsSessionId,
+          }),
+          ...(fullSession.metadata?.analyticsSource && {
+            analyticsSource: fullSession.metadata.analyticsSource,
+          }),
           tax: {
             amountCents: taxCents,
             currency,
@@ -441,6 +451,15 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
           ...(fullSession.metadata?.trybeClick && {
             trybeClick: fullSession.metadata.trybeClick,
           }),
+          ...(fullSession.metadata?.analyticsVisitorId && {
+            analyticsVisitorId: fullSession.metadata.analyticsVisitorId,
+          }),
+          ...(fullSession.metadata?.analyticsSessionId && {
+            analyticsSessionId: fullSession.metadata.analyticsSessionId,
+          }),
+          ...(fullSession.metadata?.analyticsSource && {
+            analyticsSource: fullSession.metadata.analyticsSource,
+          }),
           tax: {
             amountCents: taxCents,
             currency,
@@ -490,6 +509,23 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
           quantity: item.quantity,
           amountCents: item.amount,
         })),
+      });
+      notifyPurchaseAnalytics({
+        orderId: order.id,
+        totalCents,
+        visitorId:
+          typeof meta.analyticsVisitorId === "string"
+            ? meta.analyticsVisitorId
+            : null,
+        sessionId:
+          typeof meta.analyticsSessionId === "string"
+            ? meta.analyticsSessionId
+            : null,
+        source:
+          typeof meta.analyticsSource === "string"
+            ? meta.analyticsSource
+            : null,
+        productSlug: parsed.lineItems[0]?.productSlug || null,
       });
     }
     return order;

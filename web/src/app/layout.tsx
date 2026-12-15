@@ -10,6 +10,7 @@ import InitialSplash from "@/components/ui/InitialSplash";
 import SiteTheme from "@/components/SiteTheme";
 import TrybeCapture from "@/components/trybe/TrybeCapture";
 import TrybePixel from "@/components/trybe/TrybePixel";
+import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import JsonLd from "@/components/seo/JsonLd";
 import { getSiteDarkMode } from "@/lib/siteTheme";
 import { siteThemeBootScript } from "@/lib/siteThemeValue";
@@ -204,6 +205,9 @@ export default async function RootLayout({
         <TrybePixel />
         <Suspense fallback={null}>
           <TrybeCapture />
+        </Suspense>
+        <Suspense fallback={null}>
+          <AnalyticsTracker />
         </Suspense>
         <InitialSplash />
         <DiscountUrgencyBanner />

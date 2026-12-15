@@ -1,9 +1,14 @@
 "use client";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { formatCentsAsCurrency, SHOP_PRICE_CLASS } from "@/lib/money";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getApparelSizeOffer } from "@/lib/apparel";
+import {
+  trackAddToCart,
+  trackColorSelected,
+  trackSizeSelected,
+} from "@/lib/analyticsClient";
 
 function normalizeStudentName(value: string): string | null {
   const trimmed = value.trim();
@@ -526,6 +531,27 @@ export default function AddToCart({
     setAdded(false);
   }, [selectedPrimary, selectedSecondary, selectedSize, gender, selectedFulfillment, studentName]);
 
+  const colorTrackedRef = useRef(false);
+  const sizeTrackedRef = useRef(false);
+
+  useEffect(() => {
+    if (!productSlug || !selectedPrimary) return;
+    if (!colorTrackedRef.current) {
+      colorTrackedRef.current = true;
+      return;
+    }
+    trackColorSelected(productSlug, selectedPrimary);
+  }, [productSlug, selectedPrimary]);
+
+  useEffect(() => {
+    if (!productSlug || !selectedSize) return;
+    if (!sizeTrackedRef.current) {
+      sizeTrackedRef.current = true;
+      return;
+    }
+    trackSizeSelected(productSlug, selectedSize);
+  }, [productSlug, selectedSize]);
+
   useEffect(() => {
     onPrimaryColorChange?.(selectedPrimary);
   }, [selectedPrimary, onPrimaryColorChange]);
@@ -696,6 +722,13 @@ export default function AddToCart({
       localStorage.setItem("cart", JSON.stringify(fullCart));
       // Dispatch event to update cart count in header
       window.dispatchEvent(new Event('cartUpdated'));
+      if (productSlug) {
+        trackAddToCart(productSlug, {
+          size: selectedSize,
+          color: selectedPrimary,
+          quantity,
+        });
+      }
       setAdded(true);
     } catch (error) {
       console.error("Failed to add to cart:", error);

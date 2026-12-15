@@ -4,6 +4,7 @@ import { attachCreatorCodeOrder } from "@/lib/creatorCodes";
 import { prisma } from "@/lib/prisma";
 import { paidStatusForCart } from "@/lib/preorder";
 import { notifyTrybePaidOrder } from "@/lib/trybeOrders";
+import { notifyPurchaseAnalytics } from "@/lib/analytics";
 
 const NANO_RPC_URL = process.env.NANO_RPC_URL || "https://rpc.nano.to/";
 const NANO_RECEIVE_ADDRESS = process.env.NANO_RECEIVE_ADDRESS;
@@ -306,6 +307,22 @@ async function markPaid(
       vid: trybeVid,
       email: typeof customer?.email === "string" ? customer.email : null,
       orderTime: orderRow?.createdAt,
+    });
+    notifyPurchaseAnalytics({
+      orderId,
+      totalCents: orderRow?.totalCents ?? 0,
+      visitorId:
+        typeof metaRecord.analyticsVisitorId === "string"
+          ? metaRecord.analyticsVisitorId
+          : null,
+      sessionId:
+        typeof metaRecord.analyticsSessionId === "string"
+          ? metaRecord.analyticsSessionId
+          : null,
+      source:
+        typeof metaRecord.analyticsSource === "string"
+          ? metaRecord.analyticsSource
+          : null,
     });
   } catch (trybeErr) {
     console.error("Nano Trybe/creator post-pay hook failed:", trybeErr);
