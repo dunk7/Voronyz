@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import {
+  V3_SLIDES_360,
+  spin360FrameSrc,
+  spin360PadWidth,
+  spin360WrapIndex,
+} from "./spin360";
+
+test("V3 slides 360 config points at sixty padded webp frames", () => {
+  assert.equal(V3_SLIDES_360.frameCount, 60);
+  assert.equal(spin360PadWidth(V3_SLIDES_360), 2);
+  assert.equal(spin360FrameSrc(V3_SLIDES_360, 0), "/360/v3-slides/slide_00.webp");
+  assert.equal(spin360FrameSrc(V3_SLIDES_360, 59), "/360/v3-slides/slide_59.webp");
+  assert.equal(spin360FrameSrc(V3_SLIDES_360, 60), "/360/v3-slides/slide_00.webp");
+  assert.equal(spin360FrameSrc(V3_SLIDES_360, -1), "/360/v3-slides/slide_59.webp");
+});
+
+test("spin360 wrap and pad helpers support a sharper 180-frame swap", () => {
+  assert.equal(spin360WrapIndex(180, 180), 0);
+  assert.equal(spin360WrapIndex(-1, 180), 179);
+  assert.equal(
+    spin360FrameSrc(
+      { basePath: "/360/v3-slides-hq", frameCount: 180, pad: 3 },
+      7,
+    ),
+    "/360/v3-slides-hq/slide_007.webp",
+  );
+});
+
+test("shipped V3 slides 360 frames exist on disk", () => {
+  const dir = join(process.cwd(), "public", "360", "v3-slides");
+  for (let i = 0; i < V3_SLIDES_360.frameCount; i++) {
+    const name = `slide_${String(i).padStart(2, "0")}.webp`;
+    assert.ok(existsSync(join(dir, name)), `missing ${name}`);
+  }
+});
