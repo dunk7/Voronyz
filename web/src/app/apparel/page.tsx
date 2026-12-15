@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import ApparelHubContent from "./ApparelHubContent";
 
 export const metadata: Metadata = {
-  title: "Apparel – Voronyz",
+  title: "Voronyz — Apparel",
   description:
-    "Shop Voronyz Apparel by type: shirts and sweaters.",
+    "Voronyz apparel — oversized tees, hoodies, and more. Shop shirts and sweaters.",
+  alternates: { canonical: "/apparel" },
 };
 
 type PageProps = {

@@ -8,8 +8,9 @@ import { listApprovedGalleryPhotosSafe } from "@/lib/listApprovedGalleryPhotosSa
 import GalleryUploadClient from "./GalleryUploadClient";
 
 export const metadata: Metadata = {
-  title: "Gallery – Voronyz",
-  description: "A growing collection of Voronyz moments, places, and people.",
+  title: "Voronyz — Gallery",
+  description: "Voronyz gallery — a growing collection of moments, places, and people.",
+  alternates: { canonical: "/gallery" },
 };
 
 export const dynamic = "force-dynamic";

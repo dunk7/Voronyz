@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Voronyz — Careers",
+  description:
+    "Careers at Voronyz — help build the future of 3D-printed footwear.",
+  alternates: { canonical: "/careers" },
+};
 
 export default function CareersPage() {
   return (

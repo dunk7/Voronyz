@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  buildGoogleMerchantFeedXml,
+  buildGoogleMerchantItems,
+} from "./googleMerchantFeed";
+
+test("merchant feed includes V3 Slides at $75 with brand Voronyz", () => {
+  const items = buildGoogleMerchantItems();
+  const slides = items.filter((item) => item.item_group_id === "v3-slides");
+  assert.ok(slides.length > 0, "expected v3-slides variants");
+  const sample = slides.find((item) => item.availability === "in_stock");
+  assert.ok(sample);
+  assert.equal(sample!.price, "75.00 USD");
+  assert.equal(sample!.brand, "Voronyz");
+  assert.equal(sample!.condition, "new");
+  assert.equal(sample!.google_product_category, "187");
+  assert.ok(sample!.color);
+  assert.ok(sample!.size);
+  assert.equal(sample!.gender, "unisex");
+  assert.match(sample!.link, /\/products\/v3-slides$/);
+  assert.match(sample!.image_link, /^https?:\/\//);
+  assert.doesNotMatch(sample!.image_link, /ai-generated|placeholder/i);
+});
+
+test("merchant feed XML is valid RSS with g: namespace and required tags", () => {
+  const xml = buildGoogleMerchantFeedXml();
+  assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+  assert.match(xml, /xmlns:g="http:\/\/base\.google\.com\/ns\/1\.0"/);
+  assert.match(xml, /<g:id>V3-BLK-US8<\/g:id>/);
+  assert.match(xml, /<g:title>Voronyz V3 Slides/);
+  assert.match(xml, /<g:price>75\.00 USD<\/g:price>/);
+  assert.match(xml, /<g:brand>Voronyz<\/g:brand>/);
+  assert.match(xml, /<g:condition>new<\/g:condition>/);
+  assert.match(xml, /<g:availability>in_stock<\/g:availability>/);
+  assert.match(xml, /<g:google_product_category>187<\/g:google_product_category>/);
+  assert.match(xml, /<g:image_link>https?:\/\/.+\/products\/v3-slides\//);
+});
+
+test("merchant feed includes apparel and footwear item groups", () => {
+  const groups = new Set(buildGoogleMerchantItems().map((i) => i.item_group_id));
+  assert.ok(groups.has("v3-slides"));
+  assert.ok(groups.has("slip-ons"));
+  assert.ok(groups.has("dragonfly"));
+  assert.ok(groups.has("voronyz-oversized-tee"));
+  assert.ok(groups.has("voronyz-core-hoodie"));
+});

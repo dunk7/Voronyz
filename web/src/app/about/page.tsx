@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
 import AboutStory from "@/components/about/AboutStory";
+
+export const metadata: Metadata = {
+  title: "Voronyz — About",
+  description:
+    "Voronyz is advanced 3D-printed footwear engineered with TPU lattices and performance uppers. Learn our story.",
+  alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
   return (
@@ -7,7 +15,7 @@ export default function AboutPage() {
       <div className="container py-20 space-y-16">
         <div className="text-center max-w-4xl mx-auto">
           <p className="uppercase tracking-[0.25em] text-xs text-neutral-500 mb-6">Voronyz Engineering</p>
-          <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-8">About Us</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-8">About Voronyz</h1>
         </div>
 
         <AboutStory priority />

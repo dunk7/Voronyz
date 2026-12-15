@@ -56,14 +56,14 @@ export default function Home() {
         />
         <div className="hero-side-shade" aria-hidden />
         <div className="relative z-[1] mx-auto flex min-h-[inherit] w-full max-w-[90rem] flex-col px-4 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-10">
-          {/* Product line leads; brand sits directly under it. */}
+          {/* Brand leads the first viewport for SEO + brand recognition. */}
           <div className="mx-auto w-full max-w-4xl space-y-4 text-center sm:space-y-5">
             <h1 className="hero-paper-title text-5xl font-semibold leading-[0.98] tracking-tight xs:text-6xl sm:text-7xl sm:leading-[0.96] md:text-8xl">
-              3D Printed<br className="hidden sm:block" /> Footwear
+              Voronyz
             </h1>
 
             <p className="hero-paper-kicker text-sm font-medium uppercase tracking-[0.22em] sm:text-base">
-              Voronyz Engineering
+              3D Printed Footwear
             </p>
           </div>
 

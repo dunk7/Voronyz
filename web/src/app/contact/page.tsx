@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Voronyz — Contact",
+  description:
+    "Contact Voronyz — 3D-printed footwear questions, partnerships, and support.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   return (

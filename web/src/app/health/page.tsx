@@ -3,9 +3,10 @@ import ProductsContent from "@/app/products/ProductsContent";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "Collaborative – Voronyz",
+  title: "Voronyz — Collaborative",
   description:
-    "Collaborative on Voronyz — helping the small businesses we support and stand for grow and be seen on our marketplace.",
+    "Voronyz Collaborative — helping the small businesses we support and stand for grow and be seen on our marketplace.",
+  alternates: { canonical: "/health" },
 };
 
 export default function HealthPage() {

@@ -10,8 +10,17 @@ import InitialSplash from "@/components/ui/InitialSplash";
 import SiteTheme from "@/components/SiteTheme";
 import TrybeCapture from "@/components/trybe/TrybeCapture";
 import TrybePixel from "@/components/trybe/TrybePixel";
+import JsonLd from "@/components/seo/JsonLd";
 import { getSiteDarkMode } from "@/lib/siteTheme";
 import { siteThemeBootScript } from "@/lib/siteThemeValue";
+import {
+  BRAND_DESCRIPTION,
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  DEFAULT_OG_IMAGE_PATH,
+  googleSiteVerification,
+  organizationWebsiteJsonLd,
+} from "@/lib/seo";
 
 /** Black + white-logo splash for iOS home-screen shortcuts (avoids the default white card + icon). */
 const appleStartupImages = [
@@ -73,7 +82,9 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.URL || // Netlify
   process.env.DEPLOY_PRIME_URL || // Netlify previews
-  "http://localhost:3000";
+  "https://voronyz.com";
+
+const googleVerification = googleSiteVerification();
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -98,15 +109,20 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Voronyz — Advanced 3D Printed Footwear",
-  description:
-    "Futuristic footwear engineered with 3D scanning, TPU lattices, and performance uppers. Shop the V3 Slides and more.",
+  title: {
+    default: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
+    template: `%s`,
+  },
+  description: BRAND_DESCRIPTION,
   metadataBase: new URL(siteUrl),
+  alternates: {
+    canonical: "/",
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Voronyz",
+    title: BRAND_NAME,
     startupImage: appleStartupImages,
   },
   icons: {
@@ -118,24 +134,32 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Voronyz — Advanced 3D Printed Footwear",
-    description:
-      "Futuristic footwear engineered with 3D scanning, TPU lattices, and performance uppers.",
+    title: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
+    description: BRAND_DESCRIPTION,
     url: "/",
-    siteName: "Voronyz",
+    siteName: BRAND_NAME,
     images: [
-      { url: "/products/v3-slides/InShot_20260212_194352014.jpg", width: 1200, height: 630, alt: "Voronyz V3 Slides" },
+      {
+        url: DEFAULT_OG_IMAGE_PATH,
+        width: 1200,
+        height: 630,
+        alt: "Voronyz V3 Slides",
+      },
     ],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Voronyz — Advanced 3D Printed Footwear",
-    description:
-      "Futuristic footwear engineered with 3D scanning, TPU lattices, and performance uppers.",
-    images: ["/products/v3-slides/InShot_20260212_194352014.jpg"],
+    title: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
+    description: BRAND_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE_PATH],
   },
+  // Set GOOGLE_SITE_VERIFICATION (or NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) in Netlify
+  // to the Search Console HTML-tag content token — not the full meta tag.
+  ...(googleVerification
+    ? { verification: { google: googleVerification } }
+    : {}),
 };
 
 export default async function RootLayout({
@@ -175,6 +199,7 @@ export default async function RootLayout({
             }}
           />
         </noscript>
+        <JsonLd data={organizationWebsiteJsonLd()} />
         <SiteTheme dark={darkMode} />
         <TrybePixel />
         <Suspense fallback={null}>

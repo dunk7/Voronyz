@@ -3,8 +3,10 @@ import ProductsContent from "./ProductsContent";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "Footwear – Voronyz",
-  description: "Shop all Voronyz footwear.",
+  title: "Voronyz — Shop All Footwear",
+  description:
+    "Voronyz 3D-printed footwear — V3 Slides, Slip Ons, Dragonfly sneakers, Lattice Insoles, and more.",
+  alternates: { canonical: "/products" },
 };
 
 export default function ProductsPage() {

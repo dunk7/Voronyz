@@ -4,9 +4,10 @@ import LogoLoader from "@/components/ui/LogoLoader";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "Engineering – Voronyz",
+  title: "Voronyz — Engineering",
   description:
-    "Shop Voronyz Engineering — TPU 90A, foaming TPU Air, PLA, and printable shoe STLs.",
+    "Voronyz Engineering — TPU 90A, foaming TPU Air, PLA, and printable shoe STLs.",
+  alternates: { canonical: "/accessories" },
 };
 
 function EngineeringLoadingFallback() {

@@ -92,10 +92,37 @@ import {
   isObsoleteApparelSlug,
 } from "@/lib/apparel";
 import { redirect } from "next/navigation";
+import JsonLd from "@/components/seo/JsonLd";
+import { brandDescription, brandTitle, productJsonLd } from "@/lib/seo";
 
 // Avoid build-time database access (SSG) in environments where the DB may not be reachable.
 // This page is rendered on-demand.
 export const dynamic = "force-dynamic";
+
+function pdpMetadata(args: {
+  titleName: string;
+  description: string;
+  images: string[];
+  slug: string;
+}): Metadata {
+  const title = brandTitle(args.titleName);
+  const description = brandDescription(args.description);
+  const images = args.images.length > 0 ? args.images : ["/products/v3-slides/InShot_20260212_194352014.jpg"];
+  return {
+    title,
+    description,
+    alternates: { canonical: `/products/${args.slug}` },
+    openGraph: {
+      title,
+      description,
+      url: `/products/${args.slug}`,
+      images,
+      type: "website",
+      siteName: "Voronyz",
+    },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
 
 /** Retired apparel product pages → remaining listing or Apparel hub. */
 const OBSOLETE_APPAREL_PRODUCT_REDIRECTS: Record<string, string> = {
@@ -372,6 +399,28 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? TRAIL_MIX_FLAVORS.map((flavor) => flavor.id)
     : (product.primaryColors as string[]);
 
+  const anyInStock =
+    !isTrailMix &&
+    !(isApparel && apparelItem?.comingSoon) &&
+    product.variants.some((v) => v.stock > 0);
+  const primarySku =
+    product.variants.find((v) => v.stock > 0)?.sku ||
+    product.variants[0]?.sku ||
+    slug;
+  const productSchema = productJsonLd({
+    name: displayName,
+    description:
+      displayDescription ||
+      product.description ||
+      `${displayName} from Voronyz.`,
+    slug,
+    images: images.filter((src) => !src.endsWith(".mp4") && !src.endsWith(".webm")),
+    priceCents: product.priceCents,
+    currency: product.currency || "usd",
+    sku: primarySku,
+    inStock: anyInStock,
+  });
+
   const productBadges = (
     <div className="flex flex-wrap gap-2">
       {isTrailMix ? (
@@ -447,6 +496,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   return (
     <FilamentPageFrame enabled={isFilament} initialKey={FILAMENT_DEFAULT_COLOR}>
     <div className="bg-texture-white">
+      <JsonLd data={productSchema} />
       <div className="mx-auto w-full max-w-[1500px] pt-3 pb-12 lg:pt-5 lg:px-6">
         <div className="mb-3 lg:mb-5 px-4 sm:px-6 lg:px-0">
           <Link
@@ -714,141 +764,121 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
 
-  // Static metadata for known products
+  // Static metadata for known products — titles lead with Voronyz.
   if (slug === "dragonfly") {
-    const title = "The Dragonfly's – Voronyz";
-    const description = "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $160.";
-    const images = ["/products/dragonfly/InShot_20260212_153903491.jpg"];
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: "The Dragonfly's",
+      description:
+        "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $160.",
+      images: ["/products/dragonfly/InShot_20260212_153903491.jpg"],
+      slug,
+    });
   }
 
   if (slug === "slip-ons") {
-    const title = "Slip Ons – Voronyz";
-    const description =
-      `Minimal 3D-printed slip-ons with a flexible lattice sole. $${SLIP_ONS_PRICE_CENTS / 100}.`;
-    const images = ["/products/slip-ons/InShot_20260405_203151152.jpg"];
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: "Slip Ons",
+      description: `Minimal 3D-printed slip-ons with a flexible lattice sole. $${SLIP_ONS_PRICE_CENTS / 100}.`,
+      images: ["/products/slip-ons/InShot_20260405_203151152.jpg"],
+      slug,
+    });
+  }
+
+  if (slug === "v3-slides") {
+    return pdpMetadata({
+      titleName: "V3 Slides",
+      description:
+        "Engineered for comfort, built to last. Lightweight 3D-printed slides with a foamed TPU lattice underfoot. $75.",
+      images: ["/products/v3-slides/InShot_20260212_194352014.jpg"],
+      slug,
+    });
   }
 
   if (slug === TRAIL_MIX_SLUG) {
-    const title = `${TRAIL_MIX_NAME} – Voronyz`;
-    const description = TRAIL_MIX_DESCRIPTION;
-    const images = [TRAIL_MIX_THUMBNAIL_URL];
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: TRAIL_MIX_NAME,
+      description: TRAIL_MIX_DESCRIPTION,
+      images: [TRAIL_MIX_THUMBNAIL_URL],
+      slug,
+    });
   }
 
   const celticMistMeta = getCelticMistProduct(slug);
   if (celticMistMeta) {
-    const title = `${celticMistMeta.name} – Voronyz`;
-    const description = celticMistMeta.metaDescription;
-    const images = [celticMistMeta.thumbnail];
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: celticMistMeta.name,
+      description: celticMistMeta.metaDescription,
+      images: [celticMistMeta.thumbnail],
+      slug,
+    });
   }
 
   if (slug === GATORS_SLUG) {
-    const title = `${GATORS_NAME} – Voronyz`;
-    const description = GATORS_DESCRIPTION;
-    const images = [GATORS_THUMBNAIL_URL];
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: GATORS_NAME,
+      description: GATORS_DESCRIPTION,
+      images: [GATORS_THUMBNAIL_URL],
+      slug,
+    });
   }
 
   if (slug === FILAMENT_SLUG) {
-    const title = `${FILAMENT_NAME} – Voronyz`;
-    const description = FILAMENT_DESCRIPTION;
-    const images = [FILAMENT_THUMBNAIL_URL, ...FILAMENT_IMAGES];
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: FILAMENT_NAME,
+      description: FILAMENT_DESCRIPTION,
+      images: [FILAMENT_THUMBNAIL_URL, ...FILAMENT_IMAGES],
+      slug,
+    });
   }
 
   if (slug === STL_FILES_SLUG) {
-    const title = `${STL_FILES_NAME} – Voronyz`;
-    const description = STL_FILES_DESCRIPTION;
-    // Share cards stay on the wireframe; product photos live in the PDP gallery.
-    const images = [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL];
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: STL_FILES_NAME,
+      description: STL_FILES_DESCRIPTION,
+      // Share cards stay on the wireframe; product photos live in the PDP gallery.
+      images: [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
+      slug,
+    });
   }
 
   if (slug === LATTICE_INSOLES_SLUG) {
-    const title = `${LATTICE_INSOLES_NAME} – Voronyz`;
-    const description = LATTICE_INSOLES_DESCRIPTION;
-    const images = [...LATTICE_INSOLES_IMAGES];
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: LATTICE_INSOLES_NAME,
+      description: LATTICE_INSOLES_DESCRIPTION,
+      images: [...LATTICE_INSOLES_IMAGES],
+      slug,
+    });
   }
 
   const apparelMeta = getApparelItem(slug);
   if (apparelMeta) {
-    const title = `${apparelMeta.name} – Voronyz`;
-    const description = apparelMeta.description;
-    const images = getApparelImages(apparelMeta);
-    return {
-      title,
-      description,
-      openGraph: { title, description, images },
-      twitter: { card: "summary_large_image", title, description, images },
-    };
+    return pdpMetadata({
+      titleName: apparelMeta.name,
+      description: apparelMeta.description,
+      images: getApparelImages(apparelMeta),
+      slug,
+    });
   }
 
   try {
     const product = await prisma.product.findUnique({ where: { slug } });
     if (product) {
-      const title = `${product.name} – Voronyz`;
-      const description = product.description;
-      const images = (product.images as string[] | null) ?? ["/products/v3-slides/InShot_20260212_194352014.jpg"]; 
-      return {
-        title,
-        description,
-        openGraph: { title, description, images },
-        twitter: { card: "summary_large_image", title, description, images },
-      };
+      return pdpMetadata({
+        titleName: product.name,
+        description: product.description,
+        images:
+          (product.images as string[] | null) ??
+          ["/products/v3-slides/InShot_20260212_194352014.jpg"],
+        slug,
+      });
     }
   } catch {}
-  const fallbackTitle = "V3 Slides – Voronyz";
-  const fallbackDescription = "Hands down most Comfortable slides in the world";
-  return {
-    title: fallbackTitle,
-    description: fallbackDescription,
-    openGraph: { title: fallbackTitle, description: fallbackDescription, images: ["/products/v3-slides/InShot_20260212_194352014.jpg"] },
-    twitter: { card: "summary_large_image", title: fallbackTitle, description: fallbackDescription, images: ["/products/v3-slides/InShot_20260212_194352014.jpg"] },
-  };
+  return pdpMetadata({
+    titleName: "V3 Slides",
+    description: "Hands down most Comfortable slides in the world",
+    images: ["/products/v3-slides/InShot_20260212_194352014.jpg"],
+    slug: "v3-slides",
+  });
 }
 
 

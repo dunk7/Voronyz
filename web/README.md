@@ -52,9 +52,18 @@ For **production deployment**, set these environment variables in your Netlify d
 - `ADDRESS_SIGNING_SECRET` (optional): Secret used to sign verified shipping addresses. Defaults to `STRIPE_SECRET_KEY`.
 
 - `NEXT_PUBLIC_SITE_URL`: Your site's base URL (use `https://voronyz.com` in production) for metadata and redirects
+- `GOOGLE_SITE_VERIFICATION` (or `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`): Google Search Console HTML-tag **content** token only (not the full `<meta>` tag). When set, the root layout emits `google-site-verification`. Leave unset until you have the token from Search Console.
 - `AUTH_STUB_ENABLED`: Set to "false" to disable demo auth (enabled by default)
 - `ORDERS_ADMIN_PASSWORD`: Password for the private `/orders` admin page (server-only; never use `NEXT_PUBLIC_`). Required to view and manage orders at `https://voronyz.com/orders`.
 - `ORDER_INGEST_SECRET`: Shared secret for `POST /api/orders/ingest` (marketplace connectors). When unset, the ingest endpoint returns **503** (no-op). Never use `NEXT_PUBLIC_`.
+
+### SEO / Google Merchant
+
+Public discovery endpoints (production):
+
+- Sitemap: `https://voronyz.com/sitemap.xml`
+- Robots: `https://voronyz.com/robots.txt` (allows crawling; points at the sitemap)
+- Google Merchant Center product feed: `https://voronyz.com/feed/google.xml` (RSS 2.0 + `g:` namespace from the live catalog)
 
 ### Marketplace order ingest
 
