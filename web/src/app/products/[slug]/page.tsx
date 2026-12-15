@@ -94,6 +94,7 @@ import {
 import { redirect } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import { brandDescription, brandTitle, productJsonLd } from "@/lib/seo";
+import { V3_SLIDES_360, spin360FrameSrc, type Spin360Config } from "@/lib/spin360";
 
 // Avoid build-time database access (SSG) in environments where the DB may not be reachable.
 // This page is rendered on-demand.
@@ -150,10 +151,11 @@ const OBSOLETE_APPAREL_PRODUCT_REDIRECTS: Record<string, string> = {
 };
 
 type Media = {
-  type: "image" | "video";
+  type: "image" | "video" | "spin360";
   src: string;
   alt?: string;
   poster?: string;
+  spin360?: Spin360Config;
 };
 
 type ProductWithVariants = {
@@ -318,6 +320,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? getApparelImages(getApparelItem(slug)!)
     : ((product.images as string[] | null) ?? defaultImages);
   const galleryMedia: Media[] = images.map((src) => ({ type: "image" as const, src, alt: product.name }));
+  if (slug === "v3-slides") {
+    galleryMedia.unshift({
+      type: "spin360",
+      src: spin360FrameSrc(V3_SLIDES_360, 0),
+      alt: `${product.name} 360 degree view — drag left or right to spin`,
+      spin360: V3_SLIDES_360,
+    });
+  }
   if (slug === "slip-ons") {
     galleryMedia.push({
       type: "video",

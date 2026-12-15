@@ -6,12 +6,14 @@ import V3Gallery from "@/components/V3Gallery";
 import LogoLoader from "@/components/ui/LogoLoader";
 import { slipOnsImagesForColor } from "@/lib/footwear";
 import { footwearImageRecolor } from "@/lib/footwearRanking";
+import type { Spin360Config } from "@/lib/spin360";
 
 type Media = {
-  type: "image" | "video";
+  type: "image" | "video" | "spin360";
   src: string;
   alt?: string;
   poster?: string;
+  spin360?: Spin360Config;
 };
 
 /**
@@ -80,6 +82,7 @@ export default function PdpGalleryBuyBox({
 
   const coverImage =
     galleryMedia.find((item) => item.type === "image")?.src ??
+    galleryMedia.find((item) => item.type === "spin360")?.src ??
     addToCartProps.coverImage ??
     media[0]?.src ??
     "";

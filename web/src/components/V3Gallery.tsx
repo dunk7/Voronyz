@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import SoftImage from "@/components/ui/SoftImage";
+import Spin360Viewer from "@/components/Spin360Viewer";
 import {
   useState,
   useRef,
@@ -12,12 +13,15 @@ import {
 import { apparelCoverObjectPositionClass } from "@/lib/apparel";
 import type { FootwearImageRecolor } from "@/lib/footwearRanking";
 import { SLIP_ONS_WHITE_AD_IMAGE } from "@/lib/footwear";
+import type { Spin360Config } from "@/lib/spin360";
 
 type Media = {
-  type: "image" | "video";
+  type: "image" | "video" | "spin360";
   src: string;
   alt?: string;
   poster?: string;
+  /** Required when type is "spin360" — swap path/count for a sharper set later. */
+  spin360?: Spin360Config;
 };
 
 export default function V3Gallery({
@@ -144,6 +148,9 @@ export default function V3Gallery({
 
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
+      // 360 viewer owns horizontal gestures while it is the active slide.
+      if (active?.type === "spin360") return;
+
       if (animatingRef.current) commitTransition();
 
       const track = trackRef.current;
@@ -161,11 +168,12 @@ export default function V3Gallery({
       isDragging.current = true;
       isHorizontalSwipe.current = null;
     },
-    [commitTransition]
+    [active?.type, commitTransition]
   );
 
   const handleTouchMove = useCallback(
     (e: React.TouchEvent) => {
+      if (active?.type === "spin360") return;
       if (!isDragging.current) return;
 
       const currentX = e.touches[0].clientX;
@@ -231,10 +239,11 @@ export default function V3Gallery({
         dots[targetIdx]!.style.boxShadow = shadowIn;
       }
     },
-    [activeIndex, media.length]
+    [active?.type, activeIndex, media.length]
   );
 
   const handleTouchEnd = useCallback(() => {
+    if (active?.type === "spin360") return;
     if (!isDragging.current && isHorizontalSwipe.current !== true) return;
     isDragging.current = false;
 
@@ -316,7 +325,7 @@ export default function V3Gallery({
 
     // Safety fallback if transitionend doesn't fire
     safetyTimer.current = setTimeout(commitTransition, 400);
-  }, [activeIndex, media.length, commitTransition]);
+  }, [active?.type, activeIndex, media.length, commitTransition]);
 
   const handleTransitionEnd = useCallback(
     (e: React.TransitionEvent) => {
@@ -335,7 +344,9 @@ export default function V3Gallery({
   // Pixel inset (not %) so it matches the frame radius and is not tripled by the 300% track.
   const containInnerPad = "p-4 sm:p-5 lg:p-6";
   const innerPadFor = (m: Media | undefined) =>
-    fit === "contain" && m?.type === "image" ? containInnerPad : "";
+    fit === "contain" && (m?.type === "image" || m?.type === "spin360")
+      ? containInnerPad
+      : "";
 
   const lightenColor =
     imageRecolor?.kind === "lighten" ? imageRecolor.color : undefined;
@@ -348,6 +359,28 @@ export default function V3Gallery({
     "brightness(5.2) contrast(0.58) saturate(0) grayscale(1)";
 
   const renderMedia = (m: Media, index: number, isActive: boolean) => {
+    if (m.type === "spin360" && m.spin360) {
+      // Only mount the interactive viewer on the active slide to keep preload scoped.
+      if (!isActive) {
+        return (
+          <SoftImage
+            src={m.src}
+            alt={m.alt || "360 degree product view"}
+            fill
+            className="object-contain object-center pointer-events-none"
+            loading="lazy"
+            sizes="(max-width: 1024px) 100vw, 75vw"
+            draggable={false}
+          />
+        );
+      }
+      return (
+        <Spin360Viewer
+          config={m.spin360}
+          alt={m.alt || "360 degree product view — drag to spin"}
+        />
+      );
+    }
     if (m.type === "image") {
       // Real white product photo — never recolor it.
       const skipRecolor = m.src === SLIP_ONS_WHITE_AD_IMAGE;
@@ -523,10 +556,17 @@ export default function V3Gallery({
           </>
         )}
 
-        {/* Image counter badge */}
+        {/* Image counter / 360 badge */}
         {media.length > 1 && (
-          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 bg-black/50 backdrop-blur-md text-white text-xs font-medium px-2.5 py-1 rounded-full tabular-nums">
-            {activeIndex + 1} / {media.length}
+          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 flex items-center gap-1.5">
+            {active?.type === "spin360" ? (
+              <div className="bg-black/55 backdrop-blur-md text-white text-[10px] font-semibold tracking-[0.14em] px-2 py-1 rounded-full">
+                360°
+              </div>
+            ) : null}
+            <div className="bg-black/50 backdrop-blur-md text-white text-xs font-medium px-2.5 py-1 rounded-full tabular-nums">
+              {activeIndex + 1} / {media.length}
+            </div>
           </div>
         )}
 
@@ -562,11 +602,15 @@ export default function V3Gallery({
                   ? "ring-2 ring-black shadow-sm"
                   : "ring-black/10 hover:ring-black/30"
               }`}
-              aria-label={`Show media ${i + 1}`}
+              aria-label={
+                m.type === "spin360" ? "Show 360 degree view" : `Show media ${i + 1}`
+              }
             >
-              {m.type === "image" ? (
+              {m.type === "image" || m.type === "spin360" ? (
                 <>
-                  {m.src !== SLIP_ONS_WHITE_AD_IMAGE && whiten ? (
+                  {m.type === "image" &&
+                  m.src !== SLIP_ONS_WHITE_AD_IMAGE &&
+                  whiten ? (
                     <div
                       className="absolute inset-0"
                       style={{ filter: whitenFilter }}
@@ -586,18 +630,31 @@ export default function V3Gallery({
                       src={m.src}
                       alt={m.alt || "Thumb"}
                       fill
-                      className={`object-cover ${apparelCoverObjectPositionClass(m.src)} transition-transform duration-200 group-hover/thumb:scale-105`}
+                      className={`${
+                        m.type === "spin360"
+                          ? "object-contain object-center bg-white"
+                          : `object-cover ${apparelCoverObjectPositionClass(m.src)}`
+                      } transition-transform duration-200 group-hover/thumb:scale-105`}
                       loading={i < 4 ? "eager" : "lazy"}
                       sizes="80px"
                       draggable={false}
                     />
                   )}
-                  {m.src !== SLIP_ONS_WHITE_AD_IMAGE && lightenColor ? (
+                  {m.type === "image" &&
+                  m.src !== SLIP_ONS_WHITE_AD_IMAGE &&
+                  lightenColor ? (
                     <div
                       aria-hidden
                       className="pointer-events-none absolute inset-0 z-[1] mix-blend-lighten"
                       style={{ backgroundColor: lightenColor }}
                     />
+                  ) : null}
+                  {m.type === "spin360" ? (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex justify-center bg-gradient-to-t from-black/55 to-transparent pb-1.5 pt-4">
+                      <span className="rounded bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-neutral-900">
+                        360°
+                      </span>
+                    </div>
                   ) : null}
                 </>
               ) : (
