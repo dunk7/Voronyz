@@ -297,7 +297,7 @@ export default function Spin360Viewer({
         height={1000}
         draggable={false}
         decoding="async"
-        fetchPriority={frame === 0 ? "high" : "auto"}
+        fetchPriority="auto"
         className="pointer-events-none absolute inset-0 h-full w-full object-contain object-center"
       />
 

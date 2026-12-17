@@ -321,7 +321,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     : ((product.images as string[] | null) ?? defaultImages);
   const galleryMedia: Media[] = images.map((src) => ({ type: "image" as const, src, alt: product.name }));
   if (slug === "v3-slides") {
-    galleryMedia.unshift({
+    // Second gallery slot — main product photo stays first for thumbs, OG, and Shopping feed.
+    galleryMedia.splice(1, 0, {
       type: "spin360",
       src: spin360FrameSrc(V3_SLIDES_360, 0),
       alt: `${product.name} 360 degree view — drag left or right to spin`,

@@ -80,10 +80,11 @@ export default function PdpGalleryBuyBox({
     return media;
   }, [color, colorImages, leadWhiteSlipOns, media]);
 
+  // Prefer a real product photo (never the 360 frame) for cart / share cover.
   const coverImage =
     galleryMedia.find((item) => item.type === "image")?.src ??
-    galleryMedia.find((item) => item.type === "spin360")?.src ??
     addToCartProps.coverImage ??
+    media.find((item) => item.type === "image")?.src ??
     media[0]?.src ??
     "";
 

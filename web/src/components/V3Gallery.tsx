@@ -213,17 +213,18 @@ export default function V3Gallery({
         track.style.transform = `translate3d(${-w + dx}px, 0, 0)`;
       }
 
-      // Interpolate dot indicators in real-time
+      // Interpolate circular dots only — skip labeled 360° chips.
       const progress = Math.min(Math.abs(dx) / w, 1);
       const direction = dx < 0 ? 1 : dx > 0 ? -1 : 0;
       const targetIdx = activeIndex + direction;
       const dots = dotRefs.current;
+      const isChip = (i: number) => media[i]?.type === "spin360";
 
       const shadowOn = `0 1px 2px 0 rgba(0,0,0,${0.05 * (1 - progress)})`;
       const shadowIn = `0 1px 2px 0 rgba(0,0,0,${0.05 * progress})`;
 
       const curDot = dots[activeIndex];
-      if (curDot) {
+      if (curDot && !isChip(activeIndex)) {
         curDot.style.width = `${24 - 16 * progress}px`;
         curDot.style.backgroundColor = `rgba(255,255,255,${1 - 0.5 * progress})`;
         curDot.style.boxShadow = shadowOn;
@@ -232,14 +233,15 @@ export default function V3Gallery({
         direction !== 0 &&
         targetIdx >= 0 &&
         targetIdx < media.length &&
-        dots[targetIdx]
+        dots[targetIdx] &&
+        !isChip(targetIdx)
       ) {
         dots[targetIdx]!.style.width = `${8 + 16 * progress}px`;
         dots[targetIdx]!.style.backgroundColor = `rgba(255,255,255,${0.5 + 0.5 * progress})`;
         dots[targetIdx]!.style.boxShadow = shadowIn;
       }
     },
-    [active?.type, activeIndex, media.length]
+    [active?.type, activeIndex, media]
   );
 
   const handleTouchEnd = useCallback(() => {
@@ -277,55 +279,43 @@ export default function V3Gallery({
 
     const shadowActive = "0 1px 2px 0 rgba(0,0,0,0.05)";
     const shadowNone = "0 1px 2px 0 rgba(0,0,0,0)";
+    const isChip = (i: number) => media[i]?.type === "spin360";
+    const setDotInactive = (i: number) => {
+      if (!dots[i] || isChip(i)) return;
+      dots[i]!.style.width = "8px";
+      dots[i]!.style.backgroundColor = "rgba(255,255,255,0.5)";
+      dots[i]!.style.boxShadow = shadowNone;
+    };
+    const setDotActive = (i: number) => {
+      if (!dots[i] || isChip(i)) return;
+      dots[i]!.style.width = "24px";
+      dots[i]!.style.backgroundColor = "rgba(255,255,255,1)";
+      dots[i]!.style.boxShadow = shadowActive;
+    };
 
     if (delta < -threshold && activeIndex < media.length - 1) {
       track.style.transform = `translate3d(${-2 * w}px, 0, 0)`;
       pendingIndex.current = activeIndex + 1;
-      // Animate dots: current → inactive, next → active
-      if (dots[activeIndex]) {
-        dots[activeIndex]!.style.width = "8px";
-        dots[activeIndex]!.style.backgroundColor = "rgba(255,255,255,0.5)";
-        dots[activeIndex]!.style.boxShadow = shadowNone;
-      }
-      if (dots[activeIndex + 1]) {
-        dots[activeIndex + 1]!.style.width = "24px";
-        dots[activeIndex + 1]!.style.backgroundColor = "rgba(255,255,255,1)";
-        dots[activeIndex + 1]!.style.boxShadow = shadowActive;
-      }
+      setDotInactive(activeIndex);
+      setDotActive(activeIndex + 1);
     } else if (delta > threshold && activeIndex > 0) {
       track.style.transform = `translate3d(0px, 0, 0)`;
       pendingIndex.current = activeIndex - 1;
-      // Animate dots: current → inactive, prev → active
-      if (dots[activeIndex]) {
-        dots[activeIndex]!.style.width = "8px";
-        dots[activeIndex]!.style.backgroundColor = "rgba(255,255,255,0.5)";
-        dots[activeIndex]!.style.boxShadow = shadowNone;
-      }
-      if (dots[activeIndex - 1]) {
-        dots[activeIndex - 1]!.style.width = "24px";
-        dots[activeIndex - 1]!.style.backgroundColor = "rgba(255,255,255,1)";
-        dots[activeIndex - 1]!.style.boxShadow = shadowActive;
-      }
+      setDotInactive(activeIndex);
+      setDotActive(activeIndex - 1);
     } else {
       track.style.transform = `translate3d(${-w}px, 0, 0)`;
       pendingIndex.current = null;
-      // Bounce back: reset dots to current state
-      if (dots[activeIndex]) {
-        dots[activeIndex]!.style.width = "24px";
-        dots[activeIndex]!.style.backgroundColor = "rgba(255,255,255,1)";
-        dots[activeIndex]!.style.boxShadow = shadowActive;
-      }
+      setDotActive(activeIndex);
       const bounceTarget = delta < 0 ? activeIndex + 1 : activeIndex - 1;
-      if (bounceTarget >= 0 && bounceTarget < media.length && dots[bounceTarget]) {
-        dots[bounceTarget]!.style.width = "8px";
-        dots[bounceTarget]!.style.backgroundColor = "rgba(255,255,255,0.5)";
-        dots[bounceTarget]!.style.boxShadow = shadowNone;
+      if (bounceTarget >= 0 && bounceTarget < media.length) {
+        setDotInactive(bounceTarget);
       }
     }
 
     // Safety fallback if transitionend doesn't fire
     safetyTimer.current = setTimeout(commitTransition, 400);
-  }, [active?.type, activeIndex, media.length, commitTransition]);
+  }, [active?.type, activeIndex, media, commitTransition]);
 
   const handleTransitionEnd = useCallback(
     (e: React.TransitionEvent) => {
@@ -378,6 +368,8 @@ export default function V3Gallery({
         <Spin360Viewer
           config={m.spin360}
           alt={m.alt || "360 degree product view — drag to spin"}
+          // Frames preload only while this slide is selected (lazy until then).
+          productSlug="v3-slides"
         />
       );
     }
@@ -570,22 +562,38 @@ export default function V3Gallery({
           </div>
         )}
 
-        {/* Mobile dot indicators */}
+        {/* Mobile dot indicators — 360 slide gets a labeled chip */}
         {media.length > 1 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex sm:hidden gap-1.5">
-            {media.map((_, i) => (
-              <button
-                key={i}
-                ref={(el) => { dotRefs.current[i] = el; }}
-                onClick={() => goTo(i)}
-                className={`rounded-full transition-all duration-300 ${
-                  i === activeIndex
-                    ? "w-6 h-2 bg-white shadow-sm"
-                    : "w-2 h-2 bg-white/50"
-                }`}
-                aria-label={`Go to image ${i + 1}`}
-              />
-            ))}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex sm:hidden items-center gap-1.5">
+            {media.map((m, i) =>
+              m.type === "spin360" ? (
+                <button
+                  key={i}
+                  ref={(el) => { dotRefs.current[i] = el; }}
+                  onClick={() => goTo(i)}
+                  className={`rounded-full transition-all duration-300 px-1.5 h-5 text-[9px] font-semibold tracking-[0.12em] ${
+                    i === activeIndex
+                      ? "bg-white text-neutral-900 shadow-sm"
+                      : "bg-white/50 text-neutral-900/80"
+                  }`}
+                  aria-label="Show 360 degree view"
+                >
+                  360°
+                </button>
+              ) : (
+                <button
+                  key={i}
+                  ref={(el) => { dotRefs.current[i] = el; }}
+                  onClick={() => goTo(i)}
+                  className={`rounded-full transition-all duration-300 ${
+                    i === activeIndex
+                      ? "w-6 h-2 bg-white shadow-sm"
+                      : "w-2 h-2 bg-white/50"
+                  }`}
+                  aria-label={`Go to image ${i + 1}`}
+                />
+              ),
+            )}
           </div>
         )}
       </div>

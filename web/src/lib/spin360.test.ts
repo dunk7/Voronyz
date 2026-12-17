@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
@@ -16,6 +16,15 @@ test("V3 slides 360 config points at sixty padded webp frames", () => {
   assert.equal(spin360FrameSrc(V3_SLIDES_360, 59), "/360/v3-slides/slide_59.webp");
   assert.equal(spin360FrameSrc(V3_SLIDES_360, 60), "/360/v3-slides/slide_00.webp");
   assert.equal(spin360FrameSrc(V3_SLIDES_360, -1), "/360/v3-slides/slide_59.webp");
+});
+
+test("v3-slides PDP inserts 360 as the second gallery item after the hero photo", () => {
+  const page = readFileSync(
+    join(process.cwd(), "src", "app", "products", "[slug]", "page.tsx"),
+    "utf8",
+  );
+  assert.match(page, /galleryMedia\.splice\(\s*1\s*,\s*0\s*,/);
+  assert.doesNotMatch(page, /galleryMedia\.unshift\(\s*\{\s*type:\s*"spin360"/);
 });
 
 test("spin360 wrap and pad helpers support a sharper 180-frame swap", () => {
