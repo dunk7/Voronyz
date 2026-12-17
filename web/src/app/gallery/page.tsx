@@ -9,7 +9,8 @@ import GalleryUploadClient from "./GalleryUploadClient";
 
 export const metadata: Metadata = {
   title: "Voronyz — Gallery",
-  description: "Voronyz gallery — a growing collection of moments, places, and people.",
+  description:
+    "Voronyz gallery — moments with 3D-printed footwear, places, and people from voronyz.com.",
   alternates: { canonical: "/gallery" },
 };
 

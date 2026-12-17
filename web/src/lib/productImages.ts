@@ -37,9 +37,14 @@ import {
 } from "@/lib/latticeInsoles";
 import { getApparelItem } from "@/lib/apparel";
 
+/** Matches footwear `V3_SLIDES_*` — string literals avoid a footwear↔productImages cycle. */
+const V3_SLIDES_HERO = "/products/v3-slides/studio-hero.jpg";
+const V3_SLIDES_DETAIL_LATTICE = "/products/v3-slides/studio-detail-lattice.jpg";
+
 export function getProductThumbnail(input: { slug?: string; images?: unknown }): string {
   // Special-case: canonical cover assets for known products
-  if (input.slug === "v3-slides") return "/products/v3-slides/InShot_20260212_194352014.jpg";
+  // V3 detail lattice is full-bleed — never use it as a main/thumbnail.
+  if (input.slug === "v3-slides") return V3_SLIDES_HERO;
   if (input.slug === "dragonfly") return "/products/dragonfly/InShot_20260212_153903491.jpg";
   if (input.slug === "slip-ons") return "/products/slip-ons/InShot_20260405_203151152.jpg";
   if (input.slug === "antioxidant-trail-mix") return TRAIL_MIX_THUMBNAIL_URL;
@@ -52,8 +57,10 @@ export function getProductThumbnail(input: { slug?: string; images?: unknown }):
   const apparel = getApparelItem(input.slug);
   if (apparel) return apparel.image;
 
-  const images = normalizeProductImages(input.images);
-  return images[0] ?? "/products/v3-slides/InShot_20260212_194352014.jpg";
+  const images = normalizeProductImages(input.images).filter(
+    (src) => src !== V3_SLIDES_DETAIL_LATTICE,
+  );
+  return images[0] ?? V3_SLIDES_HERO;
 }
 
 

@@ -73,6 +73,12 @@ import {
   DRAGONFLY_DESCRIPTION,
   SLIP_ONS_DESCRIPTION,
   SLIP_ONS_PRICE_CENTS,
+  V3_SLIDES_DESCRIPTION,
+  V3_SLIDES_HERO_IMAGE,
+  V3_SLIDES_HOW_ITS_MADE,
+  V3_SLIDES_IMAGE_ALTS,
+  V3_SLIDES_IMAGES,
+  V3_SLIDES_META_DESCRIPTION,
   slipOnsCatalogProduct,
   slipOnsColorImages,
 } from "@/lib/footwear";
@@ -108,7 +114,13 @@ function pdpMetadata(args: {
 }): Metadata {
   const title = brandTitle(args.titleName);
   const description = brandDescription(args.description);
-  const images = args.images.length > 0 ? args.images : ["/products/v3-slides/InShot_20260212_194352014.jpg"];
+  const images = args.images.length > 0 ? args.images : [V3_SLIDES_HERO_IMAGE];
+  const ogImages = images.map((src) => ({
+    url: src,
+    alt:
+      (args.slug === "v3-slides" && V3_SLIDES_IMAGE_ALTS[src]) ||
+      `${args.titleName} from Voronyz`,
+  }));
   return {
     title,
     description,
@@ -117,11 +129,16 @@ function pdpMetadata(args: {
       title,
       description,
       url: `/products/${args.slug}`,
-      images,
+      images: ogImages,
       type: "website",
       siteName: "Voronyz",
     },
-    twitter: { card: "summary_large_image", title, description, images },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: images,
+    },
   };
 }
 
@@ -264,19 +281,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     }
   }
 
-  // First and third gallery frames swapped so the preferred cover leads.
-  const defaultImages = [
-    "/products/v3-slides/InShot_20260212_194352014.jpg",
-    "/products/v3-slides/InShot_20260212_193956953.jpg",
-    "/products/v3-slides/InShot_20260212_194215252.jpg",
-    "/products/v3-slides/InShot_20260212_194654595.jpg",
-    "/products/v3-slides/InShot_20260212_194922422.jpg",
-    "/products/v3-slides/InShot_20260212_195048118.jpg",
-    "/products/v3-slides/InShot_20260212_195217163.jpg",
-    "/products/v3-slides/InShot_20260212_195358936.jpg",
-    "/products/v3-slides/InShot_20260212_195535113.jpg",
-    "/products/v3-slides/InShot_20260212_195649672.jpg",
-  ];
+  // V3 studio set: hero first; 360 viewer is spliced into slot #2 below.
+  const defaultImages = [...V3_SLIDES_IMAGES];
   const dragonflyImages = [
     "/products/dragonfly/InShot_20260212_153903491.jpg",
     "/products/dragonfly/InShot_20260212_153516456.jpg",
@@ -319,13 +325,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     : getApparelItem(slug)
     ? getApparelImages(getApparelItem(slug)!)
     : ((product.images as string[] | null) ?? defaultImages);
-  const galleryMedia: Media[] = images.map((src) => ({ type: "image" as const, src, alt: product.name }));
+  const galleryMedia: Media[] = images.map((src) => ({
+    type: "image" as const,
+    src,
+    alt:
+      (slug === "v3-slides" && V3_SLIDES_IMAGE_ALTS[src]) ||
+      `${product.name} — Voronyz 3D-printed footwear`,
+  }));
   if (slug === "v3-slides") {
     // Second gallery slot — main product photo stays first for thumbs, OG, and Shopping feed.
     galleryMedia.splice(1, 0, {
       type: "spin360",
       src: spin360FrameSrc(V3_SLIDES_360, 0),
-      alt: `${product.name} 360 degree view — drag left or right to spin`,
+      alt: "Voronyz V3 Slides 360° view — drag to spin 3D-printed one-piece lattice slides",
       spin360: V3_SLIDES_360,
     });
   }
@@ -384,8 +396,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           : product.name;
 
   // Product-specific descriptions (oversized tee skips the top blurb — size picker covers fit)
-  const displayDescription = slug === "v3-slides" 
-    ? "Engineered for comfort, built to last. Lightweight slides with a foamed TPU lattice underfoot and a breathable upper."
+  const displayDescription = slug === "v3-slides"
+    ? V3_SLIDES_DESCRIPTION
     : slug === "dragonfly"
     ? DRAGONFLY_DESCRIPTION
     : isSlipOns
@@ -682,7 +694,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               ? STL_FILES_HOW_ITS_MADE
               : isLatticeInsoles
               ? LATTICE_INSOLES_HOW_ITS_MADE
-              : "Printed in foamed TPU, then finished to be light, cushioned, and ready to wear.")}
+              : V3_SLIDES_HOW_ITS_MADE)}
           </div>
         </div>
         )}
@@ -758,10 +770,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : [
+              { q: "What are V3 Slides?", a: "Voronyz V3 Slides are one-piece 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight 3D-printed footwear made to order at voronyz.com." },
               { q: "What colors are available?", a: "Black, pink, and Bisque. Bisque is limited across all footwear." },
-              { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process" },
+              { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process." },
               { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
-              { q: "How long does production take?", a: "After 24 hours of printing, orders are shipped out next day" },
+              { q: "How long does production take?", a: "Each pair is 3D-printed to order in about a day, then ships the next business day." },
             ]}
           />
         </div>
@@ -797,10 +810,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (slug === "v3-slides") {
     return pdpMetadata({
-      titleName: "V3 Slides",
-      description:
-        "Engineered for comfort, built to last. Lightweight 3D-printed slides with a foamed TPU lattice underfoot. $75.",
-      images: ["/products/v3-slides/InShot_20260212_194352014.jpg"],
+      titleName: "V3 Slides — 3D-Printed One-Piece Lattice Slides",
+      description: V3_SLIDES_META_DESCRIPTION,
+      images: [...V3_SLIDES_IMAGES],
       slug,
     });
   }
@@ -878,16 +890,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         titleName: product.name,
         description: product.description,
         images:
-          (product.images as string[] | null) ??
-          ["/products/v3-slides/InShot_20260212_194352014.jpg"],
+          (product.images as string[] | null) ?? [...V3_SLIDES_IMAGES],
         slug,
       });
     }
   } catch {}
   return pdpMetadata({
-    titleName: "V3 Slides",
-    description: "Hands down most Comfortable slides in the world",
-    images: ["/products/v3-slides/InShot_20260212_194352014.jpg"],
+    titleName: "V3 Slides — 3D-Printed One-Piece Lattice Slides",
+    description: V3_SLIDES_META_DESCRIPTION,
+    images: [...V3_SLIDES_IMAGES],
     slug: "v3-slides",
   });
 }

@@ -16,6 +16,7 @@ import { getSiteDarkMode } from "@/lib/siteTheme";
 import { siteThemeBootScript } from "@/lib/siteThemeValue";
 import {
   BRAND_DESCRIPTION,
+  BRAND_KEYWORDS,
   BRAND_NAME,
   BRAND_TAGLINE,
   DEFAULT_OG_IMAGE_PATH,
@@ -128,6 +129,7 @@ export const metadata: Metadata = {
     template: `%s`,
   },
   description: BRAND_DESCRIPTION,
+  keywords: [...BRAND_KEYWORDS],
   metadataBase: new URL(siteUrl),
   alternates: {
     canonical: "/",
@@ -155,9 +157,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: DEFAULT_OG_IMAGE_PATH,
-        width: 1200,
-        height: 630,
-        alt: "Voronyz V3 Slides",
+        width: 2000,
+        height: 2000,
+        alt: "Voronyz V3 Slides — 3D-printed one-piece lattice footwear",
       },
     ],
     locale: "en_US",
