@@ -39,10 +39,11 @@ export default function Spin360Viewer({
   const frameCount = Math.max(1, config.frameCount);
 
   const [frame, setFrame] = useState(0);
+  const [displaySrc, setDisplaySrc] = useState(() => spin360FrameSrc(config, 0));
   const [hintVisible, setHintVisible] = useState(true);
 
   const frameRef = useRef(0);
-  const loadedRef = useRef<Set<number>>(new Set());
+  const loadedRef = useRef<Set<number>>(new Set([0]));
   const pointerIdRef = useRef<number | null>(null);
   const lastXRef = useRef(0);
   const lastYRef = useRef(0);
@@ -109,10 +110,13 @@ export default function Spin360Viewer({
     inertiaRafRef.current = requestAnimationFrame(tick);
   }, [nudgeByPixels, stopInertia]);
 
-  // Progressive preload: frame 0 first, then neighbors, then the rest.
+  // Progressive preload once selected/mounted: frame 0, neighbors, then the rest.
   useEffect(() => {
     let cancelled = false;
-    loadedRef.current = new Set();
+    loadedRef.current = new Set([0]);
+    setDisplaySrc(spin360FrameSrc(config, 0));
+    frameRef.current = 0;
+    setFrame(0);
 
     const loadIndex = (index: number) =>
       new Promise<void>((resolve) => {
@@ -154,6 +158,27 @@ export default function Spin360Viewer({
       cancelled = true;
     };
   }, [config, frameCount]);
+
+  // Hold the last decoded frame until the requested frame is cached — avoids blank flashes.
+  useEffect(() => {
+    const url = spin360FrameSrc(config, frame);
+    if (loadedRef.current.has(frame)) {
+      setDisplaySrc(url);
+      return;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      if (cancelled) return;
+      loadedRef.current.add(frame);
+      if (frameRef.current === frame) setDisplaySrc(url);
+    };
+    img.src = url;
+    return () => {
+      cancelled = true;
+    };
+  }, [config, frame]);
 
   useEffect(() => () => stopInertia(), [stopInertia]);
 
@@ -271,8 +296,6 @@ export default function Spin360Viewer({
     [commitFrame, markInteracted, stopInertia],
   );
 
-  const src = spin360FrameSrc(config, frame);
-
   return (
     <div
       role="img"
@@ -291,7 +314,7 @@ export default function Spin360Viewer({
       {/* Fixed square intrinsic size avoids layout shift while frames swap. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={displaySrc}
         alt=""
         width={1000}
         height={1000}
