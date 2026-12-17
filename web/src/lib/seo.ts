@@ -2,9 +2,20 @@ import { getSiteOrigin } from "@/lib/discountLinks";
 
 export const BRAND_NAME = "Voronyz";
 export const BRAND_LEGAL_NAME = "Voronyz";
-export const BRAND_TAGLINE = "Advanced 3D Printed Footwear";
+export const BRAND_TAGLINE = "3D-Printed Footwear";
 export const BRAND_DESCRIPTION =
-  "Futuristic footwear engineered with 3D scanning, TPU lattices, and performance uppers. Shop the V3 Slides and more.";
+  "Voronyz designs 3D-printed footwear — one-piece lattice slides, slip-ons, and shoes engineered with foamed TPU. Shop at voronyz.com.";
+
+/** High-intent terms for metadata (kept short; never stuffed into body copy). */
+export const BRAND_KEYWORDS = [
+  "Voronyz",
+  "voronyz.com",
+  "3D-printed footwear",
+  "3D-printed slides",
+  "3D-printed shoes",
+  "one-piece lattice slides",
+  "3D printed shoes",
+] as const;
 
 export const BRAND_SAME_AS = [
   "https://instagram.com/voronyz",
@@ -13,8 +24,8 @@ export const BRAND_SAME_AS = [
 ] as const;
 
 export const BRAND_LOGO_PATH = "/logo.png";
-export const DEFAULT_OG_IMAGE_PATH =
-  "/products/v3-slides/InShot_20260212_194352014.jpg";
+/** Matches `V3_SLIDES_HERO_IMAGE` — kept as a string to avoid a footwear↔seo cycle. */
+export const DEFAULT_OG_IMAGE_PATH = "/products/v3-slides/studio-hero.jpg";
 
 /** Absolute site origin (no trailing slash). Prefer NEXT_PUBLIC_SITE_URL in production. */
 export function siteOrigin(): string {
@@ -66,6 +77,7 @@ export function productJsonLd(input: ProductOfferInput) {
     .map((src) => absoluteUrl(src));
   const url = absoluteUrl(`/products/${input.slug}`);
   const price = (Math.max(0, input.priceCents) / 100).toFixed(2);
+  const isV3Slides = input.slug === "v3-slides";
 
   return {
     "@context": "https://schema.org",
@@ -74,10 +86,24 @@ export function productJsonLd(input: ProductOfferInput) {
     description: input.description,
     image: images.length > 0 ? images : [absoluteUrl(DEFAULT_OG_IMAGE_PATH)],
     sku: input.sku || input.slug,
+    url,
     brand: {
       "@type": "Brand",
       name: input.brandName || BRAND_NAME,
     },
+    ...(isV3Slides
+      ? {
+          category: "3D-printed footwear",
+          material: "Foamed TPU",
+          additionalProperty: [
+            {
+              "@type": "PropertyValue",
+              name: "Construction",
+              value: "One-piece 3D-printed lattice",
+            },
+          ],
+        }
+      : {}),
     offers: {
       "@type": "Offer",
       url,
@@ -90,6 +116,7 @@ export function productJsonLd(input: ProductOfferInput) {
       seller: {
         "@type": "Organization",
         name: BRAND_NAME,
+        url: siteOrigin(),
       },
     },
   };
@@ -110,14 +137,22 @@ export function organizationWebsiteJsonLd() {
         logo: absoluteUrl(BRAND_LOGO_PATH),
         sameAs: [...BRAND_SAME_AS],
         description: BRAND_DESCRIPTION,
+        knowsAbout: [
+          "3D-printed footwear",
+          "3D-printed slides",
+          "3D-printed shoes",
+          "one-piece lattice slides",
+        ],
       },
       {
         "@type": "WebSite",
         "@id": `${url}/#website`,
         name: BRAND_NAME,
+        alternateName: ["voronyz.com", "Voronyz 3D-Printed Footwear"],
         url,
         description: BRAND_DESCRIPTION,
         publisher: { "@id": `${url}/#organization` },
+        inLanguage: "en-US",
         potentialAction: {
           "@type": "SearchAction",
           target: {

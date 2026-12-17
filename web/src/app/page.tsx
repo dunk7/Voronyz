@@ -13,14 +13,14 @@ function HomeSlide() {
         <Link
           href="/products/v3-slides"
           className="group block outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-          aria-label="Shop V3 Slides"
+          aria-label="Shop Voronyz V3 Slides — 3D-printed one-piece lattice footwear"
         >
           <div className="lg:ml-auto lg:w-2/3">
             <HeroParallax>
               <div className="relative aspect-[4/3] w-full cursor-pointer overflow-visible bg-black">
                 <Image
                   src="/products/v3-slides/side-render-of-both.jpg"
-                  alt="Voronyz V3 Slides"
+                  alt="Voronyz V3 Slides — 3D-printed one-piece lattice slides, pair side view"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 66vw"
@@ -34,7 +34,7 @@ function HomeSlide() {
               V3 Slides
             </p>
             <p className="mt-2 text-base leading-relaxed text-neutral-200 sm:text-lg">
-              Printed as one piece.
+              3D-printed as one piece.
             </p>
           </div>
         </Link>
@@ -63,7 +63,7 @@ export default function Home() {
             </h1>
 
             <p className="hero-paper-kicker text-sm font-medium uppercase tracking-[0.22em] sm:text-base">
-              3D Printed Footwear
+              3D-Printed Footwear
             </p>
           </div>
 

@@ -5,7 +5,7 @@ import AboutStory from "@/components/about/AboutStory";
 export const metadata: Metadata = {
   title: "Voronyz — About",
   description:
-    "Voronyz is advanced 3D-printed footwear engineered with TPU lattices and performance uppers. Learn our story.",
+    "Voronyz is 3D-printed footwear from voronyz.com — one-piece lattice slides and shoes engineered with foamed TPU. Learn our story.",
   alternates: { canonical: "/about" },
 };
 

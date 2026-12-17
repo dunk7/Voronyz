@@ -67,7 +67,7 @@ const productMeta: Record<string, {
   altImage?: string;
 }> = {
   "v3-slides": {
-    altImage: "/products/v3-slides/InShot_20260212_193956953.jpg",
+    altImage: "/products/v3-slides/studio-side.jpg",
   },
   dragonfly: {
     altImage: "/products/dragonfly/InShot_20260212_153516456.jpg",
@@ -338,11 +338,11 @@ export default function ProductsContent({
       : celticMistThumb
       ? celticMistThumb
       : isV3
-      ? "/products/v3-slides/InShot_20260212_194352014.jpg"
+      ? "/products/v3-slides/studio-hero.jpg"
       : (p.thumbnail || images[0]);
 
     const alt = meta?.altImage ?? (images[1] ? (
-      isV3 ? "/products/v3-slides/InShot_20260212_193956953.jpg" : images[1]
+      isV3 ? "/products/v3-slides/studio-side.jpg" : images[1]
     ) : undefined);
 
     return { cover, alt };

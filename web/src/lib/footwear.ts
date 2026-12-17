@@ -94,6 +94,65 @@ export const SLIP_ONS_DESCRIPTION =
 export const DRAGONFLY_DESCRIPTION =
   "Engineered for walking and active days, built to last. Lightweight, breathable 3D-printed sneakers featuring a custom lattice sole for unmatched cushioning and style.";
 
+/**
+ * V3 Slides studio listing set (2000×2000 white-background renders of the print model).
+ * Gallery order: hero first; the PDP inserts the 360 viewer as slot #2 after this list.
+ * Never use `V3_SLIDES_DETAIL_LATTICE_IMAGE` as the main/thumbnail — it is full-bleed.
+ */
+export const V3_SLIDES_HERO_IMAGE = "/products/v3-slides/studio-hero.jpg";
+export const V3_SLIDES_HOVER_IMAGE = "/products/v3-slides/studio-side.jpg";
+export const V3_SLIDES_DETAIL_LATTICE_IMAGE =
+  "/products/v3-slides/studio-detail-lattice.jpg";
+/** Social-only branded hero — never the site main/thumbnail. */
+export const V3_SLIDES_HERO_BRANDED_IMAGE =
+  "/products/v3-slides/studio-hero-branded.jpg";
+
+export const V3_SLIDES_IMAGES = [
+  V3_SLIDES_HERO_IMAGE,
+  V3_SLIDES_HOVER_IMAGE,
+  "/products/v3-slides/studio-top.jpg",
+  "/products/v3-slides/studio-front.jpg",
+  "/products/v3-slides/studio-back.jpg",
+  "/products/v3-slides/studio-sole.jpg",
+  V3_SLIDES_DETAIL_LATTICE_IMAGE,
+  "/products/v3-slides/studio-pair.jpg",
+  "/products/v3-slides/studio-rear-threequarter.jpg",
+  "/products/v3-slides/studio-top-threequarter.jpg",
+] as const;
+
+/** Descriptive alts for gallery / OG — keep natural, keyword-aware copy. */
+export const V3_SLIDES_IMAGE_ALTS: Record<string, string> = {
+  [V3_SLIDES_HERO_IMAGE]:
+    "Voronyz V3 Slides — 3D-printed one-piece lattice slides, three-quarter front view on white",
+  [V3_SLIDES_HOVER_IMAGE]:
+    "Voronyz V3 Slides side profile — 3D-printed footwear with foamed TPU lattice",
+  "/products/v3-slides/studio-top.jpg":
+    "Voronyz V3 Slides top view — breathable lattice strap and contoured footbed",
+  "/products/v3-slides/studio-front.jpg":
+    "Voronyz V3 Slides front view — 3D-printed slides toe and lattice upper",
+  "/products/v3-slides/studio-back.jpg":
+    "Voronyz V3 Slides heel view — one-piece 3D-printed lattice slides",
+  "/products/v3-slides/studio-sole.jpg":
+    "Voronyz V3 Slides sole — foamed TPU lattice underside of 3D-printed footwear",
+  [V3_SLIDES_DETAIL_LATTICE_IMAGE]:
+    "Close-up of the Voronyz V3 Slides lattice strap — one-piece 3D-printed footwear texture",
+  "/products/v3-slides/studio-pair.jpg":
+    "Pair of Voronyz V3 Slides — 3D-printed shoes on white studio background",
+  "/products/v3-slides/studio-rear-threequarter.jpg":
+    "Voronyz V3 Slides rear three-quarter view showing the contoured footbed",
+  "/products/v3-slides/studio-top-threequarter.jpg":
+    "Voronyz V3 Slides high three-quarter view — 3D-printed one-piece lattice slides",
+};
+
+export const V3_SLIDES_DESCRIPTION =
+  "One-piece 3D-printed slides with a foamed TPU lattice underfoot and a breathable upper. Engineered for comfort, built to last — Voronyz footwear from voronyz.com.";
+
+export const V3_SLIDES_META_DESCRIPTION =
+  "Voronyz V3 Slides — 3D-printed one-piece lattice slides with foamed TPU cushioning. Shop 3D-printed footwear at voronyz.com. $75.";
+
+export const V3_SLIDES_HOW_ITS_MADE =
+  "Each pair is 3D-printed as one piece in foamed TPU — a continuous lattice from sole to strap — then finished light, cushioned, and ready to wear.";
+
 /** Core footwear catalog — used as an immediate client seed when /api/search is slow or down. */
 export type FootwearCatalogItem = {
   slug: string;
@@ -112,21 +171,9 @@ export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
   {
     slug: "v3-slides",
     name: "V3 Slides",
-    description:
-      "Engineered for comfort, built to last. Lightweight slides with a foamed TPU lattice underfoot and a breathable upper.",
+    description: V3_SLIDES_DESCRIPTION,
     priceCents: 7500,
-    images: [
-      "/products/v3-slides/InShot_20260212_194352014.jpg",
-      "/products/v3-slides/InShot_20260212_193956953.jpg",
-      "/products/v3-slides/InShot_20260212_194215252.jpg",
-      "/products/v3-slides/InShot_20260212_194654595.jpg",
-      "/products/v3-slides/InShot_20260212_194922422.jpg",
-      "/products/v3-slides/InShot_20260212_195048118.jpg",
-      "/products/v3-slides/InShot_20260212_195217163.jpg",
-      "/products/v3-slides/InShot_20260212_195358936.jpg",
-      "/products/v3-slides/InShot_20260212_195535113.jpg",
-      "/products/v3-slides/InShot_20260212_195649672.jpg",
-    ],
+    images: [...V3_SLIDES_IMAGES],
   },
   {
     slug: "slip-ons",

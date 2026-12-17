@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  BRAND_DESCRIPTION,
+  BRAND_TAGLINE,
+  DEFAULT_OG_IMAGE_PATH,
   brandDescription,
   brandTitle,
   organizationWebsiteJsonLd,
@@ -20,6 +23,14 @@ test("brandDescription leads with Voronyz when missing", () => {
   );
 });
 
+test("brand SEO copy targets 3D-printed footwear without stuffing", () => {
+  assert.match(BRAND_TAGLINE, /3D-Printed Footwear/i);
+  assert.match(BRAND_DESCRIPTION, /3D-printed footwear/i);
+  assert.match(BRAND_DESCRIPTION, /voronyz\.com/i);
+  assert.match(DEFAULT_OG_IMAGE_PATH, /studio-hero\.jpg$/);
+  assert.doesNotMatch(DEFAULT_OG_IMAGE_PATH, /detail-lattice/);
+});
+
 test("organizationWebsiteJsonLd includes name, url, logo, sameAs", () => {
   const data = organizationWebsiteJsonLd();
   const graph = data["@graph"] as Array<Record<string, unknown>>;
@@ -36,6 +47,11 @@ test("organizationWebsiteJsonLd includes name, url, logo, sameAs", () => {
     (org.sameAs as string[]).some((u) => u.includes("tiktok.com/@voronyz")),
   );
   assert.equal(website.name, "Voronyz");
+  assert.ok(Array.isArray(org.knowsAbout));
+  assert.ok(
+    (org.knowsAbout as string[]).some((t) => /3D-printed footwear/i.test(t)),
+  );
+  assert.ok(Array.isArray(website.alternateName));
 });
 
 test("productJsonLd emits USD offer with brand Voronyz", () => {
@@ -43,7 +59,7 @@ test("productJsonLd emits USD offer with brand Voronyz", () => {
     name: "V3 Slides",
     description: "Lightweight slides.",
     slug: "v3-slides",
-    images: ["/products/v3-slides/InShot_20260212_194352014.jpg"],
+    images: ["/products/v3-slides/studio-hero.jpg"],
     priceCents: 7500,
     sku: "V3-BLK",
     inStock: true,
@@ -54,4 +70,6 @@ test("productJsonLd emits USD offer with brand Voronyz", () => {
   assert.equal(data.offers.priceCurrency, "USD");
   assert.match(data.offers.availability, /InStock/);
   assert.match(String(data.offers.url), /\/products\/v3-slides$/);
+  assert.equal(data.category, "3D-printed footwear");
+  assert.match(String(data.offers.seller.url), /voronyz\.com|localhost/);
 });
