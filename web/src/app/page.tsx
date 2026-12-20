@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import HeroParallax from "@/components/HeroParallax";
-import FootGlowSection from "@/components/FootGlowSection";
 import { Suspense } from "react";
 import ProductsContent from "@/app/products/ProductsContent";
 import LogoLoader from "@/components/ui/LogoLoader";
@@ -46,38 +45,35 @@ function HomeSlide() {
 export default function Home() {
   return (
     <div className="relative">
-      <section className="hero-stage hero-paper relative overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element -- full-bleed paper plane */}
-        <img
-          src="/graphics/crinkled-poster.jpg"
-          alt=""
-          aria-hidden
-          className="hero-paper-sheet"
+      <section className="hero-stage hero-industrial relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden">
+        <Image
+          src="/products/v3-slides/side-render-of-both.jpg"
+          alt="Voronyz V3 Slides — 3D-printed one-piece lattice footwear"
+          fill
+          priority
+          sizes="100vw"
+          className="hero-industrial-photo"
         />
-        <div className="hero-side-shade" aria-hidden />
-        <div className="relative z-[1] mx-auto flex min-h-[inherit] w-full max-w-[90rem] flex-col px-4 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-10">
-          {/* Brand leads the first viewport for SEO + brand recognition. */}
-          <div className="mx-auto w-full max-w-4xl space-y-4 text-center sm:space-y-5">
-            <h1 className="hero-paper-title text-5xl font-semibold leading-[0.98] tracking-tight xs:text-6xl sm:text-7xl sm:leading-[0.96] md:text-8xl">
+        <div className="hero-industrial-scrim" aria-hidden />
+        <div className="relative z-[1] mx-auto flex min-h-[inherit] w-full max-w-[90rem] flex-col justify-end px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28 lg:px-10 lg:pb-20">
+          <div className="max-w-3xl space-y-5 text-left sm:space-y-6">
+            <h1 className="hero-industrial-title text-6xl font-semibold leading-[0.92] tracking-tight xs:text-7xl sm:text-8xl md:text-9xl">
               Voronyz
             </h1>
-
-            <p className="hero-paper-kicker text-sm font-medium uppercase tracking-[0.22em] sm:text-base">
-              3D-Printed Footwear
+            <p className="hero-industrial-support max-w-md text-base leading-relaxed sm:text-lg">
+              3D-printed footwear.
             </p>
-          </div>
-
-          {/* Foot glow stays the dominant visual; support line sits tight under it. */}
-          <div className="mx-auto mt-4 w-full max-w-3xl sm:mt-5 sm:max-w-4xl lg:max-w-5xl">
-            <FootGlowSection hero />
-            <p className="hero-paper-support mt-2 text-center text-base leading-relaxed sm:mt-2.5 sm:text-lg">
-              Shaped around your foot.
-            </p>
+            <Link
+              href="/products"
+              className="hero-industrial-cta inline-flex items-center justify-center"
+            >
+              Shop footwear
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Solid black below the paper hero — hex honeycomb stays on /products and other shop pages. */}
+      {/* Solid black below the industrial hero — hex honeycomb stays on /products and other shop pages. */}
       <div className="bg-black">
         <Suspense
           fallback={

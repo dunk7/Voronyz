@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
 } from "react";
 import {
   type Spin360Config,
@@ -57,6 +56,7 @@ export default function Spin360Viewer({
   onGalleryNavigate,
 }: Props) {
   const frameCount = Math.max(1, config.frameCount);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const [frame, setFrame] = useState(0);
   const [displaySrc, setDisplaySrc] = useState(() => spin360FrameSrc(config, 0));
@@ -242,7 +242,8 @@ export default function Spin360Viewer({
       modeRef.current =
         edgeNavEnabled && zone !== "center" ? "edge-nav" : "spin";
 
-      e.currentTarget.setPointerCapture(e.pointerId);
+      // Do not capture yet. Vertical page scroll must stay free until a
+      // horizontal spin/gallery intent is confirmed.
     },
     [canNavigateNext, canNavigatePrev, onGalleryNavigate, stopInertia],
   );
@@ -258,17 +259,26 @@ export default function Spin360Viewer({
 
       if (axisLockRef.current === null) {
         if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
-        axisLockRef.current = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+        // Ties and vertical-dominant moves belong to page scroll.
+        axisLockRef.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
         if (axisLockRef.current === "y") {
-          // Vertical intent — release so the page can scroll.
+          // Vertical intent — release immediately so the page can scroll.
+          // Never preventDefault / stopPropagation on this path.
           draggingRef.current = false;
           pointerIdRef.current = null;
           try {
-            e.currentTarget.releasePointerCapture(e.pointerId);
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
           } catch {
             /* already released */
           }
           return;
+        }
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          /* capture unsupported */
         }
         if (modeRef.current === "spin") markInteracted();
       }
@@ -375,13 +385,18 @@ export default function Spin360Viewer({
     ],
   );
 
-  const onWheel = useCallback(
-    (e: ReactWheelEvent<HTMLDivElement>) => {
-      // Trackpad horizontal scroll / shift+wheel.
+  // Native wheel listener: vertical deltas always pass through to page scroll.
+  // Only clearly horizontal trackpad / shift+wheel may preventDefault.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
       const absX = Math.abs(e.deltaX);
       const absY = Math.abs(e.deltaY);
+      // Vertical (or vertical-dominant) wheel must never be trapped.
+      if (!e.shiftKey && absY >= absX) return;
       if (absX < 1 && !(e.shiftKey && absY > 0)) return;
-      if (!e.shiftKey && absX <= absY) return;
 
       const dx = e.shiftKey && absX < absY ? e.deltaY : e.deltaX;
       e.preventDefault();
@@ -389,9 +404,11 @@ export default function Spin360Viewer({
       stopInertia();
       markInteracted();
       nudgeByPixels(dx);
-    },
-    [markInteracted, nudgeByPixels, stopInertia],
-  );
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [markInteracted, nudgeByPixels, stopInertia]);
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -430,6 +447,7 @@ export default function Spin360Viewer({
 
   return (
     <div
+      ref={rootRef}
       role="img"
       tabIndex={0}
       aria-label={alt}
@@ -440,7 +458,6 @@ export default function Spin360Viewer({
       onPointerMove={onPointerMove}
       onPointerUp={endPointer}
       onPointerCancel={endPointer}
-      onWheel={onWheel}
       onKeyDown={onKeyDown}
     >
       {/* Fixed square intrinsic size avoids layout shift while frames swap. */}

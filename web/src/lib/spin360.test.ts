@@ -46,3 +46,43 @@ test("shipped V3 slides 360 frames exist on disk", () => {
     assert.ok(existsSync(join(dir, name)), `missing ${name}`);
   }
 });
+
+test("Spin360Viewer never traps vertical page scroll", () => {
+  const src = readFileSync(
+    join(process.cwd(), "src", "components", "Spin360Viewer.tsx"),
+    "utf8",
+  );
+  assert.match(src, /touchAction:\s*"pan-y pinch-zoom"/);
+  assert.match(src, /touch-pan-y/);
+  // Capture only after a horizontal lock — not on pointer down.
+  assert.match(src, /Do not capture yet/);
+  assert.doesNotMatch(
+    src,
+    /modeRef\.current =\s*edgeNavEnabled && zone !== "center" \? "edge-nav" : "spin";\s*e\.currentTarget\.setPointerCapture/,
+  );
+  assert.match(src, /axisLockRef\.current = Math\.abs\(dx\) > Math\.abs\(dy\) \? "x" : "y"/);
+  assert.match(src, /Never preventDefault \/ stopPropagation on this path/);
+  assert.match(src, /if \(!e\.shiftKey && absY >= absX\) return;/);
+  assert.match(src, /addEventListener\("wheel", onWheel, \{ passive: false \}\)/);
+});
+
+test("V3Gallery leaves vertical swipes alone while the 360 slide is active", () => {
+  const src = readFileSync(
+    join(process.cwd(), "src", "components", "V3Gallery.tsx"),
+    "utf8",
+  );
+  assert.match(src, /touchAction:\s*"pan-y pinch-zoom"/);
+  assert.match(
+    src,
+    /onTouchStart=\{active\?\.type === "spin360" \? undefined : handleTouchStart\}/,
+  );
+  assert.match(
+    src,
+    /onTouchMove=\{active\?\.type === "spin360" \? undefined : handleTouchMove\}/,
+  );
+  assert.match(
+    src,
+    /onTouchEnd=\{active\?\.type === "spin360" \? undefined : handleTouchEnd\}/,
+  );
+  assert.match(src, /if \(isHorizontalSwipe\.current === false\) \{\s*isDragging\.current = false;\s*return;/);
+});

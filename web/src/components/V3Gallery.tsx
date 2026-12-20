@@ -457,9 +457,9 @@ export default function V3Gallery({
           fit === "contain" ? "bg-white" : "bg-neutral-100"
         } ${aspect === "landscape" ? "aspect-[4/3]" : "aspect-square"}`}
         style={{ touchAction: "pan-y pinch-zoom" }}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        onTouchStart={active?.type === "spin360" ? undefined : handleTouchStart}
+        onTouchMove={active?.type === "spin360" ? undefined : handleTouchMove}
+        onTouchEnd={active?.type === "spin360" ? undefined : handleTouchEnd}
       >
         {/* Slide track — single GPU-composited layer */}
         <div
