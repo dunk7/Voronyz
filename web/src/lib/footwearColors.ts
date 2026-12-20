@@ -17,8 +17,8 @@ export const FOOTWEAR_PRIMARY_COLORS = [
 
 export type FootwearPrimaryColor = (typeof FOOTWEAR_PRIMARY_COLORS)[number];
 
-/** Bright Alien Neon Green body color (not the muted legacy green lace swatch). */
-export const ALIEN_NEON_GREEN_SWATCH = "#C6FF00";
+/** Bright Alien Neon Green body color — #39FF14-inspired studio TPU. */
+export const ALIEN_NEON_GREEN_SWATCH = "#39FF14";
 export const ALIEN_NEON_GREEN_LABEL = "Alien Neon Green";
 
 export const FOOTWEAR_COLOR_LABELS: Record<string, string> = {
@@ -62,7 +62,7 @@ export function footwearColorLabel(color: string): string {
   const key = color.trim().toLowerCase();
   if (FOOTWEAR_COLOR_LABELS[key]) return FOOTWEAR_COLOR_LABELS[key];
   if (key.startsWith("#")) {
-    if (key === "#c6ff00") return ALIEN_NEON_GREEN_LABEL;
+    if (key === "#c6ff00" || key === "#39ff14") return ALIEN_NEON_GREEN_LABEL;
     if (key === "#007fff") return "Azure Blue";
     return key.toUpperCase();
   }

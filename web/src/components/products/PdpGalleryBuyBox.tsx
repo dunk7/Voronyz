@@ -54,9 +54,11 @@ export default function PdpGalleryBuyBox({
 
     const videos = media.filter((item) => item.type === "video");
     const spins = media.filter((item) => item.type === "spin360");
+    /** Keep 360 in the gallery so color swaps still show a live spin viewer. */
     const withSpin = (items: Media[]) => {
       if (spins.length === 0) return items;
       const withoutSpin = items.filter((item) => item.type !== "spin360");
+      // Match PDP convention: hero image first, 360 second, then the rest.
       if (withoutSpin.length === 0) return [...spins];
       return [withoutSpin[0]!, ...spins, ...withoutSpin.slice(1)];
     };
@@ -75,6 +77,7 @@ export default function PdpGalleryBuyBox({
         if (leadWhiteSlipOns && imageMedia.length > 1 && videos.length > 0) {
           return withSpin([...imageMedia, ...videos]);
         }
+        // Dedicated color heroes: keep 360 (recolored) when the product has one.
         if (!leadWhiteSlipOns || imageMedia.length > 1) {
           return withSpin(imageMedia);
         }
@@ -108,15 +111,16 @@ export default function PdpGalleryBuyBox({
     media[0]?.src ??
     "";
 
-  // Real per-color photos (apparel / filament / STL shoe media) already match
-  // the selection — skip footwear recolor overlays.
+  // Real per-color / per-shoe media already matches the selection — skip still
+  // recolor. Always recolor the 360 masters when needed.
   const hasColorPhotos =
     !!color &&
     (!!colorMedia?.[color.trim().toLowerCase()]?.length ||
       !!colorImages?.[color.trim().toLowerCase()]?.length);
+  const spinRecolor = footwearImageRecolor(color);
   const imageRecolor = hasColorPhotos
     ? { kind: "none" as const }
-    : footwearImageRecolor(color);
+    : spinRecolor;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-start">
@@ -128,6 +132,7 @@ export default function PdpGalleryBuyBox({
             aspect="square"
             fit={fit}
             imageRecolor={imageRecolor}
+            spinRecolor={spinRecolor}
             className={galleryClassName}
           />
         </div>
