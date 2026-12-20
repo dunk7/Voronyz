@@ -33,10 +33,10 @@ export const FILAMENT_THUMBNAIL_URL =
   "/products/tpu-90a-filament/filament-clear-spool.jpg";
 
 export const FILAMENT_DESCRIPTION_SHORT =
-  "1kg spools of TPU 90A (Bisque and pink in stock), foaming TPU Air, and rigid PLA. Free US shipping.";
+  "1kg spools of TPU 90A, foaming TPU Air, and rigid PLA — currently sold out. Free US shipping.";
 
 export const FILAMENT_DESCRIPTION =
-  "One listing, three materials. TPU 90A stays flexible at a fixed 90 Shore A and prints footwear great — not only TPU Air makes shoes (black sold out; Bisque and pink in stock). TPU Air foams as the nozzle gets hotter, so the part gets lighter and softer (sold out). PLA stays rigid, holds detail, and prints faster (sold out). Each spool is 1kg of 1.75mm. $45 each, or $30 each when you order more than 10 spools. Free US shipping.";
+  "One listing, three materials — currently sold out while we restock. TPU 90A stays flexible at a fixed 90 Shore A and prints footwear great — not only TPU Air makes shoes. TPU Air foams as the nozzle gets hotter, so the part gets lighter and softer. PLA stays rigid, holds detail, and prints faster. Each spool is 1kg of 1.75mm. $45 each, or $30 each when you order more than 10 spools. Free US shipping.";
 
 export const FILAMENT_HOW_ITS_MADE =
   "TPU 90A holds a steady 90 Shore A and prints footwear great. TPU Air foams as the nozzle gets hotter. PLA stays firm and prints faster than either TPU.";
@@ -76,9 +76,9 @@ export const FILAMENT_MATERIALS = [
     id: FILAMENT_MATERIAL_90A,
     label: "TPU 90A",
     description:
-      "Flexible filament that holds a steady 90 Shore A — and it prints footwear great. People sometimes think only foaming TPU Air can make shoes; TPU 90A does too. It bends and springs back for printable shoes, wearables, and anything that should flex without foaming. 1.75mm, 1kg — Bisque and pink in stock; black sold out. $45 per spool, or $30 each when you order more than 10. Free US shipping.",
+      "Flexible filament that holds a steady 90 Shore A — and it prints footwear great. People sometimes think only foaming TPU Air can make shoes; TPU 90A does too. It bends and springs back for printable shoes, wearables, and anything that should flex without foaming. 1.75mm, 1kg — currently sold out in Black, Bisque, and Pink. $45 per spool, or $30 each when you order more than 10. Free US shipping.",
     summary:
-      "Regular flexible TPU at a fixed 90 Shore A. Prints footwear great — same job as TPU Air for shoes, without the foam. 1.75mm, 1kg. Bisque and pink in stock; black sold out.",
+      "Regular flexible TPU at a fixed 90 Shore A. Prints footwear great — same job as TPU Air for shoes, without the foam. 1.75mm, 1kg. Currently sold out.",
     printNotes: [
       "Nozzle 220–240°C. Start around 225°C.",
       "Bed 40–60°C. A cool bed works if you use a glue stick.",
@@ -147,7 +147,7 @@ export const FILAMENT_PRIMARY_COLORS = FILAMENT_MATERIALS.flatMap((material) =>
   material.colors.map((color) => filamentVariantColor(material.id, color.id)),
 );
 
-/** Default PDP / gallery selection — Bisque / tan id (black is sold out). */
+/** Default PDP / gallery selection — Bisque / tan id (all colors sold out). */
 export const FILAMENT_DEFAULT_COLOR = filamentVariantColor(
   FILAMENT_MATERIAL_90A,
   "tan",
@@ -156,6 +156,7 @@ export const FILAMENT_DEFAULT_COLOR = filamentVariantColor(
 /** One Size = 1kg spool — buy UI hides footwear size selectors. */
 export const FILAMENT_SIZES = ["1kg"] as const;
 
+/** All sellable filament SKUs are sold out — keep pages visible with Sold Out UI. */
 export const FILAMENT_VARIANTS = [
   {
     color: filamentVariantColor(FILAMENT_MATERIAL_90A, "black"),
@@ -166,13 +167,13 @@ export const FILAMENT_VARIANTS = [
   {
     color: filamentVariantColor(FILAMENT_MATERIAL_90A, "tan"),
     sku: "TPU90-TAN",
-    stock: 40,
+    stock: 0,
     priceCents: FILAMENT_PRICE_CENTS,
   },
   {
     color: filamentVariantColor(FILAMENT_MATERIAL_90A, "pink"),
     sku: "TPU90-PNK",
-    stock: 70,
+    stock: 0,
     priceCents: FILAMENT_PRICE_CENTS,
   },
   {
@@ -208,6 +209,28 @@ export function filamentMaterialFromVariant(variantColor: string | null | undefi
 export function filamentMaterialSoldOut(materialId: string) {
   const variants = FILAMENT_VARIANTS.filter((item) => item.color.startsWith(`${materialId}:`));
   return variants.length > 0 && variants.every((item) => item.stock <= 0);
+}
+
+/** True when every sellable filament variant is out of stock. */
+export function filamentSoldOut() {
+  return (
+    FILAMENT_VARIANTS.length > 0 && FILAMENT_VARIANTS.every((item) => item.stock <= 0)
+  );
+}
+
+/** Block checkout when the cart still holds filament while the catalog is sold out. */
+export function assertNoSoldOutFilamentInCart(
+  items: ReadonlyArray<{ productSlug?: string | null }>,
+): { ok: true } | { ok: false; message: string } {
+  if (!filamentSoldOut()) return { ok: true };
+  const hasFilament = items.some(
+    (item) => (item.productSlug || "").toLowerCase() === FILAMENT_SLUG,
+  );
+  if (!hasFilament) return { ok: true };
+  return {
+    ok: false,
+    message: `${FILAMENT_NAME} is sold out. Remove it from your cart to continue.`,
+  };
 }
 
 export function filamentSelectionLabel(variantColor: string | null | undefined): string {

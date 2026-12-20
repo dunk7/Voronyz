@@ -4,6 +4,7 @@ import {
   FILAMENT_PRICE_CENTS,
   FILAMENT_SLUG,
   FILAMENT_THUMBNAIL_URL,
+  filamentSoldOut,
 } from "@/lib/filament";
 import { FOOTWEAR_CATALOG, FOOTWEAR_SLUGS } from "@/lib/footwear";
 import { LATTICE_INSOLES_SLUG } from "@/lib/latticeInsoles";
@@ -160,7 +161,7 @@ export function getComplementaryRecommendations(
 
   const ranked: Array<{ slug: string; reason: string }> = [];
 
-  if (hasStl && !hasFilament) {
+  if (hasStl && !hasFilament && !filamentSoldOut()) {
     ranked.push({
       slug: FILAMENT_SLUG,
       reason: "TPU-90A filament to print the file you just got.",

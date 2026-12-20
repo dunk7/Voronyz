@@ -52,6 +52,7 @@ import {
   internationalShippingCents,
 } from "@/lib/shippingAddress";
 import { assertCartTanFootwearWithinLimit } from "@/lib/tanFootwearStock";
+import { assertNoSoldOutFilamentInCart } from "@/lib/filament";
 import { footwearSizeDisplayLabel } from "@/lib/footwearSizing";
 import { resolveTrybeVid } from "@/lib/trybeOrders";
 
@@ -140,6 +141,14 @@ export async function POST(request: NextRequest) {
     if (!tanFootwearCheck.ok) {
       return NextResponse.json(
         { error: tanFootwearCheck.message },
+        { status: 409 }
+      );
+    }
+
+    const filamentCheck = assertNoSoldOutFilamentInCart(items);
+    if (!filamentCheck.ok) {
+      return NextResponse.json(
+        { error: filamentCheck.message },
         { status: 409 }
       );
     }
