@@ -14,29 +14,37 @@ const productSpin = readFileSync(
 );
 const css = readFileSync(join(process.cwd(), "src", "app", "globals.css"), "utf8");
 
-test("All Footwear uses the V3 cushion-layer loop, not the sprint canvas", () => {
+test("All Footwear uses the making-of Reel loop, not the sprint canvas", () => {
   assert.match(footGlow, /ProductSpin/);
   assert.doesNotMatch(footGlow, /DragonflySprint/);
   assert.match(footGlow, /paper=\{false\}/);
-  assert.match(footGlow, /double density cushion layers side view/);
+  assert.match(footGlow, /making of V3 Slides reel/i);
+  assert.match(footGlow, /Making of the V3 Slides/);
 });
 
-test("cushion layers ship as a smooth white-on-black MP4 with no GIF fallback", () => {
-  const mp4 = join(root, "v3-slides-layers-v6.mp4");
-  const poster = join(root, "v3-slides-layers-v6-poster.png");
-  assert.ok(existsSync(mp4), "expected v3-slides-layers-v6.mp4");
-  assert.ok(existsSync(poster), "expected v3-slides-layers-v6-poster.png");
-  assert.ok(statSync(mp4).size > 20_000, "MP4 too small");
+test("making-of Reel ships as a square MP4 with poster and mute control", () => {
+  const mp4 = join(root, "voronyz-making-of-reel.mp4");
+  const poster = join(root, "voronyz-making-of-reel-poster.jpg");
+  assert.ok(existsSync(mp4), "expected voronyz-making-of-reel.mp4");
+  assert.ok(existsSync(poster), "expected voronyz-making-of-reel-poster.jpg");
+  assert.ok(statSync(mp4).size > 50_000, "MP4 too small");
+  assert.ok(statSync(mp4).size < 2_500_000, "MP4 too large for the All Footwear slot");
+  assert.equal(existsSync(join(root, "v3-slides-layers-v6.mp4")), false);
+  assert.equal(existsSync(join(root, "v3-slides-layers-v6-poster.png")), false);
   assert.equal(existsSync(join(root, "v3-slides-layers-v5.mp4")), false);
   assert.equal(existsSync(join(root, "v3-slides-spin.gif")), false);
   assert.equal(existsSync(join(root, "v3-slides-spin.mp4")), false);
   assert.equal(existsSync(join(root, "v3-slides-spin-v2.mp4")), false);
-  assert.match(productSpin, /v3-slides-layers-v6\.mp4/);
-  assert.match(productSpin, /Real V3 double-density slide/);
+  assert.match(productSpin, /voronyz-making-of-reel\.mp4/);
+  assert.match(productSpin, /Making-of Reel/);
+  assert.match(productSpin, /product-reel-mute/);
+  assert.match(productSpin, /autoPlay/);
+  assert.match(productSpin, /playsInline/);
+  assert.match(productSpin, /loop/);
   assert.doesNotMatch(productSpin, /\.gif/);
   assert.doesNotMatch(productSpin, /spinning 360/);
-  assert.match(productSpin, /bg-black/);
-  assert.match(css, /\.glow-poster-sheet-spin \{[\s\S]*?#000000/);
+  assert.match(css, /\.glow-poster-sheet-spin \{[\s\S]*?#d6d6d6/);
+  assert.match(css, /\.product-reel-mute/);
 });
 
 test("old running Dragonfly GIF and sprint module are gone", () => {
