@@ -21,12 +21,12 @@ test("Bisque footwear limit is a shared pool of 3", () => {
   assert.equal(BISQUE_DISPLAY_NAME, "Bisque");
 });
 
-test("footwear slug allowlist covers slides, slip-ons, dragonfly, gators, insoles", () => {
+test("footwear slug allowlist covers slides, slip-ons, dragonfly, gators", () => {
   assert.equal(isTanFootwearSlug("v3-slides"), true);
   assert.equal(isTanFootwearSlug("slip-ons"), true);
   assert.equal(isTanFootwearSlug("dragonfly"), true);
   assert.equal(isTanFootwearSlug("gators"), true);
-  assert.equal(isTanFootwearSlug("voronyz-lattice-insoles"), true);
+  assert.equal(isTanFootwearSlug("voronyz-lattice-insoles"), false);
   assert.equal(isTanFootwearSlug("tpu-90a-filament"), false);
   assert.equal(isTanFootwearSlug("voronyz-oversized-tee"), false);
 });

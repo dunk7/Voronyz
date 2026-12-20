@@ -35,17 +35,23 @@ test("homepage hero stage stays black and does not reuse the shop hex tile", () 
   assert.match(hero[0], /background-color:\s*#000/);
 });
 
-test("top hero fills the viewport with clearly crinkled black paper", () => {
-  assert.match(home, /hero-paper/);
-  assert.match(home, /hero-paper-sheet/);
-  assert.match(home, /crinkled-poster\.jpg/);
-  const paper = css.match(/\.hero-paper \{[\s\S]*?\n\}/);
-  assert.ok(paper, "expected a full-bleed paper stage on the top hero");
-  assert.match(paper[0], /background-image:\s*url\("\/graphics\/crinkled-poster\.jpg"\)/);
-  assert.match(paper[0], /background-size:\s*cover/);
-  const sheet = css.match(/\.hero-paper-sheet \{[\s\S]*?\n\}/);
-  assert.ok(sheet, "expected a full-bleed paper sheet on the top hero");
-  assert.match(sheet[0], /object-fit:\s*cover/);
+test("top hero is a full-bleed industrial product photograph, not paper or a skeleton", () => {
+  assert.match(home, /Voronyz/);
+  assert.match(home, /hero-industrial/);
+  assert.match(home, /side-render-of-both\.jpg/);
+  assert.match(home, /Shop footwear/);
+  assert.match(home, /href="\/products"/);
+  assert.doesNotMatch(home, /FootGlowSection/);
+  assert.doesNotMatch(home, /hero-paper/);
+  assert.doesNotMatch(home, /crinkled-poster/);
+  assert.doesNotMatch(css, /\.hero-paper/);
+  assert.doesNotMatch(css, /crinkled-poster\.jpg/);
+  const industrial = css.match(/\.hero-industrial \{[\s\S]*?\n\}/);
+  assert.ok(industrial, "expected a full-bleed industrial hero stage");
+  assert.match(industrial[0], /background-color:\s*#000/);
+  const photo = css.match(/\.hero-industrial-photo \{[\s\S]*?\n\}/);
+  assert.ok(photo, "expected a full-bleed industrial hero photo plane");
+  assert.match(photo[0], /object-fit:\s*cover/);
   assert.match(home, /max-w-7xl/);
   assert.doesNotMatch(home, /glow-poster-compact/);
 });
@@ -68,7 +74,8 @@ test("homepage uses solid black without hex; shop pages keep the honeycomb", () 
   assert.doesNotMatch(home, /bg-texture-hex/);
   assert.doesNotMatch(home, /bg-texture-white/);
   assert.match(home, /className="bg-black"/);
-  assert.match(home, /hero-paper/);
+  assert.match(home, /hero-industrial/);
+  assert.doesNotMatch(home, /hero-paper/);
   assert.match(footer, /bg-texture-white/);
   assert.doesNotMatch(footer, /bg-texture-hex/);
   assert.doesNotMatch(css, /\.shop-hex-rail/);
@@ -85,7 +92,7 @@ test("hero stage has no colorful Voronoi topology behind the GIF", () => {
   assert.ok(hero, "expected a homepage hero stage");
   assert.match(hero[0], /background-color:\s*#000/);
   assert.doesNotMatch(hero[0], /background-image/);
-  assert.doesNotMatch(css, /\.hero-paper::before \{[\s\S]*?#ff4d6d/);
+  assert.doesNotMatch(css, /\.hero-industrial::before \{[\s\S]*?#ff4d6d/);
 });
 
 test("homepage V3 Slides clip is not a sticky scroll trap", () => {

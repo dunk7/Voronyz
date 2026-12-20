@@ -31,10 +31,6 @@ import { getCelticMistProduct } from "@/lib/celticMist";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import { FILAMENT_SLUG, FILAMENT_THUMBNAIL_URL } from "@/lib/filament";
 import { STL_FILES_SLUG, STL_FILES_THUMBNAIL_URL } from "@/lib/stlFiles";
-import {
-  LATTICE_INSOLES_SLUG,
-  LATTICE_INSOLES_THUMBNAIL_URL,
-} from "@/lib/latticeInsoles";
 import { getApparelItem } from "@/lib/apparel";
 
 /** Matches footwear `V3_SLIDES_*` — string literals avoid a footwear↔productImages cycle. */
@@ -53,7 +49,6 @@ export function getProductThumbnail(input: { slug?: string; images?: unknown }):
   if (input.slug === GATORS_SLUG) return GATORS_THUMBNAIL_URL;
   if (input.slug === FILAMENT_SLUG) return FILAMENT_THUMBNAIL_URL;
   if (input.slug === STL_FILES_SLUG) return STL_FILES_THUMBNAIL_URL;
-  if (input.slug === LATTICE_INSOLES_SLUG) return LATTICE_INSOLES_THUMBNAIL_URL;
   const apparel = getApparelItem(input.slug);
   if (apparel) return apparel.image;
 

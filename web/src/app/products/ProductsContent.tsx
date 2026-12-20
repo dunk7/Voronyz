@@ -31,6 +31,7 @@ import PrintedFootwearEducation from "@/components/apparel/PrintedFootwearEducat
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
 import FootGlowSection from "@/components/FootGlowSection";
+import CustomerReviewsSection from "@/components/reviews/CustomerReviewsSection";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import {
   CELTIC_MIST_HERO_EYEBROW,
@@ -742,6 +743,10 @@ export default function ProductsContent({
                 </Link>
               </div>
             </div>
+            <CustomerReviewsSection
+              tone="dark"
+              className="mt-16 sm:mt-24 lg:mt-28"
+            />
           </>
         )}
       </div>

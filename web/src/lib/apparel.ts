@@ -257,20 +257,20 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
     image: "/products/apparel/hoodie-atelier-black-front-logo.jpg",
     images: [
       "/products/apparel/hoodie-atelier-black-front-logo.jpg",
-      "/products/apparel/hoodie-atelier-black-back-orig.jpg",
+      "/products/apparel/hoodie-atelier-black-back-voronyz.jpg",
     ],
     colorImages: {
       black: [
         "/products/apparel/hoodie-atelier-black-front-logo.jpg",
-        "/products/apparel/hoodie-atelier-black-back-orig.jpg",
+        "/products/apparel/hoodie-atelier-black-back-voronyz.jpg",
       ],
       grey: [
         "/products/apparel/hoodie-atelier-grey-front-logo.jpg",
-        "/products/apparel/hoodie-atelier-grey-back-orig.jpg",
+        "/products/apparel/hoodie-atelier-grey-back-voronyz.jpg",
       ],
       white: [
         "/products/apparel/hoodie-atelier-white-front-logo.jpg",
-        "/products/apparel/hoodie-atelier-white-back-orig.jpg",
+        "/products/apparel/hoodie-atelier-white-back-voronyz.jpg",
       ],
     },
     skuPrefix: "APP-HOOD",

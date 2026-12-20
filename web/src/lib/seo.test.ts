@@ -6,6 +6,7 @@ import {
   DEFAULT_OG_IMAGE_PATH,
   brandDescription,
   brandTitle,
+  aggregateRatingJsonLd,
   organizationWebsiteJsonLd,
   productJsonLd,
 } from "./seo";
@@ -52,6 +53,12 @@ test("organizationWebsiteJsonLd includes name, url, logo, sameAs", () => {
     (org.knowsAbout as string[]).some((t) => /3D-printed footwear/i.test(t)),
   );
   assert.ok(Array.isArray(website.alternateName));
+  assert.equal("aggregateRating" in org, false);
+});
+
+test("aggregateRatingJsonLd stays off until review count is real", () => {
+  assert.equal(aggregateRatingJsonLd(undefined), null);
+  assert.equal(aggregateRatingJsonLd({ count: 0, average: 4.9 }), null);
 });
 
 test("productJsonLd emits USD offer with brand Voronyz", () => {
@@ -72,4 +79,5 @@ test("productJsonLd emits USD offer with brand Voronyz", () => {
   assert.match(String(data.offers.url), /\/products\/v3-slides$/);
   assert.equal(data.category, "3D-printed footwear");
   assert.match(String(data.offers.seller.url), /voronyz\.com|localhost/);
+  assert.equal("aggregateRating" in data, false);
 });

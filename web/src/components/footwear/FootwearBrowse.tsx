@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import SoftImage from "@/components/ui/SoftImage";
 import LogoLoader from "@/components/ui/LogoLoader";
 import type { FootwearListProduct } from "@/lib/footwear";
 import { sortFootwearForTab } from "@/lib/footwearRanking";
-import { GATORS_LISTING_COVER_URL, GATORS_SLUG } from "@/lib/gators";
-import {
-  LATTICE_INSOLES_SLUG,
-  LATTICE_INSOLES_THUMBNAIL_URL,
-} from "@/lib/latticeInsoles";
 import { TRAIL_MIX_SLUG } from "@/lib/trailMix";
 
 type BrowseProduct = FootwearListProduct;
@@ -19,24 +21,175 @@ type BrowseProduct = FootwearListProduct;
 type FootwearBrowseProps = {
   products: BrowseProduct[];
   getImages: (p: BrowseProduct) => { cover: string; alt?: string };
-  /** Home embeds the same vertical shop near the bottom of the page. */
+  /** Home embeds the same shop near the bottom of the page. */
   variant?: "page" | "home";
   heading?: string;
 };
 
-/** Listing frames with empty left/right studio edges trimmed — full shoe stays in frame. */
-const SLIP_ONS_BROWSE = {
-  cover: "/products/slip-ons/listing-cover.jpg",
-  alt: "/products/slip-ons/listing-alt.jpg",
-} as const;
+const CARD_IMAGE_SIZES =
+  "(max-width: 640px) 50vw, (max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw";
 
-const LATTICE_INSOLES_BROWSE = {
-  cover: LATTICE_INSOLES_THUMBNAIL_URL,
-} as const;
+function uniqueGalleryImages(
+  cover: string,
+  alt: string | undefined,
+  extras: string[] | null | undefined,
+): string[] {
+  const seen = new Set<string>();
+  const images: string[] = [];
+  for (const src of [cover, alt, ...(extras ?? [])]) {
+    const trimmed = (src || "").trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    images.push(trimmed);
+  }
+  return images;
+}
 
-const GATORS_BROWSE = {
-  cover: GATORS_LISTING_COVER_URL,
-} as const;
+function CardGallery({
+  images,
+  name,
+  soldOut,
+  navigating,
+  priority,
+  onOpen,
+}: {
+  images: string[];
+  name: string;
+  soldOut: boolean;
+  navigating: boolean;
+  priority: boolean;
+  onOpen: () => void;
+}) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const canSwipe = images.length > 1;
+
+  const syncIndex = useCallback(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller || scroller.clientWidth === 0) return;
+    const next = Math.round(scroller.scrollLeft / scroller.clientWidth);
+    setActiveIndex(Math.max(0, Math.min(images.length - 1, next)));
+  }, [images.length]);
+
+  function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
+    pointerStart.current = { x: e.clientX, y: e.clientY };
+    swiped.current = false;
+  }
+
+  function handlePointerMove(e: ReactPointerEvent<HTMLDivElement>) {
+    const start = pointerStart.current;
+    if (!start) return;
+    const dx = Math.abs(e.clientX - start.x);
+    const dy = Math.abs(e.clientY - start.y);
+    if (dx > 8 && dx > dy) swiped.current = true;
+  }
+
+  function handlePointerUp() {
+    pointerStart.current = null;
+  }
+
+  function handleClick(e: MouseEvent<HTMLDivElement>) {
+    if (swiped.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      swiped.current = false;
+      return;
+    }
+    onOpen();
+  }
+
+  function goTo(index: number) {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    scroller.scrollTo({ left: index * scroller.clientWidth, behavior: "smooth" });
+    setActiveIndex(index);
+  }
+
+  return (
+    <div
+      className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-white/10 ${
+        navigating ? "brightness-90" : ""
+      }`}
+    >
+      <div
+        ref={scrollerRef}
+        className={`no-scrollbar flex h-full w-full ${
+          canSwipe ? "snap-x snap-mandatory overflow-x-auto" : "overflow-hidden"
+        }`}
+        onScroll={canSwipe ? syncIndex : undefined}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onClick={handleClick}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpen();
+          }
+        }}
+        tabIndex={0}
+        role="link"
+        aria-label={`${name} photos`}
+      >
+        {images.map((src, index) => (
+          <div
+            key={`${src}-${index}`}
+            className="relative h-full w-full shrink-0 snap-center"
+          >
+            <SoftImage
+              src={src}
+              alt={index === 0 ? name : `${name} – view ${index + 1}`}
+              fill
+              className="object-contain object-center"
+              sizes={CARD_IMAGE_SIZES}
+              priority={priority && index === 0}
+              loading={priority && index === 0 ? undefined : "lazy"}
+              showLogoPlaceholder={index === 0}
+            />
+          </div>
+        ))}
+      </div>
+
+      {soldOut ? (
+        <div className="pointer-events-none absolute left-3 top-3 z-10">
+          <span className="rounded-full bg-neutral-900 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-sm">
+            Sold Out
+          </span>
+        </div>
+      ) : null}
+
+      {canSwipe ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-2.5 z-10 flex justify-center gap-1.5">
+          {images.map((src, index) => (
+            <button
+              key={`dot-${src}-${index}`}
+              type="button"
+              aria-label={`Show ${name} photo ${index + 1}`}
+              aria-current={index === activeIndex}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goTo(index);
+              }}
+              className={`pointer-events-auto h-1.5 rounded-full transition-all ${
+                index === activeIndex ? "w-4 bg-neutral-900" : "w-1.5 bg-neutral-900/35"
+              }`}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {navigating ? (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 backdrop-blur-[2px]">
+          <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 function RankCard({
   product,
@@ -53,84 +206,41 @@ function RankCard({
   const [navigating, setNavigating] = useState(false);
   const slugKey = (product.slug || "").trim().toLowerCase();
   const soldOut = slugKey === TRAIL_MIX_SLUG;
-  const isSlipOns = slugKey === "slip-ons";
-  const isLatticeInsoles = slugKey === LATTICE_INSOLES_SLUG;
-  const isGators = slugKey === GATORS_SLUG;
-  const coverSrc = isSlipOns
-    ? SLIP_ONS_BROWSE.cover
-    : isLatticeInsoles
-      ? LATTICE_INSOLES_BROWSE.cover
-      : isGators
-        ? GATORS_BROWSE.cover
-        : cover;
-  const altSrc = isSlipOns
-    ? SLIP_ONS_BROWSE.alt
-    : isLatticeInsoles || isGators
-      ? undefined
-      : alt;
+  const href = `/products/${product.slug}`;
+  const images = useMemo(
+    () => uniqueGalleryImages(cover, alt, product.images),
+    [cover, alt, product.images],
+  );
 
-  function handleClick(e: React.MouseEvent) {
-    e.preventDefault();
+  function openProduct() {
+    if (navigating) return;
     setNavigating(true);
-    router.push(`/products/${product.slug}`);
+    router.push(href);
   }
 
   return (
     <article className="footwear-browse-item transition-transform duration-200 active:scale-[0.99]">
+      <CardGallery
+        images={images}
+        name={product.name}
+        soldOut={soldOut}
+        navigating={navigating}
+        priority={rank < 4}
+        onOpen={openProduct}
+      />
       <Link
-        href={`/products/${product.slug}`}
-        onClick={handleClick}
-        className={`group block outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+        href={href}
+        onClick={(e) => {
+          e.preventDefault();
+          openProduct();
+        }}
+        className={`mt-3 block px-0.5 outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
           navigating ? "pointer-events-none" : ""
         }`}
       >
-        {/* Listing-only landscape crop. Product pages still use the original squares. */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl">
-          <SoftImage
-            key={coverSrc}
-            src={coverSrc}
-            alt={product.name}
-            fill
-            className={`object-cover object-center transition-opacity duration-500 ${
-              altSrc ? "group-hover:opacity-0" : ""
-            } ${navigating ? "brightness-90" : ""}`}
-            sizes="(max-width: 640px) 94vw, 672px"
-            priority={rank < 3}
-          />
-          {altSrc ? (
-            <SoftImage
-              key={altSrc}
-              src={altSrc}
-              alt={`${product.name} – alternate view`}
-              fill
-              showLogoPlaceholder={false}
-              className="object-cover object-center opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-              sizes="(max-width: 640px) 94vw, 672px"
-              loading="lazy"
-            />
-          ) : null}
-
-          {soldOut ? (
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-end px-3.5 pt-2.5 sm:px-5 sm:pt-3">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
-                Sold out
-              </span>
-            </div>
-          ) : null}
-
-          {/* Name stays on this photo so a scroll never leaves it floating between shoes. */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-4 pb-3.5 pt-14 sm:px-5 sm:pb-4">
-            <h2 className="text-lg font-semibold leading-tight tracking-tight text-white line-clamp-2 sm:text-xl">
-              {product.name}
-            </h2>
-          </div>
-
-          {navigating ? (
-            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 backdrop-blur-[2px]">
-              <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
-            </div>
-          ) : null}
-        </div>
+        <h2 className="text-[15px] font-semibold leading-snug tracking-tight text-white line-clamp-2">
+          {product.name}
+        </h2>
       </Link>
     </article>
   );
@@ -157,7 +267,7 @@ export default function FootwearBrowse({
       aria-labelledby={isHome ? "advanced-footwear-heading" : "footwear-browse-heading"}
     >
       <div
-        className={`mx-auto w-full max-w-2xl px-3 pb-12 pt-8 sm:px-5 sm:pt-10 ${
+        className={`mx-auto w-full max-w-6xl px-3 pb-12 pt-8 sm:px-5 sm:pt-10 ${
           isHome ? "sm:pb-14" : ""
         }`}
       >
@@ -172,7 +282,10 @@ export default function FootwearBrowse({
           {title}
         </TitleTag>
 
-        <div className="mt-6 flex flex-col gap-5 sm:gap-6" role="list">
+        <div
+          className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
+          role="list"
+        >
           {ranked.map((product, index) => {
             const { cover, alt } = getImages(product);
             return (

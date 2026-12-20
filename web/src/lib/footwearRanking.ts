@@ -1,38 +1,24 @@
 import { FOOTWEAR_SLUGS } from "@/lib/footwear";
-import { GATORS_PRIMARY_COLORS, GATORS_SLUG } from "@/lib/gators";
 import {
-  LATTICE_INSOLES_PRIMARY_COLORS,
-  LATTICE_INSOLES_SLUG,
-} from "@/lib/latticeInsoles";
+  FOOTWEAR_COLOR_SWATCHES,
+  FOOTWEAR_PRIMARY_COLORS,
+} from "@/lib/footwearColors";
+import { GATORS_PRIMARY_COLORS, GATORS_SLUG } from "@/lib/gators";
 
 export const FOOTWEAR_RANK_TABS = ["trending", "all-time", "new-in"] as const;
 export type FootwearRankTab = (typeof FOOTWEAR_RANK_TABS)[number];
 
 export const FOOTWEAR_TOP_COUNT = 5;
 
-/** Body colors shown as ranking-card dots — black, pink, and limited Bisque. */
+/** Body colors shown as ranking-card dots — active + sold-out swatches. */
 export const FOOTWEAR_SWATCH_COLORS: Record<string, readonly string[]> = {
-  "v3-slides": ["black", "pink", "bisque"],
-  dragonfly: ["black", "pink", "bisque"],
-  "slip-ons": ["black", "pink", "bisque"],
+  "v3-slides": FOOTWEAR_PRIMARY_COLORS,
+  dragonfly: FOOTWEAR_PRIMARY_COLORS,
+  "slip-ons": FOOTWEAR_PRIMARY_COLORS,
   [GATORS_SLUG]: GATORS_PRIMARY_COLORS,
-  [LATTICE_INSOLES_SLUG]: LATTICE_INSOLES_PRIMARY_COLORS,
 };
 
-/** Muted TPU-body swatches — avoid neon Tailwind defaults that read as toys. */
-const NAMED_SWATCH: Record<string, string> = {
-  black: "#1a1a1c",
-  white: "#f3f1ee",
-  grey: "#a2a4aa",
-  gray: "#a2a4aa",
-  green: "#4a7c59",
-  pink: "#d67aa0",
-  red: "#b83c3c",
-  orange: "#cc763a",
-  // Bisque = Skin TPU 90A pale peach-beige (legacy "tan" key maps here too).
-  bisque: "#d6b698",
-  tan: "#d6b698",
-};
+const NAMED_SWATCH: Record<string, string> = { ...FOOTWEAR_COLOR_SWATCHES };
 
 export function footwearBrandLabel(_slug: string): string {
   return "VORONYZ";

@@ -35,16 +35,7 @@ import {
   STL_FILES_SLUG,
   STL_FILES_VARIANTS,
 } from "../src/lib/stlFiles";
-import {
-  LATTICE_INSOLES_DESCRIPTION_SHORT,
-  LATTICE_INSOLES_IMAGES,
-  LATTICE_INSOLES_NAME,
-  LATTICE_INSOLES_PRICE_CENTS,
-  LATTICE_INSOLES_PRIMARY_COLORS,
-  LATTICE_INSOLES_SIZES,
-  LATTICE_INSOLES_SLUG,
-  LATTICE_INSOLES_VARIANTS,
-} from "../src/lib/latticeInsoles";
+import { LATTICE_INSOLES_SLUG } from "../src/lib/latticeInsoles";
 import { DRAGONFLY_DESCRIPTION, SLIP_ONS_DESCRIPTION, SLIP_ONS_PRICE_CENTS } from "../src/lib/footwear";
 import {
   GATORS_DESCRIPTION_SHORT,
@@ -86,17 +77,17 @@ async function main() {
             "/products/v3-slides/studio-rear-threequarter.jpg",
             "/products/v3-slides/studio-top-threequarter.jpg",
           ],
-          primaryColors: ["black", "pink", "bisque"],
+          primaryColors: ["black", "white", "green", "pink", "bisque"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
             create: [
               { color: "black", sku: "V3-BLK", stock: 999 },
-              { color: "white", sku: "V3-WHT", stock: 0 },
+              { color: "white", sku: "V3-WHT", stock: 999 },
               { color: "grey", sku: "V3-GRY", stock: 0 },
-              { color: "green", sku: "V3-GRN", stock: 0 },
-              { color: "pink", sku: "V3-PNK", stock: 999 },
-              { color: "bisque", sku: "V3-TAN", stock: 3 },
+              { color: "green", sku: "V3-GRN", stock: 999 },
+              { color: "pink", sku: "V3-PNK", stock: 0 },
+              { color: "bisque", sku: "V3-TAN", stock: 0 },
             ],
           },
         },
@@ -123,7 +114,7 @@ async function main() {
             "/products/v3-slides/studio-rear-threequarter.jpg",
             "/products/v3-slides/studio-top-threequarter.jpg",
           ],
-          primaryColors: ["black", "pink", "bisque"],
+          primaryColors: ["black", "white", "green", "pink", "bisque"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
@@ -191,17 +182,18 @@ async function main() {
             "/products/dragonfly/InShot_20260212_155809942.jpg",
             "/products/dragonfly/InShot_20260212_160512335.jpg",
           ],
-          primaryColors: ["black", "pink", "bisque"],
+          primaryColors: ["black", "white", "green", "pink", "bisque"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
             create: [
               { color: "black", sku: "DF-BLK", stock: 999, priceCents: 16000 },
-              { color: "white", sku: "DF-WHT", stock: 0, priceCents: 16000 },
+              { color: "white", sku: "DF-WHT", stock: 999, priceCents: 16000 },
+        { color: "green", sku: "DF-GRN", stock: 999, priceCents: 16000 },
               { color: "red", sku: "DF-RED", stock: 0, priceCents: 16000 },
               { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: 16000 },
-              { color: "pink", sku: "DF-PNK", stock: 999, priceCents: 16000 },
-              { color: "bisque", sku: "DF-TAN", stock: 3, priceCents: 16000 },
+              { color: "pink", sku: "DF-PNK", stock: 0, priceCents: 16000 },
+              { color: "bisque", sku: "DF-TAN", stock: 0, priceCents: 16000 },
             ],
           },
         },
@@ -227,7 +219,7 @@ async function main() {
             "/products/dragonfly/InShot_20260212_155809942.jpg",
             "/products/dragonfly/InShot_20260212_160512335.jpg",
           ],
-          primaryColors: ["black", "pink", "bisque"],
+          primaryColors: ["black", "white", "green", "pink", "bisque"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
@@ -236,11 +228,12 @@ async function main() {
       // Upsert Dragonfly variants — black/pink unlimited; tan shared pool
       const dfVariants = [
         { color: "black", sku: "DF-BLK", stock: 999, priceCents: 16000 },
-        { color: "white", sku: "DF-WHT", stock: 0, priceCents: 16000 },
+        { color: "white", sku: "DF-WHT", stock: 999, priceCents: 16000 },
+        { color: "green", sku: "DF-GRN", stock: 999, priceCents: 16000 },
         { color: "red", sku: "DF-RED", stock: 0, priceCents: 16000 },
         { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: 16000 },
-        { color: "pink", sku: "DF-PNK", stock: 999, priceCents: 16000 },
-        { color: "bisque", sku: "DF-TAN", stock: 3, priceCents: 16000 },
+        { color: "pink", sku: "DF-PNK", stock: 0, priceCents: 16000 },
+        { color: "bisque", sku: "DF-TAN", stock: 0, priceCents: 16000 },
       ];
       for (const v of dfVariants) {
         await prisma.variant.upsert({
@@ -281,17 +274,18 @@ async function main() {
           priceCents: SLIP_ONS_PRICE_CENTS,
           currency: "usd",
           images: slipOnImages,
-          primaryColors: ["black", "pink", "bisque"],
+          primaryColors: ["black", "white", "green", "pink", "bisque"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
             create: [
               { color: "black", sku: "SO-BLK", stock: 999 },
               { color: "grey", sku: "SO-GRY", stock: 0 },
-              { color: "white", sku: "SO-WHT", stock: 0 },
+              { color: "white", sku: "SO-WHT", stock: 999 },
+        { color: "green", sku: "SO-GRN", stock: 999 },
               { color: "orange", sku: "SO-ORG", stock: 0 },
-              { color: "pink", sku: "SO-PNK", stock: 999 },
-              { color: "bisque", sku: "SO-TAN", stock: 3 },
+              { color: "pink", sku: "SO-PNK", stock: 0 },
+              { color: "bisque", sku: "SO-TAN", stock: 0 },
             ],
           },
         },
@@ -307,7 +301,7 @@ async function main() {
           description: SLIP_ONS_DESCRIPTION,
           priceCents: SLIP_ONS_PRICE_CENTS,
           images: slipOnImages,
-          primaryColors: ["black", "pink", "bisque"],
+          primaryColors: ["black", "white", "green", "pink", "bisque"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
@@ -315,10 +309,11 @@ async function main() {
       const soVariants = [
         { color: "black", sku: "SO-BLK", stock: 999 },
         { color: "grey", sku: "SO-GRY", stock: 0 },
-        { color: "white", sku: "SO-WHT", stock: 0 },
+        { color: "white", sku: "SO-WHT", stock: 999 },
+        { color: "green", sku: "SO-GRN", stock: 999 },
         { color: "orange", sku: "SO-ORG", stock: 0 },
-        { color: "pink", sku: "SO-PNK", stock: 999 },
-        { color: "bisque", sku: "SO-TAN", stock: 3 },
+        { color: "pink", sku: "SO-PNK", stock: 0 },
+        { color: "bisque", sku: "SO-TAN", stock: 0 },
       ];
       for (const v of soVariants) {
         await prisma.variant.upsert({
@@ -473,76 +468,25 @@ async function main() {
       }
     }
 
-    // ── Lattice Insoles (All Footwear — same US shoe sizes as the rest of the lineup) ──
-    const existingInsoles = await prisma.product.findUnique({ where: { slug: LATTICE_INSOLES_SLUG } });
-    console.log("Lattice Insoles product check:", existingInsoles ? "Found" : "Not found");
-    if (!existingInsoles) {
-      const insolesProduct = await prisma.product.create({
-        data: {
-          slug: LATTICE_INSOLES_SLUG,
-          name: LATTICE_INSOLES_NAME,
-          description: LATTICE_INSOLES_DESCRIPTION_SHORT,
-          priceCents: LATTICE_INSOLES_PRICE_CENTS,
-          currency: "usd",
-          category: "footwear",
-          images: [...LATTICE_INSOLES_IMAGES],
-          primaryColors: [...LATTICE_INSOLES_PRIMARY_COLORS],
-          secondaryColors: [],
-          sizes: [...LATTICE_INSOLES_SIZES],
-          variants: {
-            create: LATTICE_INSOLES_VARIANTS.map((v) => ({ ...v })),
-          },
-        },
-        include: { variants: true },
-      });
-      console.log("Seeded product:", insolesProduct.slug);
-    } else {
-      console.log("Updating existing Lattice Insoles product...");
-      await prisma.product.update({
-        where: { id: existingInsoles.id },
-        data: {
-          name: LATTICE_INSOLES_NAME,
-          description: LATTICE_INSOLES_DESCRIPTION_SHORT,
-          priceCents: LATTICE_INSOLES_PRICE_CENTS,
-          category: "footwear",
-          subcategory: null,
-          images: [...LATTICE_INSOLES_IMAGES],
-          primaryColors: [...LATTICE_INSOLES_PRIMARY_COLORS],
-          secondaryColors: [],
-          sizes: [...LATTICE_INSOLES_SIZES],
-        },
-      });
-      for (const v of LATTICE_INSOLES_VARIANTS) {
-        await prisma.variant.upsert({
-          where: { sku: v.sku },
-          update: { stock: v.stock, color: v.color },
-          create: {
-            product: { connect: { id: existingInsoles.id } },
-            color: v.color,
-            sku: v.sku,
-            stock: v.stock,
-          },
-        });
-      }
-      const keepSkus = LATTICE_INSOLES_VARIANTS.map((v) => v.sku);
-      const obsoleteVariants = await prisma.variant.findMany({
-        where: {
-          productId: existingInsoles.id,
-          sku: { notIn: [...keepSkus] },
-        },
+    // ── Lattice Insoles retired — remove if still present ──
+    const existingInsoles = await prisma.product.findUnique({
+      where: { slug: LATTICE_INSOLES_SLUG },
+      select: { id: true },
+    });
+    if (existingInsoles) {
+      const variants = await prisma.variant.findMany({
+        where: { productId: existingInsoles.id },
         select: { id: true },
       });
-      const obsoleteIds = obsoleteVariants.map((variant) => variant.id);
-      if (obsoleteIds.length > 0) {
-        await prisma.cartItem.deleteMany({
-          where: { variantId: { in: obsoleteIds } },
-        });
-        await prisma.variant.deleteMany({
-          where: { id: { in: obsoleteIds } },
-        });
+      const variantIds = variants.map((v) => v.id);
+      if (variantIds.length > 0) {
+        await prisma.cartItem.deleteMany({ where: { variantId: { in: variantIds } } });
+        await prisma.variant.deleteMany({ where: { id: { in: variantIds } } });
       }
-      console.log("Updated Lattice Insoles product and variants.");
+      await prisma.product.delete({ where: { id: existingInsoles.id } });
+      console.log("Removed retired Lattice Insoles product");
     }
+
 
     // ── Antioxidant Trail Mix (Voronyz Health — not footwear) ──
     const existingTrail = await prisma.product.findUnique({ where: { slug: TRAIL_MIX_SLUG } });

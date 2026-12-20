@@ -13,28 +13,21 @@ import {
 } from "@/lib/apparel";
 import {
   FOOTWEAR_CATALOG,
-  SLIP_ONS_PRIMARY_COLORS,
   SLIP_ONS_SIZES,
   SLIP_ONS_VARIANTS,
   type FootwearCatalogItem,
 } from "@/lib/footwear";
+import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
 import {
   GATORS_PRIMARY_COLORS,
   GATORS_SIZES,
   GATORS_SLUG,
   GATORS_VARIANTS,
 } from "@/lib/gators";
-import {
-  LATTICE_INSOLES_PRIMARY_COLORS,
-  LATTICE_INSOLES_SIZES,
-  LATTICE_INSOLES_SLUG,
-  LATTICE_INSOLES_VARIANTS,
-} from "@/lib/latticeInsoles";
 import { absoluteUrl, BRAND_NAME, siteOrigin } from "@/lib/seo";
 
 /** Google product category IDs (taxonomy). */
 const GPC_SHOES = "187";
-const GPC_SHOE_ACCESSORIES = "184";
 const GPC_SHIRTS = "212";
 const GPC_HOODIES = "212";
 
@@ -44,29 +37,28 @@ const FOOTWEAR_VARIANTS: Record<
 > = {
   "v3-slides": [
     { color: "black", sku: "V3-BLK", stock: 999 },
-    { color: "white", sku: "V3-WHT", stock: 0 },
+    { color: "white", sku: "V3-WHT", stock: 999 },
     { color: "grey", sku: "V3-GRY", stock: 0 },
-    { color: "green", sku: "V3-GRN", stock: 0 },
-    { color: "pink", sku: "V3-PNK", stock: 999 },
-    { color: "bisque", sku: "V3-TAN", stock: 3 },
+    { color: "green", sku: "V3-GRN", stock: 999 },
+    { color: "pink", sku: "V3-PNK", stock: 0 },
+    { color: "bisque", sku: "V3-TAN", stock: 0 },
   ],
   dragonfly: [
     { color: "black", sku: "DF-BLK", stock: 999 },
-    { color: "white", sku: "DF-WHT", stock: 0 },
-    { color: "pink", sku: "DF-PNK", stock: 999 },
-    { color: "bisque", sku: "DF-TAN", stock: 3 },
+    { color: "white", sku: "DF-WHT", stock: 999 },
+    { color: "green", sku: "DF-GRN", stock: 999 },
+    { color: "pink", sku: "DF-PNK", stock: 0 },
+    { color: "bisque", sku: "DF-TAN", stock: 0 },
   ],
   "slip-ons": [...SLIP_ONS_VARIANTS],
   [GATORS_SLUG]: [...GATORS_VARIANTS],
-  [LATTICE_INSOLES_SLUG]: [...LATTICE_INSOLES_VARIANTS],
 };
 
 const FOOTWEAR_PRIMARY: Record<string, readonly string[]> = {
-  "v3-slides": ["black", "pink", "bisque"],
-  dragonfly: ["black", "pink", "bisque"],
-  "slip-ons": [...SLIP_ONS_PRIMARY_COLORS],
+  "v3-slides": FOOTWEAR_PRIMARY_COLORS,
+  dragonfly: FOOTWEAR_PRIMARY_COLORS,
+  "slip-ons": FOOTWEAR_PRIMARY_COLORS,
   [GATORS_SLUG]: [...GATORS_PRIMARY_COLORS],
-  [LATTICE_INSOLES_SLUG]: [...LATTICE_INSOLES_PRIMARY_COLORS],
 };
 
 const FOOTWEAR_SIZES: Record<string, readonly string[]> = {
@@ -74,7 +66,6 @@ const FOOTWEAR_SIZES: Record<string, readonly string[]> = {
   dragonfly: ["5", "6", "7", "8", "9", "10", "11", "12"],
   "slip-ons": [...SLIP_ONS_SIZES],
   [GATORS_SLUG]: [...GATORS_SIZES],
-  [LATTICE_INSOLES_SLUG]: [...LATTICE_INSOLES_SIZES],
 };
 
 export type MerchantFeedItem = {
@@ -118,13 +109,11 @@ function titleCaseColor(color: string): string {
   return key.charAt(0).toUpperCase() + key.slice(1);
 }
 
-function footwearCategory(slug: string): string {
-  if (slug === LATTICE_INSOLES_SLUG) return GPC_SHOE_ACCESSORIES;
+function footwearCategory(_slug: string): string {
   return GPC_SHOES;
 }
 
 function footwearProductType(slug: string): string {
-  if (slug === LATTICE_INSOLES_SLUG) return "Apparel & Accessories > Shoes > Shoe Accessories";
   if (slug === "v3-slides") return "Apparel & Accessories > Shoes > Sandals";
   if (slug === GATORS_SLUG) return "Apparel & Accessories > Shoes > Clogs";
   return "Apparel & Accessories > Shoes";

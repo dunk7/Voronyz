@@ -6,21 +6,10 @@ import { fileURLToPath } from "node:url";
 import {
   GATORS_LISTING_COVER_URL,
   GATORS_PRIMARY_COLORS,
-  GATORS_SIZES,
   GATORS_SLUG,
   GATORS_THUMBNAIL_URL,
   GATORS_VARIANTS,
 } from "./gators";
-import {
-  LATTICE_INSOLES_PRIMARY_COLORS,
-  LATTICE_INSOLES_PRODUCT_IMAGE_URL,
-  LATTICE_INSOLES_SIDE_IMAGE_URL,
-  LATTICE_INSOLES_SIZES,
-  LATTICE_INSOLES_SLUG,
-  LATTICE_INSOLES_THUMBNAIL_URL,
-  LATTICE_INSOLES_VARIANTS,
-  latticeInsolesCatalogProduct,
-} from "./latticeInsoles";
 import {
   FOOTWEAR_CATALOG,
   FOOTWEAR_SLUGS,
@@ -34,6 +23,11 @@ import {
   slipOnsImagesForColor,
   slipOnsStudioImages,
 } from "./footwear";
+import {
+  FOOTWEAR_PRIMARY_COLORS,
+  footwearCatalogStock,
+  isFootwearColorSoldOut,
+} from "./footwearColors";
 import { getProductThumbnail } from "./productImages";
 
 const productPage = readFileSync(
@@ -46,65 +40,43 @@ const studio = [
   "/products/slip-ons/InShot_20260405_203151152.jpg",
 ];
 
-test("footwear body colors: black, pink, and limited Bisque are available", () => {
-  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "pink", "bisque"]);
-  assert.deepEqual([...GATORS_PRIMARY_COLORS], ["black", "pink", "bisque"]);
-  assert.deepEqual([...LATTICE_INSOLES_PRIMARY_COLORS], ["black", "pink", "bisque"]);
+test("footwear body colors: Black, White, Alien Neon Green active; Pink and Bisque sold out", () => {
+  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], [...FOOTWEAR_PRIMARY_COLORS]);
+  assert.deepEqual([...GATORS_PRIMARY_COLORS], [...FOOTWEAR_PRIMARY_COLORS]);
+
+  for (const color of ["black", "white", "green"] as const) {
+    assert.equal(footwearCatalogStock(color) > 0, true, `${color} should be active`);
+    assert.equal(isFootwearColorSoldOut(color), false);
+  }
+  for (const color of ["pink", "bisque"] as const) {
+    assert.equal(footwearCatalogStock(color), 0, `${color} should be sold out`);
+    assert.equal(isFootwearColorSoldOut(color), true);
+  }
 
   for (const variant of SLIP_ONS_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
+    if (variant.color === "black" || variant.color === "white" || variant.color === "green") {
       assert.ok(variant.stock > 0, `${variant.color} should be in stock`);
-    } else {
+    } else if (variant.color === "pink" || variant.color === "bisque") {
       assert.equal(variant.stock, 0, `${variant.color} should be sold out`);
     }
   }
 
   for (const variant of GATORS_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
+    if (variant.color === "black" || variant.color === "white" || variant.color === "green") {
       assert.ok(variant.stock > 0, `gators ${variant.color} should be in stock`);
-    } else {
+    } else if (variant.color === "pink" || variant.color === "bisque") {
       assert.equal(variant.stock, 0, `gators ${variant.color} should be sold out`);
     }
   }
-
-  for (const variant of LATTICE_INSOLES_VARIANTS) {
-    if (variant.color === "black" || variant.color === "pink" || variant.color === "bisque") {
-      assert.ok(variant.stock > 0, `insoles ${variant.color} should be in stock`);
-    } else {
-      assert.equal(variant.stock, 0, `insoles ${variant.color} should be sold out`);
-    }
-  }
 });
 
-test("lattice insoles use the same US sizes as the rest of the footwear lineup", () => {
-  assert.deepEqual([...LATTICE_INSOLES_SIZES], [...GATORS_SIZES]);
-});
-
-test("Lattice Insoles listing uses a single side-view insole; PDP keeps pair then side", () => {
-  const lattice = FOOTWEAR_CATALOG.find((item) => item.slug === LATTICE_INSOLES_SLUG);
-  assert.match(LATTICE_INSOLES_THUMBNAIL_URL, /listing-v2\.jpg$/);
-  assert.match(LATTICE_INSOLES_PRODUCT_IMAGE_URL, /lattice-insoles-v2\.jpg$/);
-  assert.match(LATTICE_INSOLES_SIDE_IMAGE_URL, /side-v2\.jpg$/);
-  assert.equal(lattice?.images[0], LATTICE_INSOLES_PRODUCT_IMAGE_URL);
-  assert.equal(lattice?.images[1], LATTICE_INSOLES_SIDE_IMAGE_URL);
+test("Lattice Insoles are removed from the live footwear catalog", () => {
   assert.equal(
-    getProductThumbnail({ slug: LATTICE_INSOLES_SLUG, images: lattice?.images }),
-    LATTICE_INSOLES_THUMBNAIL_URL,
+    FOOTWEAR_CATALOG.some((item) => item.slug === "voronyz-lattice-insoles"),
+    false,
   );
-  assert.deepEqual(latticeInsolesCatalogProduct().images, [
-    LATTICE_INSOLES_PRODUCT_IMAGE_URL,
-    LATTICE_INSOLES_SIDE_IMAGE_URL,
-  ]);
-});
-
-test("lattice insole PDP uses shoe gender sizing instead of S–XL catalog sizes", () => {
-  assert.doesNotMatch(productPage, /isLatticeInsoles && \{\s*useCatalogSizes:\s*true/s);
-  assert.doesNotMatch(productPage, /S · M · L · XL/);
-  assert.match(productPage, /US shoe sizes/);
-  assert.match(
-    productPage,
-    /The same US Men's, Women's, and Kids' sizes as Voronyz shoes/,
-  );
+  assert.equal(FOOTWEAR_SLUGS.includes("voronyz-lattice-insoles"), false);
+  assert.doesNotMatch(productPage, /latticeInsolesCatalogProduct/);
 });
 
 test("Dragonfly thumbnail is the side-profile photo", () => {
@@ -134,7 +106,10 @@ test("Gators catalog photos are a centered black clog on white, not the forest c
     join(dirname(fileURLToPath(import.meta.url)), "../components/footwear/FootwearBrowse.tsx"),
     "utf8",
   );
-  assert.match(browse, /GATORS_LISTING_COVER_URL/);
+  assert.match(browse, /aspect-square/);
+  assert.match(browse, /grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4/);
+  assert.doesNotMatch(browse, /aspect-\[16\/9\]/);
+  assert.doesNotMatch(browse, /LATTICE_INSOLES/);
   assert.doesNotMatch(GATORS_THUMBNAIL_URL, /forest/);
   const productPageSrc = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), "../app/products/[slug]/page.tsx"),
@@ -148,7 +123,6 @@ test("All Footwear lists Gators last while they are coming soon", () => {
     "v3-slides",
     "slip-ons",
     "dragonfly",
-    "voronyz-lattice-insoles",
     "gators",
   ]);
   assert.equal(FOOTWEAR_CATALOG.at(-1)?.slug, "gators");
@@ -198,8 +172,9 @@ test("slip-ons non-black colors use one square hero image", () => {
   assert.deepEqual(slipOnsImagesForColor(studio, "pink"), [
     SLIP_ONS_COLOR_IMAGES.pink,
   ]);
-  // Bisque has no dedicated shoe hero — keep the original studio gallery.
+  // Bisque / green have no dedicated shoe hero — keep the original studio gallery.
   assert.deepEqual(slipOnsImagesForColor(studio, "bisque"), studio);
+  assert.deepEqual(slipOnsImagesForColor(studio, "green"), studio);
 });
 
 test("slip-ons color heroes exist on disk; black maps to the studio set", () => {

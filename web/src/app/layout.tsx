@@ -23,6 +23,7 @@ import {
   googleSiteVerification,
   organizationWebsiteJsonLd,
 } from "@/lib/seo";
+import { getApprovedReviewStatsSafe } from "@/lib/reviews";
 
 /** Black + white-logo splash for iOS home-screen shortcuts (avoids the default white card + icon). */
 const appleStartupImages = [
@@ -183,7 +184,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const darkMode = await getSiteDarkMode();
+  const [darkMode, reviewStats] = await Promise.all([
+    getSiteDarkMode(),
+    getApprovedReviewStatsSafe(),
+  ]);
 
   return (
     <html
@@ -215,7 +219,7 @@ export default async function RootLayout({
             }}
           />
         </noscript>
-        <JsonLd data={organizationWebsiteJsonLd()} />
+        <JsonLd data={organizationWebsiteJsonLd(reviewStats)} />
         <SiteTheme dark={darkMode} />
         <TrybePixel />
         <Suspense fallback={null}>

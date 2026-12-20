@@ -122,8 +122,38 @@ export function productJsonLd(input: ProductOfferInput) {
   };
 }
 
+export type AggregateRatingInput = {
+  count: number;
+  average: number;
+};
+
+/**
+ * Schema.org AggregateRating — only when there is at least one real approved review.
+ * Returns null for empty / invalid stats so callers never emit placeholder ratings.
+ */
+export function aggregateRatingJsonLd(
+  stats: AggregateRatingInput | null | undefined,
+) {
+  if (!stats) return null;
+  const count = stats.count;
+  const average = stats.average;
+  if (!Number.isInteger(count) || count <= 0) return null;
+  if (!Number.isFinite(average) || average < 1 || average > 5) return null;
+
+  return {
+    "@type": "AggregateRating" as const,
+    ratingValue: Number(average.toFixed(1)),
+    reviewCount: count,
+    bestRating: 5,
+    worstRating: 1,
+  };
+}
+
 /** Organization + WebSite JSON-LD for the root layout. */
-export function organizationWebsiteJsonLd() {
+export function organizationWebsiteJsonLd(
+  reviewStats?: AggregateRatingInput | null,
+) {
+  const aggregateRating = aggregateRatingJsonLd(reviewStats);
   const url = siteOrigin();
   return {
     "@context": "https://schema.org",
@@ -143,6 +173,7 @@ export function organizationWebsiteJsonLd() {
           "3D-printed shoes",
           "one-piece lattice slides",
         ],
+        ...(aggregateRating ? { aggregateRating } : {}),
       },
       {
         "@type": "WebSite",
