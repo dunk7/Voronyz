@@ -109,11 +109,11 @@ const FOOTWEAR_VARIANTS: Record<
   ],
 };
 
-/** Colors shown on PDPs / listings — Black, White, Alien Neon Green + sold-out Pink/Bisque. */
+/** Colors shown on PDPs / listings — Black, White, Alien Green only (Pink/Tan hidden). */
 const FOOTWEAR_COLORS: Record<string, string[]> = {
-  "v3-slides": ["black", "white", "green", "pink", "bisque"],
-  dragonfly: ["black", "white", "green", "pink", "bisque"],
-  "slip-ons": ["black", "white", "green", "pink", "bisque"],
+  "v3-slides": ["black", "white", "green"],
+  dragonfly: ["black", "white", "green"],
+  "slip-ons": ["black", "white", "green"],
 };
 
 const FOOTWEAR_SECONDARY: Record<string, string[]> = {

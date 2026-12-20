@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   colorToCss,
@@ -91,4 +92,10 @@ test("live footwear selectors only expose Black, White, and Alien Green", () => 
   assert.deepEqual([...FOOTWEAR_PRIMARY_COLORS], ["black", "white", "green"]);
   assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("pink" as never), false);
   assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("bisque" as never), false);
+  assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("tan" as never), false);
+  assert.equal(colorToCss("green"), "#C0EA57");
+  const pdp = readFileSync(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8");
+  assert.match(pdp, /FOOTWEAR_PRIMARY_COLORS/);
+  assert.doesNotMatch(pdp, /FOOTWEAR_SOLD_OUT_COLORS/);
+  assert.doesNotMatch(pdp, /unavailableColors: \[\.\.\.FOOTWEAR_SOLD_OUT/);
 });

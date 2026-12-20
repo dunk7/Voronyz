@@ -77,7 +77,7 @@ async function main() {
             "/products/v3-slides/studio-rear-threequarter.jpg",
             "/products/v3-slides/studio-top-threequarter.jpg",
           ],
-          primaryColors: ["black", "white", "green", "pink", "bisque"],
+          primaryColors: ["black", "white", "green"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
@@ -114,7 +114,7 @@ async function main() {
             "/products/v3-slides/studio-rear-threequarter.jpg",
             "/products/v3-slides/studio-top-threequarter.jpg",
           ],
-          primaryColors: ["black", "white", "green", "pink", "bisque"],
+          primaryColors: ["black", "white", "green"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
@@ -122,7 +122,7 @@ async function main() {
       console.log('Product arrays updated.');
 
       // Upsert variants — black/pink unlimited; tan shared sitewide pool (synced later)
-      const primaryColors = ["black", "white", "grey", "green", "pink", "bisque"];
+      const primaryColors = ["black", "white", "grey", "green"];
       const stockMap = {
         black: 999,
         white: 0,
@@ -182,7 +182,7 @@ async function main() {
             "/products/dragonfly/InShot_20260212_155809942.jpg",
             "/products/dragonfly/InShot_20260212_160512335.jpg",
           ],
-          primaryColors: ["black", "white", "green", "pink", "bisque"],
+          primaryColors: ["black", "white", "green"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
@@ -219,7 +219,7 @@ async function main() {
             "/products/dragonfly/InShot_20260212_155809942.jpg",
             "/products/dragonfly/InShot_20260212_160512335.jpg",
           ],
-          primaryColors: ["black", "white", "green", "pink", "bisque"],
+          primaryColors: ["black", "white", "green"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
@@ -274,7 +274,7 @@ async function main() {
           priceCents: SLIP_ONS_PRICE_CENTS,
           currency: "usd",
           images: slipOnImages,
-          primaryColors: ["black", "white", "green", "pink", "bisque"],
+          primaryColors: ["black", "white", "green"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
@@ -301,7 +301,7 @@ async function main() {
           description: SLIP_ONS_DESCRIPTION,
           priceCents: SLIP_ONS_PRICE_CENTS,
           images: slipOnImages,
-          primaryColors: ["black", "white", "green", "pink", "bisque"],
+          primaryColors: ["black", "white", "green"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },

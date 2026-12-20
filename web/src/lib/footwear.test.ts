@@ -40,16 +40,19 @@ const studio = [
   "/products/slip-ons/InShot_20260405_203151152.jpg",
 ];
 
-test("footwear body colors: Black, White, Alien Neon Green active; Pink and Bisque sold out", () => {
-  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], [...FOOTWEAR_PRIMARY_COLORS]);
+test("footwear body colors: Black, White, Alien Green live; Pink and Tan hidden", () => {
+  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "white", "green"]);
   assert.deepEqual([...GATORS_PRIMARY_COLORS], [...FOOTWEAR_PRIMARY_COLORS]);
+  assert.equal(SLIP_ONS_PRIMARY_COLORS.includes("pink" as never), false);
+  assert.equal(SLIP_ONS_PRIMARY_COLORS.includes("bisque" as never), false);
+  assert.equal(SLIP_ONS_PRIMARY_COLORS.includes("tan" as never), false);
 
   for (const color of ["black", "white", "green"] as const) {
     assert.equal(footwearCatalogStock(color) > 0, true, `${color} should be active`);
     assert.equal(isFootwearColorSoldOut(color), false);
   }
-  for (const color of ["pink", "bisque"] as const) {
-    assert.equal(footwearCatalogStock(color), 0, `${color} should be sold out`);
+  for (const color of ["pink", "bisque", "tan"] as const) {
+    assert.equal(footwearCatalogStock(color), 0, `${color} should stay unavailable`);
     assert.equal(isFootwearColorSoldOut(color), true);
   }
 
@@ -57,7 +60,7 @@ test("footwear body colors: Black, White, Alien Neon Green active; Pink and Bisq
     if (variant.color === "black" || variant.color === "white" || variant.color === "green") {
       assert.ok(variant.stock > 0, `${variant.color} should be in stock`);
     } else if (variant.color === "pink" || variant.color === "bisque") {
-      assert.equal(variant.stock, 0, `${variant.color} should be sold out`);
+      assert.equal(variant.stock, 0, `${variant.color} should stay unavailable`);
     }
   }
 
@@ -65,7 +68,7 @@ test("footwear body colors: Black, White, Alien Neon Green active; Pink and Bisq
     if (variant.color === "black" || variant.color === "white" || variant.color === "green") {
       assert.ok(variant.stock > 0, `gators ${variant.color} should be in stock`);
     } else if (variant.color === "pink" || variant.color === "bisque") {
-      assert.equal(variant.stock, 0, `gators ${variant.color} should be sold out`);
+      assert.equal(variant.stock, 0, `gators ${variant.color} should stay unavailable`);
     }
   }
 });

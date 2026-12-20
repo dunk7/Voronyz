@@ -65,7 +65,7 @@ import {
   stlFilesColorImages,
 } from "@/lib/stlFiles";
 import { isAccessorySlug, isApparelSlug, isFootwearSlug, isHealthSlug } from "@/lib/productCategories";
-import { FOOTWEAR_SOLD_OUT_COLORS } from "@/lib/footwearColors";
+import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
 import {
   DRAGONFLY_DESCRIPTION,
   SLIP_ONS_DESCRIPTION,
@@ -581,7 +581,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               ? [...FILAMENT_PRIMARY_COLORS]
               : isTrailMix
                 ? trailMixColors
-                : (product.primaryColors as string[]),
+                : isFootwearSlug(slug)
+                  ? // Live footwear: Black / White / Alien Green only — never show Pink/Tan chips.
+                    [...FOOTWEAR_PRIMARY_COLORS]
+                  : (product.primaryColors as string[]),
             productPriceCents: product.priceCents,
             ...(isDragonfly && {
               secondaryColors: (product.secondaryColors as string[]).filter(c => c.toLowerCase() !== "#007fff"),
@@ -635,10 +638,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             productDescription: displayDescription,
             coverImage: (images[0] as string) || defaultImages[0],
             productSlug: slug,
-            allowOutOfStockColorPreview: isFootwearSlug(slug),
-            ...(isFootwearSlug(slug) && {
-              unavailableColors: [...FOOTWEAR_SOLD_OUT_COLORS],
-            }),
           }}
           footer={
             <div className="flex items-center gap-4 text-xs text-neutral-500">
