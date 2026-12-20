@@ -716,11 +716,15 @@
 
 .showroom-rod {
   position: relative;
-  height: 2px;
+  height: 3px;
+  width: min(90%, 56rem);
   max-width: 64rem;
-  margin: 0 auto 0;
-  background: linear-gradient(90deg, transparent, #1a1a1a 8%, #1a1a1a 92%, transparent);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  margin: 0 auto;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #1a1a1a 6%, #2a2a2a 50%, #1a1a1a 94%, transparent 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
 .showroom-hangers {
@@ -776,10 +780,25 @@
 }
 
 .showroom-hanger__hook {
-  width: 1px;
-  height: 1.35rem;
-  margin: 0 auto;
+  position: relative;
+  width: 1.5px;
+  height: 1.6rem;
+  margin: -1px auto 0;
   background: #1a1a1a;
+}
+
+.showroom-hanger__hook::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #1a1a1a;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  transform: translateX(-50%);
+  background: transparent;
 }
 
 .showroom-hanger__img {
