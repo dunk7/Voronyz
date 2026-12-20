@@ -29,7 +29,8 @@ Netlify buffered function responses are capped around **6 MB**. These packages a
 
 ### Production recommendation
 
-Upload packages after deploy (or in CI):
+1. `netlify.toml` sets `GIT_LFS_ENABLED=true` so deploys pull real zip blobs (not pointer files).
+2. Optionally upload packages to Blobs after deploy (or in CI) so large files are not only inside the function bundle:
 
 ```bash
 cd web
@@ -40,4 +41,4 @@ Keep paid zips **out of** `web/public/`. Free/demo STLs under `public/downloads`
 
 ### If Blobs credentials are missing
 
-Disk streaming still works when the zip is traced into the function bundle. Watch Netlify’s unzipped function size limit (~250 MB) if all five packages ship inside the bundle; prefer Blobs for the 45–77 MB packages.
+Disk streaming still works when LFS zips are traced into the function bundle. Watch Netlify’s unzipped function size limit (~250 MB) if all five packages ship inside the bundle (~177 MB of zips alone); prefer Blobs for the 45–77 MB packages if the deploy/function size gets tight.

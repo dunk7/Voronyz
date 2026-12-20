@@ -8,6 +8,9 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # Paid STL zips are stored with Git LFS under web/private/stl — Netlify must
+  # fetch the real blobs or /api/stl/download will only see pointer files.
+  GIT_LFS_ENABLED = "true"
   SECRETS_SCAN_OMIT_PATHS = "README.md,web/server.log,web/*.log,web/src/**/*.test.ts"
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SITE_URL,TRYBE_API_KEY"
 
