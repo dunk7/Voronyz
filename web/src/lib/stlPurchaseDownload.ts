@@ -61,15 +61,27 @@ export async function openStlZipStream(
   if (zip.filePath) {
     try {
       const stat = fs.statSync(zip.filePath);
-      if (stat.isFile() && stat.size > 0) {
-        const stream = fs.createReadStream(zip.filePath);
-        return {
-          body: nodeStreamToWeb(stream),
-          fileName: zip.fileName,
-          shoeId: zip.shoeId,
-          contentLength: stat.size,
-          source: "disk",
-        };
+      // Skip Git LFS pointer stubs (tiny text files) so Netlify deploys that
+      // did not smudge LFS still fall through to Blobs instead of serving the pointer.
+      if (stat.isFile() && stat.size > 1024) {
+        const head = Buffer.alloc(64);
+        const fd = fs.openSync(zip.filePath, "r");
+        try {
+          fs.readSync(fd, head, 0, 64, 0);
+        } finally {
+          fs.closeSync(fd);
+        }
+        const isLfsPointer = head.toString("utf8").startsWith("version https://git-lfs.github.com/");
+        if (!isLfsPointer) {
+          const stream = fs.createReadStream(zip.filePath);
+          return {
+            body: nodeStreamToWeb(stream),
+            fileName: zip.fileName,
+            shoeId: zip.shoeId,
+            contentLength: stat.size,
+            source: "disk",
+          };
+        }
       }
     } catch {
       // fall through to Blobs
