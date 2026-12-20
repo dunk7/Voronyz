@@ -623,8 +623,8 @@ export default function ProductsContent({
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
-            {/* Footwear-first lifestyle lead, then the three scents. */}
-            <div className="mx-auto w-full max-w-5xl space-y-8">
+            {/* Footwear-first lifestyle lead, then the three scents (always 3-across; compact on mobile). */}
+            <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-6">
               <Link
                 href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
                 onClick={(e) => handleCardClick(e, HOME_CELTIC_MIST_TEASER_SLUGS[0])}
@@ -647,7 +647,7 @@ export default function ProductsContent({
                   </p>
                 </div>
               </Link>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-5">
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
                 {HOME_CELTIC_MIST_TEASER_SLUGS.flatMap((slug) => {
                   const p = getHealthCatalogSeed().find(
                     (item) => (item.slug || "").trim().toLowerCase() === slug,
@@ -657,17 +657,19 @@ export default function ProductsContent({
                   const slugKey = (p.slug || "").trim().toLowerCase();
                   const { cover, alt } = getImages(p);
                   const isNavigating = navigatingSlug === p.slug;
+                  // Compact teaser label: scent name only (full title lives on the PDP).
+                  const scentLabel = p.name.replace(/\s+Freshening Spray$/i, "");
                   return (
                     <Link
                       key={p.id}
                       href={`/products/${p.slug}`}
                       onClick={(e) => handleCardClick(e, p.slug)}
-                      className={`group block w-full outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
+                      className={`group block w-full min-w-0 outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
                         isNavigating ? "pointer-events-none" : ""
                       }`}
                     >
                       <div
-                        className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 sm:rounded-3xl ${
+                        className={`relative aspect-square w-full overflow-hidden rounded-xl bg-neutral-50 ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 sm:rounded-3xl ${
                           isNavigating ? "ring-black/10 shadow-xl" : ""
                         }`}
                       >
@@ -680,7 +682,7 @@ export default function ProductsContent({
                             className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
                               alt ? "group-hover:opacity-0" : "group-hover:scale-105"
                             } ${isNavigating ? "scale-105 brightness-90" : ""}`}
-                            sizes="(max-width: 768px) 100vw, 20rem"
+                            sizes="(max-width: 640px) 33vw, 20rem"
                           />
                           {alt && (
                             <SoftImage
@@ -690,22 +692,24 @@ export default function ProductsContent({
                               fill
                               showLogoPlaceholder={false}
                               className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
-                              sizes="(max-width: 768px) 100vw, 20rem"
+                              sizes="(max-width: 640px) 33vw, 20rem"
                               loading="lazy"
                             />
                           )}
                         </div>
                         {isNavigating && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">
+                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-black/20 backdrop-blur-[2px] sm:rounded-2xl">
                             <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
                           </div>
                         )}
                       </div>
-                      <div className="mt-4 px-0.5 text-center">
-                        <h3 className="text-[15px] font-semibold text-neutral-100 transition-colors group-hover:text-white line-clamp-2">
-                          {p.name}
+                      <div className="mt-2 px-0.5 text-center sm:mt-4">
+                        <h3 className="text-[11px] leading-snug font-semibold text-neutral-100 transition-colors group-hover:text-white line-clamp-2 sm:text-[15px] sm:leading-normal">
+                          {scentLabel}
                         </h3>
-                        <p className="mt-1 text-sm text-neutral-400">From $9.50</p>
+                        <p className="mt-0.5 text-[11px] text-neutral-400 sm:mt-1 sm:text-sm">
+                          From $9.50
+                        </p>
                       </div>
                     </Link>
                   );
