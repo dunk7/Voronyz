@@ -47,6 +47,20 @@ test("shipped V3 slides 360 frames exist on disk", () => {
   }
 });
 
+test("V3 slides 360 frames are color-graded (not tiny washed-out source renders)", () => {
+  // Graded jet-black frames with a white stage compress larger than the original
+  // flat grey Blender sequence (~20–35KB). Guard against accidental reverts.
+  const dir = join(process.cwd(), "public", "360", "v3-slides");
+  for (let i = 0; i < V3_SLIDES_360.frameCount; i++) {
+    const name = `slide_${String(i).padStart(2, "0")}.webp`;
+    const bytes = readFileSync(join(dir, name)).byteLength;
+    assert.ok(
+      bytes > 40_000,
+      `${name} looks like an ungraded small grey frame (${bytes} bytes)`,
+    );
+  }
+});
+
 test("Spin360Viewer never traps vertical page scroll", () => {
   const src = readFileSync(
     join(process.cwd(), "src", "components", "Spin360Viewer.tsx"),
