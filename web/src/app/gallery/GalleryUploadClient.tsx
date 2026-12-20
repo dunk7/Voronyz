@@ -108,7 +108,7 @@ export default function GalleryUploadClient() {
   }
 
   return (
-    <div className="relative aspect-square overflow-hidden rounded-lg sm:rounded-xl bg-neutral-100 ring-1 ring-black/5">
+    <div className="relative h-full w-full overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-black/5 sm:rounded-xl">
       {TURNSTILE_SITE_KEY ? (
         <>
           <Script

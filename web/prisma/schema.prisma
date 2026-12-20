@@ -324,6 +324,23 @@ model GallerySubmission {
   @@index([ipHash, createdAt])
 }
 
+/// Written customer reviews submitted from the site (must be approved in admin).
+model Review {
+  id         String    @id @default(cuid())
+  name       String
+  email      String?
+  rating     Int
+  body       String
+  status     String    @default("pending") // pending | approved | rejected
+  ipHash     String?
+  createdAt  DateTime  @default(now())
+  reviewedAt DateTime?
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([ipHash, createdAt])
+}
+
 model Message {
   id                   String       @id @default(cuid())
   conversationId       String

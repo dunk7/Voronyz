@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import {
   getHiddenGalleryPhotoIds,
   listVisibleCatalogPhotos,
 } from "@/lib/galleryHidden";
 import { listApprovedGalleryPhotosSafe } from "@/lib/listApprovedGalleryPhotosSafe";
-import GalleryUploadClient from "./GalleryUploadClient";
+import CustomerReviewsSection from "@/components/reviews/CustomerReviewsSection";
+import ReviewsAdminPanel from "@/components/reviews/ReviewsAdminPanel";
+import GalleryGrid from "./GalleryGrid";
 
 export const metadata: Metadata = {
   title: "Voronyz — Gallery",
@@ -26,12 +27,16 @@ export default async function GalleryPage() {
       id: p.id,
       src: p.src,
       alt: p.alt,
+      caption: p.caption,
+      layout: "square" as const,
       unoptimized: true,
     })),
     ...listVisibleCatalogPhotos(hiddenIds).map((p) => ({
       id: p.id,
       src: p.src,
       alt: p.alt,
+      caption: p.caption,
+      layout: p.layout,
       unoptimized: false,
     })),
   ];
@@ -42,9 +47,15 @@ export default async function GalleryPage() {
       <div className="container py-10 lg:py-14">
         <div className="mb-8 lg:mb-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h1 className="text-3xl font-semibold tracking-tight text-neutral-900">
-              Gallery
-            </h1>
+            <div>
+              <h1 className="text-3xl font-semibold tracking-tight text-neutral-900">
+                Gallery
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-500">
+                Real Voronyz footwear, apparel, and moments — studio shots and
+                wear in the world.
+              </p>
+            </div>
             <span className="text-xs tabular-nums text-neutral-400">
               {count} photo{count === 1 ? "" : "s"}
             </span>
@@ -52,26 +63,13 @@ export default async function GalleryPage() {
           <div className="mt-6 h-px bg-neutral-200" />
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
-          <GalleryUploadClient />
+        <GalleryGrid photos={photos} />
 
-          {photos.map((photo) => (
-            <figure
-              key={photo.id}
-              className="group relative aspect-square overflow-hidden rounded-lg sm:rounded-xl bg-neutral-100 ring-1 ring-black/5"
-            >
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                className="object-cover transition duration-300 group-hover:scale-[1.03]"
-                sizes="(max-width: 1024px) 33vw, 20vw"
-                priority={photo.id === photos[0]?.id}
-                unoptimized={photo.unoptimized}
-              />
-            </figure>
-          ))}
+        <div className="mt-16 lg:mt-20">
+          <CustomerReviewsSection tone="light" />
         </div>
+
+        <ReviewsAdminPanel />
       </div>
     </div>
   );
