@@ -13,6 +13,12 @@ import {
   spin360FrameSrc,
   spin360WrapIndex,
 } from "@/lib/spin360";
+import {
+  type GalleryNavDirection,
+  spin360EdgeSwipeDirection,
+  spin360FlickAwayDirection,
+  spin360PointerZone,
+} from "@/lib/spin360Gestures";
 import { trackViewer360Drag } from "@/lib/analyticsClient";
 
 type Props = {
@@ -23,11 +29,22 @@ type Props = {
   pixelsPerFrame?: number;
   /** Product slug for analytics (defaults to v3-slides). */
   productSlug?: string;
+  /** Gallery can go to the previous slide (enables edge / flick escape). */
+  canNavigatePrev?: boolean;
+  /** Gallery can go to the next slide (enables edge / flick escape). */
+  canNavigateNext?: boolean;
+  /** Leave the 360 slide for another gallery photo. */
+  onGalleryNavigate?: (direction: GalleryNavDirection) => void;
 };
 
 /**
  * Lightweight drag-to-spin image-sequence viewer (no 3D libs).
  * Horizontal drag / trackpad / arrows rotate; vertical page scroll stays free.
+ *
+ * Gallery escape (so users aren't trapped on this slide):
+ * - Swipe from the left/right edge strips → prev/next photo
+ * - Fast full-width flick → prev/next photo
+ * - Parent should also expose on-screen arrows (especially on mobile)
  */
 export default function Spin360Viewer({
   config,
@@ -35,6 +52,9 @@ export default function Spin360Viewer({
   className = "",
   pixelsPerFrame = 8,
   productSlug = "v3-slides",
+  canNavigatePrev = false,
+  canNavigateNext = false,
+  onGalleryNavigate,
 }: Props) {
   const frameCount = Math.max(1, config.frameCount);
 
@@ -45,6 +65,7 @@ export default function Spin360Viewer({
   const frameRef = useRef(0);
   const loadedRef = useRef<Set<number>>(new Set([0]));
   const pointerIdRef = useRef<number | null>(null);
+  const startXRef = useRef(0);
   const lastXRef = useRef(0);
   const lastYRef = useRef(0);
   const lastTRef = useRef(0);
@@ -52,6 +73,9 @@ export default function Spin360Viewer({
   const velocityRef = useRef(0);
   const axisLockRef = useRef<"x" | "y" | null>(null);
   const draggingRef = useRef(false);
+  const modeRef = useRef<"spin" | "edge-nav">("spin");
+  const framesSpunRef = useRef(0);
+  const navigatedRef = useRef(false);
   const inertiaRafRef = useRef<number | null>(null);
   const interactedRef = useRef(false);
 
@@ -86,9 +110,23 @@ export default function Spin360Viewer({
       const steps = Math.trunc(accumRef.current / pixelsPerFrame);
       if (steps === 0) return;
       accumRef.current -= steps * pixelsPerFrame;
+      framesSpunRef.current += Math.abs(steps);
       commitFrame(frameRef.current + steps);
     },
     [commitFrame, pixelsPerFrame],
+  );
+
+  const leaveGallery = useCallback(
+    (direction: GalleryNavDirection) => {
+      if (navigatedRef.current || !onGalleryNavigate) return;
+      navigatedRef.current = true;
+      draggingRef.current = false;
+      pointerIdRef.current = null;
+      axisLockRef.current = null;
+      stopInertia();
+      onGalleryNavigate(direction);
+    },
+    [onGalleryNavigate, stopInertia],
   );
 
   const startInertia = useCallback(() => {
@@ -188,23 +226,35 @@ export default function Spin360Viewer({
       stopInertia();
       pointerIdRef.current = e.pointerId;
       draggingRef.current = true;
+      navigatedRef.current = false;
       axisLockRef.current = null;
+      framesSpunRef.current = 0;
+      startXRef.current = e.clientX;
       lastXRef.current = e.clientX;
       lastYRef.current = e.clientY;
       lastTRef.current = performance.now();
       velocityRef.current = 0;
       accumRef.current = 0;
+
+      const rect = e.currentTarget.getBoundingClientRect();
+      const zone = spin360PointerZone(e.clientX, rect.left, rect.width);
+      const edgeNavEnabled = Boolean(onGalleryNavigate) && (canNavigatePrev || canNavigateNext);
+      modeRef.current =
+        edgeNavEnabled && zone !== "center" ? "edge-nav" : "spin";
+
       e.currentTarget.setPointerCapture(e.pointerId);
     },
-    [stopInertia],
+    [canNavigateNext, canNavigatePrev, onGalleryNavigate, stopInertia],
   );
 
   const onPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (!draggingRef.current || pointerIdRef.current !== e.pointerId) return;
+      if (navigatedRef.current) return;
 
       const dx = e.clientX - lastXRef.current;
       const dy = e.clientY - lastYRef.current;
+      const totalDx = e.clientX - startXRef.current;
 
       if (axisLockRef.current === null) {
         if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
@@ -220,7 +270,7 @@ export default function Spin360Viewer({
           }
           return;
         }
-        markInteracted();
+        if (modeRef.current === "spin") markInteracted();
       }
 
       if (axisLockRef.current !== "x") return;
@@ -234,15 +284,43 @@ export default function Spin360Viewer({
       lastXRef.current = e.clientX;
       lastYRef.current = e.clientY;
       lastTRef.current = now;
+
+      if (modeRef.current === "edge-nav") {
+        const dir = spin360EdgeSwipeDirection(totalDx, {
+          canNavigatePrev,
+          canNavigateNext,
+        });
+        if (dir) {
+          try {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          } catch {
+            /* already released */
+          }
+          leaveGallery(dir);
+        }
+        return;
+      }
+
       nudgeByPixels(dx);
     },
-    [markInteracted, nudgeByPixels],
+    [
+      canNavigateNext,
+      canNavigatePrev,
+      leaveGallery,
+      markInteracted,
+      nudgeByPixels,
+    ],
   );
 
   const endPointer = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (pointerIdRef.current !== e.pointerId) return;
       const wasHorizontal = axisLockRef.current === "x";
+      const totalDx = e.clientX - startXRef.current;
+      const mode = modeRef.current;
+      const spun = framesSpunRef.current;
+      const releaseVelocity = velocityRef.current;
+
       draggingRef.current = false;
       pointerIdRef.current = null;
       axisLockRef.current = null;
@@ -251,14 +329,50 @@ export default function Spin360Viewer({
       } catch {
         /* already released */
       }
+
+      if (navigatedRef.current) return;
+
+      if (mode === "edge-nav" && wasHorizontal) {
+        e.stopPropagation();
+        const dir = spin360EdgeSwipeDirection(totalDx, {
+          canNavigatePrev,
+          canNavigateNext,
+        });
+        if (dir) leaveGallery(dir);
+        return;
+      }
+
       if (wasHorizontal) {
         e.stopPropagation();
+
+        // Center-area flick away: only when the user barely spun (clear photo change intent).
+        if (
+          onGalleryNavigate &&
+          spun < 3 &&
+          (canNavigatePrev || canNavigateNext)
+        ) {
+          const flick = spin360FlickAwayDirection(totalDx, releaseVelocity, {
+            canNavigatePrev,
+            canNavigateNext,
+          });
+          if (flick) {
+            leaveGallery(flick);
+            return;
+          }
+        }
+
         // Convert px/ms → px per ~16ms frame for inertia steps.
         velocityRef.current *= 16;
         startInertia();
       }
     },
-    [startInertia],
+    [
+      canNavigateNext,
+      canNavigatePrev,
+      leaveGallery,
+      onGalleryNavigate,
+      startInertia,
+    ],
   );
 
   const onWheel = useCallback(
@@ -282,6 +396,16 @@ export default function Spin360Viewer({
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        // Alt/Meta+arrow leaves the 360 slide for gallery navigation.
+        if ((e.altKey || e.metaKey) && onGalleryNavigate) {
+          e.preventDefault();
+          e.stopPropagation();
+          const dir: GalleryNavDirection =
+            e.key === "ArrowLeft" ? "prev" : "next";
+          if (dir === "prev" && canNavigatePrev) leaveGallery("prev");
+          if (dir === "next" && canNavigateNext) leaveGallery("next");
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         stopInertia();
@@ -293,7 +417,15 @@ export default function Spin360Viewer({
         commitFrame(0);
       }
     },
-    [commitFrame, markInteracted, stopInertia],
+    [
+      canNavigateNext,
+      canNavigatePrev,
+      commitFrame,
+      leaveGallery,
+      markInteracted,
+      onGalleryNavigate,
+      stopInertia,
+    ],
   );
 
   return (
@@ -329,27 +461,34 @@ export default function Spin360Viewer({
           className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center transition-opacity duration-500"
           aria-hidden
         >
-          <div className="inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-medium tracking-wide text-white backdrop-blur-sm">
-            <svg
-              className="h-4 w-4 shrink-0 opacity-95"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M7 12H3" />
-              <path d="M5 10l-2 2 2 2" />
-              <path d="M17 12h4" />
-              <path d="M19 10l2 2-2 2" />
-              <path d="M8.5 7.5a6.5 6.5 0 0111.2 3" />
-              <path d="M15.5 16.5a6.5 6.5 0 01-11.2-3" />
-            </svg>
-            <span>Drag to spin</span>
-            <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.12em]">
-              360°
+          <div className="inline-flex max-w-[min(100%,20rem)] flex-col items-center gap-1 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-medium tracking-wide text-white backdrop-blur-sm sm:flex-row sm:gap-2">
+            <span className="inline-flex items-center gap-2">
+              <svg
+                className="h-4 w-4 shrink-0 opacity-95"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M7 12H3" />
+                <path d="M5 10l-2 2 2 2" />
+                <path d="M17 12h4" />
+                <path d="M19 10l2 2-2 2" />
+                <path d="M8.5 7.5a6.5 6.5 0 0111.2 3" />
+                <path d="M15.5 16.5a6.5 6.5 0 01-11.2-3" />
+              </svg>
+              <span>Drag to spin</span>
+              <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.12em]">
+                360°
+              </span>
             </span>
+            {(canNavigatePrev || canNavigateNext) && onGalleryNavigate ? (
+              <span className="text-[10px] font-normal tracking-normal text-white/80">
+                Edges or arrows for more photos
+              </span>
+            ) : null}
           </div>
         </div>
       )}
