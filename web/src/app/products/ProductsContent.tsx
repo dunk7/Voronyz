@@ -666,12 +666,13 @@ export default function ProductsContent({
                 </div>
               </Link>
               <div className="overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-black/5 sm:rounded-3xl">
-                <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
+                {/* Match the studio trio’s ~3:2 frame so caps/bases stay fully visible. */}
+                <div className="relative aspect-[3/2] w-full">
                   <SoftImage
                     src={CELTIC_MIST_BOTTLES_TRIO}
                     alt="Celtic Mist freshening spray trio — Amber Sunshower, Emerald Rain, and Amethyst Starlight"
                     fill
-                    className="object-cover object-center"
+                    className="object-contain object-center"
                     sizes="(max-width: 768px) 100vw, 64rem"
                   />
                 </div>
