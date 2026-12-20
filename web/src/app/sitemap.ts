@@ -10,6 +10,7 @@ const STATIC_PATHS: Array<{
   priority: number;
 }> = [
   { path: "/", changeFrequency: "daily", priority: 1 },
+  { path: "/showroom", changeFrequency: "weekly", priority: 0.95 },
   { path: "/products", changeFrequency: "daily", priority: 0.95 },
   { path: "/apparel", changeFrequency: "weekly", priority: 0.85 },
   { path: "/accessories", changeFrequency: "weekly", priority: 0.7 },

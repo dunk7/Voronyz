@@ -1,9 +1,10 @@
-import Image from "next/image";
-import Link from "next/link";
-import HeroParallax from "@/components/HeroParallax";
 import { Suspense } from "react";
 import ProductsContent from "@/app/products/ProductsContent";
 import LogoLoader from "@/components/ui/LogoLoader";
+import ShowroomExperience from "@/components/showroom/ShowroomExperience";
+import Image from "next/image";
+import Link from "next/link";
+import HeroParallax from "@/components/HeroParallax";
 import { V3_SLIDES_HERO_IMAGE } from "@/lib/footwear";
 
 function HomeSlide() {
@@ -22,7 +23,6 @@ function HomeSlide() {
                   src={V3_SLIDES_HERO_IMAGE}
                   alt="Voronyz Recovery Air Slides — 3D printed one-piece lattice footwear studio hero"
                   fill
-                  priority
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   className="object-contain object-center bg-black transition duration-300 group-hover:opacity-95"
                 />
@@ -46,29 +46,10 @@ function HomeSlide() {
 export default function Home() {
   return (
     <div className="relative">
-      <section className="hero-stage hero-industrial relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden">
-        <Image
-          src={V3_SLIDES_HERO_IMAGE}
-          alt="Voronyz Recovery Air Slides — flagship 3D-printed lattice footwear on white studio"
-          fill
-          priority
-          sizes="100vw"
-          className="hero-industrial-photo"
-        />
-        <div className="hero-industrial-scrim" aria-hidden />
-        <div className="relative z-[1] mx-auto flex min-h-[inherit] w-full max-w-[90rem] flex-col justify-end px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28 lg:px-10 lg:pb-20">
-          <div className="max-w-3xl space-y-5 text-left sm:space-y-6">
-            <h1 className="hero-industrial-title text-5xl font-semibold leading-[0.95] tracking-tight xs:text-6xl sm:text-7xl md:text-8xl">
-              3D-printed footwear
-            </h1>
-            <p className="hero-industrial-support max-w-md text-base leading-relaxed sm:text-lg">
-              Lattice-engineered slides, slip-ons, and sneakers — built as one piece.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* Flagship interactive showroom — replaces the static industrial hero. */}
+      <ShowroomExperience />
 
-      {/* Solid black below the industrial hero — hex honeycomb stays on /products and other shop pages. */}
+      {/* Solid black below the showroom — existing shop sections stay reachable. */}
       <div className="bg-black">
         <Suspense
           fallback={
