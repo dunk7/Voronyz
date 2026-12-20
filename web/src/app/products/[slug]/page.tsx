@@ -48,6 +48,7 @@ import {
   FILAMENT_SLUG,
   FILAMENT_THUMBNAIL_URL,
   filamentCatalogProduct,
+  filamentSoldOut,
 } from "@/lib/filament";
 import {
   STL_FILES_ALT_IMAGE_URL,
@@ -444,9 +445,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     inStock: anyInStock,
   });
 
+  const filamentIsSoldOut = isFilament && filamentSoldOut();
   const productBadges = (
     <div className="flex flex-wrap gap-2">
-      {isTrailMix ? (
+      {isTrailMix || filamentIsSoldOut ? (
         <span className="rounded-full bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
           Sold Out
         </span>
@@ -574,6 +576,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             }),
             ...(isFilament && {
               hideSizeSelector: true,
+              soldOut: filamentIsSoldOut,
               compareAtCents: FILAMENT_COMPARE_AT_CENTS,
               filamentMaterials: FILAMENT_MATERIALS.map((material) => ({
                 id: material.id,

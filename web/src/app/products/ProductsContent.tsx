@@ -7,7 +7,12 @@ import { useEffect, useMemo, useState, useCallback, type ReactNode } from "react
 import { getHealthCatalogSeed, TRAIL_MIX_SLUG } from "@/lib/trailMix";
 import SoftImage from "@/components/ui/SoftImage";
 import LogoLoader from "@/components/ui/LogoLoader";
-import { FILAMENT_SLUG, FILAMENT_THUMBNAIL_URL, getAccessoryCatalogSeed } from "@/lib/filament";
+import {
+  FILAMENT_SLUG,
+  FILAMENT_THUMBNAIL_URL,
+  filamentSoldOut,
+  getAccessoryCatalogSeed,
+} from "@/lib/filament";
 import {
   STL_FILES_ALT_IMAGE_URL,
   STL_FILES_SLUG,
@@ -477,7 +482,8 @@ export default function ProductsContent({
                         />
                       )}
                     </div>
-                    {slugKey === TRAIL_MIX_SLUG && (
+                    {(slugKey === TRAIL_MIX_SLUG ||
+                      (slugKey === FILAMENT_SLUG && filamentSoldOut())) && (
                       <div className="absolute top-3 left-3 z-10">
                         <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
                           Sold Out
@@ -564,6 +570,13 @@ export default function ProductsContent({
                           sizes="(max-width: 768px) 50vw, 33vw"
                           loading="lazy"
                         />
+                      )}
+                      {slugKey === FILAMENT_SLUG && filamentSoldOut() && (
+                        <div className="absolute top-3 left-3 z-10">
+                          <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
+                            Sold Out
+                          </span>
+                        </div>
                       )}
                       {isNavigating && (
                         <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">

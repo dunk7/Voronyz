@@ -2,19 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogUnitPriceCents } from "./apparel";
 import {
+  assertNoSoldOutFilamentInCart,
   FILAMENT_BULK_PRICE_CENTS,
   FILAMENT_BULK_QTY_THRESHOLD,
   FILAMENT_DEFAULT_COLOR,
   FILAMENT_DESCRIPTION,
   FILAMENT_DESCRIPTION_SHORT,
   FILAMENT_MATERIAL_90A,
+  FILAMENT_MATERIAL_AIR,
   FILAMENT_MATERIAL_PLA,
   FILAMENT_MATERIALS,
+  FILAMENT_NAME,
   FILAMENT_PINK_PRICE_CENTS,
   FILAMENT_PRICE_CENTS,
   FILAMENT_SLUG,
   FILAMENT_VARIANTS,
   filamentMaterialSoldOut,
+  filamentSoldOut,
   filamentUnitPriceCents,
   filamentVariantColor,
   isFilamentProductSlug,
@@ -27,26 +31,30 @@ test("tan and pink list at $45; pink matches the shared filament price", () => {
   assert.equal(FILAMENT_BULK_QTY_THRESHOLD, 10);
 });
 
-test("black TPU 90A and PLA are sold out; tan and pink stay in stock", () => {
-  const black = FILAMENT_VARIANTS.find(
-    (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_90A, "black"),
-  );
-  const tan = FILAMENT_VARIANTS.find(
-    (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_90A, "tan"),
-  );
-  const pink = FILAMENT_VARIANTS.find(
-    (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_90A, "pink"),
-  );
-  const pla = FILAMENT_VARIANTS.find(
-    (v) => v.color === filamentVariantColor(FILAMENT_MATERIAL_PLA, "white"),
-  );
-  assert.ok(black && tan && pink && pla);
-  assert.equal(black.stock, 0);
-  assert.ok(tan.stock > 0);
-  assert.ok(pink.stock > 0);
-  assert.equal(pla.stock, 0);
+test("every sellable filament SKU is sold out", () => {
+  assert.ok(FILAMENT_VARIANTS.length > 0);
+  for (const variant of FILAMENT_VARIANTS) {
+    assert.equal(variant.stock, 0, `${variant.sku} should be sold out`);
+  }
+  assert.equal(filamentSoldOut(), true);
+  assert.equal(filamentMaterialSoldOut(FILAMENT_MATERIAL_90A), true);
+  assert.equal(filamentMaterialSoldOut(FILAMENT_MATERIAL_AIR), true);
   assert.equal(filamentMaterialSoldOut(FILAMENT_MATERIAL_PLA), true);
   assert.equal(FILAMENT_DEFAULT_COLOR, filamentVariantColor(FILAMENT_MATERIAL_90A, "tan"));
+});
+
+test("checkout rejects filament while the catalog is sold out", () => {
+  const blocked = assertNoSoldOutFilamentInCart([
+    { productSlug: FILAMENT_SLUG },
+    { productSlug: "v3-slides" },
+  ]);
+  assert.equal(blocked.ok, false);
+  if (!blocked.ok) {
+    assert.match(blocked.message, new RegExp(FILAMENT_NAME, "i"));
+  }
+
+  const allowed = assertNoSoldOutFilamentInCart([{ productSlug: "v3-slides" }]);
+  assert.equal(allowed.ok, true);
 });
 
 test("TPU 90A tan id is customer-facing Bisque with Skin swatch and listing photos", () => {
@@ -60,11 +68,11 @@ test("TPU 90A tan id is customer-facing Bisque with Skin swatch and listing phot
     "/products/tpu-90a-filament/tpu-90a-tan-spool.jpg",
     "/products/tpu-90a-filament/tpu-90a-tan-spool-angle.jpg",
   ]);
-  assert.match(FILAMENT_DESCRIPTION_SHORT, /Bisque and pink in stock/);
-  assert.doesNotMatch(FILAMENT_DESCRIPTION_SHORT, /\btan and pink in stock\b/i);
-  assert.match(FILAMENT_DESCRIPTION, /Bisque and pink in stock/);
-  assert.match(tpu90a.description, /Bisque and pink in stock/);
-  assert.match(tpu90a.summary, /Bisque and pink in stock/);
+  assert.match(FILAMENT_DESCRIPTION_SHORT, /sold out/i);
+  assert.doesNotMatch(FILAMENT_DESCRIPTION_SHORT, /Bisque and pink in stock/i);
+  assert.match(FILAMENT_DESCRIPTION, /sold out/i);
+  assert.match(tpu90a.description, /sold out/i);
+  assert.match(tpu90a.summary, /sold out/i);
 });
 
 test("filament unit price is $45, or $30 when quantity is more than 10", () => {

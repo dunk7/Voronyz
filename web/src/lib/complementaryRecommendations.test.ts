@@ -70,9 +70,12 @@ test("empty cart has no recommendations", () => {
   assert.deepEqual(getComplementaryRecommendations([]), []);
 });
 
-test("STL purchase recommends filament", () => {
+test("STL purchase skips filament while filament is sold out", () => {
   const recs = getComplementaryRecommendations([{ productSlug: STL_FILES_SLUG }]);
-  assert.equal(recs[0]?.slug, FILAMENT_SLUG);
+  assert.equal(
+    recs.some((item) => item.slug === FILAMENT_SLUG),
+    false,
+  );
 });
 
 test("filament purchase recommends the Slip On STL", () => {
