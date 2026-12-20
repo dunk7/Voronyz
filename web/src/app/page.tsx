@@ -13,14 +13,14 @@ function HomeSlide() {
         <Link
           href="/products/v3-slides"
           className="group block outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-          aria-label="Shop Voronyz Slides — 3D printed one-piece lattice footwear"
+          aria-label="Shop Voronyz Recovery Air Slides — 3D printed one-piece lattice footwear"
         >
           <div className="lg:ml-auto lg:w-2/3">
             <HeroParallax>
               <div className="relative aspect-[4/3] w-full cursor-pointer overflow-visible bg-black">
                 <Image
                   src={V3_SLIDES_HERO_IMAGE}
-                  alt="Voronyz 3D printed slides — one-piece lattice footwear studio hero"
+                  alt="Voronyz Recovery Air Slides — 3D printed one-piece lattice footwear studio hero"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 66vw"
@@ -31,7 +31,7 @@ function HomeSlide() {
           </div>
           <div className="mt-4 max-w-xl text-left">
             <p className="text-sm font-medium uppercase tracking-[0.18em] text-neutral-400 transition-colors group-hover:text-neutral-200">
-              Slides
+              Recovery Air Slides
             </p>
             <p className="mt-2 text-base leading-relaxed text-neutral-200 sm:text-lg">
               3D-printed as one piece.
@@ -49,7 +49,7 @@ export default function Home() {
       <section className="hero-stage hero-industrial relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden">
         <Image
           src={V3_SLIDES_HERO_IMAGE}
-          alt="Voronyz 3D printed slides — flagship lattice footwear on white studio"
+          alt="Voronyz Recovery Air Slides — flagship 3D-printed lattice footwear on white studio"
           fill
           priority
           sizes="100vw"

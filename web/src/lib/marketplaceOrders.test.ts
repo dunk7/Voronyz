@@ -79,7 +79,7 @@ test("validateMarketplaceIngestPayload accepts a full marketplace order", () => 
     },
     items: [
       {
-        product: "V3 Slides",
+        product: "Recovery Air Slides",
         sizeLabel: "M11",
         color: "black",
         quantity: 1,
@@ -190,7 +190,7 @@ test("manual form validates required address + maps dollars payload shape", () =
     source: "depop",
     externalOrderId: "D-22",
     amountPaidCents: "6500",
-    product: "V3 Slides",
+    product: "Recovery Air Slides",
     sizeLabel: "M10",
     color: "green",
     buyerName: "Casey",

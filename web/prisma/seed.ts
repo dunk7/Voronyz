@@ -60,7 +60,7 @@ async function main() {
       const product = await prisma.product.create({
         data: {
           slug: "v3-slides",
-          name: "V3 Slides",
+          name: "Recovery Air Slides",
           description:
             "One-piece 3D-printed slides with a foamed TPU lattice underfoot and a breathable upper. Engineered for comfort, built to last — Voronyz footwear from voronyz.com.",
           priceCents: 7500,

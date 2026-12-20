@@ -18,8 +18,8 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: "lifestyle-v3-slides-street",
     src: "/lifestyle/v3-slides-street.jpg",
-    alt: "Person wearing black 3D-printed Voronyz V3 Slides on a city sidewalk beside a green sports car",
-    caption: "V3 Slides on the street",
+    alt: "Person wearing black 3D-printed Voronyz Recovery Air Slides on a city sidewalk beside a green sports car",
+    caption: "Recovery Air Slides on the street",
     layout: "featured",
   },
   {
@@ -73,13 +73,13 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: "v3-studio-pair",
     src: "/products/v3-slides/studio-pair.jpg",
-    alt: "Pair of black Voronyz V3 Slides with one-piece 3D-printed lattice uppers",
+    alt: "Pair of black Voronyz Recovery Air Slides with one-piece 3D-printed lattice uppers",
     layout: "wide",
   },
   {
     id: "v3-side-render",
     src: "/products/v3-slides/side-render-of-both.jpg",
-    alt: "Side view of a pair of white Voronyz V3 Slides showing the open lattice construction",
+    alt: "Side view of a pair of white Voronyz Recovery Air Slides showing the open lattice construction",
     layout: "square",
   },
   {
@@ -91,7 +91,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: "v3-inshot-pair",
     src: "/products/v3-slides/InShot_20260212_195535113.jpg",
-    alt: "Top-down photo of a pair of black 3D-printed Voronyz V3 Slides",
+    alt: "Top-down photo of a pair of black 3D-printed Voronyz Recovery Air Slides",
     layout: "square",
   },
   {

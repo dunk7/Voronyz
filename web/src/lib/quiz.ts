@@ -177,7 +177,7 @@ export const QUIZ_PROFILES: Record<QuizProfileId, QuizProfile> = {
     id: "kids",
     title: "Kid-ready picks",
     summary:
-      "You're shopping for younger feet — V3 Slides and Slip Ons both offer youth sizing for growing kids.",
+      "You're shopping for younger feet — Recovery Air Slides and Slip Ons both offer youth sizing for growing kids.",
     why: "You told us this is for kids, so we're focusing on youth-friendly options.",
     productSlugs: ["v3-slides", "slip-ons"],
   },

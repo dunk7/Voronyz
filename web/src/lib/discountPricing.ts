@@ -141,7 +141,7 @@ export function getDiscountCodeShopperDescription(
     case "emptyaus":
       return "Dragonfly for only $20";
     case "aryan10":
-      return "V3 Slides for only $10";
+      return "Recovery Air Slides for only $10";
     case "young":
       return "TPU-90A filament $20/spool";
     case "pink2":
@@ -448,7 +448,7 @@ export function applyTonight10ToStripeLineItems<
       unit_amount: discounted,
       product_data: {
         ...productData,
-        name: productData.name || "V3 Slides",
+        name: productData.name || "Recovery Air Slides",
         description: [productData.description, "$10 off with TONIGHT10"]
           .filter(Boolean)
           .join(" — "),

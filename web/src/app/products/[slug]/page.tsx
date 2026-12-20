@@ -332,7 +332,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     galleryMedia.splice(1, 0, {
       type: "spin360",
       src: spin360FrameSrc(V3_SLIDES_360, 0),
-      alt: "Voronyz V3 Slides 360° view — drag to spin 3D-printed one-piece lattice slides",
+      alt: "Voronyz Recovery Air Slides 360° view — drag to spin 3D-printed one-piece lattice slides",
       spin360: V3_SLIDES_360,
     });
   }
@@ -789,7 +789,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : [
-              { q: "What are V3 Slides?", a: "Voronyz V3 Slides are one-piece 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight 3D-printed footwear made to order at voronyz.com." },
+              { q: "What are Recovery Air Slides?", a: "Voronyz Recovery Air Slides are one-piece 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight 3D-printed footwear made to order at voronyz.com." },
               { q: "What colors are available?", a: "Black, White, and Alien Green." },
               { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process." },
               { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
@@ -829,7 +829,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (slug === "v3-slides") {
     return pdpMetadata({
-      titleName: "V3 Slides — 3D-Printed One-Piece Lattice Slides",
+      titleName: "Recovery Air Slides — 3D-Printed One-Piece Lattice Slides",
       description: V3_SLIDES_META_DESCRIPTION,
       images: [...V3_SLIDES_IMAGES],
       slug,
@@ -877,7 +877,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pdpMetadata({
       titleName: "3D Printed Shoes STL Files — Printable Footwear $1",
       description:
-        "Buy printable footwear STL files for Voronyz 3D printed shoes — Slides, Slip-Ons, Dragonflies, Apocalypse Boots, Alien Runners. Each 3D printed shoes STL is $1. TPU lattice footwear files.",
+        "Buy printable footwear STL files for Voronyz 3D printed shoes — Recovery Air Slides, Slip-Ons, Dragonflies, Apocalypse Boots, Alien Runners. Each 3D printed shoes STL is $1. TPU lattice footwear files.",
       images: [
         "/products/stl-files/slides/01_hero.jpg",
         STL_FILES_THUMBNAIL_URL,
@@ -911,7 +911,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
   } catch {}
   return pdpMetadata({
-    titleName: "V3 Slides — 3D-Printed One-Piece Lattice Slides",
+    titleName: "Recovery Air Slides — 3D-Printed One-Piece Lattice Slides",
     description: V3_SLIDES_META_DESCRIPTION,
     images: [...V3_SLIDES_IMAGES],
     slug: "v3-slides",

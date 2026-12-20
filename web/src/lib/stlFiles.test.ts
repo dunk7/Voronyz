@@ -38,7 +38,7 @@ test("five $1 shoes with Nike-style names and no Gators", () => {
   );
   assert.deepEqual(
     STL_SHOE_FILES.map((shoe) => shoe.name),
-    ["Slides", "Slip-Ons", "Dragonflies", "Apocalypse Boots", "Alien Runners"],
+    ["Recovery Air Slides", "Slip-Ons", "Dragonflies", "Apocalypse Boots", "Alien Runners"],
   );
   assert.equal(
     STL_SHOE_FILES.some((shoe) => (shoe.id as string) === "gators"),

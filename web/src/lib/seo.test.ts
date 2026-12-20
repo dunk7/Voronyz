@@ -12,7 +12,7 @@ import {
 } from "./seo";
 
 test("brandTitle leads with Voronyz", () => {
-  assert.equal(brandTitle("V3 Slides"), "Voronyz — V3 Slides");
+  assert.equal(brandTitle("Recovery Air Slides"), "Voronyz — Recovery Air Slides");
   assert.equal(brandTitle("Voronyz Tee"), "Voronyz Tee");
 });
 
@@ -63,7 +63,7 @@ test("aggregateRatingJsonLd stays off until review count is real", () => {
 
 test("productJsonLd emits USD offer with brand Voronyz", () => {
   const data = productJsonLd({
-    name: "V3 Slides",
+    name: "Recovery Air Slides",
     description: "Lightweight slides.",
     slug: "v3-slides",
     images: ["/products/v3-slides/studio-hero.jpg"],

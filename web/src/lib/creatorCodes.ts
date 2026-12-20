@@ -421,7 +421,7 @@ export function applyCreatorDepositToStripeLineItems<T extends StripeLikePricedL
       unit_amount: CREATOR_DEPOSIT_CENTS,
       product_data: {
         ...productData,
-        name: productData.name || "V3 Slides",
+        name: productData.name || "Recovery Air Slides",
         description: [
           productData.description,
           "Creator program $10 refundable deposit",
