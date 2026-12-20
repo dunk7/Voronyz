@@ -301,6 +301,12 @@ export default function AddToCart({
   const hasCarryStyles = carryStyles.length > 0;
   const hasFlavorOptions = flavorOptions.length > 0;
   const hasFilamentMaterials = filamentMaterials.length > 0;
+  const isFootwearBuyBox =
+    !hideSizeSelector &&
+    !useCatalogSizes &&
+    !hasCarryStyles &&
+    !hasFlavorOptions &&
+    !hasFilamentMaterials;
   const oneSizeLabel = sizes[0] || "One Size";
   const catalogSizes = useMemo(
     () => (sizes.length > 0 ? sizes : ["S", "M", "L", "XL"]),
@@ -598,25 +604,26 @@ export default function AddToCart({
     onCarryStyleChange?.(id);
   }
 
-  // Human-readable color names for hex values
+  // Human-readable color names for hex values / footwear body colors
   const colorDisplayName = (color: string) => {
     const names: Record<string, string> = {
       "#007FFF": "Azure Blue",
       "#007fff": "Azure Blue",
-      "#C6FF00": "Neon Green",
-      "#c6ff00": "Neon Green",
+      "#C6FF00": "Alien Neon Green",
+      "#c6ff00": "Alien Neon Green",
       "wild-berry": "Wild Berry",
       "super-protein": "Super Protein",
       chocolate: "Chocolate",
+      green: "Alien Neon Green",
       bisque: "Bisque",
       tan: "Bisque",
       grey: "Grey",
       gray: "Grey",
     };
-    return names[color] || color.charAt(0).toUpperCase() + color.slice(1);
+    return names[color] || names[color.toLowerCase()] || color.charAt(0).toUpperCase() + color.slice(1);
   };
 
-  const colorSwatch = (color: string) => {
+  const colorSwatch = (color: string, lace = false) => {
     const map: Record<string, string> = {
       grey: "#a2a4aa",
       gray: "#a2a4aa",
@@ -624,7 +631,7 @@ export default function AddToCart({
       tan: "#d6b698",
       pink: "#d67aa0",
       orange: "#cc763a",
-      green: "#4a7c59",
+      green: lace ? "#4a7c59" : "#C6FF00",
       red: "#b83c3c",
       black: "#1a1a1c",
       white: "#f3f1ee",
@@ -835,7 +842,7 @@ export default function AddToCart({
           min-width: 0;
         }
       `}</style>
-      <div className="space-y-4">
+      <div className={isFootwearBuyBox ? "space-y-3 pb-24 md:space-y-4 md:pb-0" : "space-y-4"}>
         {soldOut && (
           <div className="rounded-2xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white">
             {soldOutLabel}
@@ -899,35 +906,44 @@ export default function AddToCart({
         ) : hideColorSelector ? null : (
         /* Primary Color */
         <div className="grid gap-2">
-          <label className="text-sm text-neutral-700">Primary Color</label>
+          <label className="text-sm font-medium text-neutral-800">
+            {isFootwearBuyBox ? "Color" : "Primary Color"}
+          </label>
           <div className="flex flex-wrap gap-2">
             {sortedPrimaryColors.map((color) => {
               const isSelected = selectedPrimary === color;
               const available = isPrimaryAvailable(color);
-              const canPreview =
-                available || (previewOutOfStockColors && !unavailableColors.includes(color));
+              const canPreview = available || previewOutOfStockColors;
               return (
                 <button
                   key={`primary-${color}`}
+                  type="button"
                   onClick={() => canPreview && setSelectedPrimary(color)}
                   disabled={!canPreview}
-                  className={`flex items-center gap-0 rounded-full px-2 py-2 text-sm transition-all leading-none ${
+                  aria-pressed={isSelected}
+                  className={`flex min-h-12 items-center gap-0 rounded-full px-3 py-2.5 text-sm transition-all leading-none ${
                     isSelected 
-                      ? "bg-black text-white ring-black glow" 
+                      ? "bg-black text-white ring-2 ring-black ring-offset-2" 
                       : available 
                         ? "ring-black/10 hover:bg-black/5 text-neutral-900" 
                         : canPreview
-                          ? "bg-red-50 text-red-600 ring-red-300 hover:bg-red-100"
-                          : "bg-red-50 text-red-600 ring-red-300 cursor-not-allowed opacity-50"
+                          ? "bg-neutral-50 text-neutral-500 ring-neutral-200 hover:bg-neutral-100"
+                          : "bg-neutral-50 text-neutral-400 ring-neutral-200 cursor-not-allowed opacity-60"
                   } ring-1`}
                 >
-                  <span className={`inline-block h-4 w-4 rounded-full mr-2 border flex-shrink-0 ${
+                  <span className={`inline-block h-5 w-5 rounded-full mr-2 border flex-shrink-0 ${
                     isSelected ? 'border-white' : 'border-black/20'
                   }`} style={{ backgroundColor: colorSwatch(color) }} />
                   <span className="capitalize">
                     {colorDisplayName(color)}
-                    {!available && " (Out of Stock)"}
                   </span>
+                  {!available ? (
+                    <span className={`ml-2 text-[10px] font-semibold uppercase tracking-wide ${
+                      isSelected ? "text-white/70" : "text-neutral-400"
+                    }`}>
+                      Sold Out
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -946,15 +962,15 @@ export default function AddToCart({
                   <button
                     key={`secondary-${color}`}
                     onClick={() => setSelectedSecondary(color)}
-                    className={`flex items-center gap-0 rounded-full px-2 py-2 text-sm text-neutral-900 ring-1 transition leading-none ${
+                    className={`flex min-h-12 items-center gap-0 rounded-full px-3 py-2.5 text-sm text-neutral-900 ring-1 transition leading-none ${
                       isSelected 
-                        ? "bg-black text-white ring-black glow" 
+                        ? "bg-black text-white ring-2 ring-black ring-offset-2" 
                         : "ring-black/10 hover:bg-black/5"
                     }`}
                   >
-                    <span className={`inline-block h-4 w-4 rounded-full mr-2 border flex-shrink-0 ${
+                    <span className={`inline-block h-5 w-5 rounded-full mr-2 border flex-shrink-0 ${
                       isSelected ? 'border-white' : 'border-black/20'
-                    }`} style={{ backgroundColor: colorSwatch(color) }} />
+                    }`} style={{ backgroundColor: colorSwatch(color, true) }} />
                     <span className="capitalize">{color}</span>
                   </button>
                 );
@@ -1025,11 +1041,11 @@ export default function AddToCart({
 
         {/* Size */}
         {!hideSizeSelector && !hasCarryStyles && (
-        <div className="grid gap-3">
+        <div className={isFootwearBuyBox ? "grid gap-2" : "grid gap-3"}>
           {!useCatalogSizes && (
-            <div className="grid gap-2">
+            <div className="grid gap-1.5">
               <span id="footwear-sizing-label" className="text-sm font-medium text-neutral-800">
-                Sizing
+                Gender
               </span>
               <div
                 role="radiogroup"
@@ -1046,7 +1062,7 @@ export default function AddToCart({
                       aria-checked={selected}
                       aria-pressed={selected}
                       onClick={() => selectFootwearGender(option.id)}
-                      className={`rounded-lg px-3 py-2.5 text-sm font-medium tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
+                      className={`min-h-12 rounded-lg px-3 py-2.5 text-sm font-medium tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
                         selected
                           ? "bg-white text-neutral-950 shadow-sm ring-1 ring-black/10"
                           : "text-neutral-600 hover:text-neutral-900"
@@ -1060,15 +1076,15 @@ export default function AddToCart({
             </div>
           )}
 
-          <div className="grid gap-2">
-            <label className="text-sm text-neutral-700">
+          <div className="grid gap-1.5">
+            <label className="text-sm font-medium text-neutral-800">
               {useCatalogSizes
                 ? "Size"
                 : gender === "women"
-                  ? "Women's US size"
+                  ? "Women's size"
                   : gender === "kids"
-                    ? "Kids' US size"
-                    : "Men's US size"}
+                    ? "Kids' size"
+                    : "Men's size"}
             </label>
             <div className="flex flex-wrap gap-2">
               {displaySizes.map((displaySize) => {
@@ -1113,13 +1129,13 @@ export default function AddToCart({
                     }
                     aria-pressed={isSelected}
                     className={`rounded-full ${
-                      sizePriceLabel ? "h-12 min-w-12 px-2.5 py-1" : "h-10 min-w-10 px-2"
+                      sizePriceLabel || isFootwearBuyBox ? "h-12 min-w-12 px-2.5 py-1" : "h-10 min-w-10 px-2"
                     } text-sm ring-1 transition flex flex-col items-center justify-center leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
                       isSelected
-                        ? "bg-black text-white ring-black"
+                        ? "bg-black text-white ring-2 ring-black ring-offset-2"
                         : available
                           ? "text-neutral-900 ring-black/10 hover:bg-black/5"
-                          : "bg-red-50 text-red-600 ring-red-300 cursor-not-allowed opacity-50 line-through"
+                          : "bg-neutral-50 text-neutral-400 ring-neutral-200 cursor-not-allowed opacity-60 line-through"
                     }`}
                   >
                     <span>{displaySize}</span>
@@ -1178,7 +1194,7 @@ export default function AddToCart({
               : ` · Order more than ${FILAMENT_BULK_QTY_THRESHOLD} for ${formatCentsAsCurrency(FILAMENT_BULK_PRICE_CENTS)} each.`}
           </p>
         ) : null}
-        <div className="flex items-center gap-3">
+        <div className={`flex items-center gap-3 ${isFootwearBuyBox ? "max-md:hidden" : ""}`}>
           <input
             type="number"
             min={1}
@@ -1238,6 +1254,46 @@ export default function AddToCart({
           imageUrl={resolvedCoverImage}
         />
       </div>
+      {isFootwearBuyBox ? (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+          <div className="mx-auto flex max-w-lg items-center gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-xs text-neutral-500">
+                {selectedPrimary ? colorDisplayName(selectedPrimary) : "Color"}
+                {selectedSize ? ` · ${selectedSize}` : ""}
+              </p>
+              <p className={SHOP_PRICE_CLASS}>{formattedTotal}</p>
+            </div>
+            {added ? (
+              <Link
+                href="/cart"
+                className="ml-auto inline-flex h-12 min-w-[9.5rem] items-center justify-center rounded-full bg-black px-5 text-sm font-medium text-white"
+              >
+                View Cart
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={add}
+                disabled={loading || !canAdd}
+                className={`ml-auto inline-flex h-12 min-w-[9.5rem] items-center justify-center rounded-full px-5 text-sm font-medium ${
+                  loading || !canAdd
+                    ? "bg-neutral-300 text-neutral-500"
+                    : "bg-black text-white"
+                }`}
+              >
+                {loading
+                  ? "Adding…"
+                  : soldOut
+                    ? soldOutLabel
+                    : preOrder
+                      ? "Pre-order"
+                      : "Add to Cart"}
+              </button>
+            )}
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }
