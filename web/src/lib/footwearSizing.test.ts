@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  BOOT_MENS_US_MAX,
   footwearSizeConversionHint,
   footwearSizeDisplayLabel,
   footwearSizeShortLabel,
+  isBootProductSlug,
   mensToWomensUsSize,
   parseFootwearGender,
   resolveSizeAfterGenderChange,
   sizesForFootwearGender,
+  sizesForFootwearProduct,
   womensToMensUsSize,
 } from "./footwearSizing";
 
@@ -46,6 +49,22 @@ test("size grids and gender parse", () => {
   ]);
   assert.equal(parseFootwearGender("Women"), "women");
   assert.equal(parseFootwearGender("nope"), null);
+});
+
+test("boots cap at Men's 13 — never Men's 14+", () => {
+  assert.equal(BOOT_MENS_US_MAX, 13);
+  assert.equal(isBootProductSlug("apocalypse-boots"), true);
+  assert.equal(isBootProductSlug("Apocalypse Boots"), true);
+  assert.equal(isBootProductSlug("v3-slides"), false);
+  const bootMen = sizesForFootwearProduct("apocalypse-boots", "men");
+  assert.deepEqual([...bootMen], ["6", "7", "8", "9", "10", "11", "12", "13"]);
+  assert.equal(bootMen.includes("14"), false);
+  assert.equal(bootMen.includes("15"), false);
+  // Non-boot footwear keeps the same men's grid (also capped at 13).
+  assert.deepEqual(
+    [...sizesForFootwearProduct("v3-slides", "men")],
+    [...sizesForFootwearProduct("apocalypse-boots", "men")],
+  );
 });
 
 test("switching gender keeps overlapping size when available", () => {
