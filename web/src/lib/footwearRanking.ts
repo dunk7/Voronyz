@@ -11,7 +11,7 @@ export type FootwearRankTab = (typeof FOOTWEAR_RANK_TABS)[number];
 
 export const FOOTWEAR_TOP_COUNT = 5;
 
-/** Body colors shown as ranking-card dots — active + sold-out swatches. */
+/** Body colors shown as ranking-card dots — live Black / White / Alien Green only. */
 export const FOOTWEAR_SWATCH_COLORS: Record<string, readonly string[]> = {
   "v3-slides": FOOTWEAR_PRIMARY_COLORS,
   dragonfly: FOOTWEAR_PRIMARY_COLORS,

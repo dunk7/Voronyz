@@ -54,10 +54,14 @@ export type CelticMistProduct = {
 const brandFolder = "/products/celtic-mist";
 
 /** Cache-bust when the hero lifestyle photo is replaced in place. */
-export const CELTIC_MIST_LIFESTYLE_SHOES = `${brandFolder}/use-shoes.jpg?v=20261208`;
+export const CELTIC_MIST_LIFESTYLE_SHOES = `${brandFolder}/use-shoes.jpg?v=20261220`;
+/** Pre-framed 21:9 crop of the Dragonflies spray lifestyle for desktop banners. */
+export const CELTIC_MIST_LIFESTYLE_SHOES_WIDE = `${brandFolder}/use-shoes-21x9.jpg?v=20261220`;
 export const CELTIC_MIST_LIFESTYLE_GYM_BAG = `${brandFolder}/use-gym-bag.jpg`;
 export const CELTIC_MIST_LIFESTYLE_ON_THE_GO = `${brandFolder}/use-on-the-go.jpg`;
-export const CELTIC_MIST_OG_IMAGE = `${brandFolder}/og-image.jpg`;
+/** Updated 3-bottle studio trio (Amber / Emerald / Amethyst). */
+export const CELTIC_MIST_BOTTLES_TRIO = `${brandFolder}/bottles-trio.jpg?v=20261220`;
+export const CELTIC_MIST_OG_IMAGE = `${brandFolder}/og-image.jpg?v=20261220`;
 
 export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
   {
@@ -78,6 +82,7 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
       `/products/${EMERALD_RAIN_SLUG}/2oz-front.png`,
       `/products/${EMERALD_RAIN_SLUG}/lifestyle.webp`,
       CELTIC_MIST_LIFESTYLE_SHOES,
+      CELTIC_MIST_BOTTLES_TRIO,
       `/products/${EMERALD_RAIN_SLUG}/2oz-left.png`,
       `/products/${EMERALD_RAIN_SLUG}/2oz-right.png`,
       `/products/${EMERALD_RAIN_SLUG}/4oz-front.png`,
@@ -103,6 +108,7 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
       `/products/${AMETHYST_STARLIGHT_SLUG}/2oz-front.png`,
       `/products/${AMETHYST_STARLIGHT_SLUG}/lifestyle.webp`,
       CELTIC_MIST_LIFESTYLE_SHOES,
+      CELTIC_MIST_BOTTLES_TRIO,
       `/products/${AMETHYST_STARLIGHT_SLUG}/2oz-left.png`,
       `/products/${AMETHYST_STARLIGHT_SLUG}/2oz-right.png`,
       `/products/${AMETHYST_STARLIGHT_SLUG}/4oz-front.png`,
@@ -128,6 +134,7 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
       `/products/${AMBER_SUNSHOWER_SLUG}/2oz-front.png`,
       `/products/${AMBER_SUNSHOWER_SLUG}/lifestyle.webp`,
       CELTIC_MIST_LIFESTYLE_SHOES,
+      CELTIC_MIST_BOTTLES_TRIO,
       `/products/${AMBER_SUNSHOWER_SLUG}/2oz-left.png`,
       `/products/${AMBER_SUNSHOWER_SLUG}/2oz-right.png`,
       `/products/${AMBER_SUNSHOWER_SLUG}/4oz-front.png`,
@@ -137,12 +144,12 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
   },
 ];
 
-/** Homepage + Collaborative partner copy (paraphrased from shopcelticmist.com). */
+/** Homepage + Collaborative partner copy. */
 export const CELTIC_MIST_PARTNER_HEADLINE = "Celtic Mist";
 export const CELTIC_MIST_PARTNER_LEDE =
-  "A partner brand we work with, stand behind, and love to sell — botanical freshening sprays for shoes, bags, body, and everyday spaces.";
+  "Keeps your shoes smelling fresh after every wear.";
 export const CELTIC_MIST_PARTNER_SUPPORT =
-  "Three scents — Emerald Rain (peppermint), Amethyst Starlight (lavender), and Amber Sunshower (red mandarin) — each in 2 fl oz and 4 fl oz. Buy 2, Get 1 Free on any 3 of the same size; mix and match scents.";
+  "Natural oils. Three scents. Buy 2, get 1 free.";
 export const CELTIC_MIST_HERO_EYEBROW = "Made for footwear";
 export const CELTIC_MIST_HERO_LINE = "Keep every pair fresh";
 

@@ -23,6 +23,7 @@ import {
   readStoredFootwearGender,
   resolveSizeAfterGenderChange,
   sizesForFootwearGender,
+  sizesForFootwearProduct,
   writeStoredFootwearGender,
   type FootwearGender,
 } from "@/lib/footwearSizing";
@@ -478,10 +479,13 @@ export default function AddToCart({
     isSizeAvailable(selectedSize) &&
     (!requireStudentName || Boolean(normalizedStudentName));
 
-  // Get display sizes based on gender
+  // Get display sizes based on gender (boots never go above Men's 13).
   const displaySizes = useMemo(
-    () => (useCatalogSizes ? catalogSizes : [...sizesForFootwearGender(gender)]),
-    [useCatalogSizes, catalogSizes, gender]
+    () =>
+      useCatalogSizes
+        ? catalogSizes
+        : [...sizesForFootwearProduct(productSlug, gender)],
+    [useCatalogSizes, catalogSizes, gender, productSlug]
   );
 
   const sizeConversionHint =
@@ -609,14 +613,18 @@ export default function AddToCart({
     const names: Record<string, string> = {
       "#007FFF": "Azure Blue",
       "#007fff": "Azure Blue",
-      "#C6FF00": "Alien Neon Green",
-      "#c6ff00": "Alien Neon Green",
-      "#39FF14": "Alien Neon Green",
-      "#39ff14": "Alien Neon Green",
+      "#C6FF00": "Alien Green",
+      "#c6ff00": "Alien Green",
+      "#39FF14": "Alien Green",
+      "#39ff14": "Alien Green",
+      "#C0EA57": "Alien Green",
+      "#c0ea57": "Alien Green",
+      "#B2ED6F": "Alien Green",
+      "#b2ed6f": "Alien Green",
       "wild-berry": "Wild Berry",
       "super-protein": "Super Protein",
       chocolate: "Chocolate",
-      green: "Alien Neon Green",
+      green: "Alien Green",
       bisque: "Bisque",
       tan: "Bisque",
       grey: "Grey",
@@ -633,7 +641,7 @@ export default function AddToCart({
       tan: "#d6b698",
       pink: "#d67aa0",
       orange: "#cc763a",
-      green: lace ? "#4a7c59" : "#39FF14",
+      green: lace ? "#4a7c59" : "#C0EA57",
       red: "#b83c3c",
       black: "#1a1a1c",
       white: "#f3f1ee",

@@ -1,25 +1,22 @@
 /**
  * Shopper-facing footwear body colors.
- * Active: Black, Alien Neon Green, White.
- * Listed sold out: Pink, Bisque (the limited tan/peach color — never label UI "Tan").
+ * Live: Black, Alien Green, White only (Pink / Bisque / Tan are hidden).
  */
 
 export const FOOTWEAR_ACTIVE_COLORS = ["black", "green", "white"] as const;
 
-/** Shown in selectors including sold-out Pink + Bisque. */
-export const FOOTWEAR_PRIMARY_COLORS = [
-  "black",
-  "white",
-  "green",
-  "pink",
-  "bisque",
-] as const;
+/** Shown in selectors — live colorways only. */
+export const FOOTWEAR_PRIMARY_COLORS = ["black", "white", "green"] as const;
 
 export type FootwearPrimaryColor = (typeof FOOTWEAR_PRIMARY_COLORS)[number];
 
-/** Bright Alien Neon Green body color — #39FF14-inspired studio TPU. */
-export const ALIEN_NEON_GREEN_SWATCH = "#39FF14";
-export const ALIEN_NEON_GREEN_LABEL = "Alien Neon Green";
+/**
+ * Matte alien lime / foamed-TPU green — measured studio target `#C0EA57`
+ * (mid-tone `#B2ED6F`). Not pure neon.
+ */
+export const ALIEN_NEON_GREEN_SWATCH = "#C0EA57";
+export const ALIEN_GREEN_MID_SWATCH = "#B2ED6F";
+export const ALIEN_NEON_GREEN_LABEL = "Alien Green";
 
 export const FOOTWEAR_COLOR_LABELS: Record<string, string> = {
   black: "Black",
@@ -45,7 +42,7 @@ export const FOOTWEAR_COLOR_SWATCHES: Record<string, string> = {
   tan: "#d6b698",
 };
 
-/** Colors that stay visible but cannot be purchased. */
+/** Hidden from selectors (legacy stock / retired colorways). */
 export const FOOTWEAR_SOLD_OUT_COLORS = ["pink", "bisque", "tan"] as const;
 
 export function isFootwearColorSoldOut(color: string | null | undefined): boolean {
@@ -62,7 +59,14 @@ export function footwearColorLabel(color: string): string {
   const key = color.trim().toLowerCase();
   if (FOOTWEAR_COLOR_LABELS[key]) return FOOTWEAR_COLOR_LABELS[key];
   if (key.startsWith("#")) {
-    if (key === "#c6ff00" || key === "#39ff14") return ALIEN_NEON_GREEN_LABEL;
+    if (
+      key === "#c0ea57" ||
+      key === "#b2ed6f" ||
+      key === "#c6ff00" ||
+      key === "#39ff14"
+    ) {
+      return ALIEN_NEON_GREEN_LABEL;
+    }
     if (key === "#007fff") return "Azure Blue";
     return key.toUpperCase();
   }

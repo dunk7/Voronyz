@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  STL_FILES_ALT_IMAGE_URL,
-  STL_FILES_IMAGES,
   STL_FILES_NAME,
   STL_FILES_PRICE_CENTS,
-  STL_FILES_PRODUCT_PREVIEW_IMAGES,
   STL_FILES_SLUG,
-  STL_FILES_THUMBNAIL_URL,
   STL_FILES_VARIANTS,
   STL_SHOE_FILES,
+  STL_SHOE_MEDIA,
   isDigitalProductSlug,
   orderIncludesStlDownload,
+  orderPurchasedRequestedShoe,
+  purchasedStlShoes,
+  stlShoeByName,
   stlShoeHasFile,
 } from "./stlFiles";
 
@@ -22,56 +22,65 @@ test("STL listing is Voronyz STL at $1 per shoe file", () => {
   assert.equal(isDigitalProductSlug(STL_FILES_SLUG), true);
   assert.equal(isDigitalProductSlug("slip-ons"), false);
   assert.equal(orderIncludesStlDownload([{ productSlug: STL_FILES_SLUG }]), true);
-  assert.equal(orderIncludesStlDownload([{ name: "Slip Ons" }]), false);
+  assert.equal(orderIncludesStlDownload([{ name: "Slip-Ons" }]), false);
 });
 
-test("STL thumbnail is wireframe art; product photos come after for gallery scroll", () => {
-  assert.equal(STL_FILES_THUMBNAIL_URL, "/products/stl-files/cover-slip-on.jpg");
-  assert.equal(STL_FILES_ALT_IMAGE_URL, "/products/stl-files/alt.jpg");
-  assert.equal(STL_FILES_IMAGES[0], STL_FILES_THUMBNAIL_URL);
-  assert.equal(STL_FILES_IMAGES[1], STL_FILES_ALT_IMAGE_URL);
-  // Listing art stays on the dedicated stl-files Slip On wireframe (not Dragonfly photos).
-  assert.equal(STL_FILES_THUMBNAIL_URL.includes("/products/slip-ons/"), false);
-  assert.equal(STL_FILES_THUMBNAIL_URL.includes("dragonfly"), false);
-  assert.equal(STL_FILES_ALT_IMAGE_URL.includes("/products/slip-ons/"), false);
-  // After click, shoppers can scroll past the mesh to real Slip On photos.
-  assert.deepEqual(
-    [...STL_FILES_IMAGES.slice(2)],
-    [...STL_FILES_PRODUCT_PREVIEW_IMAGES]
-  );
-  assert.ok(STL_FILES_PRODUCT_PREVIEW_IMAGES.length >= 3);
-  assert.equal(
-    STL_FILES_PRODUCT_PREVIEW_IMAGES.every((src) =>
-      src.startsWith("/products/slip-ons/")
-    ),
-    true
-  );
-});
-
-test("only Slip Ons has an STL file; others are out of stock and Magikid/insoles are gone", () => {
+test("five $1 shoes with Nike-style names and no Gators", () => {
   assert.deepEqual(
     STL_SHOE_FILES.map((shoe) => shoe.id),
-    ["v3-slides", "slip-ons", "dragonfly", "gators"]
+    [
+      "v3-slides",
+      "slip-ons",
+      "dragonfly",
+      "apocalypse-boots",
+      "alien-runners",
+    ],
+  );
+  assert.deepEqual(
+    STL_SHOE_FILES.map((shoe) => shoe.name),
+    ["Slides", "Slip-Ons", "Dragonflies", "Apocalypse Boots", "Alien Runners"],
   );
   assert.equal(
-    STL_SHOE_FILES.some((shoe) => shoe.id === "magikid-shoes"),
-    false
+    STL_SHOE_FILES.some((shoe) => (shoe.id as string) === "gators"),
+    false,
   );
   assert.equal(
-    STL_SHOE_FILES.some((shoe) => shoe.id === "voronyz-lattice-insoles"),
-    false
+    STL_SHOE_FILES.some((shoe) => /voronyz/i.test(shoe.name)),
+    false,
   );
 
-  const slipOns = STL_SHOE_FILES.find((shoe) => shoe.id === "slip-ons");
-  assert.equal(stlShoeHasFile(slipOns), true);
-  assert.equal(
-    STL_SHOE_FILES.filter((shoe) => !stlShoeHasFile(shoe)).every((shoe) => shoe.file === null),
-    true
-  );
+  for (const shoe of STL_SHOE_FILES) {
+    assert.equal(stlShoeHasFile(shoe), true);
+    assert.ok(shoe.file);
+    assert.ok(STL_SHOE_MEDIA[shoe.id]?.images.length);
+  }
 
   for (const variant of STL_FILES_VARIANTS) {
-    const shoe = STL_SHOE_FILES.find((item) => item.id === variant.color);
-    assert.ok(shoe);
-    assert.equal(variant.stock, stlShoeHasFile(shoe) ? 9999 : 0);
+    assert.equal(variant.stock, 9999);
+    assert.equal(variant.priceCents, 100);
   }
+
+  // Success-page download buttons match flavor labels exactly.
+  assert.equal(stlShoeByName("Slides")?.id, "v3-slides");
+  assert.equal(stlShoeByName("Slip-Ons")?.id, "slip-ons");
+  assert.equal(stlShoeByName("Dragonflies")?.id, "dragonfly");
+  assert.equal(stlShoeByName("Apocalypse Boots")?.id, "apocalypse-boots");
+  assert.equal(stlShoeByName("Alien Runners")?.id, "alien-runners");
+});
+
+test("download auth only allows shoes present on the paid order", () => {
+  const order = [
+    {
+      productSlug: STL_FILES_SLUG,
+      variantName: "Slip-Ons",
+      color: "slip-ons",
+    },
+  ];
+  assert.deepEqual(
+    purchasedStlShoes(order).map((shoe) => shoe.id),
+    ["slip-ons"],
+  );
+  assert.equal(orderPurchasedRequestedShoe(order, "slip-ons"), true);
+  assert.equal(orderPurchasedRequestedShoe(order, "v3-slides"), false);
+  assert.equal(orderPurchasedRequestedShoe(order, "alien-runners"), false);
 });

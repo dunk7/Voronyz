@@ -17,12 +17,14 @@ type Media = {
 };
 
 /**
- * Product gallery + buy column. When `colorImages` is set, choosing a
- * swatch swaps the gallery to that color’s shots (typically front, then back).
+ * Product gallery + buy column. When `colorImages` / `colorMedia` is set,
+ * choosing a swatch swaps the gallery to that color’s shots (and optional
+ * video / 360 for digital-file shoe flavors).
  */
 export default function PdpGalleryBuyBox({
   media,
   colorImages,
+  colorMedia,
   leadWhiteSlipOns = false,
   fit,
   galleryClassName,
@@ -32,6 +34,8 @@ export default function PdpGalleryBuyBox({
 }: {
   media: Media[];
   colorImages?: Record<string, string[]>;
+  /** Full per-flavor galleries (images + video + 360). Wins over colorImages. */
+  colorMedia?: Record<string, Media[]>;
   /** When true (Slip Ons), fall back to per-color hero logic if colorImages is unset. */
   leadWhiteSlipOns?: boolean;
   fit: "cover" | "contain";
@@ -43,6 +47,11 @@ export default function PdpGalleryBuyBox({
   const [color, setColor] = useState<string | undefined>(undefined);
 
   const galleryMedia = useMemo(() => {
+    const key = color?.trim().toLowerCase();
+    if (key && colorMedia?.[key]?.length) {
+      return colorMedia[key]!;
+    }
+
     const videos = media.filter((item) => item.type === "video");
     const spins = media.filter((item) => item.type === "spin360");
     /** Keep 360 in the gallery so color swaps still show a live spin viewer. */
@@ -54,8 +63,8 @@ export default function PdpGalleryBuyBox({
       return [withoutSpin[0]!, ...spins, ...withoutSpin.slice(1)];
     };
 
-    if (color && colorImages) {
-      const shots = colorImages[color.trim().toLowerCase()];
+    if (key && colorImages) {
+      const shots = colorImages[key];
       if (shots && shots.length > 0) {
         const alt = media[0]?.alt;
         const imageMedia = shots.map((src) => ({
@@ -92,7 +101,7 @@ export default function PdpGalleryBuyBox({
       return withSpin([...imageMedia, ...videos]);
     }
     return media;
-  }, [color, colorImages, leadWhiteSlipOns, media]);
+  }, [color, colorImages, colorMedia, leadWhiteSlipOns, media]);
 
   // Prefer a real product photo (never the 360 frame) for cart / share cover.
   const coverImage =
@@ -102,11 +111,12 @@ export default function PdpGalleryBuyBox({
     media[0]?.src ??
     "";
 
-  // Real per-color photos (apparel / filament / Slip Ons heroes) already match
-  // the swatch — skip still recolor. Always recolor the 360 masters when needed.
+  // Real per-color / per-shoe media already matches the selection — skip still
+  // recolor. Always recolor the 360 masters when needed.
   const hasColorPhotos =
     !!color &&
-    !!colorImages?.[color.trim().toLowerCase()]?.length;
+    (!!colorMedia?.[color.trim().toLowerCase()]?.length ||
+      !!colorImages?.[color.trim().toLowerCase()]?.length);
   const spinRecolor = footwearImageRecolor(color);
   const imageRecolor = hasColorPhotos
     ? { kind: "none" as const }
@@ -117,7 +127,7 @@ export default function PdpGalleryBuyBox({
       <div className="lg:col-span-8">
         <div className="lg:rounded-none -mx-0 sm:mx-0">
           <V3Gallery
-            key={galleryMedia.map((m) => m.src).join("|")}
+            key={galleryMedia.map((m) => `${m.type}:${m.src}`).join("|")}
             media={galleryMedia}
             aspect="square"
             fit={fit}

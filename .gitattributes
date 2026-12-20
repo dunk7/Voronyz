@@ -1,0 +1,1 @@
+web/private/stl/**/*.zip filter=lfs diff=lfs merge=lfs -text

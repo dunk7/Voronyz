@@ -14,7 +14,9 @@ import {
   CELTIC_MIST_BRAND,
   CELTIC_MIST_HERO_EYEBROW,
   CELTIC_MIST_HERO_LINE,
+  CELTIC_MIST_BOTTLES_TRIO,
   CELTIC_MIST_LIFESTYLE_SHOES,
+  CELTIC_MIST_LIFESTYLE_SHOES_WIDE,
   CELTIC_MIST_PARTNER_LEDE,
   CELTIC_MIST_PRICE_2OZ_CENTS,
   CELTIC_MIST_PRICE_4OZ_CENTS,
@@ -56,7 +58,15 @@ test("Celtic Mist catalog matches shopcelticmist.com prices and footwear-first o
   assert.ok(
     existsSync(join(publicDir, CELTIC_MIST_LIFESTYLE_SHOES.slice(1).split("?")[0]!)),
   );
+  assert.ok(
+    existsSync(join(publicDir, CELTIC_MIST_LIFESTYLE_SHOES_WIDE.slice(1).split("?")[0]!)),
+  );
+  assert.ok(
+    existsSync(join(publicDir, CELTIC_MIST_BOTTLES_TRIO.slice(1).split("?")[0]!)),
+  );
   assert.match(CELTIC_MIST_LIFESTYLE_SHOES, /use-shoes\.jpg\?v=/);
+  assert.match(CELTIC_MIST_LIFESTYLE_SHOES_WIDE, /use-shoes-21x9\.jpg\?v=/);
+  assert.match(CELTIC_MIST_BOTTLES_TRIO, /bottles-trio\.jpg\?v=/);
 });
 
 test("Celtic Mist appears in Collaborative seed; Emerald Rain leads", () => {
@@ -144,9 +154,10 @@ test("homepage Celtic Mist hero and partner copy stay plain and footwear-led", (
   assert.equal(CELTIC_MIST_HERO_LINE, "Keep every pair fresh");
   assert.doesNotMatch(CELTIC_MIST_HERO_LINE, /smelling/i);
   assert.doesNotMatch(CELTIC_MIST_HERO_LINE, /shoes you actually wear/i);
-  assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /partner brand/);
   assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /shoes/);
-  assert.doesNotMatch(CELTIC_MIST_PARTNER_LEDE, /shine on footwear first/i);
+  assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /fresh/);
+  assert.doesNotMatch(CELTIC_MIST_PARTNER_LEDE, /\(/);
+  assert.ok(CELTIC_MIST_PARTNER_LEDE.split(/\s+/).length <= 12);
 });
 
 test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redirects", () => {
@@ -161,11 +172,19 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /HOME_CELTIC_MIST_TEASER_SLUGS/);
   assert.match(homeSource, /object-contain object-center/);
   assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES|use-shoes/);
-  assert.match(homeSource, /black 3D-printed Voronyz lattice slip-ons/);
+  assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES_WIDE|use-shoes-21x9/);
+  assert.match(homeSource, /CELTIC_MIST_BOTTLES_TRIO|bottles-trio/);
+  assert.match(homeSource, /object-\[center_58%\]/);
+  assert.match(homeSource, /matte black Voronyz Dragonflies/);
+  assert.match(homeSource, /Amber Sunshower, Emerald Rain, and Amethyst Starlight/);
   assert.doesNotMatch(homeSource, /sneakers/);
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
   assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-white/);
   assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
+  // Apparel must render above Celtic Mist on the homepage teaser path.
+  const apparelIdx = homeSource.indexOf('id="apparel"');
+  const celticIdx = homeSource.indexOf('id="celtic-mist"');
+  assert.ok(apparelIdx > -1 && celticIdx > -1 && apparelIdx < celticIdx);
 
   const pdpSource = readFileSync(
     new URL("../app/products/[slug]/page.tsx", import.meta.url),

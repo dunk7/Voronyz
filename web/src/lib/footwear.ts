@@ -250,7 +250,7 @@ export function getFootwearCatalogSeed(): FootwearListProduct[] {
   });
 }
 
-/** Slip Ons variants — Black / Alien Neon Green / White active; Pink + Bisque sold out. */
+/** Slip Ons variants — live Black / Alien Green / White; Pink + Tan stay hidden (stock 0). */
 export const SLIP_ONS_VARIANTS = [
   { color: "black", sku: "SO-BLK", stock: footwearCatalogStock("black") },
   { color: "grey", sku: "SO-GRY", stock: 0 },
@@ -262,7 +262,7 @@ export const SLIP_ONS_VARIANTS = [
 ] as const;
 
 export const SLIP_ONS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
-/** Colors shoppers can pick — Black, White, Alien Neon Green active; Pink + Bisque sold out. */
+/** Colors shoppers can pick — Black, White, Alien Green only. */
 export const SLIP_ONS_PRIMARY_COLORS = FOOTWEAR_PRIMARY_COLORS;
 
 /** In-memory listing when the catalog DB is unreachable. */

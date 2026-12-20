@@ -19,10 +19,12 @@ export type RecolorTarget = {
 const TARGETS: Record<string, RecolorTarget> = {
   // Studio jet black — prefer original graded masters (no recolor).
   black: { r: 0.08, g: 0.08, b: 0.09, punch: 0, chalkWhite: false },
-  // Alien Neon Green — vivid #39FF14-inspired foamed TPU.
-  green: { r: 0.28, g: 1.0, b: 0.1, punch: 0.42, chalkWhite: false },
-  "#39ff14": { r: 0.28, g: 1.0, b: 0.1, punch: 0.42, chalkWhite: false },
-  "#c6ff00": { r: 0.28, g: 1.0, b: 0.1, punch: 0.42, chalkWhite: false },
+  // Alien Green — matte lime foamed TPU `#C0EA57` (mid `#B2ED6F`).
+  green: { r: 0.753, g: 0.918, b: 0.341, punch: 0.22, chalkWhite: false },
+  "#c0ea57": { r: 0.753, g: 0.918, b: 0.341, punch: 0.22, chalkWhite: false },
+  "#b2ed6f": { r: 0.698, g: 0.929, b: 0.435, punch: 0.2, chalkWhite: false },
+  "#39ff14": { r: 0.753, g: 0.918, b: 0.341, punch: 0.22, chalkWhite: false },
+  "#c6ff00": { r: 0.753, g: 0.918, b: 0.341, punch: 0.22, chalkWhite: false },
   // Clean matte chalk / off-white (lifted hard off jet-black masters).
   white: { r: 0.98, g: 0.975, b: 0.96, punch: 0.18, chalkWhite: true },
   // Sold-out preview tones.
@@ -299,7 +301,7 @@ export async function loadImageElement(src: string): Promise<HTMLImageElement> {
 }
 
 /** Bump when the recolor curve changes so in-memory caches don't serve stale frames. */
-const RECOLOR_CACHE_VERSION = "v5";
+const RECOLOR_CACHE_VERSION = "v6";
 
 /** Recolor an image URL into a blob object URL (caller should revoke). */
 export async function recolorSrcToObjectUrl(

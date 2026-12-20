@@ -46,8 +46,15 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: "celtic-mist-use-shoes",
     src: "/products/celtic-mist/use-shoes.jpg",
-    alt: "Black Voronyz lattice slip-ons on a wooden bench beside a canvas bag",
-    caption: "Lattice slip-ons",
+    alt: "Celtic Mist Emerald Rain sprayed onto matte black Voronyz Dragonflies on a gym bench",
+    caption: "Celtic Mist + Dragonflies",
+    layout: "wide",
+  },
+  {
+    id: "celtic-mist-bottles-trio",
+    src: "/products/celtic-mist/bottles-trio.jpg",
+    alt: "Celtic Mist freshening spray trio on Voronyz Collaborative — Amber Sunshower, Emerald Rain, Amethyst Starlight",
+    caption: "Celtic Mist trio",
     layout: "wide",
   },
   {

@@ -4,6 +4,7 @@ import HeroParallax from "@/components/HeroParallax";
 import { Suspense } from "react";
 import ProductsContent from "@/app/products/ProductsContent";
 import LogoLoader from "@/components/ui/LogoLoader";
+import { V3_SLIDES_HERO_IMAGE } from "@/lib/footwear";
 
 function HomeSlide() {
   return (
@@ -12,14 +13,14 @@ function HomeSlide() {
         <Link
           href="/products/v3-slides"
           className="group block outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-          aria-label="Shop Voronyz V3 Slides — 3D-printed one-piece lattice footwear"
+          aria-label="Shop Voronyz Slides — 3D printed one-piece lattice footwear"
         >
           <div className="lg:ml-auto lg:w-2/3">
             <HeroParallax>
               <div className="relative aspect-[4/3] w-full cursor-pointer overflow-visible bg-black">
                 <Image
-                  src="/products/v3-slides/side-render-of-both.jpg"
-                  alt="Voronyz V3 Slides — 3D-printed one-piece lattice slides, pair side view"
+                  src={V3_SLIDES_HERO_IMAGE}
+                  alt="Voronyz 3D printed slides — one-piece lattice footwear studio hero"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 66vw"
@@ -30,7 +31,7 @@ function HomeSlide() {
           </div>
           <div className="mt-4 max-w-xl text-left">
             <p className="text-sm font-medium uppercase tracking-[0.18em] text-neutral-400 transition-colors group-hover:text-neutral-200">
-              V3 Slides
+              Slides
             </p>
             <p className="mt-2 text-base leading-relaxed text-neutral-200 sm:text-lg">
               3D-printed as one piece.
@@ -47,8 +48,8 @@ export default function Home() {
     <div className="relative">
       <section className="hero-stage hero-industrial relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden">
         <Image
-          src="/products/v3-slides/side-render-of-both.jpg"
-          alt="Voronyz V3 Slides — 3D-printed one-piece lattice footwear"
+          src={V3_SLIDES_HERO_IMAGE}
+          alt="Voronyz 3D printed slides — flagship lattice footwear on white studio"
           fill
           priority
           sizes="100vw"
@@ -57,18 +58,12 @@ export default function Home() {
         <div className="hero-industrial-scrim" aria-hidden />
         <div className="relative z-[1] mx-auto flex min-h-[inherit] w-full max-w-[90rem] flex-col justify-end px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28 lg:px-10 lg:pb-20">
           <div className="max-w-3xl space-y-5 text-left sm:space-y-6">
-            <h1 className="hero-industrial-title text-6xl font-semibold leading-[0.92] tracking-tight xs:text-7xl sm:text-8xl md:text-9xl">
-              Voronyz
+            <h1 className="hero-industrial-title text-5xl font-semibold leading-[0.95] tracking-tight xs:text-6xl sm:text-7xl md:text-8xl">
+              3D-printed footwear
             </h1>
             <p className="hero-industrial-support max-w-md text-base leading-relaxed sm:text-lg">
-              3D-printed footwear.
+              Lattice-engineered slides, slip-ons, and sneakers — built as one piece.
             </p>
-            <Link
-              href="/products"
-              className="hero-industrial-cta inline-flex items-center justify-center"
-            >
-              Shop footwear
-            </Link>
           </div>
         </div>
       </section>

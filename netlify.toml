@@ -8,7 +8,11 @@
 
 [build.environment]
   NODE_VERSION = "20"
-  SECRETS_SCAN_OMIT_PATHS = "README.md,web/server.log,web/*.log,web/src/**/*.test.ts"
+  # Do NOT set GIT_LFS_ENABLED — pulling ~177MB of paid STL zips into every
+  # deploy preview OOM/timeouts the Netlify build. Leave LFS pointers in the
+  # clone; production streams packages from the `stl-packages` Blobs store
+  # (see web/docs/stl-downloads.md + scripts/sync-stl-packages-to-blobs.mjs).
+  SECRETS_SCAN_OMIT_PATHS = "README.md,web/server.log,web/*.log,web/src/**/*.test.ts,web/private/stl/**"
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SITE_URL,TRYBE_API_KEY"
 
 # Canonical host: apex only (add www CNAME → voronyz.netlify.app at your DNS provider first)

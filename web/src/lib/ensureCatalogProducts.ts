@@ -109,11 +109,11 @@ const FOOTWEAR_VARIANTS: Record<
   ],
 };
 
-/** Colors shown on PDPs / listings — Black, White, Alien Neon Green + sold-out Pink/Bisque. */
+/** Colors shown on PDPs / listings — Black, White, Alien Green only (Pink/Tan hidden). */
 const FOOTWEAR_COLORS: Record<string, string[]> = {
-  "v3-slides": ["black", "white", "green", "pink", "bisque"],
-  dragonfly: ["black", "white", "green", "pink", "bisque"],
-  "slip-ons": ["black", "white", "green", "pink", "bisque"],
+  "v3-slides": ["black", "white", "green"],
+  dragonfly: ["black", "white", "green"],
+  "slip-ons": ["black", "white", "green"],
 };
 
 const FOOTWEAR_SECONDARY: Record<string, string[]> = {
@@ -671,7 +671,11 @@ export async function ensureStlFiles(): Promise<void> {
   for (const v of STL_FILES_VARIANTS) {
     await prisma.variant.upsert({
       where: { sku: v.sku },
-      update: { stock: v.stock, color: v.color, priceCents: v.priceCents },
+      update: {
+        stock: v.stock,
+        color: v.color,
+        priceCents: v.priceCents,
+      },
       create: {
         product: { connect: { id: existing.id } },
         color: v.color,
@@ -682,11 +686,23 @@ export async function ensureStlFiles(): Promise<void> {
     });
   }
 
+  // Drop retired STL flavors (e.g. Gators) and any other stale SKUs.
   const keepSkus = STL_FILES_VARIANTS.map((v) => v.sku);
   await prisma.variant.deleteMany({
     where: {
       productId: existing.id,
       sku: { notIn: [...keepSkus] },
+    },
+  });
+  // Explicit Gators cleanup in case SKU casing drifted historically.
+  await prisma.variant.deleteMany({
+    where: {
+      productId: existing.id,
+      OR: [
+        { sku: "STL-GATORS" },
+        { sku: "STL-gators" },
+        { color: "gators" },
+      ],
     },
   });
 }

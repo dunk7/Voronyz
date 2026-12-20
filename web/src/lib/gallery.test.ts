@@ -15,7 +15,7 @@ test("gallery catalog uses unique ids and real files on disk", () => {
     assert.match(photo.src, /^\//);
     assert.ok(photo.alt.trim().length > 12, photo.id);
     assert.match(photo.alt, /Voronyz/i, photo.id);
-    const filePath = join(PUBLIC_DIR, photo.src.replace(/^\//, ""));
+    const filePath = join(PUBLIC_DIR, photo.src.replace(/^\//, "").split("?")[0]!);
     assert.equal(existsSync(filePath), true, photo.src);
   }
 });

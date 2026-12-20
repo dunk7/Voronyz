@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: {
-    "/api/stl/download": ["./private/stl/**/*"],
-  },
+  // Paid STL zips stay out of the Netlify function bundle (177MB+ of LFS
+  // packages). Production downloads stream from Netlify Blobs (`stl-packages`);
+  // local/dev still reads `private/stl` from disk when real zip bytes are present.
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
