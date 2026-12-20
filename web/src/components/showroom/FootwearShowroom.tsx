@@ -7,7 +7,6 @@ import {
   useState,
 } from "react";
 import FootwearRecolorImage from "@/components/FootwearRecolorImage";
-import { slipOnsHeroForColor } from "@/lib/footwear";
 import {
   SHOWROOM_FOOTWEAR,
   showroomFocusSide,
@@ -15,13 +14,6 @@ import {
 } from "@/lib/showroom";
 import TurntableViewer from "./TurntableViewer";
 import { FootwearBuyControls } from "./ShowroomBuyControls";
-
-function shelfHero(item: ShowroomFootwearItem, color?: string) {
-  if (item.productSlug === "slip-ons") {
-    return slipOnsHeroForColor(color) || item.heroImage;
-  }
-  return item.heroImage;
-}
 
 function ShelfVisual({
   item,
@@ -34,27 +26,20 @@ function ShelfVisual({
   interactive?: boolean;
   color?: string;
 }) {
-  const hero = shelfHero(item, color);
-  const turntableAngles =
-    item.productSlug === "slip-ons" && color && color !== "black"
-      ? [hero]
-      : item.angles;
-
   return (
     <>
-      <span className={`showroom-spot ${lit ? "" : ""}`} aria-hidden />
+      <span className="showroom-spot" aria-hidden />
       <div className="showroom-product">
         {interactive ? (
           <TurntableViewer
-            angles={turntableAngles}
+            angles={item.angles}
             alt={item.alt}
             color={color}
             supportsRecolor={item.supportsRecolor}
-            spin360={item.spin360}
           />
         ) : item.supportsRecolor ? (
           <FootwearRecolorImage
-            src={hero}
+            src={item.heroImage}
             alt={item.alt}
             color={color ?? "black"}
             className="showroom-product__img"
@@ -63,12 +48,13 @@ function ShelfVisual({
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={hero}
+            src={item.heroImage}
             alt={item.alt}
             className="showroom-product__img"
             draggable={false}
           />
         )}
+        <span className="showroom-contact-shadow" aria-hidden />
       </div>
       <div className="showroom-glass" aria-hidden />
       <div className="showroom-label">
@@ -237,7 +223,7 @@ export default function FootwearShowroom({ active }: Props) {
               aria-current={carouselIndex === index}
               onClick={() => scrollToSlide(index)}
             >
-              {item.name.split(" ").slice(0, 2).join(" ")}
+              {item.name}
             </button>
           ))}
         </div>

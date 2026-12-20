@@ -8,29 +8,24 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import FootwearRecolorImage from "@/components/FootwearRecolorImage";
-import Spin360Viewer from "@/components/Spin360Viewer";
-import type { Spin360Config } from "@/lib/spin360";
 
 type Props = {
   angles: string[];
   alt: string;
   color?: string | null;
   supportsRecolor?: boolean;
-  spin360?: Spin360Config;
   className?: string;
 };
 
 /**
- * Interactive product turntable:
- * - Recovery Air Slides → real 360 image sequence when available
- * - Others → drag across multi-angle studio / CAD frames + subtle parallax tilt
+ * Interactive product turntable using transparent PNG cutouts.
+ * Drag across multi-angle frames + subtle parallax tilt — no white studio boxes.
  */
 export default function TurntableViewer({
   angles,
   alt,
   color,
   supportsRecolor = false,
-  spin360,
   className = "",
 }: Props) {
   const frames = angles.length > 0 ? angles : [];
@@ -50,7 +45,7 @@ export default function TurntableViewer({
   useEffect(() => {
     setIndex(0);
     setTilt({ x: 0, y: 0 });
-  }, [frames[0], spin360?.basePath]);
+  }, [frames[0]]);
 
   const onPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -106,20 +101,6 @@ export default function TurntableViewer({
     }
   }, []);
 
-  if (spin360) {
-    return (
-      <div className={`showroom-turntable ${className}`}>
-        <Spin360Viewer
-          config={spin360}
-          alt={alt}
-          productSlug="v3-slides"
-          recolorColor={supportsRecolor ? color : null}
-          className="h-full w-full"
-        />
-      </div>
-    );
-  }
-
   const src = frames[index] ?? frames[0];
   if (!src) return null;
 
@@ -146,8 +127,7 @@ export default function TurntableViewer({
             src={src}
             alt={alt}
             color={color}
-            fill
-            className="object-contain"
+            className="showroom-product__img absolute inset-0 m-auto h-full w-full object-contain"
             draggable={false}
           />
         ) : (
@@ -155,7 +135,7 @@ export default function TurntableViewer({
           <img
             src={src}
             alt={alt}
-            className="showroom-product__img absolute inset-0 m-auto"
+            className="showroom-product__img absolute inset-0 m-auto h-full w-full object-contain"
             draggable={false}
           />
         )}
