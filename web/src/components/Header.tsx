@@ -284,6 +284,13 @@ export default function Header() {
             </Link>
             <nav className="hidden xl:flex items-center gap-1 ml-2 min-w-0">
               <Link
+                href="/showroom"
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname === "/showroom" || pathname === "/" ? "text-white" : "text-white/70"}`}
+              >
+                <span>Showroom</span>
+                <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname === "/showroom" || pathname === "/" ? "opacity-100" : "opacity-0"}`} aria-hidden />
+              </Link>
+              <Link
                 href="/products"
                 className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname?.startsWith("/products") ? "text-white" : "text-white/70"}`}
               >
@@ -512,6 +519,20 @@ export default function Header() {
                   )}
                 </Link>
                 <div className="my-2 h-px bg-white/10" />
+                <Link
+                  href="/showroom"
+                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
+                    pathname === "/showroom" || pathname === "/"
+                      ? "text-white bg-white/10"
+                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
+                  }`}
+                  onClick={() => setOpen(false)}
+                >
+                  {(pathname === "/showroom" || pathname === "/") && (
+                    <span className="w-1 h-5 rounded-full bg-white/80 flex-shrink-0" />
+                  )}
+                  Showroom
+                </Link>
                 <Link
                   href="/products"
                   className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
