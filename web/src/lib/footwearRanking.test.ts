@@ -45,7 +45,7 @@ test("formats prices and brand labels", () => {
   assert.equal(footwearBrandLabel("dragonfly"), "VORONYZ");
 });
 
-test("swatches map named colors including Alien Neon Green", () => {
+test("swatches map named colors including Alien Green", () => {
   assert.deepEqual([...footwearSwatches("dragonfly")], [...FOOTWEAR_PRIMARY_COLORS]);
   assert.deepEqual([...footwearSwatches("v3-slides")], [...FOOTWEAR_PRIMARY_COLORS]);
   assert.deepEqual([...footwearSwatches("slip-ons")], [...FOOTWEAR_PRIMARY_COLORS]);
@@ -54,7 +54,7 @@ test("swatches map named colors including Alien Neon Green", () => {
   assert.equal(colorToCss("bisque"), "#d6b698");
   assert.equal(colorToCss("tan"), "#d6b698");
   assert.equal(colorToCss("orange"), "#cc763a");
-  assert.equal(colorToCss("green"), "#39FF14");
+  assert.equal(colorToCss("green"), "#C0EA57");
   assert.equal(colorToCss("white"), "#f3f1ee");
   assert.equal(colorToCss("#007FFF"), "#007FFF");
 });
@@ -85,4 +85,10 @@ test("footwear image CSS tint is disabled; live recolor targets non-black swatch
     kind: "recolor",
     color: "pink",
   });
+});
+
+test("live footwear selectors only expose Black, White, and Alien Green", () => {
+  assert.deepEqual([...FOOTWEAR_PRIMARY_COLORS], ["black", "white", "green"]);
+  assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("pink" as never), false);
+  assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("bisque" as never), false);
 });

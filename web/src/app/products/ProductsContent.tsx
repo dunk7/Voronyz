@@ -17,6 +17,7 @@ import {
   STL_FILES_ALT_IMAGE_URL,
   STL_FILES_SLUG,
   STL_FILES_THUMBNAIL_URL,
+  STL_FILES_WHY_ONE_DOLLAR,
 } from "@/lib/stlFiles";
 import {
   APPAREL_CATALOG,
@@ -594,13 +595,18 @@ export default function ProductsContent({
                 );
               })}
             </div>
-            <div className="mt-10 sm:mt-12 flex justify-center">
+            <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-neutral-300 sm:mt-10 sm:text-[15px]">
+              <span className="font-semibold text-white">Why $1?</span>{" "}
+              {STL_FILES_WHY_ONE_DOLLAR}
+            </p>
+            <div className="mt-8 sm:mt-10 flex justify-center">
               <Link href="/accessories" className={SHOP_ALL_CTA_CLASS}>
                 Shop all engineering
               </Link>
             </div>
           </section>
         ) : null}
+        {isHomeFootwearTeaser ? apparelSection : null}
         {isHomeFootwearTeaser ? (
           <section
             id="celtic-mist"
@@ -720,7 +726,8 @@ export default function ProductsContent({
           </section>
         ) : null}
         {footGlow}
-        {apparelSection}
+        {/* Apparel already rendered above Celtic Mist on the homepage. */}
+        {!isHomeFootwearTeaser ? apparelSection : null}
 
         {isHomeFootwearTeaser && (
           <>
@@ -739,7 +746,7 @@ export default function ProductsContent({
               />
               <div className="flex justify-center px-4">
                 <Link href="/products" className={SHOP_ALL_CTA_CLASS}>
-                  Shop all footwear
+                  Shop footwear
                 </Link>
               </div>
             </div>

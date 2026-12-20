@@ -137,12 +137,12 @@ export const CELTIC_MIST_PRODUCTS: readonly CelticMistProduct[] = [
   },
 ];
 
-/** Homepage + Collaborative partner copy (paraphrased from shopcelticmist.com). */
+/** Homepage + Collaborative partner copy. */
 export const CELTIC_MIST_PARTNER_HEADLINE = "Celtic Mist";
 export const CELTIC_MIST_PARTNER_LEDE =
-  "A partner brand we work with, stand behind, and love to sell — botanical freshening sprays for shoes, bags, body, and everyday spaces.";
+  "Keeps your shoes smelling fresh after every wear.";
 export const CELTIC_MIST_PARTNER_SUPPORT =
-  "Three scents — Emerald Rain (peppermint), Amethyst Starlight (lavender), and Amber Sunshower (red mandarin) — each in 2 fl oz and 4 fl oz. Buy 2, Get 1 Free on any 3 of the same size; mix and match scents.";
+  "Natural oils. Three scents. Buy 2, get 1 free.";
 export const CELTIC_MIST_HERO_EYEBROW = "Made for footwear";
 export const CELTIC_MIST_HERO_LINE = "Keep every pair fresh";
 

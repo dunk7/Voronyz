@@ -732,15 +732,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "What do I get?", a: "The print file for the shoe you select. Right now only Slip Ons is in stock — it includes the left, right, and two-piece files. Other shoes show as out of stock until their files are ready." },
               { q: "How do I download it?", a: "After checkout, the confirmation page has a download button for the shoe you bought." },
               { q: "What filament should I use?", a: "TPU-90A, the same material we print footwear with. We sell it on Engineering." },
-              { q: "How much is it?", a: "$1 per shoe file. Another shoe is another dollar. No shipping — it's a digital download." },
+              { q: "How much is it?", a: "$1 per printable footwear STL file. Another shoe is another dollar. No shipping — it's a digital download for 3D printed shoes." },
+              { q: "Why $1?", a: "Most footwear brands lock their engineering away. We'd rather open the files and let anyone with a printer test real TPU lattice shoes — more builders printing means better 3D printed footwear for everyone." },
             ] : isDragonfly ? [
-              { q: "What colors are available?", a: "Black, White, and Alien Neon Green. Pink and Bisque are sold out. Laces can be any color you want!" },
+              { q: "What colors are available?", a: "Black, White, and Alien Green. Laces can be any color you want." },
               { q: "Are they true to size?", a: "Yes — we offer Men's, Women's, and Kids' sizing. They're designed for a comfortable, snug fit right out of the box." },
               { q: "How long does production take?", a: "Each pair is 3D-printed to order. Production takes about 1-2 days, then ships out next business day." },
               { q: "Is shipping really free?", a: "Yes! We offer free shipping on all domestic US orders. No minimum purchase required. We currently only ship within the US." },
               { q: "Can I wash them?", a: "Absolutely. The lattice sole and upper are fully washable — toss them in the washer on a gentle cycle." },
             ] : isSlipOns ? [
-              { q: "What colors can I order?", a: "Black, White, and Alien Neon Green. Pink and Bisque are sold out. Each pair is one solid body color (no two-tone option)." },
+              { q: "What colors can I order?", a: "Black, White, and Alien Green. Each pair is one solid body color." },
               { q: "Are they true to size?", a: "Use the Men's / Women's / Kids' toggles on the product page to pick your usual US size." },
               { q: "How long does production take?", a: "About 1–2 days to print, then we ship the next business day." },
             ] : isTrailMix ? [
@@ -783,14 +784,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders once your pre-order ships." },
             ] : isGators ? [
               { q: "What is The Gators?", a: "A comfort clog named for the alligator 🐊 — closed toe, open back, thick cushioned platform, and easy slip-on wear for all-day comfort." },
-              { q: "What colors are available?", a: "Black, White, and Alien Neon Green. Pink and Bisque are sold out. This is a new listing — grab your size while pairs last." },
+              { q: "What colors are available?", a: "Black, White, and Alien Green. Grab your size while pairs last." },
               { q: "How much do they cost?", a: "$100 per pair." },
               { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog fit." },
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : [
               { q: "What are V3 Slides?", a: "Voronyz V3 Slides are one-piece 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight 3D-printed footwear made to order at voronyz.com." },
-              { q: "What colors are available?", a: "Black, White, and Alien Neon Green. Pink and Bisque are sold out." },
+              { q: "What colors are available?", a: "Black, White, and Alien Green." },
               { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process." },
               { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
               { q: "How long does production take?", a: "Each pair is 3D-printed to order in about a day, then ships the next business day." },
@@ -875,10 +876,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (slug === STL_FILES_SLUG) {
     return pdpMetadata({
-      titleName: STL_FILES_NAME,
-      description: STL_FILES_DESCRIPTION,
-      // Share cards stay on the wireframe; product photos live in the PDP gallery.
-      images: [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
+      titleName: "3D Printed Shoes STL Files — Printable Footwear $1",
+      description:
+        "Buy printable footwear STL files for Voronyz 3D printed shoes — Slides, Slip-Ons, Dragonflies, Apocalypse Boots, Alien Runners. Each 3D printed shoes STL is $1. TPU lattice footwear files.",
+      images: [
+        "/products/stl-files/slides/01_hero.jpg",
+        STL_FILES_THUMBNAIL_URL,
+        STL_FILES_ALT_IMAGE_URL,
+      ],
       slug,
     });
   }

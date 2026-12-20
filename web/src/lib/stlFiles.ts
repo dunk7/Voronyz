@@ -22,13 +22,17 @@ export const STL_FILES_IMAGES = [
 ] as const;
 
 export const STL_FILES_DESCRIPTION_SHORT =
-  "Print files for the Voronyz shoes. Pick a shoe — each file is $1.";
+  "Printable footwear STL files for Voronyz shoes. Pick a shoe — each file is $1.";
 
 export const STL_FILES_DESCRIPTION =
-  "Voronyz STL. Choose the shoe you want to print. Each file is $1, downloaded after checkout. Slice it and print it in TPU-90A.";
+  "3D printed shoes STL files from Voronyz. Choose the shoe you want to print — Slides, Slip-Ons, Dragonflies, Apocalypse Boots, or Alien Runners. Each printable footwear STL file is $1 after checkout. Slice it and print lattice-engineered TPU footwear.";
 
 export const STL_FILES_HOW_ITS_MADE =
-  "One listing for every Voronyz shoe file. Select the shoe, pay $1 for that file, then download it after checkout.";
+  "One listing for every Voronyz shoe file. Select the shoe, pay $1 for that 3D printed shoes STL, then download it after checkout.";
+
+/** Homepage Engineering blurb — why we sell files at $1. */
+export const STL_FILES_WHY_ONE_DOLLAR =
+  "Most footwear brands lock their engineering away. We'd rather open the files, learn in public, and let anyone with a printer test real TPU lattice shoes for a buck. More builders printing means better 3D printed footwear for everyone.";
 
 export type StlShoeMedia = {
   images: string[];

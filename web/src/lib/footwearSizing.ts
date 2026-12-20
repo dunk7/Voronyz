@@ -11,9 +11,29 @@ export type FootwearGender = "men" | "women" | "kids";
 
 export const FOOTWEAR_GENDER_STORAGE_KEY = "voronyz-footwear-gender";
 
+/** Men's US sizes for most footwear — never above 13. */
 export const MENS_US_SIZES = ["6", "7", "8", "9", "10", "11", "12", "13"] as const;
+/** Boots (Apocalypse Boots, etc.) also cap at Men's 13 — never Men's 14+. */
+export const BOOT_MENS_US_SIZES = MENS_US_SIZES;
+export const BOOT_MENS_US_MAX = 13;
 export const WOMENS_US_SIZES = ["4", "5", "6", "7", "8", "9", "10", "11"] as const;
 export const KIDS_US_SIZES = ["1", "2", "3", "4", "5", "6", "7"] as const;
+
+export function isBootProductSlug(slug: string | null | undefined): boolean {
+  const key = (slug || "").trim().toLowerCase();
+  return key.includes("boot") || key === "apocalypse-boots";
+}
+
+/** Size grid for a footwear product — boots never offer Men's 14+. */
+export function sizesForFootwearProduct(
+  slug: string | null | undefined,
+  gender: FootwearGender,
+): readonly string[] {
+  if (gender === "women") return WOMENS_US_SIZES;
+  if (gender === "kids") return KIDS_US_SIZES;
+  if (isBootProductSlug(slug)) return BOOT_MENS_US_SIZES;
+  return MENS_US_SIZES;
+}
 
 export function parseFootwearGender(
   value: string | null | undefined,
