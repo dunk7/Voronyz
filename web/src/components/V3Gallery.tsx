@@ -2,6 +2,7 @@
 import Image from "next/image";
 import SoftImage from "@/components/ui/SoftImage";
 import Spin360Viewer from "@/components/Spin360Viewer";
+import FootwearRecolorImage from "@/components/FootwearRecolorImage";
 import {
   useState,
   useRef,
@@ -40,17 +41,22 @@ export default function V3Gallery({
    */
   fit = "cover",
   /**
-   * Recolor black footwear studio shots on every slide (and thumbnail).
-   * Chromatic colors use mix-blend lighten; white uses a CSS filter wrapper.
-   * Real white product photos are left alone.
+   * Recolor black footwear studio stills. Real per-color product photos
+   * skip this via PdpGalleryBuyBox (`kind: "none"`).
    */
   imageRecolor,
+  /**
+   * Recolor for the 360° viewer (and its thumbnail). Kept separate so real
+   * color stills can skip recolor while the spin masters still update.
+   */
+  spinRecolor,
 }: {
   media: Media[];
   className?: string;
   aspect?: "square" | "landscape";
   fit?: "cover" | "contain";
   imageRecolor?: FootwearImageRecolor;
+  spinRecolor?: FootwearImageRecolor;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [fadeKey, setFadeKey] = useState(0);
@@ -339,21 +345,36 @@ export default function V3Gallery({
       ? containInnerPad
       : "";
 
-  const lightenColor =
-    imageRecolor?.kind === "lighten" ? imageRecolor.color : undefined;
-  const whiten = imageRecolor?.kind === "whiten";
-  /**
-   * Lift near-black shoes toward white. Low brightness barely moves RGB(15…)
-   * so we push hard, then ease contrast so lattice texture still reads.
-   */
-  const whitenFilter =
-    "brightness(5.2) contrast(0.58) saturate(0) grayscale(1)";
+  const resolveRecolorToken = useCallback((spec?: FootwearImageRecolor) => {
+    if (!spec || spec.kind === "none") return null;
+    if (spec.kind === "recolor" || spec.kind === "lighten") return spec.color;
+    if (spec.kind === "whiten") return "white";
+    return null;
+  }, []);
+
+  const recolorHex = useMemo(
+    () => resolveRecolorToken(imageRecolor),
+    [imageRecolor, resolveRecolorToken],
+  );
+  const spinRecolorHex = useMemo(
+    () => resolveRecolorToken(spinRecolor) ?? recolorHex,
+    [spinRecolor, recolorHex, resolveRecolorToken],
+  );
 
   const renderMedia = (m: Media, index: number, isActive: boolean) => {
     if (m.type === "spin360" && m.spin360) {
       // Only mount the interactive viewer on the active slide to keep preload scoped.
       if (!isActive) {
-        return (
+        return spinRecolorHex ? (
+          <FootwearRecolorImage
+            src={m.src}
+            alt={m.alt || "360 degree product view"}
+            color={spinRecolorHex}
+            fill
+            className="object-contain object-center pointer-events-none"
+            draggable={false}
+          />
+        ) : (
           <SoftImage
             src={m.src}
             alt={m.alt || "360 degree product view"}
@@ -371,6 +392,7 @@ export default function V3Gallery({
           alt={m.alt || "360 degree product view — drag to spin"}
           // Frames preload only while this slide is selected (lazy until then).
           productSlug="v3-slides"
+          recolorColor={spinRecolorHex}
           // Escape hatch: edge swipe / flick / Alt+arrows leave 360 for other photos.
           canNavigatePrev={activeIndex > 0}
           canNavigateNext={activeIndex < media.length - 1}
@@ -384,9 +406,21 @@ export default function V3Gallery({
     if (m.type === "image") {
       // Real white product photo — never recolor it.
       const skipRecolor = m.src === SLIP_ONS_WHITE_AD_IMAGE;
-      const showLighten = !skipRecolor && lightenColor;
-      const showWhiten = !skipRecolor && whiten;
-      const image = (
+      if (!skipRecolor && recolorHex) {
+        return (
+          <FootwearRecolorImage
+            key={`${m.src}-${recolorHex}`}
+            src={m.src}
+            alt={m.alt || "Product image"}
+            color={recolorHex}
+            fill
+            className={`${imageFitClass(m.src)} pointer-events-none`}
+            priority={index <= 1}
+            draggable={false}
+          />
+        );
+      }
+      return (
         <SoftImage
           key={m.src}
           src={m.src}
@@ -398,24 +432,6 @@ export default function V3Gallery({
           sizes="(max-width: 1024px) 100vw, 75vw"
           draggable={false}
         />
-      );
-      return (
-        <>
-          {showWhiten ? (
-            <div className="absolute inset-0" style={{ filter: whitenFilter }}>
-              {image}
-            </div>
-          ) : (
-            image
-          )}
-          {showLighten ? (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 z-[1] mix-blend-lighten"
-              style={{ backgroundColor: lightenColor }}
-            />
-          ) : null}
-        </>
       );
     }
     return (
@@ -633,21 +649,24 @@ export default function V3Gallery({
                 <>
                   {m.type === "image" &&
                   m.src !== SLIP_ONS_WHITE_AD_IMAGE &&
-                  whiten ? (
-                    <div
-                      className="absolute inset-0"
-                      style={{ filter: whitenFilter }}
-                    >
-                      <Image
-                        src={m.src}
-                        alt={m.alt || "Thumb"}
-                        fill
-                        className={`object-cover ${apparelCoverObjectPositionClass(m.src)} transition-transform duration-200 group-hover/thumb:scale-105`}
-                        loading={i < 4 ? "eager" : "lazy"}
-                        sizes="80px"
-                        draggable={false}
-                      />
-                    </div>
+                  recolorHex ? (
+                    <FootwearRecolorImage
+                      src={m.src}
+                      alt={m.alt || "Thumb"}
+                      color={recolorHex}
+                      fill
+                      className={`object-cover ${apparelCoverObjectPositionClass(m.src)} transition-transform duration-200 group-hover/thumb:scale-105`}
+                      draggable={false}
+                    />
+                  ) : m.type === "spin360" && spinRecolorHex ? (
+                    <FootwearRecolorImage
+                      src={m.src}
+                      alt={m.alt || "Thumb"}
+                      color={spinRecolorHex}
+                      fill
+                      className="object-contain object-center bg-white transition-transform duration-200 group-hover/thumb:scale-105"
+                      draggable={false}
+                    />
                   ) : (
                     <Image
                       src={m.src}
@@ -663,15 +682,6 @@ export default function V3Gallery({
                       draggable={false}
                     />
                   )}
-                  {m.type === "image" &&
-                  m.src !== SLIP_ONS_WHITE_AD_IMAGE &&
-                  lightenColor ? (
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 z-[1] mix-blend-lighten"
-                      style={{ backgroundColor: lightenColor }}
-                    />
-                  ) : null}
                   {m.type === "spin360" ? (
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex justify-center bg-gradient-to-t from-black/55 to-transparent pb-1.5 pt-4">
                       <span className="rounded bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-neutral-900">

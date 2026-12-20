@@ -19,6 +19,10 @@ import {
   spin360PointerZone,
 } from "@/lib/spin360Gestures";
 import { trackViewer360Drag } from "@/lib/analyticsClient";
+import {
+  recolorSrcToObjectUrl,
+  recolorTargetForColor,
+} from "@/lib/footwearRecolor";
 
 type Props = {
   config: Spin360Config;
@@ -34,6 +38,11 @@ type Props = {
   canNavigateNext?: boolean;
   /** Leave the 360 slide for another gallery photo. */
   onGalleryNavigate?: (direction: GalleryNavDirection) => void;
+  /**
+   * Body color hex/name for live recolor of black 360 masters.
+   * Black / unset leaves original graded frames untouched.
+   */
+  recolorColor?: string | null;
 };
 
 /**
@@ -54,9 +63,12 @@ export default function Spin360Viewer({
   canNavigatePrev = false,
   canNavigateNext = false,
   onGalleryNavigate,
+  recolorColor = null,
 }: Props) {
   const frameCount = Math.max(1, config.frameCount);
   const rootRef = useRef<HTMLDivElement>(null);
+  const recolorCacheRef = useRef<Map<string, string>>(new Map());
+  const needsRecolor = Boolean(recolorTargetForColor(recolorColor));
 
   const [frame, setFrame] = useState(0);
   const [displaySrc, setDisplaySrc] = useState(() => spin360FrameSrc(config, 0));
@@ -148,11 +160,19 @@ export default function Spin360Viewer({
     inertiaRafRef.current = requestAnimationFrame(tick);
   }, [nudgeByPixels, stopInertia]);
 
+  const resolveFrameUrl = useCallback(
+    async (index: number) => {
+      const base = spin360FrameSrc(config, index);
+      if (!needsRecolor || !recolorColor) return base;
+      return recolorSrcToObjectUrl(base, recolorColor, recolorCacheRef.current);
+    },
+    [config, needsRecolor, recolorColor],
+  );
+
   // Progressive preload once selected/mounted: frame 0, neighbors, then the rest.
   useEffect(() => {
     let cancelled = false;
     loadedRef.current = new Set([0]);
-    setDisplaySrc(spin360FrameSrc(config, 0));
     frameRef.current = 0;
     setFrame(0);
 
@@ -174,6 +194,21 @@ export default function Spin360Viewer({
       });
 
     (async () => {
+      // Show frame 0 (recolored if needed) ASAP — hold previous display until ready.
+      try {
+        const first = await resolveFrameUrl(0);
+        if (cancelled) return;
+        await new Promise<void>((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = first;
+        });
+        if (!cancelled) setDisplaySrc(first);
+      } catch {
+        if (!cancelled) setDisplaySrc(spin360FrameSrc(config, 0));
+      }
+
       await loadIndex(0);
       if (cancelled) return;
 
@@ -181,12 +216,35 @@ export default function Spin360Viewer({
       for (const offset of near) {
         if (cancelled) return;
         await loadIndex(offset);
+        if (needsRecolor && recolorColor) {
+          try {
+            await resolveFrameUrl(offset);
+          } catch {
+            /* ignore */
+          }
+        }
       }
 
       for (let i = 0; i < frameCount; i++) {
         if (cancelled) return;
-        if (loadedRef.current.has(i)) continue;
+        if (loadedRef.current.has(i)) {
+          if (needsRecolor && recolorColor) {
+            try {
+              await resolveFrameUrl(i);
+            } catch {
+              /* ignore */
+            }
+          }
+          continue;
+        }
         await loadIndex(i);
+        if (needsRecolor && recolorColor) {
+          try {
+            await resolveFrameUrl(i);
+          } catch {
+            /* ignore */
+          }
+        }
         // Yield so drag stays responsive while the rest stream in.
         await new Promise((r) => setTimeout(r, 0));
       }
@@ -195,28 +253,48 @@ export default function Spin360Viewer({
     return () => {
       cancelled = true;
     };
-  }, [config, frameCount]);
+  }, [config, frameCount, needsRecolor, recolorColor, resolveFrameUrl]);
 
-  // Hold the last decoded frame until the requested frame is cached — avoids blank flashes.
+  // Hold the last decoded frame until the requested frame is ready — avoids blank flashes.
   useEffect(() => {
-    const url = spin360FrameSrc(config, frame);
-    if (loadedRef.current.has(frame)) {
-      setDisplaySrc(url);
-      return;
-    }
     let cancelled = false;
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => {
+    const url = spin360FrameSrc(config, frame);
+
+    const apply = async () => {
+      if (!loadedRef.current.has(frame)) {
+        await new Promise<void>((resolve) => {
+          const img = new Image();
+          img.decoding = "async";
+          img.onload = () => {
+            loadedRef.current.add(frame);
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = url;
+        });
+      }
       if (cancelled) return;
-      loadedRef.current.add(frame);
-      if (frameRef.current === frame) setDisplaySrc(url);
+      try {
+        const next = await resolveFrameUrl(frame);
+        if (cancelled || frameRef.current !== frame) return;
+        // Decode before swap so the previous color/frame stays on screen.
+        await new Promise<void>((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = next;
+        });
+        if (!cancelled && frameRef.current === frame) setDisplaySrc(next);
+      } catch {
+        if (!cancelled && frameRef.current === frame) setDisplaySrc(url);
+      }
     };
-    img.src = url;
+
+    void apply();
     return () => {
       cancelled = true;
     };
-  }, [config, frame]);
+  }, [config, frame, resolveFrameUrl]);
 
   useEffect(() => () => stopInertia(), [stopInertia]);
 

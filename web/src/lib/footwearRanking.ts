@@ -4,6 +4,7 @@ import {
   FOOTWEAR_PRIMARY_COLORS,
 } from "@/lib/footwearColors";
 import { GATORS_PRIMARY_COLORS, GATORS_SLUG } from "@/lib/gators";
+import { recolorTargetForColor } from "@/lib/footwearRecolor";
 
 export const FOOTWEAR_RANK_TABS = ["trending", "all-time", "new-in"] as const;
 export type FootwearRankTab = (typeof FOOTWEAR_RANK_TABS)[number];
@@ -52,19 +53,25 @@ export function isBlackFootwearColor(color: string | undefined | null): boolean 
 }
 
 /**
- * CSS photo tinting looked washed / neon on lattice shoes.
- * Prefer real per-color hero images (Slip Ons) or an untinted studio shot.
- * Kept as a no-op so call sites stay stable.
+ * Live gallery / 360 recolor for black studio masters.
+ * Real per-color photos skip this via PdpGalleryBuyBox `hasColorPhotos`.
  */
 export type FootwearImageRecolor =
   | { kind: "none" }
+  | { kind: "recolor"; color: string }
+  /** @deprecated Legacy CSS path — treated as recolor. */
   | { kind: "lighten"; color: string }
+  /** @deprecated Legacy CSS path — treated as recolor to white. */
   | { kind: "whiten" };
 
 export function footwearImageRecolor(
-  _color?: string | null,
+  color?: string | null,
 ): FootwearImageRecolor {
-  return { kind: "none" };
+  if (!color || isBlackFootwearColor(color)) return { kind: "none" };
+  if (!recolorTargetForColor(color)) return { kind: "none" };
+  // Keep the named color (or original token) so chalkWhite / neon targets resolve
+  // — do not pre-expand to hex here or white becomes a generic near-white tint.
+  return { kind: "recolor", color: color.trim() };
 }
 
 /** @deprecated Prefer footwearImageRecolor — tint overlays are disabled. */

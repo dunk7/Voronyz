@@ -79,11 +79,12 @@ export default function ProductColorGallery({
       <div className="lg:col-span-8">
         <div className="lg:rounded-none -mx-0 sm:mx-0">
           <V3Gallery
-            key={`${resolvedMedia.map((item) => item.src).join("|")}-${imageRecolor.kind}`}
+            key={resolvedMedia.map((item) => item.src).join("|")}
             media={resolvedMedia}
             aspect={aspect}
             fit={fit}
             imageRecolor={imageRecolor}
+            spinRecolor={imageRecolor}
             className={className}
           />
         </div>
