@@ -4,20 +4,20 @@ type PrintedFootwearEducationProps = {
 
 const TOPICS = [
   {
-    title: "Foamed TPU",
-    body: "The cushion isn't a slab of foam glued in later. We print with foamed TPU — a material that holds air in the structure itself — so the shoe stays light, springy, and comfortable from the first wear. Soft where you want it. Solid where you need it.",
+    title: "Printed as one piece",
+    body: "No glue lines. No stitched seams. No foam slab waiting to flatten and peel. Sole and upper print as one continuous structure, so the shoe stays whole.",
   },
   {
-    title: "A sole that actually moves",
-    body: "That give underfoot comes from a lattice we designed for walking, not for a lab notebook. It's in the V3 Slides, the Dragonfly's, the Slip Ons, and our Lattice Insoles. You feel it the moment you put them on: rebound, flex, and a shoe that doesn't fight your foot.",
+    title: "Open Voronoi lattice",
+    body: "The cells underfoot compress where you land and spring back. Flat EVA packs down and stays flat. This geometry keeps its bounce.",
   },
   {
-    title: "Finished like footwear",
-    body: "A print isn't a pair of shoes until it's been finished. Every Voronyz pair is taken through the process we've spent years getting right — cleaned up, treated, and checked so it looks and feels like something you wear out, not a prototype on a shelf.",
+    title: "Tuned density zones",
+    body: "Firmer where you need grip and stability. Softer under the heel and forefoot. The cushion is built into the print, zone by zone.",
   },
   {
-    title: "Years to this point",
-    body: "We've spent years perfecting the materials, the fit, and the way these shoes hold up — to get to this. Lattice soles and uppers wash on a gentle cycle. We ship free across the United States.",
+    title: "Ready for real days",
+    body: "Naturally breathable. Water-friendly. Rinse clean and wear again. Made to go everywhere you actually go.",
   },
 ] as const;
 
@@ -36,12 +36,11 @@ export default function PrintedFootwearEducation({
         id="printed-footwear-education-heading"
         className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900 text-center"
       >
-        Footwear, done properly
+        Lattice, not foam
       </h2>
       <p className="mt-3 mx-auto max-w-2xl text-sm leading-6 text-neutral-600 text-center">
-        Voronyz builds shoes people actually wear — light, cushioned, and
-        finished with the care of a company that has spent years getting every
-        step of this right.
+        Printed in one continuous piece. Open cells that rebound. Density tuned
+        to the foot. Built to wear hard and rinse clean.
       </p>
 
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
