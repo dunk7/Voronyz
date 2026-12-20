@@ -54,12 +54,12 @@ test("swatches map named colors including Alien Neon Green", () => {
   assert.equal(colorToCss("bisque"), "#d6b698");
   assert.equal(colorToCss("tan"), "#d6b698");
   assert.equal(colorToCss("orange"), "#cc763a");
-  assert.equal(colorToCss("green"), "#C6FF00");
+  assert.equal(colorToCss("green"), "#39FF14");
   assert.equal(colorToCss("white"), "#f3f1ee");
   assert.equal(colorToCss("#007FFF"), "#007FFF");
 });
 
-test("footwear image CSS tint is disabled in favor of real color heroes", () => {
+test("footwear image CSS tint is disabled; live recolor targets non-black swatches", () => {
   assert.equal(isBlackFootwearColor("black"), true);
   assert.equal(isBlackFootwearColor("#111111"), true);
   assert.equal(isBlackFootwearColor(undefined), true);
@@ -69,6 +69,20 @@ test("footwear image CSS tint is disabled in favor of real color heroes", () => 
   assert.equal(footwearImageTint("orange"), undefined);
   assert.equal(footwearImageTint("#007FFF"), undefined);
   assert.deepEqual(footwearImageRecolor("black"), { kind: "none" });
-  assert.deepEqual(footwearImageRecolor("white"), { kind: "none" });
-  assert.deepEqual(footwearImageRecolor("orange"), { kind: "none" });
+  assert.deepEqual(footwearImageRecolor("white"), {
+    kind: "recolor",
+    color: "white",
+  });
+  assert.deepEqual(footwearImageRecolor("green"), {
+    kind: "recolor",
+    color: "green",
+  });
+  assert.deepEqual(footwearImageRecolor("orange"), {
+    kind: "recolor",
+    color: "orange",
+  });
+  assert.deepEqual(footwearImageRecolor("pink"), {
+    kind: "recolor",
+    color: "pink",
+  });
 });

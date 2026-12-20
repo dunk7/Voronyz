@@ -44,6 +44,16 @@ export default function PdpGalleryBuyBox({
 
   const galleryMedia = useMemo(() => {
     const videos = media.filter((item) => item.type === "video");
+    const spins = media.filter((item) => item.type === "spin360");
+    /** Keep 360 in the gallery so color swaps still show a live spin viewer. */
+    const withSpin = (items: Media[]) => {
+      if (spins.length === 0) return items;
+      const withoutSpin = items.filter((item) => item.type !== "spin360");
+      // Match PDP convention: hero image first, 360 second, then the rest.
+      if (withoutSpin.length === 0) return [...spins];
+      return [withoutSpin[0]!, ...spins, ...withoutSpin.slice(1)];
+    };
+
     if (color && colorImages) {
       const shots = colorImages[color.trim().toLowerCase()];
       if (shots && shots.length > 0) {
@@ -56,7 +66,11 @@ export default function PdpGalleryBuyBox({
         // Slip Ons black multi-shot gallery keeps the motion clip near the end.
         // Single-frame color heroes stay image-only so they don't scroll.
         if (leadWhiteSlipOns && imageMedia.length > 1 && videos.length > 0) {
-          return [...imageMedia, ...videos];
+          return withSpin([...imageMedia, ...videos]);
+        }
+        // Dedicated color heroes: keep 360 (recolored) when the product has one.
+        if (!leadWhiteSlipOns || imageMedia.length > 1) {
+          return withSpin(imageMedia);
         }
         return imageMedia;
       }
@@ -75,7 +89,7 @@ export default function PdpGalleryBuyBox({
       });
       // Color hero is a single frame — skip the motion clip so the gallery doesn't scroll.
       if (color && imageMedia.length === 1) return imageMedia;
-      return [...imageMedia, ...videos];
+      return withSpin([...imageMedia, ...videos]);
     }
     return media;
   }, [color, colorImages, leadWhiteSlipOns, media]);
@@ -88,25 +102,27 @@ export default function PdpGalleryBuyBox({
     media[0]?.src ??
     "";
 
-  // Real per-color photos (apparel / filament) already match the swatch —
-  // only recolor black footwear studio shots when we don't have color-specific media.
+  // Real per-color photos (apparel / filament / Slip Ons heroes) already match
+  // the swatch — skip still recolor. Always recolor the 360 masters when needed.
   const hasColorPhotos =
     !!color &&
     !!colorImages?.[color.trim().toLowerCase()]?.length;
+  const spinRecolor = footwearImageRecolor(color);
   const imageRecolor = hasColorPhotos
     ? { kind: "none" as const }
-    : footwearImageRecolor(color);
+    : spinRecolor;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-start">
       <div className="lg:col-span-8">
         <div className="lg:rounded-none -mx-0 sm:mx-0">
           <V3Gallery
-            key={`${color ?? "default"}-${imageRecolor.kind}`}
+            key={galleryMedia.map((m) => m.src).join("|")}
             media={galleryMedia}
             aspect="square"
             fit={fit}
             imageRecolor={imageRecolor}
+            spinRecolor={spinRecolor}
             className={galleryClassName}
           />
         </div>

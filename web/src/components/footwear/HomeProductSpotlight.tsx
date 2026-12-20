@@ -58,18 +58,13 @@ export default function HomeProductSpotlight({
     if (!item) return [] as string[];
     let list = [...item.images];
     if (slug.trim().toLowerCase() === "slip-ons") {
-      // Black → scrollable studio gallery; other colors → one square hero.
+      // Prefer real per-color heroes when they exist; otherwise keep studio shots
+      // so the luminance recolor pipeline can tint every slide.
       list = slipOnsImagesForColor(list, selectedColor);
-      return list.slice(
-        0,
-        isBlackSlipOnColor(selectedColor) ? maxImages : 1,
-      );
+      return list.slice(0, maxImages);
     }
-    // Other footwear: keep a short gallery on black; collapse to the cover when
-    // previewing a non-black swatch so shoppers aren't scrolling black shoes.
-    const isBlack =
-      !selectedColor || selectedColor.trim().toLowerCase() === "black";
-    return list.slice(0, isBlack ? maxImages : 1);
+    // Keep the short gallery for every swatch — stills recolor live with the color.
+    return list.slice(0, maxImages);
   }, [item, maxImages, selectedColor, slug]);
 
   const media = useMemo(() => {
@@ -105,7 +100,14 @@ export default function HomeProductSpotlight({
     selectedColor != null
       ? `/products/${item.slug}?primary=${encodeURIComponent(selectedColor)}`
       : `/products/${item.slug}`;
-  const imageRecolor = footwearImageRecolor(selectedColor);
+  // Slip Ons color heroes are already the right body color — skip still recolor.
+  const hasRealColorHero =
+    slug.trim().toLowerCase() === "slip-ons" &&
+    !isBlackSlipOnColor(selectedColor) &&
+    images.length === 1;
+  const imageRecolor = hasRealColorHero
+    ? { kind: "none" as const }
+    : footwearImageRecolor(selectedColor);
 
   /** Tap (not swipe) on the product image opens the listing; gallery chrome stays interactive. */
   function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>) {
@@ -143,7 +145,7 @@ export default function HomeProductSpotlight({
           }}
         >
           <V3Gallery
-            key={`${item.slug}-${selectedColor ?? "default"}-${media.map((m) => m.src).join("|")}`}
+            key={media.map((m) => m.src).join("|")}
             media={media}
             aspect="square"
             fit="contain"
