@@ -49,7 +49,7 @@ test("winter25 is a fixed $25 unit price for any item", () => {
   assert.equal(
     getDiscountedUnitPriceCents(7500, "winter25", {
       productSlug: "v3-slides",
-      productName: "V3 Slides",
+      productName: "Recovery Air Slides",
     }),
     2500
   );
@@ -72,7 +72,7 @@ test("pink2 prices any quantity of slides at $60 each", () => {
   assert.equal(
     getDiscountedUnitPriceCents(7500, "pink2", {
       productSlug: "v3-slides",
-      productName: "V3 Slides",
+      productName: "Recovery Air Slides",
       slidesQuantityInCart: 1,
     }),
     6000
@@ -81,7 +81,7 @@ test("pink2 prices any quantity of slides at $60 each", () => {
   assert.equal(
     getDiscountedUnitPriceCents(7500, "pink2", {
       productSlug: "v3-slides",
-      productName: "V3 Slides",
+      productName: "Recovery Air Slides",
       slidesQuantityInCart: 2,
     }),
     6000
@@ -107,7 +107,7 @@ test("pink2 prices any quantity of slides at $60 each", () => {
     countSlidesQuantityInCart([
       { productSlug: "v3-slides", quantity: 1 },
       { productSlug: "dragonfly", quantity: 2 },
-      { productSlug: "v3-slides", productName: "V3 Slides", quantity: 1 },
+      { productSlug: "v3-slides", productName: "Recovery Air Slides", quantity: 1 },
     ]),
     2
   );
@@ -131,9 +131,9 @@ test("famzero does not rewrite every unit price", () => {
 
 test("FAM45 prices a 3-slide cart at $50 each ($150 total)", () => {
   const lines = [
-    { productSlug: "v3-slides", productName: "V3 Slides", quantity: 1, base: 7500 },
-    { productSlug: "v3-slides", productName: "V3 Slides", quantity: 1, base: 7500 },
-    { productSlug: "v3-slides", productName: "V3 Slides", quantity: 1, base: 7500 },
+    { productSlug: "v3-slides", productName: "Recovery Air Slides", quantity: 1, base: 7500 },
+    { productSlug: "v3-slides", productName: "Recovery Air Slides", quantity: 1, base: 7500 },
+    { productSlug: "v3-slides", productName: "Recovery Air Slides", quantity: 1, base: 7500 },
   ];
   const slidesQuantityInCart = countSlidesQuantityInCart(lines);
   assert.equal(slidesQuantityInCart, 3);
@@ -228,7 +228,7 @@ test("tonight10 does not rewrite every unit price", () => {
   assert.equal(
     getDiscountedUnitPriceCents(7500, "tonight10", {
       productSlug: "v3-slides",
-      productName: "V3 Slides",
+      productName: "Recovery Air Slides",
     }),
     7500
   );
@@ -241,7 +241,7 @@ test("tonight10 prices exactly one slides unit $10 off (qty split)", () => {
   const lines = [
     {
       productSlug: "v3-slides",
-      productName: "V3 Slides",
+      productName: "Recovery Air Slides",
       quantity: 2,
       unitCents: 7500,
     },
@@ -314,10 +314,10 @@ test("Stripe tonight10 splits one discounted slides unit", () => {
     {
       quantity: 2,
       __productSlug: "v3-slides",
-      __productName: "V3 Slides",
+      __productName: "Recovery Air Slides",
       price_data: {
         unit_amount: 7500,
-        product_data: { name: "V3 Slides" },
+        product_data: { name: "Recovery Air Slides" },
       },
     },
   ];

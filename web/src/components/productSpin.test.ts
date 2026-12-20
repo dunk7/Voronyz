@@ -18,8 +18,8 @@ test("All Footwear uses the making-of Reel loop, not the sprint canvas", () => {
   assert.match(footGlow, /ProductSpin/);
   assert.doesNotMatch(footGlow, /DragonflySprint/);
   assert.match(footGlow, /paper=\{false\}/);
-  assert.match(footGlow, /making of V3 Slides reel/i);
-  assert.match(footGlow, /Making of the V3 Slides/);
+  assert.match(footGlow, /making of Recovery Air Slides reel/i);
+  assert.match(footGlow, /Making of the Recovery Air Slides/);
 });
 
 test("making-of Reel ships as a square MP4 with poster and mute control", () => {

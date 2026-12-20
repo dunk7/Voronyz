@@ -14,7 +14,7 @@ export type LifestyleShot = {
 export const V3_SLIDES_STREET_SHOT: LifestyleShot = {
   id: "v3-slides-redhead-boat",
   src: "/gallery/voronyz-02.jpg",
-  alt: "Kid on a boat holding Voronyz V3 Slides — 3D-printed one-piece lattice footwear",
+  alt: "Kid on a boat holding Voronyz Recovery Air Slides — 3D-printed one-piece lattice footwear",
   productSlug: "v3-slides",
   // Circle crop keeps the held slides in frame and cuts the LV tote on the left.
   aspect: "circle",

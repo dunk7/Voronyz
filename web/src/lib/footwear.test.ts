@@ -13,6 +13,7 @@ import {
 import {
   FOOTWEAR_CATALOG,
   FOOTWEAR_SLUGS,
+  RECOVERY_AIR_SLIDES_NAME,
   SLIP_ONS_COLOR_IMAGES,
   SLIP_ONS_PRIMARY_COLORS,
   SLIP_ONS_VARIANTS,
@@ -39,6 +40,14 @@ const studio = [
   "/products/slip-ons/InShot_20260405_202911983.jpg",
   "/products/slip-ons/InShot_20260405_203151152.jpg",
 ];
+
+test("v3-slides visible name is Recovery Air Slides (Nike-style, no Voronyz prefix)", () => {
+  assert.equal(RECOVERY_AIR_SLIDES_NAME, "Recovery Air Slides");
+  assert.equal(FOOTWEAR_CATALOG.find((p) => p.slug === "v3-slides")?.name, RECOVERY_AIR_SLIDES_NAME);
+  assert.doesNotMatch(RECOVERY_AIR_SLIDES_NAME, /voronyz/i);
+  assert.match(productPage, /Recovery Air Slides/);
+  assert.doesNotMatch(productPage, /titleName: "V3 Slides/);
+});
 
 test("footwear body colors: Black, White, Alien Green live; Pink and Tan hidden", () => {
   assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "white", "green"]);

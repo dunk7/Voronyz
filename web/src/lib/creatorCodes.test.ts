@@ -37,7 +37,7 @@ test("creator deposit prices exactly one slides unit at $10", () => {
   const lines = [
     {
       productSlug: "v3-slides",
-      productName: "V3 Slides",
+      productName: "Recovery Air Slides",
       quantity: 2,
       unitCents: 7500,
     },
@@ -100,10 +100,10 @@ test("Stripe line-item deposit rewrite", () => {
     {
       quantity: 1,
       __productSlug: "v3-slides",
-      __productName: "V3 Slides",
+      __productName: "Recovery Air Slides",
       price_data: {
         unit_amount: 7500,
-        product_data: { name: "V3 Slides - Black 10" },
+        product_data: { name: "Recovery Air Slides - Black 10" },
       },
     },
     {

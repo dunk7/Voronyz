@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Creator codes apply to one pair of V3 Slides. Add slides to your cart first.",
+            "Creator codes apply to one pair of Recovery Air Slides. Add slides to your cart first.",
         },
         { status: 400 }
       );

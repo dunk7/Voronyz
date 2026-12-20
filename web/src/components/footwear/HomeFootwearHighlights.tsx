@@ -21,7 +21,7 @@ export default function HomeFootwearHighlights() {
         </h2>
       </header>
 
-      <section aria-label="V3 Slides">
+      <section aria-label="Recovery Air Slides">
         <HomeProductSpotlight slug={SPOTLIGHT_SLUGS[0]} />
       </section>
 

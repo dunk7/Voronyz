@@ -46,7 +46,7 @@ test("buildTrybeOrderPayload requires apiKey fields and positive value", () => {
       items: [
         {
           productSlug: "v3-slides",
-          productName: "V3 Slides",
+          productName: "Recovery Air Slides",
           quantity: 1,
           amountCents: 1000,
         },

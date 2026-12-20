@@ -160,7 +160,7 @@ export const metadata: Metadata = {
         url: DEFAULT_OG_IMAGE_PATH,
         width: 2000,
         height: 2000,
-        alt: "Voronyz V3 Slides — 3D-printed one-piece lattice footwear",
+        alt: "Voronyz Recovery Air Slides — 3D-printed one-piece lattice footwear",
       },
     ],
     locale: "en_US",

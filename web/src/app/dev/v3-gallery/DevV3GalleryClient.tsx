@@ -25,12 +25,12 @@ export default function DevV3GalleryClient() {
     }> = V3_SLIDES_IMAGES.map((src) => ({
       type: "image" as const,
       src,
-      alt: V3_SLIDES_IMAGE_ALTS[src] || "Voronyz V3 Slides",
+      alt: V3_SLIDES_IMAGE_ALTS[src] || "Voronyz Recovery Air Slides",
     }));
     items.splice(1, 0, {
       type: "spin360",
       src: spin360FrameSrc(V3_SLIDES_360, 0),
-      alt: "Voronyz V3 Slides 360° view — drag to spin",
+      alt: "Voronyz Recovery Air Slides 360° view — drag to spin",
       spin360: V3_SLIDES_360,
     });
     return items;

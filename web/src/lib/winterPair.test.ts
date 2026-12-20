@@ -62,7 +62,7 @@ test("Stripe lines split one half-price unit", () => {
   const lines = [
     {
       quantity: 2,
-      price_data: { unit_amount: 7500, product_data: { name: "Slides" } },
+      price_data: { unit_amount: 7500, product_data: { name: "Recovery Air Slides" } },
     },
   ];
   applyWinterPairToStripeLineItems(lines);

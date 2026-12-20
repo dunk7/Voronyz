@@ -179,7 +179,7 @@ export default function MarketplaceOrderForm({ onCreated, onAuthLost }: Props) {
                 value={form.product}
                 onChange={(e) => updateField("product", e.target.value)}
                 className="mt-1 w-full rounded-xl border border-black/10 px-3 py-2.5 text-sm"
-                placeholder="V3 Slides"
+                placeholder="Recovery Air Slides"
               />
             </label>
 

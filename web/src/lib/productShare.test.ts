@@ -18,7 +18,7 @@ test("share caption includes Voronyz, title, description, and link — not price
 test("share caption strips markup and truncates long descriptions", () => {
   const long = `${"Soft lattice foam ".repeat(40)}<b>extra</b>`;
   const caption = buildShareCaption({
-    productName: "V3 Slides",
+    productName: "Recovery Air Slides",
     productDescription: long,
     url: "https://voronyz.com/products/v3-slides",
   });

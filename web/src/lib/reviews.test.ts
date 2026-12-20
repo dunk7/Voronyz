@@ -121,7 +121,7 @@ test("organization and product JSON-LD omit aggregateRating without real reviews
   });
 
   const product = productJsonLd({
-    name: "V3 Slides",
+    name: "Recovery Air Slides",
     description: "Lightweight slides.",
     slug: "v3-slides",
     images: ["/products/v3-slides/studio-hero.jpg"],
