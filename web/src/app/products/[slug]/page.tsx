@@ -8,6 +8,7 @@ import {
 } from "@/components/products/FilamentSelection";
 import FAQ from "@/components/FAQ";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { ensureCatalogProducts } from "@/lib/ensureCatalogProducts";
 import {
@@ -61,15 +62,8 @@ import {
   STL_SHOE_FILES,
   stlFilesCatalogProduct,
 } from "@/lib/stlFiles";
-import {
-  LATTICE_INSOLES_DESCRIPTION,
-  LATTICE_INSOLES_HOW_ITS_MADE,
-  LATTICE_INSOLES_IMAGES,
-  LATTICE_INSOLES_NAME,
-  LATTICE_INSOLES_SLUG,
-  latticeInsolesCatalogProduct,
-} from "@/lib/latticeInsoles";
 import { isAccessorySlug, isApparelSlug, isFootwearSlug, isHealthSlug } from "@/lib/productCategories";
+import { FOOTWEAR_SOLD_OUT_COLORS } from "@/lib/footwearColors";
 import {
   DRAGONFLY_DESCRIPTION,
   SLIP_ONS_DESCRIPTION,
@@ -201,6 +195,9 @@ type ProductWithVariants = {
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const key = slug.trim().toLowerCase();
+  if (key === "voronyz-lattice-insoles") {
+    notFound();
+  }
   if (key === "keychain" || key === "violette-ponybead-animals") {
     redirect("/health");
   }
@@ -234,8 +231,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       product = slipOnsCatalogProduct();
     } else if (slug === STL_FILES_SLUG) {
       product = stlFilesCatalogProduct();
-    } else if (slug === LATTICE_INSOLES_SLUG) {
-      product = latticeInsolesCatalogProduct();
     } else if (slug === GATORS_SLUG) {
       product = gatorsCatalogProduct();
     } else if (isCelticMistSlug(slug)) {
@@ -261,7 +256,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     if (catalogFallback) product = apparelCatalogProduct(catalogFallback);
     else if (slug === "slip-ons") product = slipOnsCatalogProduct();
     else if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
-    else if (slug === LATTICE_INSOLES_SLUG) product = latticeInsolesCatalogProduct();
     else if (slug === GATORS_SLUG) product = gatorsCatalogProduct();
     else if (slug === FILAMENT_SLUG) product = filamentCatalogProduct();
     else if (isCelticMistSlug(slug)) product = celticMistCatalogProduct(slug as CelticMistSlug);
@@ -321,8 +315,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? [...FILAMENT_IMAGES]
     : slug === STL_FILES_SLUG
     ? [...STL_FILES_IMAGES]
-    : slug === LATTICE_INSOLES_SLUG
-    ? [...LATTICE_INSOLES_IMAGES]
     : getApparelItem(slug)
     ? getApparelImages(getApparelItem(slug)!)
     : ((product.images as string[] | null) ?? defaultImages);
@@ -358,7 +350,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const isGators = slug === GATORS_SLUG;
   const isFilament = slug === FILAMENT_SLUG;
   const isStlFiles = slug === STL_FILES_SLUG;
-  const isLatticeInsoles = slug === LATTICE_INSOLES_SLUG;
   const apparelItem = getApparelItem(slug);
   const isApparel = Boolean(apparelItem);
   const apparelColorImages = apparelItem
@@ -390,8 +381,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           ? FILAMENT_NAME
           : isStlFiles
             ? STL_FILES_NAME
-          : isLatticeInsoles
-            ? LATTICE_INSOLES_NAME
           : apparelItem
             ? apparelItem.name
           : product.name;
@@ -413,8 +402,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? FILAMENT_DESCRIPTION
     : isStlFiles
     ? STL_FILES_DESCRIPTION
-    : isLatticeInsoles
-    ? LATTICE_INSOLES_DESCRIPTION
     : apparelItem?.slug === "voronyz-oversized-tee"
     ? ""
     : product.description;
@@ -489,18 +476,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Buy 2, Get 1 Free</span>
         </>
       )}
-      {isLatticeInsoles && (
-        <>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">TPU lattice</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">US shoe sizes</span>
-        </>
-      )}
-      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isLatticeInsoles && !isCelticMist && (
+      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isCelticMist && (
         <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">
           Made to order in &lt;2 days
         </span>
       )}
-      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isLatticeInsoles && !isCelticMist && (
+      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isCelticMist && (
         <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">500 miles or 2 years</span>
       )}
       {isTrailMix && (
@@ -612,7 +593,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             productDescription: displayDescription,
             coverImage: (images[0] as string) || defaultImages[0],
             productSlug: slug,
-            allowOutOfStockColorPreview: isSlipOns,
+            allowOutOfStockColorPreview: isFootwearSlug(slug),
+            ...(isFootwearSlug(slug) && {
+              unavailableColors: [...FOOTWEAR_SOLD_OUT_COLORS],
+            }),
           }}
           footer={
             <div className="flex items-center gap-4 text-xs text-neutral-500">
@@ -670,8 +654,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                           ? "Print settings"
                           : isStlFiles
                             ? "STL file"
-                          : isLatticeInsoles
-                            ? "TPU lattice"
                           : "How it's made"}
           </div>
           <div className="px-6 py-5 text-neutral-700 leading-relaxed">
@@ -695,8 +677,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               ? GATORS_HOW_ITS_MADE
               : isStlFiles
               ? STL_FILES_HOW_ITS_MADE
-              : isLatticeInsoles
-              ? LATTICE_INSOLES_HOW_ITS_MADE
               : V3_SLIDES_HOW_ITS_MADE)}
           </div>
         </div>
@@ -712,13 +692,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "What filament should I use?", a: "TPU-90A, the same material we print footwear with. We sell it on Engineering." },
               { q: "How much is it?", a: "$1 per shoe file. Another shoe is another dollar. No shipping — it's a digital download." },
             ] : isDragonfly ? [
-              { q: "What colors are available?", a: "Black, pink, and Bisque. Bisque is limited across all footwear. Laces can be any color you want!" },
+              { q: "What colors are available?", a: "Black, White, and Alien Neon Green. Pink and Bisque are sold out. Laces can be any color you want!" },
               { q: "Are they true to size?", a: "Yes — we offer Men's, Women's, and Kids' sizing. They're designed for a comfortable, snug fit right out of the box." },
               { q: "How long does production take?", a: "Each pair is 3D-printed to order. Production takes about 1-2 days, then ships out next business day." },
               { q: "Is shipping really free?", a: "Yes! We offer free shipping on all domestic US orders. No minimum purchase required. We currently only ship within the US." },
               { q: "Can I wash them?", a: "Absolutely. The lattice sole and upper are fully washable — toss them in the washer on a gentle cycle." },
             ] : isSlipOns ? [
-              { q: "What colors can I order?", a: "Black, pink, and Bisque. Bisque is limited across all footwear. Each pair is one solid body color (no two-tone option)." },
+              { q: "What colors can I order?", a: "Black, White, and Alien Neon Green. Pink and Bisque are sold out. Each pair is one solid body color (no two-tone option)." },
               { q: "Are they true to size?", a: "Use the Men's / Women's / Kids' toggles on the product page to pick your usual US size." },
               { q: "How long does production take?", a: "About 1–2 days to print, then we ship the next business day." },
             ] : isTrailMix ? [
@@ -757,24 +737,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "What colors are available?", a: "Grey is currently out of stock on apparel. Other listed colors can be pre-ordered." },
               { q: "Can I pre-order coming soon pieces?", a: "Yes. Choose your color and size, then pay now to join the waitlist. We ship your order when that product arrives — timing can be a day or much longer depending on the drop." },
               { q: "When will my pre-order ship?", a: "As soon as we receive the product. You'll get updates by email. Pre-orders are paid reservations, not instant ship." },
-              { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more. Engineering is separate. Lattice Insoles are on All Footwear." },
+              { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more. Engineering is separate." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders once your pre-order ships." },
             ] : isGators ? [
               { q: "What is The Gators?", a: "A comfort clog named for the alligator 🐊 — closed toe, open back, thick cushioned platform, and easy slip-on wear for all-day comfort." },
-              { q: "What colors are available?", a: "Black, pink, and Bisque. Bisque is limited across all footwear. This is a new listing with low stock, so grab your size while pairs last." },
+              { q: "What colors are available?", a: "Black, White, and Alien Neon Green. Pink and Bisque are sold out. This is a new listing — grab your size while pairs last." },
               { q: "How much do they cost?", a: "$100 per pair." },
               { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog fit." },
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
-            ] : isLatticeInsoles ? [
-              { q: "What sizes are available?", a: "The same US Men's, Women's, and Kids' sizes as Voronyz shoes. Pick the size you wear in our footwear." },
-              { q: "What colors can I order?", a: "Black, pink, and Bisque. Bisque is limited across all footwear." },
-              { q: "Will they fit my shoes?", a: "They're printed on the same size scale as Voronyz footwear. Order your usual US size for a drop-in fit in Voronyz shoes and everyday sneakers." },
-              { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
-              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : [
               { q: "What are V3 Slides?", a: "Voronyz V3 Slides are one-piece 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight 3D-printed footwear made to order at voronyz.com." },
-              { q: "What colors are available?", a: "Black, pink, and Bisque. Bisque is limited across all footwear." },
+              { q: "What colors are available?", a: "Black, White, and Alien Neon Green. Pink and Bisque are sold out." },
               { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process." },
               { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
               { q: "How long does production take?", a: "Each pair is 3D-printed to order in about a day, then ships the next business day." },
@@ -867,14 +841,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     });
   }
 
-  if (slug === LATTICE_INSOLES_SLUG) {
-    return pdpMetadata({
-      titleName: LATTICE_INSOLES_NAME,
-      description: LATTICE_INSOLES_DESCRIPTION,
-      images: [...LATTICE_INSOLES_IMAGES],
-      slug,
-    });
-  }
 
   const apparelMeta = getApparelItem(slug);
   if (apparelMeta) {

@@ -33,6 +33,7 @@ import UploadsAdminPanel from "./UploadsAdminPanel";
 import QuizResultsAdminPanel from "./QuizResultsAdminPanel";
 import AffiliatesAdminPanel from "./AffiliatesAdminPanel";
 import GalleryAdminPanel from "./GalleryAdminPanel";
+import ReviewsAdminPanel from "@/components/reviews/ReviewsAdminPanel";
 import MarketplaceOrderForm from "./MarketplaceOrderForm";
 import { formatCentsAsCurrency } from "@/lib/money";
 import {
@@ -908,10 +909,13 @@ export default function OrdersAdminClient({
         ) : null}
 
         {tab === "gallery" ? (
-          <GalleryAdminPanel
-            refreshToken={galleryRefresh}
-            onAuthLost={() => setAuthenticated(false)}
-          />
+          <div className="space-y-8">
+            <GalleryAdminPanel
+              refreshToken={galleryRefresh}
+              onAuthLost={() => setAuthenticated(false)}
+            />
+            <ReviewsAdminPanel />
+          </div>
         ) : null}
 
         {tab === "quiz" ? (

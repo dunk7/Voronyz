@@ -1,3 +1,8 @@
+import {
+  FOOTWEAR_PRIMARY_COLORS,
+  footwearCatalogStock,
+} from "@/lib/footwearColors";
+
 export const GATORS_SLUG = "gators";
 export const GATORS_NAME = "The Gators";
 export const GATORS_PRICE_CENTS = 10000; // $100
@@ -16,17 +21,19 @@ export const GATORS_HOW_ITS_MADE =
 
 export const GATORS_IMAGES = [GATORS_THUMBNAIL_URL] as const;
 
-/** Colors shoppers can pick — black, pink, and limited Bisque. */
-export const GATORS_PRIMARY_COLORS = ["black", "pink", "bisque"] as const;
+/** Colors shoppers can pick — Black, White, Alien Neon Green active; Pink + Bisque sold out. */
+export const GATORS_PRIMARY_COLORS = FOOTWEAR_PRIMARY_COLORS;
 
 export const GATORS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
 
-/** Black/pink limited run; Bisque uses shared sitewide pool (BISQUE_FOOTWEAR_LIMIT). */
+/** Black / White / Alien Neon Green active; Pink + Bisque sold out. */
 export const GATORS_VARIANTS = [
-  { color: "black", sku: "GT-BLK", stock: 2 },
-  { color: "pink", sku: "GT-PNK", stock: 2 },
+  { color: "black", sku: "GT-BLK", stock: footwearCatalogStock("black") },
+  { color: "white", sku: "GT-WHT", stock: footwearCatalogStock("white") },
+  { color: "green", sku: "GT-GRN", stock: footwearCatalogStock("green") },
+  { color: "pink", sku: "GT-PNK", stock: footwearCatalogStock("pink") },
   { color: "grey", sku: "GT-GRY", stock: 0 },
-  { color: "bisque", sku: "GT-TAN", stock: 3 },
+  { color: "bisque", sku: "GT-TAN", stock: footwearCatalogStock("bisque") },
 ] as const;
 
 /** In-memory listing when the catalog DB is unreachable. */

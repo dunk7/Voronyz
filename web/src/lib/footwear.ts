@@ -6,12 +6,9 @@ import {
   GATORS_SLUG,
 } from "@/lib/gators";
 import {
-  LATTICE_INSOLES_DESCRIPTION_SHORT,
-  LATTICE_INSOLES_IMAGES,
-  LATTICE_INSOLES_NAME,
-  LATTICE_INSOLES_PRICE_CENTS,
-  LATTICE_INSOLES_SLUG,
-} from "@/lib/latticeInsoles";
+  FOOTWEAR_PRIMARY_COLORS,
+  footwearCatalogStock,
+} from "@/lib/footwearColors";
 import { getProductThumbnail } from "@/lib/productImages";
 import { catalogSeedListedAt } from "@/lib/newListing";
 
@@ -164,8 +161,9 @@ export type FootwearCatalogItem = {
 
 /**
  * Display order for All Footwear:
- * Slides → Slip Ons → Sneakers (Dragonfly) → Lattice Insoles → Gators.
+ * Slides → Slip Ons → Sneakers (Dragonfly) → Gators.
  * Gators stay last while they still use a coming-soon placeholder image.
+ * Lattice Insoles were removed from the live catalog.
  */
 export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
   {
@@ -210,13 +208,6 @@ export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
     ],
   },
   {
-    slug: LATTICE_INSOLES_SLUG,
-    name: LATTICE_INSOLES_NAME,
-    description: LATTICE_INSOLES_DESCRIPTION_SHORT,
-    priceCents: LATTICE_INSOLES_PRICE_CENTS,
-    images: [...LATTICE_INSOLES_IMAGES],
-  },
-  {
     slug: GATORS_SLUG,
     name: GATORS_NAME,
     description: GATORS_DESCRIPTION_SHORT,
@@ -259,20 +250,20 @@ export function getFootwearCatalogSeed(): FootwearListProduct[] {
   });
 }
 
-/** Slip Ons variants for catalog fallback. Black, pink, and shared-limit Bisque in stock; others sold out. */
+/** Slip Ons variants — Black / Alien Neon Green / White active; Pink + Bisque sold out. */
 export const SLIP_ONS_VARIANTS = [
-  { color: "black", sku: "SO-BLK", stock: 999 },
+  { color: "black", sku: "SO-BLK", stock: footwearCatalogStock("black") },
   { color: "grey", sku: "SO-GRY", stock: 0 },
-  { color: "white", sku: "SO-WHT", stock: 0 },
+  { color: "white", sku: "SO-WHT", stock: footwearCatalogStock("white") },
   { color: "orange", sku: "SO-ORG", stock: 0 },
-  { color: "pink", sku: "SO-PNK", stock: 999 },
-  // Shared sitewide Bisque pool; live remaining synced from paid orders.
-  { color: "bisque", sku: "SO-TAN", stock: 3 },
+  { color: "green", sku: "SO-GRN", stock: footwearCatalogStock("green") },
+  { color: "pink", sku: "SO-PNK", stock: footwearCatalogStock("pink") },
+  { color: "bisque", sku: "SO-TAN", stock: footwearCatalogStock("bisque") },
 ] as const;
 
 export const SLIP_ONS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
-/** Colors shoppers can pick — black, pink, and limited Bisque. */
-export const SLIP_ONS_PRIMARY_COLORS = ["black", "pink", "bisque"] as const;
+/** Colors shoppers can pick — Black, White, Alien Neon Green active; Pink + Bisque sold out. */
+export const SLIP_ONS_PRIMARY_COLORS = FOOTWEAR_PRIMARY_COLORS;
 
 /** In-memory listing when the catalog DB is unreachable. */
 export function slipOnsCatalogProduct() {

@@ -7,7 +7,6 @@ import {
   filamentSoldOut,
 } from "@/lib/filament";
 import { FOOTWEAR_CATALOG, FOOTWEAR_SLUGS } from "@/lib/footwear";
-import { LATTICE_INSOLES_SLUG } from "@/lib/latticeInsoles";
 import { getProductThumbnail } from "@/lib/productImages";
 import { SHIPPING_INSURANCE_PRODUCT_NAME } from "@/lib/shippingInsurance";
 import {
@@ -37,7 +36,6 @@ export type ComplementaryRecommendation = {
 };
 
 const NAME_SLUG_HINTS: Array<[RegExp, string]> = [
-  [/lattice insole/i, LATTICE_INSOLES_SLUG],
   [/slip[\s-]?on\s*stl|\bstl\b.*slip[\s-]?on/i, STL_FILES_SLUG],
   [/tpu-?90a|\bfilament\b/i, FILAMENT_SLUG],
   [/slip[\s-]?on/i, SLIP_ONS_SLUG],
@@ -84,7 +82,7 @@ function isListedFootwear(slug: string): boolean {
 }
 
 function isShoeSlug(slug: string): boolean {
-  return isListedFootwear(slug) && slug !== LATTICE_INSOLES_SLUG;
+  return isListedFootwear(slug);
 }
 
 function catalogCard(
@@ -142,7 +140,7 @@ function catalogCard(
 
 /**
  * Complementary add-ons for cart and post-checkout.
- * Footwear without insoles → lattice insoles; otherwise a tee/hoodie to complete the look.
+ * Footwear → tee/hoodie to complete the look; STL ↔ filament pairing.
  */
 export function getComplementaryRecommendations(
   lines: RecommendationLine[],
@@ -152,10 +150,9 @@ export function getComplementaryRecommendations(
   if (owned.size === 0 && lines.length === 0) return [];
 
   const hasShoe = [...owned].some(isShoeSlug);
-  const hasInsoles = owned.has(LATTICE_INSOLES_SLUG);
   const hasTee = owned.has(OVERSIZED_TEE_SLUG);
   const hasHoodie = owned.has(ATELIER_HOODIE_SLUG);
-  const hasFootwear = hasShoe || hasInsoles;
+  const hasFootwear = hasShoe;
   const hasFilament = owned.has(FILAMENT_SLUG);
   const hasStl = owned.has(STL_FILES_SLUG);
 
@@ -175,13 +172,6 @@ export function getComplementaryRecommendations(
     });
   }
 
-  if (hasShoe && !hasInsoles) {
-    ranked.push({
-      slug: LATTICE_INSOLES_SLUG,
-      reason: "Drop-in lattice cushion for the pair you just picked.",
-    });
-  }
-
   if (hasTee && !hasHoodie) {
     ranked.push({
       slug: ATELIER_HOODIE_SLUG,
@@ -196,13 +186,6 @@ export function getComplementaryRecommendations(
     ranked.push({
       slug: OVERSIZED_TEE_SLUG,
       reason: "Throw on a Voronyz Tee to finish the look.",
-    });
-  }
-
-  if (hasInsoles && !hasShoe) {
-    ranked.push({
-      slug: SLIP_ONS_SLUG,
-      reason: "Easy everyday shoes to drop the insoles into.",
     });
   }
 

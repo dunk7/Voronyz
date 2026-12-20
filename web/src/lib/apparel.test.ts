@@ -50,19 +50,19 @@ test("The Atelier Hoodie ships in black, grey, and white with matching front and
   assert.equal(hoodie.image, "/products/apparel/hoodie-atelier-black-front-logo.jpg");
   assert.deepEqual(getApparelImages(hoodie), [
     "/products/apparel/hoodie-atelier-black-front-logo.jpg",
-    "/products/apparel/hoodie-atelier-black-back-orig.jpg",
+    "/products/apparel/hoodie-atelier-black-back-voronyz.jpg",
   ]);
   assert.deepEqual(getApparelImagesForColor(hoodie, "black"), [
     "/products/apparel/hoodie-atelier-black-front-logo.jpg",
-    "/products/apparel/hoodie-atelier-black-back-orig.jpg",
+    "/products/apparel/hoodie-atelier-black-back-voronyz.jpg",
   ]);
   assert.deepEqual(getApparelImagesForColor(hoodie, "grey"), [
     "/products/apparel/hoodie-atelier-grey-front-logo.jpg",
-    "/products/apparel/hoodie-atelier-grey-back-orig.jpg",
+    "/products/apparel/hoodie-atelier-grey-back-voronyz.jpg",
   ]);
   assert.deepEqual(getApparelImagesForColor(hoodie, "white"), [
     "/products/apparel/hoodie-atelier-white-front-logo.jpg",
-    "/products/apparel/hoodie-atelier-white-back-orig.jpg",
+    "/products/apparel/hoodie-atelier-white-back-voronyz.jpg",
   ]);
   assert.equal(isApparelColorOutOfStock(hoodie, "black"), false);
   assert.equal(isApparelColorOutOfStock(hoodie, "grey"), false);

@@ -9,60 +9,42 @@ import {
   purchasedSlugs,
 } from "./complementaryRecommendations";
 import { FILAMENT_SLUG } from "./filament";
-import { LATTICE_INSOLES_SLUG } from "./latticeInsoles";
 import { STL_FILES_SLUG } from "./stlFiles";
 
 test("infers catalog slugs from Stripe line names when metadata is missing", () => {
   assert.equal(inferProductSlug({ name: "Slip Ons × 1" }), SLIP_ONS_SLUG);
-  assert.equal(
-    inferProductSlug({ productName: "Lattice Insoles" }),
-    LATTICE_INSOLES_SLUG
-  );
+  assert.equal(inferProductSlug({ productName: "Lattice Insoles" }), null);
   assert.equal(inferProductSlug({ name: "Voronyz Tee" }), OVERSIZED_TEE_SLUG);
   assert.equal(inferProductSlug({ name: "Oversized Tee" }), OVERSIZED_TEE_SLUG);
   assert.equal(inferProductSlug({ productSlug: "dragonfly", name: "ignored" }), "dragonfly");
 });
 
-test("footwear without insoles recommends insoles then a tee", () => {
+test("footwear recommends a tee to finish the look", () => {
   const recs = getComplementaryRecommendations([{ productSlug: "slip-ons" }]);
-  assert.deepEqual(
-    recs.map((item) => item.slug),
-    [LATTICE_INSOLES_SLUG, OVERSIZED_TEE_SLUG]
-  );
-  assert.match(recs[0]!.reason, /cushion/i);
+  assert.equal(recs[0]?.slug, OVERSIZED_TEE_SLUG);
+  assert.match(recs[0]!.reason, /tee/i);
 });
 
 test("does not recommend a product already in the order", () => {
   const recs = getComplementaryRecommendations([
     { productSlug: "v3-slides" },
-    { productSlug: LATTICE_INSOLES_SLUG },
+    { productSlug: OVERSIZED_TEE_SLUG },
   ]);
   assert.equal(
-    recs.some((item) => item.slug === LATTICE_INSOLES_SLUG),
+    recs.some((item) => item.slug === OVERSIZED_TEE_SLUG),
     false
   );
-  assert.equal(recs[0]?.slug, OVERSIZED_TEE_SLUG);
+  assert.equal(recs[0]?.slug, ATELIER_HOODIE_SLUG);
 });
 
-test("tee purchase recommends the hoodie instead of insoles", () => {
+test("tee purchase recommends the hoodie", () => {
   const recs = getComplementaryRecommendations([{ productSlug: OVERSIZED_TEE_SLUG }]);
   assert.equal(recs[0]?.slug, ATELIER_HOODIE_SLUG);
-  assert.equal(
-    recs.some((item) => item.slug === LATTICE_INSOLES_SLUG),
-    false
-  );
 });
 
-test("insoles without shoes recommend slip-ons", () => {
-  const recs = getComplementaryRecommendations([
-    { productSlug: LATTICE_INSOLES_SLUG },
-  ]);
-  assert.equal(recs.some((item) => item.slug === SLIP_ONS_SLUG), true);
-});
-
-test("name-only footwear lines still trigger insole recs", () => {
+test("name-only footwear lines still trigger apparel recs", () => {
   const recs = getComplementaryRecommendations([{ name: "The Dragonfly's" }]);
-  assert.equal(recs[0]?.slug, LATTICE_INSOLES_SLUG);
+  assert.equal(recs[0]?.slug, OVERSIZED_TEE_SLUG);
   assert.ok(purchasedSlugs([{ name: "The Dragonfly's" }]).has("dragonfly"));
 });
 

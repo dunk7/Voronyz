@@ -10,26 +10,20 @@ import {
   isBlackFootwearColor,
   sortFootwearForTab,
 } from "./footwearRanking";
+import { FOOTWEAR_PRIMARY_COLORS } from "./footwearColors";
 
 const sample = [
   { slug: "v3-slides", priceCents: 7500 },
   { slug: "slip-ons", priceCents: 11000 },
   { slug: "gators", priceCents: 10000 },
   { slug: "dragonfly", priceCents: 16000 },
-  { slug: "voronyz-lattice-insoles", priceCents: 6300 },
 ];
 
 test("trending keeps catalog order", () => {
   const ranked = sortFootwearForTab(sample, "trending");
   assert.deepEqual(
     ranked.map((p) => p.slug),
-    [
-      "v3-slides",
-      "slip-ons",
-      "dragonfly",
-      "voronyz-lattice-insoles",
-      "gators",
-    ],
+    ["v3-slides", "slip-ons", "dragonfly", "gators"],
   );
 });
 
@@ -37,13 +31,12 @@ test("all-time ranks by price descending", () => {
   const ranked = sortFootwearForTab(sample, "all-time");
   assert.equal(ranked[0]?.slug, "dragonfly");
   assert.equal(ranked[1]?.slug, "slip-ons");
-  assert.equal(ranked.at(-2)?.slug, "voronyz-lattice-insoles");
   assert.equal(ranked.at(-1)?.slug, "gators");
 });
 
 test("new-in reverses catalog order and keeps coming-soon Gators last", () => {
   const ranked = sortFootwearForTab(sample, "new-in");
-  assert.equal(ranked[0]?.slug, "voronyz-lattice-insoles");
+  assert.equal(ranked[0]?.slug, "dragonfly");
   assert.equal(ranked.at(-1)?.slug, "gators");
 });
 
@@ -52,16 +45,17 @@ test("formats prices and brand labels", () => {
   assert.equal(footwearBrandLabel("dragonfly"), "VORONYZ");
 });
 
-test("swatches map named colors to muted TPU CSS", () => {
-  assert.deepEqual([...footwearSwatches("dragonfly")], ["black", "pink", "bisque"]);
-  assert.deepEqual([...footwearSwatches("v3-slides")], ["black", "pink", "bisque"]);
-  assert.deepEqual([...footwearSwatches("slip-ons")], ["black", "pink", "bisque"]);
+test("swatches map named colors including Alien Neon Green", () => {
+  assert.deepEqual([...footwearSwatches("dragonfly")], [...FOOTWEAR_PRIMARY_COLORS]);
+  assert.deepEqual([...footwearSwatches("v3-slides")], [...FOOTWEAR_PRIMARY_COLORS]);
+  assert.deepEqual([...footwearSwatches("slip-ons")], [...FOOTWEAR_PRIMARY_COLORS]);
   assert.equal(colorToCss("pink"), "#d67aa0");
   assert.equal(colorToCss("black"), "#1a1a1c");
   assert.equal(colorToCss("bisque"), "#d6b698");
   assert.equal(colorToCss("tan"), "#d6b698");
   assert.equal(colorToCss("orange"), "#cc763a");
-  assert.equal(colorToCss("green"), "#4a7c59");
+  assert.equal(colorToCss("green"), "#C6FF00");
+  assert.equal(colorToCss("white"), "#f3f1ee");
   assert.equal(colorToCss("#007FFF"), "#007FFF");
 });
 
