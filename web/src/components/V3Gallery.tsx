@@ -148,7 +148,8 @@ export default function V3Gallery({
 
   const handleTouchStart = useCallback(
     (e: React.TouchEvent) => {
-      // 360 viewer owns horizontal gestures while it is the active slide.
+      // 360 viewer owns horizontal gestures while active (spin + edge/flick escape).
+      // Gallery arrows / dots / thumbs remain the tap-based escape hatches.
       if (active?.type === "spin360") return;
 
       if (animatingRef.current) commitTransition();
@@ -370,6 +371,13 @@ export default function V3Gallery({
           alt={m.alt || "360 degree product view — drag to spin"}
           // Frames preload only while this slide is selected (lazy until then).
           productSlug="v3-slides"
+          // Escape hatch: edge swipe / flick / Alt+arrows leave 360 for other photos.
+          canNavigatePrev={activeIndex > 0}
+          canNavigateNext={activeIndex < media.length - 1}
+          onGalleryNavigate={(direction) => {
+            if (direction === "prev") goPrev();
+            else goNext();
+          }}
         />
       );
     }
@@ -496,15 +504,19 @@ export default function V3Gallery({
           </div>
         </div>
 
-        {/* Desktop arrow buttons */}
+        {/* Prev/next arrows — always tappable on mobile (critical on 360 where swipe spins).
+            Desktop keeps hover-reveal; 360 keeps them visible so users aren't trapped. */}
         {media.length > 1 && (
           <>
             <button
+              type="button"
               onClick={goPrev}
-              className={`absolute left-3 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center w-10 h-10 bg-white/90 hover:bg-white active:scale-90 rounded-full shadow-md backdrop-blur-sm transition-all duration-150 ${
+              className={`absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-10 h-10 bg-white/90 hover:bg-white active:scale-90 rounded-full shadow-md backdrop-blur-sm transition-all duration-150 ${
                 activeIndex === 0
                   ? "opacity-0 pointer-events-none"
-                  : "opacity-0 group-hover:opacity-100"
+                  : active?.type === "spin360"
+                    ? "opacity-95"
+                    : "opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
               }`}
               aria-label="Previous image"
             >
@@ -523,11 +535,14 @@ export default function V3Gallery({
               </svg>
             </button>
             <button
+              type="button"
               onClick={goNext}
-              className={`absolute right-3 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center w-10 h-10 bg-white/90 hover:bg-white active:scale-90 rounded-full shadow-md backdrop-blur-sm transition-all duration-150 ${
+              className={`absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-10 h-10 bg-white/90 hover:bg-white active:scale-90 rounded-full shadow-md backdrop-blur-sm transition-all duration-150 ${
                 activeIndex === media.length - 1
                   ? "opacity-0 pointer-events-none"
-                  : "opacity-0 group-hover:opacity-100"
+                  : active?.type === "spin360"
+                    ? "opacity-95"
+                    : "opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
               }`}
               aria-label="Next image"
             >
