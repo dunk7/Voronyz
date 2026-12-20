@@ -60,7 +60,9 @@ import {
   STL_FILES_SLUG,
   STL_FILES_THUMBNAIL_URL,
   STL_SHOE_FILES,
+  STL_SHOE_MEDIA,
   stlFilesCatalogProduct,
+  stlFilesColorImages,
 } from "@/lib/stlFiles";
 import { isAccessorySlug, isApparelSlug, isFootwearSlug, isHealthSlug } from "@/lib/productCategories";
 import { FOOTWEAR_SOLD_OUT_COLORS } from "@/lib/footwearColors";
@@ -528,7 +530,47 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               ? filamentImagesByVariant()
               : isSlipOns
                 ? slipOnsColorImages()
-                : apparelColorImages
+                : isStlFiles
+                  ? stlFilesColorImages()
+                  : apparelColorImages
+          }
+          colorMedia={
+            isStlFiles
+              ? Object.fromEntries(
+                  STL_SHOE_FILES.map((shoe) => {
+                    const pack = STL_SHOE_MEDIA[shoe.id];
+                    const alt = `Voronyz ${shoe.name} — 3D-printed footwear STL file`;
+                    const items: Array<{
+                      type: "image" | "video" | "spin360";
+                      src: string;
+                      alt?: string;
+                      poster?: string;
+                      spin360?: typeof V3_SLIDES_360;
+                    }> = (pack?.images ?? []).map((src) => ({
+                      type: "image" as const,
+                      src,
+                      alt,
+                    }));
+                    if (pack?.spin360) {
+                      items.splice(1, 0, {
+                        type: "spin360",
+                        src: spin360FrameSrc(pack.spin360, 0),
+                        alt: `Voronyz ${shoe.name} 360° view`,
+                        spin360: pack.spin360,
+                      });
+                    }
+                    for (const video of pack?.videos ?? []) {
+                      items.push({
+                        type: "video",
+                        src: video.src,
+                        poster: video.poster,
+                        alt: `Voronyz ${shoe.name} video`,
+                      });
+                    }
+                    return [shoe.id, items];
+                  }),
+                )
+              : undefined
           }
           leadWhiteSlipOns={isSlipOns}
           fit={isFootwearSlug(slug) || isCelticMist || isStlFiles || isFilament ? "contain" : "cover"}

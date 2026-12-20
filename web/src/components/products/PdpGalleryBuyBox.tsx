@@ -17,12 +17,14 @@ type Media = {
 };
 
 /**
- * Product gallery + buy column. When `colorImages` is set, choosing a
- * swatch swaps the gallery to that color’s shots (typically front, then back).
+ * Product gallery + buy column. When `colorImages` / `colorMedia` is set,
+ * choosing a swatch swaps the gallery to that color’s shots (and optional
+ * video / 360 for digital-file shoe flavors).
  */
 export default function PdpGalleryBuyBox({
   media,
   colorImages,
+  colorMedia,
   leadWhiteSlipOns = false,
   fit,
   galleryClassName,
@@ -32,6 +34,8 @@ export default function PdpGalleryBuyBox({
 }: {
   media: Media[];
   colorImages?: Record<string, string[]>;
+  /** Full per-flavor galleries (images + video + 360). Wins over colorImages. */
+  colorMedia?: Record<string, Media[]>;
   /** When true (Slip Ons), fall back to per-color hero logic if colorImages is unset. */
   leadWhiteSlipOns?: boolean;
   fit: "cover" | "contain";
@@ -43,9 +47,22 @@ export default function PdpGalleryBuyBox({
   const [color, setColor] = useState<string | undefined>(undefined);
 
   const galleryMedia = useMemo(() => {
+    const key = color?.trim().toLowerCase();
+    if (key && colorMedia?.[key]?.length) {
+      return colorMedia[key]!;
+    }
+
     const videos = media.filter((item) => item.type === "video");
-    if (color && colorImages) {
-      const shots = colorImages[color.trim().toLowerCase()];
+    const spins = media.filter((item) => item.type === "spin360");
+    const withSpin = (items: Media[]) => {
+      if (spins.length === 0) return items;
+      const withoutSpin = items.filter((item) => item.type !== "spin360");
+      if (withoutSpin.length === 0) return [...spins];
+      return [withoutSpin[0]!, ...spins, ...withoutSpin.slice(1)];
+    };
+
+    if (key && colorImages) {
+      const shots = colorImages[key];
       if (shots && shots.length > 0) {
         const alt = media[0]?.alt;
         const imageMedia = shots.map((src) => ({
@@ -56,7 +73,10 @@ export default function PdpGalleryBuyBox({
         // Slip Ons black multi-shot gallery keeps the motion clip near the end.
         // Single-frame color heroes stay image-only so they don't scroll.
         if (leadWhiteSlipOns && imageMedia.length > 1 && videos.length > 0) {
-          return [...imageMedia, ...videos];
+          return withSpin([...imageMedia, ...videos]);
+        }
+        if (!leadWhiteSlipOns || imageMedia.length > 1) {
+          return withSpin(imageMedia);
         }
         return imageMedia;
       }
@@ -75,10 +95,10 @@ export default function PdpGalleryBuyBox({
       });
       // Color hero is a single frame — skip the motion clip so the gallery doesn't scroll.
       if (color && imageMedia.length === 1) return imageMedia;
-      return [...imageMedia, ...videos];
+      return withSpin([...imageMedia, ...videos]);
     }
     return media;
-  }, [color, colorImages, leadWhiteSlipOns, media]);
+  }, [color, colorImages, colorMedia, leadWhiteSlipOns, media]);
 
   // Prefer a real product photo (never the 360 frame) for cart / share cover.
   const coverImage =
@@ -88,11 +108,12 @@ export default function PdpGalleryBuyBox({
     media[0]?.src ??
     "";
 
-  // Real per-color photos (apparel / filament) already match the swatch —
-  // only recolor black footwear studio shots when we don't have color-specific media.
+  // Real per-color photos (apparel / filament / STL shoe media) already match
+  // the selection — skip footwear recolor overlays.
   const hasColorPhotos =
     !!color &&
-    !!colorImages?.[color.trim().toLowerCase()]?.length;
+    (!!colorMedia?.[color.trim().toLowerCase()]?.length ||
+      !!colorImages?.[color.trim().toLowerCase()]?.length);
   const imageRecolor = hasColorPhotos
     ? { kind: "none" as const }
     : footwearImageRecolor(color);
@@ -102,7 +123,7 @@ export default function PdpGalleryBuyBox({
       <div className="lg:col-span-8">
         <div className="lg:rounded-none -mx-0 sm:mx-0">
           <V3Gallery
-            key={`${color ?? "default"}-${imageRecolor.kind}`}
+            key={galleryMedia.map((m) => `${m.type}:${m.src}`).join("|")}
             media={galleryMedia}
             aspect="square"
             fit={fit}

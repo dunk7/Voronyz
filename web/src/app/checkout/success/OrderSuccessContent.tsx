@@ -2,7 +2,14 @@ import Link from "next/link";
 import ComplementaryRecs from "@/components/products/ComplementaryRecs";
 import { getComplementaryRecommendations } from "@/lib/complementaryRecommendations";
 import { formatCentsAsCurrency } from "@/lib/money";
-import { STL_FILES_NAME, STL_FILES_SLUG, orderIncludesStlDownload, stlShoeByName } from "@/lib/stlFiles";
+import {
+  STL_FILES_NAME,
+  STL_FILES_SLUG,
+  orderIncludesStlDownload,
+  stlShoeById,
+  stlShoeByName,
+  stlShoeFromPurchaseLine,
+} from "@/lib/stlFiles";
 
 export interface OrderDetails {
   success: boolean;
@@ -24,6 +31,7 @@ export interface OrderDetails {
       productName?: string;
       productSlug?: string;
       variantName?: string;
+      color?: string;
       amount: number;
       quantity: number;
       isPreOrder?: boolean;
@@ -75,7 +83,15 @@ export function OrderSuccessContent({
   const stlDownloads = details.lineItems.flatMap((item) => {
     const shoe =
       item.productSlug === STL_FILES_SLUG
-        ? stlShoeByName(item.variantName) ?? stlShoeByName(item.name)
+        ? stlShoeFromPurchaseLine({
+            productSlug: item.productSlug,
+            name: item.name,
+            variantName: item.variantName,
+            color: item.color,
+          }) ??
+          stlShoeByName(item.variantName) ??
+          stlShoeByName(item.name) ??
+          stlShoeById(item.color)
         : null;
     if (!shoe || !details.stripeId) return [];
     return [{

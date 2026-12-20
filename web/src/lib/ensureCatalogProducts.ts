@@ -671,7 +671,11 @@ export async function ensureStlFiles(): Promise<void> {
   for (const v of STL_FILES_VARIANTS) {
     await prisma.variant.upsert({
       where: { sku: v.sku },
-      update: { stock: v.stock, color: v.color, priceCents: v.priceCents },
+      update: {
+        stock: v.stock,
+        color: v.color,
+        priceCents: v.priceCents,
+      },
       create: {
         product: { connect: { id: existing.id } },
         color: v.color,
@@ -682,11 +686,23 @@ export async function ensureStlFiles(): Promise<void> {
     });
   }
 
+  // Drop retired STL flavors (e.g. Gators) and any other stale SKUs.
   const keepSkus = STL_FILES_VARIANTS.map((v) => v.sku);
   await prisma.variant.deleteMany({
     where: {
       productId: existing.id,
       sku: { notIn: [...keepSkus] },
+    },
+  });
+  // Explicit Gators cleanup in case SKU casing drifted historically.
+  await prisma.variant.deleteMany({
+    where: {
+      productId: existing.id,
+      OR: [
+        { sku: "STL-GATORS" },
+        { sku: "STL-gators" },
+        { color: "gators" },
+      ],
     },
   });
 }

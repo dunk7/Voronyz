@@ -457,15 +457,37 @@ async function main() {
       for (const v of STL_FILES_VARIANTS) {
         await prisma.variant.upsert({
           where: { sku: v.sku },
-          update: { stock: v.stock, color: v.color },
+          update: {
+            stock: v.stock,
+            color: v.color,
+            priceCents: v.priceCents,
+          },
           create: {
             product: { connect: { id: existingStl.id } },
             color: v.color,
             sku: v.sku,
             stock: v.stock,
+            priceCents: v.priceCents,
           },
         });
       }
+      const keepStlSkus = STL_FILES_VARIANTS.map((v) => v.sku);
+      await prisma.variant.deleteMany({
+        where: {
+          productId: existingStl.id,
+          sku: { notIn: [...keepStlSkus] },
+        },
+      });
+      await prisma.variant.deleteMany({
+        where: {
+          productId: existingStl.id,
+          OR: [
+            { sku: "STL-GATORS" },
+            { sku: "STL-gators" },
+            { color: "gators" },
+          ],
+        },
+      });
     }
 
     // ── Lattice Insoles retired — remove if still present ──
