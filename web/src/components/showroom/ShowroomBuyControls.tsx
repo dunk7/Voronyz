@@ -18,7 +18,11 @@ import {
   getApparelSizeOffer,
 } from "@/lib/apparel";
 import { addShowroomLineToCart } from "@/lib/showroomCart";
-import type { ShowroomApparelItem, ShowroomFootwearItem } from "@/lib/showroom";
+import {
+  showroomHeroForColor,
+  type ShowroomApparelItem,
+  type ShowroomFootwearItem,
+} from "@/lib/showroom";
 
 const GENDER_OPTIONS: { id: FootwearGender; label: string }[] = [
   { id: "men", label: "Men's" },
@@ -71,7 +75,7 @@ export function FootwearBuyControls({
         color: isStl ? item.stlShoeId || item.id : color,
         size: isStl ? "Download" : size,
         gender: isStl ? null : gender,
-        image: item.heroImage,
+        image: showroomHeroForColor(item, isStl ? "black" : color),
         priceCents: item.priceCents,
         stlShoeId: item.stlShoeId,
       });

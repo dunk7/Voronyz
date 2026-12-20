@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import ProductsContent from "@/app/products/ProductsContent";
 import LogoLoader from "@/components/ui/LogoLoader";
 import ShowroomExperience from "@/components/showroom/ShowroomExperience";
+import HomeAdvancedFootwear from "@/components/footwear/HomeAdvancedFootwear";
 import Image from "next/image";
 import Link from "next/link";
 import HeroParallax from "@/components/HeroParallax";
@@ -45,11 +46,17 @@ function HomeSlide() {
 
 export default function Home() {
   return (
-    <div className="relative">
-      {/* Flagship interactive showroom — replaces the static industrial hero. */}
-      <ShowroomExperience />
+    <div className="relative bg-black">
+      {/* SEO H1 — visible brand grid leads; keep a clean document heading. */}
+      <h1 className="sr-only">3D-printed footwear</h1>
 
-      {/* Solid black below the showroom — existing shop sections stay reachable. */}
+      {/* 1) Advanced Footwear MUST be the first section at the top. */}
+      <HomeAdvancedFootwear />
+
+      {/* 2) Footwear showroom + apparel rack stacked (no floating mode toggle). */}
+      <ShowroomExperience includeSeoHeading={false} sections="both" />
+
+      {/* 3) Remaining shop sections (Advanced Footwear omitted — already above). */}
       <div className="bg-black">
         <Suspense
           fallback={
@@ -61,6 +68,7 @@ export default function Home() {
           <ProductsContent
             showScrollCue
             embedded
+            omitAdvancedFootwear
             afterAboutBlock={<HomeSlide />}
           />
         </Suspense>

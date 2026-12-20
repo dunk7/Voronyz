@@ -1,65 +1,62 @@
 "use client";
 
-import { useState } from "react";
-import {
-  showroomHasApparel,
-  type ShowroomMode,
-} from "@/lib/showroom";
 import FootwearShowroom from "./FootwearShowroom";
 import ApparelRack from "./ApparelRack";
+import { showroomHasApparel } from "@/lib/showroom";
 import "./showroom.css";
 
+type Props = {
+  /** When false, omit the page-level H1 (homepage already has an SEO H1). */
+  includeSeoHeading?: boolean;
+  /** Restrict to one section — used by dedicated routes. Default: both stacked. */
+  sections?: "both" | "footwear" | "apparel";
+};
+
 /**
- * Flagship interactive Showroom — dark concrete footwear shelves +
- * light apparel hanging rack with a floating mode dock.
+ * Flagship interactive Showroom — dark concrete footwear shelves and
+ * brushed-metal apparel rack as naturally stacked sections (no mode toggle).
  */
-export default function ShowroomExperience() {
+export default function ShowroomExperience({
+  includeSeoHeading = true,
+  sections = "both",
+}: Props) {
   const hasApparel = showroomHasApparel();
-  const [mode, setMode] = useState<ShowroomMode>("footwear");
+  const showFootwear = sections === "both" || sections === "footwear";
+  const showApparel =
+    hasApparel && (sections === "both" || sections === "apparel");
 
   return (
-    <section
-      className="showroom-root"
-      id="showroom"
-      aria-label="Voronyz showroom"
-    >
-      <h1 className="showroom-sr-only">3D-printed footwear showroom</h1>
+    <div className="showroom-stack" id="showroom">
+      {includeSeoHeading ? (
+        <h1 className="showroom-sr-only">3D-printed footwear showroom</h1>
+      ) : null}
 
-      <div
-        className={`showroom-stage showroom-stage--${mode}`}
-        data-mode={mode}
-      >
-        {mode === "footwear" ? (
-          <FootwearShowroom active={mode === "footwear"} />
-        ) : (
-          <ApparelRack active={mode === "apparel"} />
-        )}
-
-        {hasApparel ? (
-          <div className="showroom-dock" role="tablist" aria-label="Showroom mode">
-            <button
-              type="button"
-              role="tab"
-              className="showroom-dock__btn"
-              aria-pressed={mode === "footwear"}
-              aria-selected={mode === "footwear"}
-              onClick={() => setMode("footwear")}
-            >
-              Footwear
-            </button>
-            <button
-              type="button"
-              role="tab"
-              className="showroom-dock__btn"
-              aria-pressed={mode === "apparel"}
-              aria-selected={mode === "apparel"}
-              onClick={() => setMode("apparel")}
-            >
-              Apparel
-            </button>
+      {showFootwear ? (
+        <section
+          className="showroom-root showroom-root--footwear"
+          aria-label="Interactive footwear showroom"
+        >
+          <div className="showroom-stage showroom-stage--footwear" data-mode="footwear">
+            <p className="showroom-section-kicker">Interactive Footwear Showroom</p>
+            <FootwearShowroom active />
           </div>
-        ) : null}
-      </div>
-    </section>
+        </section>
+      ) : null}
+
+      {showApparel ? (
+        <section
+          className="showroom-root showroom-root--apparel"
+          aria-label="Interactive apparel rack"
+          id="apparel-rack"
+        >
+          <div className="showroom-stage showroom-stage--apparel" data-mode="apparel">
+            <p className="showroom-section-kicker showroom-section-kicker--light">
+              Interactive Apparel Rack
+            </p>
+            <ApparelRack active />
+          </div>
+        </section>
+      ) : null}
+    </div>
   );
 }

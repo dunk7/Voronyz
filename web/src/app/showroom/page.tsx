@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function ShowroomPage() {
-  return <ShowroomExperience />;
+  return <ShowroomExperience sections="both" includeSeoHeading />;
 }

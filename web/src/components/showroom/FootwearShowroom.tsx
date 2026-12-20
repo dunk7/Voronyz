@@ -6,10 +6,11 @@ import {
   useRef,
   useState,
 } from "react";
-import FootwearRecolorImage from "@/components/FootwearRecolorImage";
 import {
   SHOWROOM_FOOTWEAR,
+  showroomAnglesForColor,
   showroomFocusSide,
+  showroomHeroForColor,
   type ShowroomFootwearItem,
 } from "@/lib/showroom";
 import TurntableViewer from "./TurntableViewer";
@@ -26,29 +27,26 @@ function ShelfVisual({
   interactive?: boolean;
   color?: string;
 }) {
+  const activeColor = color ?? "black";
+  const angles = showroomAnglesForColor(item, activeColor);
+  const hero = showroomHeroForColor(item, activeColor);
+
   return (
     <>
       <span className="showroom-spot" aria-hidden />
       <div className="showroom-product">
         {interactive ? (
           <TurntableViewer
-            angles={item.angles}
+            key={`${item.id}-${activeColor}`}
+            angles={angles}
             alt={item.alt}
-            color={color}
-            supportsRecolor={item.supportsRecolor}
-          />
-        ) : item.supportsRecolor ? (
-          <FootwearRecolorImage
-            src={item.heroImage}
-            alt={item.alt}
-            color={color ?? "black"}
-            className="showroom-product__img"
-            draggable={false}
+            color={activeColor}
+            supportsRecolor={false}
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={item.heroImage}
+            src={hero}
             alt={item.alt}
             className="showroom-product__img"
             draggable={false}

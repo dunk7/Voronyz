@@ -2,6 +2,7 @@
  * Flagship Showroom catalog — footwear shelves + apparel rack.
  * Visible names stay Nike-style (no "Voronyz" prefix). SEO/alts still brand.
  * Shelf / turntable assets are transparent PNG cutouts under /images/showroom/.
+ * Wearable colorways (Black / White / Alien Green) each have their own cutout set.
  */
 
 import {
@@ -29,11 +30,19 @@ export type ShowroomFootwearItem = {
   description: string;
   priceCents: number;
   heroImage: string;
-  /** Multi-angle transparent cutouts for drag turntable. */
+  /** Multi-angle transparent cutouts for drag turntable (default / black). */
   angles: string[];
+  /**
+   * Per-colorway transparent PNG frame sets. Switching Black / White / Alien Green
+   * swaps this entire set immediately (no client-side recolor).
+   */
+  anglesByColor?: Partial<Record<string, string[]>>;
   /** Live colorways only — Black / Alien Green / White. */
   colors: readonly string[];
-  /** Recolor black masters via FootwearRecolorImage when true. */
+  /**
+   * Legacy client-side recolor flag. Prefer anglesByColor cutouts; keep false when
+   * real per-colorway PNGs exist.
+   */
   supportsRecolor: boolean;
   alt: string;
 };
@@ -50,33 +59,53 @@ export type ShowroomApparelItem = {
   alt: string;
 };
 
-const SLIDES_CUTOUTS = [
-  "/images/showroom/slides/hero.png",
-  "/images/showroom/slides/side.png",
-  "/images/showroom/slides/front.png",
-  "/images/showroom/slides/back.png",
-  "/images/showroom/slides/top.png",
-  "/images/showroom/slides/rear-threequarter.png",
-  "/images/showroom/slides/top-threequarter.png",
+const SLIDES_FILES = [
+  "hero.png",
+  "side.png",
+  "front.png",
+  "back.png",
+  "top.png",
+  "rear-threequarter.png",
+  "top-threequarter.png",
 ] as const;
 
-const SLIP_ONS_CUTOUTS = [
-  "/images/showroom/slip-ons/hero.png",
-  "/images/showroom/slip-ons/angle-01.png",
-  "/images/showroom/slip-ons/angle-02.png",
-  "/images/showroom/slip-ons/angle-03.png",
-  "/images/showroom/slip-ons/angle-04.png",
-  "/images/showroom/slip-ons/angle-05.png",
+const SLIP_ONS_FILES = [
+  "hero.png",
+  "angle-01.png",
+  "angle-02.png",
+  "angle-03.png",
+  "angle-04.png",
+  "angle-05.png",
 ] as const;
 
-const DRAGONFLIES_CUTOUTS = [
-  "/images/showroom/dragonflies/hero.png",
-  "/images/showroom/dragonflies/angle-01.png",
-  "/images/showroom/dragonflies/angle-02.png",
-  "/images/showroom/dragonflies/angle-03.png",
-  "/images/showroom/dragonflies/angle-04.png",
-  "/images/showroom/dragonflies/angle-05.png",
+const DRAGONFLIES_FILES = [
+  "hero.png",
+  "angle-01.png",
+  "angle-02.png",
+  "angle-03.png",
+  "angle-04.png",
+  "angle-05.png",
 ] as const;
+
+function colorwaySet(
+  folder: string,
+  files: readonly string[],
+  color: string
+): string[] {
+  return files.map((file) => `/images/showroom/${folder}/${color}/${file}`);
+}
+
+function wearableColorways(folder: string, files: readonly string[]) {
+  return {
+    black: colorwaySet(folder, files, "black"),
+    white: colorwaySet(folder, files, "white"),
+    green: colorwaySet(folder, files, "green"),
+  } as const;
+}
+
+const SLIDES_BY_COLOR = wearableColorways("slides", SLIDES_FILES);
+const SLIP_ONS_BY_COLOR = wearableColorways("slip-ons", SLIP_ONS_FILES);
+const DRAGONFLIES_BY_COLOR = wearableColorways("dragonflies", DRAGONFLIES_FILES);
 
 const BOOTS_CUTOUTS = [
   "/images/showroom/apocalypse-boots/hero.png",
@@ -110,10 +139,11 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     series: "01",
     description: "One-piece lattice. Soft underfoot. Built as a single print.",
     priceCents: 7500,
-    heroImage: SLIDES_CUTOUTS[0],
-    angles: [...SLIDES_CUTOUTS],
+    heroImage: SLIDES_BY_COLOR.black[0],
+    angles: [...SLIDES_BY_COLOR.black],
+    anglesByColor: { ...SLIDES_BY_COLOR },
     colors: FOOTWEAR_PRIMARY_COLORS,
-    supportsRecolor: true,
+    supportsRecolor: false,
     alt: "Voronyz Recovery Air Slides — 3D-printed lattice footwear",
   },
   {
@@ -124,8 +154,9 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     series: "02",
     description: "Easy-on silhouette. Flexible lattice sole. Zero fuss.",
     priceCents: SLIP_ONS_PRICE_CENTS,
-    heroImage: SLIP_ONS_CUTOUTS[0],
-    angles: [...SLIP_ONS_CUTOUTS],
+    heroImage: SLIP_ONS_BY_COLOR.black[0],
+    angles: [...SLIP_ONS_BY_COLOR.black],
+    anglesByColor: { ...SLIP_ONS_BY_COLOR },
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
     alt: "Voronyz Slip-Ons — 3D-printed lattice slip-ons",
@@ -138,8 +169,9 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     series: "03",
     description: "Light on the foot. Lattice cushioning. Interchangeable laces.",
     priceCents: DRAGONFLY_PRICE_CENTS,
-    heroImage: DRAGONFLIES_CUTOUTS[0],
-    angles: [...DRAGONFLIES_CUTOUTS],
+    heroImage: DRAGONFLIES_BY_COLOR.black[0],
+    angles: [...DRAGONFLIES_BY_COLOR.black],
+    anglesByColor: { ...DRAGONFLIES_BY_COLOR },
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
     alt: "Voronyz Dragonflies — 3D-printed lattice sneakers",
@@ -175,6 +207,28 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     alt: "Voronyz Alien Runners — printable 3D footwear STL side profile",
   },
 ];
+
+/** Resolve the transparent cutout frame set for a footwear colorway. */
+export function showroomAnglesForColor(
+  item: ShowroomFootwearItem,
+  color?: string | null
+): string[] {
+  const key = (color || "black").trim().toLowerCase() || "black";
+  const byColor = item.anglesByColor;
+  if (byColor) {
+    if (byColor[key]?.length) return byColor[key]!;
+    if (byColor.black?.length) return byColor.black;
+  }
+  return item.angles;
+}
+
+/** Hero / shelf cutout for the active colorway. */
+export function showroomHeroForColor(
+  item: ShowroomFootwearItem,
+  color?: string | null
+): string {
+  return showroomAnglesForColor(item, color)[0] ?? item.heroImage;
+}
 
 /** Apparel rack — transparent garment cutouts, names without a leading brand prefix. */
 export const SHOWROOM_APPAREL: ShowroomApparelItem[] = APPAREL_CATALOG.map((item) => {
