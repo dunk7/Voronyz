@@ -1,24 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/** Actual V3 slide mesh — soft footbed over firm base, exploding. */
-const LAYERS_MP4 = "/graphics/v3-slides-layers-v6.mp4";
-const LAYERS_POSTER = "/graphics/v3-slides-layers-v6-poster.png";
+/** Voronyz making-of Reel — print supports to finished V3 slide (1:1). */
+const REEL_MP4 = "/graphics/voronyz-making-of-reel.mp4";
+const REEL_POSTER = "/graphics/voronyz-making-of-reel-poster.jpg";
 
 /**
- * Real V3 double-density slide (v3_44t soft over v3_38b firm).
- * Layers split apart and reassemble — no spin.
+ * Making-of Reel loop for All Footwear: supports → finished slide spin.
+ * Autoplay starts muted; a subtle control unmutes the track.
  */
 export default function ProductSpin() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
 
     const tryPlay = () => {
-      el.muted = true;
       void el.play().catch(() => {});
     };
 
@@ -35,19 +35,60 @@ export default function ProductSpin() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = muted;
+  }, [muted]);
+
+  const toggleMute = () => {
+    const el = videoRef.current;
+    const next = !muted;
+    setMuted(next);
+    if (el) {
+      el.muted = next;
+      if (!next) void el.play().catch(() => {});
+    }
+  };
+
   return (
-    <video
-      ref={videoRef}
-      src={LAYERS_MP4}
-      className="block h-auto w-full bg-black"
-      style={{ aspectRatio: "1 / 1" }}
-      poster={LAYERS_POSTER}
-      muted
-      loop
-      playsInline
-      autoPlay
-      preload="auto"
-      aria-label="Voronyz V3 slide double-density cushion layers splitting apart and closing"
-    />
+    <div className="product-reel relative">
+      <video
+        ref={videoRef}
+        src={REEL_MP4}
+        className="product-reel-video block h-auto w-full"
+        style={{ aspectRatio: "1 / 1" }}
+        poster={REEL_POSTER}
+        muted={muted}
+        loop
+        playsInline
+        autoPlay
+        preload="auto"
+        aria-label="Voronyz making-of reel: V3 slide from print supports to finished product"
+      />
+      <button
+        type="button"
+        className="product-reel-mute"
+        onClick={toggleMute}
+        aria-label={muted ? "Unmute reel" : "Mute reel"}
+        aria-pressed={!muted}
+      >
+        {muted ? (
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
+            <path
+              fill="currentColor"
+              d="M4.5 9.5v5h3.2L12 18.8V5.2L7.7 9.5H4.5zm11.2 1.1 1.4-1.4 1.1 1.1-1.4 1.4 1.4 1.4-1.1 1.1-1.4-1.4-1.4 1.4-1.1-1.1 1.4-1.4-1.4-1.4 1.1-1.1 1.4 1.4z"
+            />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
+            <path
+              fill="currentColor"
+              d="M4.5 9.5v5h3.2L12 18.8V5.2L7.7 9.5H4.5zm9.3 1.2a3.2 3.2 0 0 1 0 2.6l-1.1-.6a1.9 1.9 0 0 0 0-1.4l1.1-.6zm1.9-2.1a6 6 0 0 1 0 6.8l-1.1-.7a4.6 4.6 0 0 0 0-5.4l1.1-.7z"
+            />
+          </svg>
+        )}
+      </button>
+    </div>
   );
 }
