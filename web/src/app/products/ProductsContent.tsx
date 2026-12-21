@@ -696,8 +696,8 @@ export default function ProductsContent({
               <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-2xl ring-1 ring-black/5 sm:mb-10 sm:rounded-3xl">
                 <div className="relative aspect-[16/9] w-full bg-neutral-100">
                   <SoftImage
-                    src="/images/tpu-air-manufacturing.webp"
-                    alt="Voronyz in-house TPU AIR manufacturing — extruder, pellets, and filament spool"
+                    src="/images/extruder-real.jpg"
+                    alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
                     fill
                     className="object-cover object-center"
                     sizes="(max-width: 768px) 100vw, 48rem"

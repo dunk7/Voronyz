@@ -64,6 +64,7 @@ import {
   stlFilesCatalogProduct,
   stlFilesColorImages,
 } from "@/lib/stlFiles";
+import StlMakerLibrary from "@/components/products/StlMakerLibrary";
 import { isAccessorySlug, isApparelSlug, isFootwearSlug, isHealthSlug } from "@/lib/productCategories";
 import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
 import { showroomColorImagesForProduct } from "@/lib/showroom";
@@ -526,8 +527,10 @@ export default async function ProductDetailPage({
       )}
       {isStlFiles && (
         <>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">STL file</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Print yourself</span>
+          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">STL / 3MF</span>
+          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">TPU 90A</span>
+          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Build-plate only</span>
+          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">$1 Instant download</span>
         </>
       )}
       {isGators && (
@@ -585,6 +588,12 @@ export default async function ProductDetailPage({
         </div>
 
         {isFilament ? <FilamentMaterialFilters /> : null}
+
+        {isStlFiles ? (
+          <div className="mb-8 px-4 sm:px-6 lg:mb-10 lg:px-0">
+            <StlMakerLibrary activeShoeId={initialColor} />
+          </div>
+        ) : null}
 
         {/* Gallery-first retail layout: large photos lead, buy box sits beside */}
         <PdpGalleryBuyBox

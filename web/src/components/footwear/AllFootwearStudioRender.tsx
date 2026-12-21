@@ -1,10 +1,10 @@
 import SoftImage from "@/components/ui/SoftImage";
 
-const TPU_AIR_SRC = "/images/tpu-air-manufacturing.webp";
+const TPU_AIR_SRC = "/images/extruder-real.jpg";
 
 /**
  * Flagship TPU AIR manufacturing still under All Footwear —
- * in-house extruder, pellets, and filament spool.
+ * real stainless-steel pellet-to-filament extruder (workshop photo).
  */
 export default function AllFootwearStudioRender() {
   return (
@@ -21,15 +21,15 @@ export default function AllFootwearStudioRender() {
             TPU AIR, made in-house
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
-            Voronyz manufactures its own foamed TPU AIR — brushed-steel extrusion,
-            matte-black pellets, and filament wound for the lattice footwear we print
-            on demand.
+            Voronyz manufactures its own foamed TPU AIR on a real stainless-steel
+            pellet-to-filament extruder — material science we own end to end for the
+            lattice footwear we print on demand.
           </p>
         </div>
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#F6F5F1] ring-1 ring-black/[0.04] sm:rounded-3xl">
           <SoftImage
             src={TPU_AIR_SRC}
-            alt="Voronyz in-house TPU AIR manufacturing — brushed-steel extruder, matte-black TPU pellets, and filament spool"
+            alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
             fill
             className="object-cover object-center"
             sizes="(max-width: 1024px) 100vw, 64rem"

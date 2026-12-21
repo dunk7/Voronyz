@@ -155,12 +155,22 @@ function FootwearShopCard({
                     }
                   }}
                 >
-                  <div className="absolute inset-0 [filter:drop-shadow(0_18px_36px_rgba(0,0,0,0.12))]">
+                  <div
+                    className={
+                      color.trim().toLowerCase() === "white"
+                        ? "absolute inset-0 footwear-white-stage"
+                        : "absolute inset-0 [filter:drop-shadow(0_18px_36px_rgba(0,0,0,0.12))]"
+                    }
+                  >
                     <SoftImage
                       src={src}
                       alt={item.alt}
                       fill
-                      className="object-contain object-center bg-white transition duration-300 group-hover:scale-[1.03]"
+                      className={`object-contain object-center bg-transparent transition duration-300 group-hover:scale-[1.03]${
+                        color.trim().toLowerCase() === "white"
+                          ? " footwear-white-silhouette"
+                          : ""
+                      }`}
                       sizes={CARD_IMAGE_SIZES}
                       priority={rank < 2 && i === 0}
                       loading={rank < 2 && i === 0 ? undefined : "lazy"}
