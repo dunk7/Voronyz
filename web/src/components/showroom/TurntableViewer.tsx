@@ -29,6 +29,7 @@ export default function TurntableViewer({
   className = "",
 }: Props) {
   const frames = angles.length > 0 ? angles : [];
+  const framesKey = frames.join("|");
   const [index, setIndex] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [hint, setHint] = useState(true);
@@ -42,10 +43,12 @@ export default function TurntableViewer({
     indexRef.current = index;
   }, [index]);
 
+  // Reset immediately when the frame set changes (e.g. colorway swap).
   useEffect(() => {
     setIndex(0);
+    indexRef.current = 0;
     setTilt({ x: 0, y: 0 });
-  }, [frames[0]]);
+  }, [framesKey]);
 
   const onPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;

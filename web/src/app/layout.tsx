@@ -79,7 +79,12 @@ const appleStartupImages = [
   },
 ];
 
-export const dynamic = "force-dynamic";
+/**
+ * Allow marketing pages (/, /showroom, /apparel, …) to use ISR instead of
+ * forcing a fresh serverless invoke + DB round-trip on every request.
+ * Admin / API routes that need live data still set `force-dynamic` themselves.
+ */
+export const revalidate = 60;
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -184,9 +189,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Both helpers are time-boxed — never let a cold DB crash Netlify SSR.
   const [darkMode, reviewStats] = await Promise.all([
-    getSiteDarkMode(),
-    getApprovedReviewStatsSafe(),
+    getSiteDarkMode().catch(() => false),
+    getApprovedReviewStatsSafe().catch(() => null),
   ]);
 
   return (

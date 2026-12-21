@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import ApparelHubContent from "./ApparelHubContent";
+import ShowroomExperience from "@/components/showroom/ShowroomExperience";
+
+/** ISR — apparel hub + rack stay available even if DB is cold. */
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Voronyz — Apparel",
@@ -19,5 +23,11 @@ export default async function ApparelPage({ searchParams }: PageProps) {
   if ((params.type || "").trim().toLowerCase() === "accessories") {
     redirect("/apparel");
   }
-  return <ApparelHubContent />;
+  return (
+    <>
+      {/* Interactive rack only — no FOOTWEAR | APPAREL toggle. */}
+      <ShowroomExperience sections="apparel" includeSeoHeading={false} />
+      <ApparelHubContent />
+    </>
+  );
 }

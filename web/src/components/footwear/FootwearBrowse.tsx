@@ -24,6 +24,19 @@ type FootwearBrowseProps = {
   /** Home embeds the same shop near the bottom of the page. */
   variant?: "page" | "home";
   heading?: string;
+  /**
+   * Prefer a single crisp cover (no swipe gallery / dots) and dark card stage
+   * so Recovery Air Slides never sticks on a grey placeholder.
+   */
+  crispCovers?: boolean;
+};
+
+/** Clean homepage / grid labels (Nike-style, no odd possessives). */
+const HOME_DISPLAY_NAMES: Record<string, string> = {
+  "v3-slides": "Recovery Air Slides",
+  "slip-ons": "Slip-Ons",
+  dragonfly: "Dragonflies",
+  gators: "The Gators",
 };
 
 const CARD_IMAGE_SIZES =
@@ -52,6 +65,7 @@ function CardGallery({
   navigating,
   priority,
   onOpen,
+  darkStage = false,
 }: {
   images: string[];
   name: string;
@@ -59,6 +73,7 @@ function CardGallery({
   navigating: boolean;
   priority: boolean;
   onOpen: () => void;
+  darkStage?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
@@ -109,9 +124,9 @@ function CardGallery({
 
   return (
     <div
-      className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-white/10 ${
-        navigating ? "brightness-90" : ""
-      }`}
+      className={`relative aspect-square w-full overflow-hidden rounded-2xl ring-1 ring-white/10 ${
+        darkStage ? "bg-neutral-950" : "bg-neutral-50"
+      } ${navigating ? "brightness-90" : ""}`}
     >
       <div
         ref={scrollerRef}
@@ -147,7 +162,8 @@ function CardGallery({
               sizes={CARD_IMAGE_SIZES}
               priority={priority && index === 0}
               loading={priority && index === 0 ? undefined : "lazy"}
-              showLogoPlaceholder={index === 0}
+              showLogoPlaceholder={index === 0 && !darkStage}
+              placeholderTone={darkStage ? "light" : "dark"}
             />
           </div>
         ))}
@@ -196,21 +212,27 @@ function RankCard({
   cover,
   alt,
   rank,
+  crispCovers,
 }: {
   product: BrowseProduct;
   cover: string;
   alt?: string;
   rank: number;
+  crispCovers?: boolean;
 }) {
   const router = useRouter();
   const [navigating, setNavigating] = useState(false);
   const slugKey = (product.slug || "").trim().toLowerCase();
   const soldOut = slugKey === TRAIL_MIX_SLUG;
   const href = `/products/${product.slug}`;
-  const images = useMemo(
-    () => uniqueGalleryImages(cover, alt, product.images),
-    [cover, alt, product.images],
-  );
+  const displayName = HOME_DISPLAY_NAMES[slugKey] ?? product.name;
+  const images = useMemo(() => {
+    if (crispCovers) {
+      // Single cover only — no swipe dots over a grey stage while decoding.
+      return cover ? [cover] : [];
+    }
+    return uniqueGalleryImages(cover, alt, product.images);
+  }, [cover, alt, product.images, crispCovers]);
 
   function openProduct() {
     if (navigating) return;
@@ -222,11 +244,12 @@ function RankCard({
     <article className="footwear-browse-item transition-transform duration-200 active:scale-[0.99]">
       <CardGallery
         images={images}
-        name={product.name}
+        name={displayName}
         soldOut={soldOut}
         navigating={navigating}
         priority={rank < 4}
         onOpen={openProduct}
+        darkStage={Boolean(crispCovers)}
       />
       <Link
         href={href}
@@ -239,7 +262,7 @@ function RankCard({
         }`}
       >
         <h2 className="text-[15px] font-semibold leading-snug tracking-tight text-white line-clamp-2">
-          {product.name}
+          {displayName}
         </h2>
       </Link>
     </article>
@@ -251,6 +274,7 @@ export default function FootwearBrowse({
   getImages,
   variant = "page",
   heading,
+  crispCovers = false,
 }: FootwearBrowseProps) {
   const ranked = useMemo(() => sortFootwearForTab(products, "trending"), [products]);
   const isHome = variant === "home";
@@ -267,8 +291,10 @@ export default function FootwearBrowse({
       aria-labelledby={isHome ? "advanced-footwear-heading" : "footwear-browse-heading"}
     >
       <div
-        className={`mx-auto w-full max-w-6xl px-3 pb-12 pt-8 sm:px-5 sm:pt-10 ${
-          isHome ? "sm:pb-14" : ""
+        className={`mx-auto w-full px-3 pb-12 pt-8 sm:px-5 sm:pt-10 ${
+          isHome || crispCovers
+            ? "max-w-3xl sm:pb-10"
+            : "max-w-6xl sm:pb-14"
         }`}
       >
         <TitleTag
@@ -283,7 +309,11 @@ export default function FootwearBrowse({
         </TitleTag>
 
         <div
-          className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
+          className={
+            isHome || crispCovers
+              ? "mt-6 grid grid-cols-2 gap-4 sm:gap-6"
+              : "mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
+          }
           role="list"
         >
           {ranked.map((product, index) => {
@@ -295,6 +325,7 @@ export default function FootwearBrowse({
                   cover={cover}
                   alt={alt}
                   rank={index + 1}
+                  crispCovers={crispCovers || isHome}
                 />
               </div>
             );

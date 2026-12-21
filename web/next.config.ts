@@ -4,6 +4,18 @@ const nextConfig: NextConfig = {
   // Paid STL zips stay out of the Netlify function bundle (177MB+ of LFS
   // packages). Production downloads stream from Netlify Blobs (`stl-packages`);
   // local/dev still reads `private/stl` from disk when real zip bytes are present.
+  //
+  // Showroom transparent cutouts live under public/ and are served by the CDN —
+  // never trace them into the serverless handler (44MB+ would OOM cold starts).
+  outputFileTracingExcludes: {
+    "*": [
+      "./private/stl/**/*",
+      "./public/images/showroom/**/*",
+      "./public/360/**/*",
+      "./public/products/**/*",
+      "./public/downloads/**/*",
+    ],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],

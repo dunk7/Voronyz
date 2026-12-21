@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import ProductsContent from "./ProductsContent";
 import { Suspense } from "react";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Voronyz — Shop 3D-Printed Footwear",
   description:

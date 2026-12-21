@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
 import AboutStory from "@/components/about/AboutStory";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Voronyz — About",
   description:
