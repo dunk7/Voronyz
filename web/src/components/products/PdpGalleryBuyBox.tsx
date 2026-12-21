@@ -44,6 +44,7 @@ export default function PdpGalleryBuyBox({
   media,
   colorImages,
   colorMedia,
+  initialColor,
   leadWhiteSlipOns = false,
   fit,
   galleryClassName,
@@ -55,6 +56,8 @@ export default function PdpGalleryBuyBox({
   colorImages?: Record<string, string[]>;
   /** Full per-flavor galleries (images + video + 360). Wins over colorImages. */
   colorMedia?: Record<string, Media[]>;
+  /** Deep-link color from `?color=` / `?primary=` so SSR + first paint match. */
+  initialColor?: string;
   /** When true (Slip Ons), fall back to per-color hero logic if colorImages is unset. */
   leadWhiteSlipOns?: boolean;
   fit: "cover" | "contain";
@@ -63,7 +66,9 @@ export default function PdpGalleryBuyBox({
   footer?: ReactNode;
   children: ReactNode;
 }) {
-  const [color, setColor] = useState<string | undefined>(undefined);
+  const [color, setColor] = useState<string | undefined>(
+    initialColor?.trim().toLowerCase() || undefined,
+  );
 
   const galleryMedia = useMemo(() => {
     const key = color?.trim().toLowerCase();

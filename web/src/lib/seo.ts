@@ -98,8 +98,13 @@ export function productJsonLd(input: ProductOfferInput) {
           additionalProperty: [
             {
               "@type": "PropertyValue",
+              name: "Focus",
+              value: "Comfort, durability, fit, and style",
+            },
+            {
+              "@type": "PropertyValue",
               name: "Construction",
-              value: "One-piece 3D-printed lattice",
+              value: "3D-printed foamed TPU lattice",
             },
           ],
         }

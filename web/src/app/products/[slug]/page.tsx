@@ -106,7 +106,12 @@ import {
 import { redirect } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import { brandDescription, brandTitle, productJsonLd } from "@/lib/seo";
-import { V3_SLIDES_360, spin360FrameSrc, type Spin360Config } from "@/lib/spin360";
+import {
+  V3_SLIDES_360,
+  spin360FrameSrc,
+  v3Slides360ForColor,
+  type Spin360Config,
+} from "@/lib/spin360";
 
 // Avoid build-time database access (SSG) in environments where the DB may not be reachable.
 // This page is rendered on-demand.
@@ -203,8 +208,24 @@ type ProductWithVariants = {
   updatedAt: Date;
 };
 
-export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProductDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ color?: string | string[]; primary?: string | string[] }>;
+}) {
   const { slug } = await params;
+  const query = await searchParams;
+  const rawColorParam = Array.isArray(query.color)
+    ? query.color[0]
+    : query.color;
+  const rawPrimaryParam = Array.isArray(query.primary)
+    ? query.primary[0]
+    : query.primary;
+  const requestedColor = (rawColorParam || rawPrimaryParam || "")
+    .trim()
+    .toLowerCase();
   const key = slug.trim().toLowerCase();
   if (key === "voronyz-lattice-insoles") {
     notFound();
@@ -299,21 +320,47 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     }
   }
 
+  const isDragonfly = slug === "dragonfly";
+  const isSlipOns = slug === "slip-ons";
+  const isApocalypseBoots = slug === "apocalypse-boots";
+  const isAlienRunners = slug === "alien-runners";
+  const isTrailMix = slug === TRAIL_MIX_SLUG;
+  const celticMist = getCelticMistProduct(slug);
+  const isCelticMist = Boolean(celticMist);
+  const isGators = slug === GATORS_SLUG;
+  const isFilament = slug === FILAMENT_SLUG;
+  const isStlFiles = slug === STL_FILES_SLUG;
+  const apparelItem = getApparelItem(slug);
+  const isApparel = Boolean(apparelItem);
+  const apparelColorImages = apparelItem
+    ? Object.fromEntries(
+        apparelItem.colors.map((color) => [color, getApparelImagesForColor(apparelItem, color)]),
+      )
+    : undefined;
+  const showroomColorImages = showroomColorImagesForProduct(slug);
+  const pdpColorImages =
+    isFilament
+      ? filamentImagesByVariant()
+      : isStlFiles
+        ? stlFilesColorImages()
+        : showroomColorImages ??
+          (isSlipOns ? slipOnsColorImages() : apparelColorImages);
+  const initialColor =
+    requestedColor && pdpColorImages?.[requestedColor]?.length
+      ? requestedColor
+      : undefined;
+
   // Recovery Air Slides: side-view hero first; 360 viewer is appended at the end.
   const defaultImages = [...V3_SLIDES_IMAGES];
   const dragonflyImages = [...DRAGONFLY_SHOWROOM_IMAGES];
   const slipOnsImages = [...SLIP_ONS_SHOWROOM_IMAGES];
   const apocalypseBootsImages = [
     "/images/showroom/apocalypse-boots/black/hero.webp",
-    "/images/showroom/apocalypse-boots/green/hero.webp",
-    "/images/showroom/apocalypse-boots/white/hero.webp",
   ];
   const alienRunnersImages = [
     "/images/showroom/alien-runners/black/hero.webp",
-    "/images/showroom/alien-runners/green/hero.webp",
-    "/images/showroom/alien-runners/white/hero.webp",
   ];
-  const images = slug === "v3-slides"
+  const baseImages = slug === "v3-slides"
     ? defaultImages
     : slug === "dragonfly"
     ? dragonflyImages
@@ -336,6 +383,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     : getApparelItem(slug)
     ? getApparelImages(getApparelItem(slug)!)
     : ((product.images as string[] | null) ?? defaultImages);
+  // SSR deep-link: open on the requested colorway hero instead of black-then-swap.
+  const images =
+    initialColor && pdpColorImages?.[initialColor]?.length
+      ? [...pdpColorImages[initialColor]!]
+      : baseImages;
   const galleryMedia: Media[] = images.map((src) => ({
     type: "image" as const,
     src,
@@ -347,34 +399,21 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     galleryMedia.push({
       type: "video",
       src: "/products/slip-ons/C1150.mp4",
-      poster: "/images/showroom/slip-ons/black/hero.webp",
+      poster:
+        (initialColor && pdpColorImages?.[initialColor]?.[0]) ||
+        "/images/showroom/slip-ons/black/hero.webp",
     });
   }
   if (slug === "v3-slides") {
     // Last gallery slot — side-view hero leads; full-color 360 spin closes the set.
+    const spinConfig = v3Slides360ForColor(initialColor);
     galleryMedia.push({
       type: "spin360",
-      src: spin360FrameSrc(V3_SLIDES_360, 0),
+      src: spin360FrameSrc(spinConfig, 0),
       alt: "Voronyz Recovery Air Slides 360° view — drag to spin 3D-printed lattice slides",
-      spin360: V3_SLIDES_360,
+      spin360: spinConfig,
     });
   }
-
-  const isDragonfly = slug === "dragonfly";
-  const isSlipOns = slug === "slip-ons";
-  const isTrailMix = slug === TRAIL_MIX_SLUG;
-  const celticMist = getCelticMistProduct(slug);
-  const isCelticMist = Boolean(celticMist);
-  const isGators = slug === GATORS_SLUG;
-  const isFilament = slug === FILAMENT_SLUG;
-  const isStlFiles = slug === STL_FILES_SLUG;
-  const apparelItem = getApparelItem(slug);
-  const isApparel = Boolean(apparelItem);
-  const apparelColorImages = apparelItem
-    ? Object.fromEntries(
-        apparelItem.colors.map((color) => [color, getApparelImagesForColor(apparelItem, color)]),
-      )
-    : undefined;
   const shopHref = isAccessorySlug(slug)
     ? "/accessories"
     : isHealthSlug(slug)
@@ -545,14 +584,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         {/* Gallery-first retail layout: large photos lead, buy box sits beside */}
         <PdpGalleryBuyBox
           media={galleryMedia}
-          colorImages={
-            isFilament
-              ? filamentImagesByVariant()
-              : isStlFiles
-                ? stlFilesColorImages()
-                : showroomColorImagesForProduct(slug) ??
-                  (isSlipOns ? slipOnsColorImages() : apparelColorImages)
-          }
+          initialColor={initialColor}
+          colorImages={pdpColorImages}
           colorMedia={
             isStlFiles
               ? Object.fromEntries(
@@ -810,6 +843,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "What colors are available?", a: "Black, White, and Alien Green. Grab your size while pairs last." },
               { q: "How much do they cost?", a: "$100 per pair." },
               { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog fit." },
+              { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
+              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
+            ] : isApocalypseBoots ? [
+              { q: "What are Apocalypse Boots?", a: "Voronyz Apocalypse Boots are scale-textured 3D-printed boots built for comfort, durability, fit, and bold everyday style — a supportive boot silhouette with lasting TPU structure." },
+              { q: "What colors are available?", a: "Black, White, and Alien Green." },
+              { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a secure boot fit." },
+              { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
+              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
+            ] : isAlienRunners ? [
+              { q: "What are Alien Runners?", a: "Voronyz Alien Runners are clog-inspired 3D-printed runners with a smooth side profile — dialed for comfort, durability, fit, and easy all-day style." },
+              { q: "What colors are available?", a: "Black, White, and Alien Green." },
+              { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog-runner fit." },
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : [
