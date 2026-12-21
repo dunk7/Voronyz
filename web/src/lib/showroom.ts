@@ -1,9 +1,9 @@
 /**
  * Flagship Showroom catalog — footwear shelves + apparel rack.
  * Visible names stay Nike-style (no "Voronyz" prefix). SEO/alts still brand.
- * Shelf / turntable assets are transparent PNG/WebP cutouts under /images/showroom/.
- * Wearable colorways (Black / White / Alien Green) each have their own cutout set.
- * Default Black cutouts face uniformly right — no CSS horizontal flip.
+ * Shelf assets are transparent WebP cutouts under /images/showroom/.
+ * Wearable colorways (Black / White / Alien Green) share one locked camera —
+ * switching color swaps only the matching hero, never rotation/angle.
  */
 
 import {
@@ -65,79 +65,50 @@ export type ShowroomApparelItem = {
   alt: string;
 };
 
-/** Right-facing Black studio cutouts (1200², real Voronyz lattice textures). */
-const BLACK_CUTOUTS = {
-  "recovery-air-slides": "/images/showroom/cutouts/recovery-air-slides.webp",
-  "slip-ons": "/images/showroom/cutouts/slip-ons.webp",
-  dragonflies: "/images/showroom/cutouts/dragonflies.webp",
-  "apocalypse-boots": "/images/showroom/cutouts/apocalypse-boots.webp",
-  "alien-runners": "/images/showroom/cutouts/alien-runners.webp",
+/**
+ * GB-91 locked-camera showroom cutouts (1200²).
+ * Black / Alien Green / White share one camera + silhouette — only color changes.
+ */
+const LOCKED_CUTOUTS = {
+  "recovery-air-slides": {
+    black: "/images/showroom/cutouts/recovery-air-slides.webp",
+    green: "/images/showroom/slides/green/hero.webp",
+    white: "/images/showroom/slides/white/hero.webp",
+  },
+  "slip-ons": {
+    black: "/images/showroom/cutouts/slip-ons.webp",
+    green: "/images/showroom/slip-ons/green/hero.webp",
+    white: "/images/showroom/slip-ons/white/hero.webp",
+  },
+  dragonflies: {
+    black: "/images/showroom/cutouts/dragonflies.webp",
+    green: "/images/showroom/dragonflies/green/hero.webp",
+    white: "/images/showroom/dragonflies/white/hero.webp",
+  },
+  "apocalypse-boots": {
+    black: "/images/showroom/cutouts/apocalypse-boots.webp",
+  },
+  "alien-runners": {
+    black: "/images/showroom/cutouts/alien-runners.webp",
+  },
 } as const;
 
-const SLIDES_FILES = [
-  "hero.webp",
-  "side.webp",
-  "front.webp",
-  "back.webp",
-  "top.webp",
-  "rear-threequarter.webp",
-  "top-threequarter.webp",
-] as const;
-
-const SLIP_ONS_FILES = [
-  "hero.webp",
-  "angle-01.webp",
-  "angle-02.webp",
-  "angle-03.webp",
-  "angle-04.webp",
-  "angle-05.webp",
-] as const;
-
-const DRAGONFLIES_FILES = [
-  "hero.webp",
-  "angle-01.webp",
-  "angle-02.webp",
-  "angle-03.webp",
-  "angle-04.webp",
-  "angle-05.webp",
-] as const;
-
-function colorwaySet(
-  folder: string,
-  files: readonly string[],
-  color: string
-): string[] {
-  return files.map((file) => `/images/showroom/${folder}/${color}/${file}`);
+/** Single primary frame per colorway — switching color never changes angle. */
+function lockedColorways(model: keyof typeof LOCKED_CUTOUTS) {
+  const paths = LOCKED_CUTOUTS[model];
+  return Object.fromEntries(
+    Object.entries(paths).map(([color, src]) => [color, [src] as string[]])
+  ) as Record<string, string[]>;
 }
 
-function wearableColorways(folder: string, files: readonly string[]) {
-  return {
-    black: colorwaySet(folder, files, "black"),
-    white: colorwaySet(folder, files, "white"),
-    green: colorwaySet(folder, files, "green"),
-  } as const;
-}
+const SLIDES_BY_COLOR = lockedColorways("recovery-air-slides");
+const SLIP_ONS_BY_COLOR = lockedColorways("slip-ons");
+const DRAGONFLIES_BY_COLOR = lockedColorways("dragonflies");
 
-const SLIDES_BY_COLOR = {
-  ...wearableColorways("slides", SLIDES_FILES),
-  // Black default = new right-facing textured cutout (no CSS flip).
-  black: [BLACK_CUTOUTS["recovery-air-slides"]] as string[],
-};
+const BOOTS_CUTOUTS = [LOCKED_CUTOUTS["apocalypse-boots"].black];
 
-const SLIP_ONS_BY_COLOR = {
-  ...wearableColorways("slip-ons", SLIP_ONS_FILES),
-  black: [BLACK_CUTOUTS["slip-ons"]] as string[],
-};
-
-const DRAGONFLIES_BY_COLOR = {
-  ...wearableColorways("dragonflies", DRAGONFLIES_FILES),
-  black: [BLACK_CUTOUTS.dragonflies] as string[],
-};
-
-const BOOTS_CUTOUTS = [BLACK_CUTOUTS["apocalypse-boots"]];
-
-/** Outer side profile — right-facing textured cutout. */
-const ALIEN_SIDE = BLACK_CUTOUTS["alien-runners"];
+/** Outer side profile — right-facing textured cutout (STL, black-only). */
+const ALIEN_SIDE = LOCKED_CUTOUTS["alien-runners"].black;
 
 const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
