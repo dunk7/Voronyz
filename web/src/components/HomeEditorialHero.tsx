@@ -2,39 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 
 /**
- * Flagship homepage hero — full-bleed obsidian studio with a pulled-back
- * multi-model side-profile lineup. Editorial type sits bottom-left.
+ * Flagship homepage hero — dark architectural grid frames a lifestyle photo
+ * in place of the former multi-model lineup. Editorial type sits bottom-left.
  * Brand wordmark lives in the navbar only (never repeat "Voronyz" here).
- * All five Black cutouts face uniformly right — no CSS horizontal flip.
  */
-
-const LINEUP = [
-  {
-    src: "/images/showroom/cutouts/recovery-air-slides.webp",
-    alt: "Voronyz Recovery Air Slides — side profile lattice cutout",
-    className: "home-editorial-hero__shoe home-editorial-hero__shoe--slides",
-  },
-  {
-    src: "/images/showroom/cutouts/slip-ons.webp",
-    alt: "Voronyz Slip-Ons — side profile lattice cutout",
-    className: "home-editorial-hero__shoe home-editorial-hero__shoe--slipons",
-  },
-  {
-    src: "/images/showroom/cutouts/dragonflies.webp",
-    alt: "Voronyz Dragonflies — side profile lattice cutout",
-    className: "home-editorial-hero__shoe home-editorial-hero__shoe--dragonflies",
-  },
-  {
-    src: "/images/showroom/cutouts/apocalypse-boots.webp",
-    alt: "Voronyz Apocalypse Boots — side profile lattice cutout",
-    className: "home-editorial-hero__shoe home-editorial-hero__shoe--boots",
-  },
-  {
-    src: "/images/showroom/cutouts/alien-runners.webp",
-    alt: "Voronyz Alien Runners — side profile lattice cutout",
-    className: "home-editorial-hero__shoe home-editorial-hero__shoe--alien",
-  },
-] as const;
 
 export default function HomeEditorialHero() {
   return (
@@ -45,21 +16,18 @@ export default function HomeEditorialHero() {
       <div className="tech-grid" aria-hidden />
       <div className="home-editorial-hero__glow" aria-hidden />
 
-      <div className="home-editorial-hero__lineup" aria-hidden={false}>
-        <div className="home-editorial-hero__lineup-track">
-          {LINEUP.map((shoe) => (
-            <div key={shoe.src} className={shoe.className}>
-              <Image
-                src={shoe.src}
-                alt={shoe.alt}
-                width={800}
-                height={800}
-                priority
-                sizes="(max-width: 640px) 28vw, (max-width: 1024px) 18vw, 14vw"
-                className="home-editorial-hero__shoe-img"
-              />
-            </div>
-          ))}
+      <div className="home-editorial-hero__visual">
+        <div className="home-editorial-hero__photo-frame">
+          <div className="home-editorial-hero__photo">
+            <Image
+              src="/images/sf-jogger-hero.jpg"
+              alt="Voronyz athlete sprinting down a San Francisco street in Dragonflies"
+              fill
+              priority
+              sizes="(max-width: 640px) 100vw, (max-width: 1200px) 92vw, 1100px"
+              className="home-editorial-hero__photo-img"
+            />
+          </div>
         </div>
       </div>
 
