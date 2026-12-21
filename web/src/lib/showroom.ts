@@ -12,7 +12,11 @@ import {
   DRAGONFLY_PRICE_CENTS,
 } from "@/lib/footwear";
 import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
-import { APPAREL_CATALOG } from "@/lib/apparel";
+import {
+  APPAREL_CATALOG,
+  apparelPriceCentsForSelection,
+  getApparelImagesForColor,
+} from "@/lib/apparel";
 import { STL_FILES_SLUG, STL_FILES_PRICE_CENTS } from "@/lib/stlFiles";
 
 export type ShowroomMode = "footwear" | "apparel";
@@ -64,6 +68,24 @@ export type ShowroomApparelItem = {
   imageForColor: (color: string) => string;
   alt: string;
 };
+
+/** One hanging colorway on the Hand Rail Pro gallery. */
+export type ShowroomApparelRailPiece = {
+  id: string;
+  productSlug: string;
+  name: string;
+  description: string;
+  color: string;
+  priceCents: number;
+  colors: readonly string[];
+  sizes: readonly string[];
+  frontImage: string;
+  backImage: string;
+  alt: string;
+};
+
+/** Inspect overlay size pills — matches Hand Rail Pro reference. */
+export const HAND_RAIL_SIZES = ["S", "M", "L", "XL"] as const;
 
 /** Right-facing Black studio cutouts (1200², real Voronyz lattice textures). */
 const BLACK_CUTOUTS = {
@@ -252,15 +274,20 @@ export function showroomHeroForColor(
   return showroomAnglesForColor(item, color)[0] ?? item.heroImage;
 }
 
+function apparelDisplayName(slug: string, fallback: string) {
+  if (slug === "voronyz-oversized-tee") return "Heavyweight Tee";
+  if (slug === "voronyz-core-hoodie") return "Heavyweight Hoodie";
+  return fallback.replace(/^Voronyz\s+/i, "");
+}
+
+function normalizeApparelColorKey(color: string) {
+  const raw = color.trim().toLowerCase();
+  return raw === "gray" ? "grey" : raw;
+}
+
 /** Apparel rack — transparent garment cutouts, names without a leading brand prefix. */
 export const SHOWROOM_APPAREL: ShowroomApparelItem[] = APPAREL_CATALOG.map((item) => {
-  const displayName =
-    item.slug === "voronyz-oversized-tee"
-      ? "Oversized Tee"
-      : item.slug === "voronyz-core-hoodie"
-        ? "Atelier Hoodie"
-        : item.name.replace(/^Voronyz\s+/i, "");
-
+  const displayName = apparelDisplayName(item.slug, item.name);
   const cutouts = APPAREL_CUTOUTS[item.slug] ?? {};
 
   return {
@@ -272,13 +299,49 @@ export const SHOWROOM_APPAREL: ShowroomApparelItem[] = APPAREL_CATALOG.map((item
     colors: item.colors,
     sizes: item.sizes,
     imageForColor: (color: string) => {
-      const raw = color.trim().toLowerCase();
-      const key = raw === "gray" ? "grey" : raw;
+      const key = normalizeApparelColorKey(color);
       return cutouts[key] ?? cutouts.black ?? item.image;
     },
     alt: `Voronyz ${displayName}`,
   };
 });
+
+/**
+ * Hand Rail Pro gallery — every tee & hoodie colorway hangs as its own piece
+ * (Black / White / Grey), using showroom cutouts + catalog back prints.
+ */
+export const SHOWROOM_APPAREL_RAIL: ShowroomApparelRailPiece[] =
+  APPAREL_CATALOG.flatMap((item) => {
+    const displayName = apparelDisplayName(item.slug, item.name);
+    const cutouts = APPAREL_CUTOUTS[item.slug] ?? {};
+    const railSizes = HAND_RAIL_SIZES.filter((size) => item.sizes.includes(size));
+
+    return item.colors.map((color) => {
+      const key = normalizeApparelColorKey(color);
+      const gallery = getApparelImagesForColor(item, key);
+      const frontImage = cutouts[key] ?? cutouts.black ?? gallery[0] ?? item.image;
+      const backImage =
+        gallery.find((src) => /back/i.test(src)) ?? gallery[1] ?? gallery[0] ?? frontImage;
+      const priceCents = apparelPriceCentsForSelection(item, {
+        size: "M",
+        color: key,
+      });
+
+      return {
+        id: `${item.slug}-${key}`,
+        productSlug: item.slug,
+        name: displayName,
+        description: item.description,
+        color: key,
+        priceCents,
+        colors: item.colors.map(normalizeApparelColorKey),
+        sizes: railSizes.length > 0 ? railSizes : [...HAND_RAIL_SIZES],
+        frontImage,
+        backImage,
+        alt: `Voronyz ${displayName} — ${key}`,
+      };
+    });
+  });
 
 export function showroomFootwearById(id: string | null | undefined) {
   if (!id) return null;
@@ -290,8 +353,31 @@ export function showroomApparelById(id: string | null | undefined) {
   return SHOWROOM_APPAREL.find((item) => item.id === id) ?? null;
 }
 
+export function showroomApparelRailById(id: string | null | undefined) {
+  if (!id) return null;
+  return SHOWROOM_APPAREL_RAIL.find((item) => item.id === id) ?? null;
+}
+
+export function showroomApparelRailIndex(id: string | null | undefined) {
+  if (!id) return -1;
+  return SHOWROOM_APPAREL_RAIL.findIndex((item) => item.id === id);
+}
+
+/** Swap to another colorway of the same product on the rail. */
+export function showroomApparelRailSibling(
+  piece: ShowroomApparelRailPiece,
+  color: string,
+) {
+  const key = normalizeApparelColorKey(color);
+  return (
+    SHOWROOM_APPAREL_RAIL.find(
+      (item) => item.productSlug === piece.productSlug && item.color === key,
+    ) ?? piece
+  );
+}
+
 export function showroomHasApparel() {
-  return SHOWROOM_APPAREL.length > 0;
+  return SHOWROOM_APPAREL_RAIL.length > 0 || SHOWROOM_APPAREL.length > 0;
 }
 
 /** Shelf index → focus panel docks on the opposite side (alternating L/R). */
