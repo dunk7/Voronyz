@@ -4,13 +4,13 @@ import SustainabilitySection from "@/components/sustainability/SustainabilitySec
 export const metadata: Metadata = {
   title: "Voronyz Sustainability & Ocean Cleanup",
   description:
-    "Voronyz recycles PLA support filament, builds recyclable TPU footwear designed to last 2+ years, and hosts a customer-funded Ocean Cleanup leaderboard. Donations go directly to American Friends of The Ocean Cleanup.",
+    "Voronyz recycles PLA support filament and builds recyclable TPU footwear designed to last 2+ years. Co-founder Alex Chapman’s mission is to clean our oceans — donate directly to The Ocean Cleanup on theoceancleanup.com. Voronyz never collects donation funds.",
 };
 
 export default function SustainabilityPage() {
   return (
     <main className="bg-[#F4F8F6]">
-      <SustainabilitySection variant="page" />
+      <SustainabilitySection />
     </main>
   );
 }

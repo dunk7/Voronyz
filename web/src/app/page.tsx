@@ -4,7 +4,6 @@ import LogoLoader from "@/components/ui/LogoLoader";
 import ShowroomExperience from "@/components/showroom/ShowroomExperience";
 import HomeEditorialHero from "@/components/HomeEditorialHero";
 import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
-import SustainabilitySection from "@/components/sustainability/SustainabilitySection";
 import Image from "next/image";
 import Link from "next/link";
 import HeroParallax from "@/components/HeroParallax";
@@ -97,8 +96,6 @@ export default function Home() {
         </Suspense>
       </div>
 
-      {/* 6) Sustainability + customer-funded Ocean Cleanup. */}
-      <SustainabilitySection variant="home" />
     </div>
   );
 }
