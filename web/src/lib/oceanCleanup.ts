@@ -1,14 +1,25 @@
 /**
- * Customer-funded Ocean Cleanup leaderboard helpers.
- * Donations go directly to American Friends of The Ocean Cleanup — Voronyz
- * never collects, holds, or processes charitable funds.
+ * Ocean Cleanup destination helpers.
+ * Donations go directly to American Friends of The Ocean Cleanup —
+ * Voronyz never collects, holds, or processes charitable funds.
  */
 
 export const OCEAN_CLEANUP_DONATE_URL =
   "https://fund.theoceancleanup.com/donate-usd";
 
+export const OCEAN_CLEANUP_SITE_HOST = "theoceancleanup.com";
+
+export const OCEAN_CLEANUP_FUND_HOST = "fund.theoceancleanup.com";
+
 export const OCEAN_CLEANUP_ORG_NAME =
   "American Friends of The Ocean Cleanup";
+
+/** Local preview of The Ocean Cleanup System 03 (official mission visual). */
+export const OCEAN_CLEANUP_PREVIEW_IMAGE =
+  "/images/ocean-cleanup/system03.webp";
+
+export const OCEAN_CLEANUP_CTA_LABEL =
+  "Donate directly on theoceancleanup.com ↗";
 
 /** Rough TeamSeas-style conversion: $1 ≈ 1 lb of ocean plastic funded. */
 export const OCEAN_CLEANUP_DOLLARS_PER_POUND = 1;
