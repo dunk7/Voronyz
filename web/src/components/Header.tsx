@@ -339,6 +339,13 @@ export default function Header() {
                 <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname?.startsWith("/gallery") ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
               <Link
+                href="/sustainability"
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname === "/sustainability" ? "text-white" : "text-white/70"}`}
+              >
+                <span>Sustainability</span>
+                <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname === "/sustainability" ? "opacity-100" : "opacity-0"}`} aria-hidden />
+              </Link>
+              <Link
                 href="/about"
                 className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname === "/about" ? "text-white" : "text-white/70"}`}
               >
@@ -565,6 +572,7 @@ export default function Header() {
                   { href: "/health", label: "Collaborative", active: Boolean(pathname?.startsWith("/health")) },
                   { href: "/gallery", label: "Gallery", active: Boolean(pathname?.startsWith("/gallery")) },
                   { href: "/reviews", label: "Reviews", active: Boolean(pathname?.startsWith("/reviews")) },
+                  { href: "/sustainability", label: "Sustainability", active: pathname === "/sustainability" },
                   { href: "/about", label: "About", active: pathname === "/about" },
                 ] as const
               ).map((item) => (

@@ -1,8 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import SoftImage from "@/components/ui/SoftImage";
 import type { FootwearListProduct } from "@/lib/footwear";
+import {
+  footwearColorLabel,
+  footwearColorSwatch,
+} from "@/lib/footwearColors";
+import { formatCentsAsCurrency } from "@/lib/money";
 import {
   SHOWROOM_FOOTWEAR,
   showroomFootwearHref,
@@ -18,7 +24,7 @@ type FootwearBrowseProps = {
   /** Home embeds the same shop near the bottom of the page. */
   variant?: "page" | "home";
   heading?: string;
-  /** @deprecated Kept for callers — Nike silhouette grid never uses a dark card stage. */
+  /** @deprecated Kept for callers — vertical cards never use a dark card stage. */
   crispCovers?: boolean;
 };
 
@@ -33,65 +39,110 @@ const DISPLAY_NAMES: Record<string, string> = {
 };
 
 const CARD_IMAGE_SIZES =
-  "(max-width: 640px) 30vw, (max-width: 1024px) 28vw, 18vw";
+  "(max-width: 640px) 88vw, (max-width: 1024px) 70vw, 36rem";
 
 /**
- * Nike floating-silhouette card — no box, border, tile, price, or badge.
- * Side-view cutout + model name centered underneath.
- * Black cutouts already face right — never CSS-flip them.
+ * Vertical Shop All Footwear card — large side-view hero, inline 3-color
+ * swatches, clear price, and an obvious link to the physical product page.
  */
-function SilhouetteCard({
+function FootwearShopCard({
   item,
   rank,
 }: {
   item: ShowroomFootwearItem;
   rank: number;
 }) {
-  const href = showroomFootwearHref(item, "black");
+  const [color, setColor] = useState(item.colors[0] ?? "black");
+  const href = showroomFootwearHref(item, color);
   const displayName = DISPLAY_NAMES[item.id] ?? item.name;
-  const silhouette = showroomHeroForColor(item, "black");
+  const silhouette = showroomHeroForColor(item, color);
+  const price = formatCentsAsCurrency(item.priceCents).replace(/\.00$/, "");
 
   return (
     <article className="footwear-browse-item">
-      <Link
-        href={href}
-        className="group block outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-4 focus-visible:ring-offset-[#F6F5F1]"
-        aria-label={`Shop ${displayName}`}
-      >
-        <div className="relative mx-auto aspect-square w-full max-w-[11rem] sm:max-w-none [filter:drop-shadow(0_14px_28px_rgba(0,0,0,0.14))]">
-          <SoftImage
-            src={silhouette}
-            alt={displayName}
-            fill
-            className="object-contain object-center transition duration-300 group-hover:scale-[1.04]"
-            sizes={CARD_IMAGE_SIZES}
-            priority={rank < 6}
-            loading={rank < 6 ? undefined : "lazy"}
-            showLogoPlaceholder={false}
-          />
-        </div>
+      <div className="rounded-[1.75rem] bg-white/70 ring-1 ring-black/[0.04] px-4 py-6 sm:px-8 sm:py-8">
+        <Link
+          href={href}
+          className="group block outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-4 focus-visible:ring-offset-[#F6F5F1]"
+          aria-label={`Shop ${displayName}`}
+        >
+          <div className="relative mx-auto aspect-square w-full max-w-[22rem] sm:max-w-[26rem] [filter:drop-shadow(0_18px_36px_rgba(0,0,0,0.12))]">
+            <SoftImage
+              key={silhouette}
+              src={silhouette}
+              alt={item.alt}
+              fill
+              className="object-contain object-center transition duration-300 group-hover:scale-[1.03]"
+              sizes={CARD_IMAGE_SIZES}
+              priority={rank < 2}
+              loading={rank < 2 ? undefined : "lazy"}
+              showLogoPlaceholder={false}
+            />
+          </div>
+        </Link>
 
-        <div className="mt-3 px-1 text-center sm:mt-3.5">
-          <h2 className="text-[12px] font-medium leading-snug tracking-tight text-neutral-900 sm:text-[13px]">
-            {displayName}
-          </h2>
+        <div className="mt-5 flex flex-col items-center gap-3 text-center sm:mt-6">
+          <div>
+            <h2 className="text-[1.15rem] font-semibold leading-snug tracking-tight text-neutral-900 sm:text-[1.35rem]">
+              {displayName}
+            </h2>
+            <p className="mt-1 text-[15px] font-medium tabular-nums text-neutral-600">
+              {price}
+            </p>
+          </div>
+
+          <div
+            className="flex items-center justify-center gap-2.5"
+            role="group"
+            aria-label={`${displayName} colorways`}
+          >
+            {item.colors.map((c) => {
+              const selected = c === color;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  className={`inline-flex h-9 w-9 items-center justify-center rounded-full ring-1 transition ${
+                    selected
+                      ? "ring-neutral-900 ring-offset-2 ring-offset-[#F6F5F1]"
+                      : "ring-black/10 hover:ring-black/25"
+                  }`}
+                  aria-label={footwearColorLabel(c)}
+                  aria-pressed={selected}
+                  onClick={() => setColor(c)}
+                >
+                  <span
+                    className="h-6 w-6 rounded-full"
+                    style={{ backgroundColor: footwearColorSwatch(c) }}
+                    aria-hidden
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <Link
+            href={href}
+            className="mt-1 inline-flex items-center justify-center rounded-full bg-neutral-950 px-6 py-2.5 text-[13px] font-semibold tracking-wide text-white transition hover:bg-neutral-800"
+          >
+            Shop {displayName}
+          </Link>
         </div>
-      </Link>
+      </div>
     </article>
   );
 }
 
 /**
- * All Footwear — Nike floating-silhouette grid on warm alabaster.
+ * All Footwear — vertical stack of large product cards on warm alabaster.
  * Strictly the 5 Voronyz footwear models (no Gators, no apparel).
- * 3 columns, generous whitespace, zero card chrome.
  */
 export default function FootwearBrowse({
   variant = "page",
   heading,
 }: FootwearBrowseProps) {
   const isHome = variant === "home";
-  const title = heading ?? (isHome ? "Advanced Footwear" : "Footwear");
+  const title = heading ?? (isHome ? "Advanced Footwear" : "Shop All Footwear");
   const TitleTag = isHome ? "h2" : "h1";
   // Showroom order is the All Footwear universe — never Gators / apparel.
   const items = SHOWROOM_FOOTWEAR;
@@ -105,21 +156,21 @@ export default function FootwearBrowse({
       }
       aria-labelledby={isHome ? "advanced-footwear-heading" : "footwear-browse-heading"}
     >
-      <div className="mx-auto w-full max-w-5xl px-4 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-12">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-12">
         <TitleTag
           id={isHome ? "advanced-footwear-heading" : "footwear-browse-heading"}
           className="text-center text-[1.65rem] font-semibold leading-none tracking-tight text-neutral-900 sm:text-4xl"
         >
           {title}
         </TitleTag>
+        <p className="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
+          Large product photos, three live colorways, and direct links to each pair.
+        </p>
 
-        <div
-          className="mt-8 grid grid-cols-3 gap-x-4 gap-y-8 sm:mt-10 sm:gap-x-8 sm:gap-y-12 md:gap-x-10"
-          role="list"
-        >
+        <div className="mt-8 flex flex-col gap-6 sm:mt-10 sm:gap-8" role="list">
           {items.map((item, index) => (
             <div key={item.id} role="listitem">
-              <SilhouetteCard item={item} rank={index + 1} />
+              <FootwearShopCard item={item} rank={index + 1} />
             </div>
           ))}
         </div>

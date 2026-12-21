@@ -39,8 +39,8 @@ export default function HomeEditorialHero() {
         </p>
         <h1 className="home-editorial-hero__title">3D-printed footwear</h1>
         <p className="home-editorial-hero__sub">
-          Lattice-engineered slides, slip-ons, sneakers, and boots — built as
-          one piece.
+          Lattice-engineered slides, slip-ons, sneakers, and boots — dialed for
+          comfort, durability, fit, and style.
         </p>
       </div>
     </section>

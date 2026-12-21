@@ -12,10 +12,11 @@ import {
 
 const publicRoot = join(process.cwd(), "public");
 
-test("V3 studio gallery leads with hero and never thumbs the detail lattice", () => {
+test("V3 gallery leads with pure side-view hero and never thumbs the detail lattice", () => {
   assert.equal(V3_SLIDES_IMAGES[0], V3_SLIDES_HERO_IMAGE);
   assert.equal(V3_SLIDES_IMAGES[1], V3_SLIDES_HOVER_IMAGE);
-  assert.ok(V3_SLIDES_IMAGES.includes(V3_SLIDES_DETAIL_LATTICE_IMAGE));
+  assert.equal(V3_SLIDES_HERO_IMAGE, "/images/showroom/slides/black/hero.webp");
+  assert.ok(!V3_SLIDES_IMAGES.includes(V3_SLIDES_DETAIL_LATTICE_IMAGE));
   assert.notEqual(V3_SLIDES_IMAGES[0], V3_SLIDES_DETAIL_LATTICE_IMAGE);
   assert.equal(getProductThumbnail({ slug: "v3-slides" }), V3_SLIDES_HERO_IMAGE);
   assert.equal(
@@ -27,7 +28,7 @@ test("V3 studio gallery leads with hero and never thumbs the detail lattice", ()
   );
 });
 
-test("V3 studio listing photo files exist in public/", () => {
+test("V3 showroom listing photo files exist in public/", () => {
   for (const src of V3_SLIDES_IMAGES) {
     const abs = join(publicRoot, src.replace(/^\//, ""));
     assert.ok(existsSync(abs), `missing ${src}`);

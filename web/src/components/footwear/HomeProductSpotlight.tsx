@@ -88,7 +88,7 @@ export default function HomeProductSpotlight({
         type: "video",
         src: "/products/slip-ons/C1150.mp4",
         alt: "Slip Ons in motion",
-        poster: "/products/slip-ons/InShot_20260405_203151152.jpg",
+        poster: "/images/showroom/slip-ons/black/hero.webp",
       });
     }
     return items;

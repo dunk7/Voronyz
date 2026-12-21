@@ -54,7 +54,12 @@ import {
   apparelVariantStock,
   getApparelImages,
 } from "@/lib/apparel";
-import { DRAGONFLY_PRICE_CENTS, FOOTWEAR_CATALOG } from "@/lib/footwear";
+import {
+  ALIEN_RUNNERS_PRICE_CENTS,
+  APOCALYPSE_BOOTS_PRICE_CENTS,
+  DRAGONFLY_PRICE_CENTS,
+  FOOTWEAR_CATALOG,
+} from "@/lib/footwear";
 import { syncTanFootwearVariantStock } from "@/lib/tanFootwearStock";
 
 /**
@@ -107,6 +112,16 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "pink", sku: "SO-PNK", stock: 0 },
     { color: "bisque", sku: "SO-TAN", stock: 0 },
   ],
+  "apocalypse-boots": [
+    { color: "black", sku: "AB-BLK", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+    { color: "white", sku: "AB-WHT", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+    { color: "green", sku: "AB-GRN", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+  ],
+  "alien-runners": [
+    { color: "black", sku: "AR-BLK", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
+    { color: "white", sku: "AR-WHT", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
+    { color: "green", sku: "AR-GRN", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
+  ],
 };
 
 /** Colors shown on PDPs / listings — Black, White, Alien Green only (Pink/Tan hidden). */
@@ -114,6 +129,8 @@ const FOOTWEAR_COLORS: Record<string, string[]> = {
   "v3-slides": ["black", "white", "green"],
   dragonfly: ["black", "white", "green"],
   "slip-ons": ["black", "white", "green"],
+  "apocalypse-boots": ["black", "white", "green"],
+  "alien-runners": ["black", "white", "green"],
 };
 
 const FOOTWEAR_SECONDARY: Record<string, string[]> = {
@@ -251,6 +268,22 @@ const FOOTWEAR_STOCK_SYNC: Array<{
       { color: "green", sku: "SO-GRN", stock: 999 },
       { color: "pink", sku: "SO-PNK", stock: 0 },
       { color: "bisque", sku: "SO-TAN", stock: 0 },
+    ],
+  },
+  {
+    slug: "apocalypse-boots",
+    variants: [
+      { color: "black", sku: "AB-BLK", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+      { color: "white", sku: "AB-WHT", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+      { color: "green", sku: "AB-GRN", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+    ],
+  },
+  {
+    slug: "alien-runners",
+    variants: [
+      { color: "black", sku: "AR-BLK", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
+      { color: "white", sku: "AR-WHT", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
+      { color: "green", sku: "AR-GRN", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
     ],
   },
 ];

@@ -33,16 +33,22 @@ import { FILAMENT_SLUG, FILAMENT_THUMBNAIL_URL } from "@/lib/filament";
 import { STL_FILES_SLUG, STL_FILES_THUMBNAIL_URL } from "@/lib/stlFiles";
 import { getApparelItem } from "@/lib/apparel";
 
-/** Matches footwear `V3_SLIDES_*` — string literals avoid a footwear↔productImages cycle. */
-const V3_SLIDES_HERO = "/products/v3-slides/studio-hero.jpg";
+/** Matches footwear showroom heroes — string literals avoid a footwear↔productImages cycle. */
+const V3_SLIDES_HERO = "/images/showroom/slides/black/hero.webp";
 const V3_SLIDES_DETAIL_LATTICE = "/products/v3-slides/studio-detail-lattice.jpg";
 
 export function getProductThumbnail(input: { slug?: string; images?: unknown }): string {
   // Special-case: canonical cover assets for known products
   // V3 detail lattice is full-bleed — never use it as a main/thumbnail.
   if (input.slug === "v3-slides") return V3_SLIDES_HERO;
-  if (input.slug === "dragonfly") return "/products/dragonfly/InShot_20260212_153903491.jpg";
-  if (input.slug === "slip-ons") return "/products/slip-ons/InShot_20260405_203151152.jpg";
+  if (input.slug === "dragonfly") return "/images/showroom/dragonflies/black/hero.webp";
+  if (input.slug === "slip-ons") return "/images/showroom/slip-ons/black/hero.webp";
+  if (input.slug === "apocalypse-boots") {
+    return "/images/showroom/apocalypse-boots/black/hero.webp";
+  }
+  if (input.slug === "alien-runners") {
+    return "/images/showroom/alien-runners/black/hero.webp";
+  }
   if (input.slug === "antioxidant-trail-mix") return TRAIL_MIX_THUMBNAIL_URL;
   const celticMist = getCelticMistProduct(input.slug);
   if (celticMist) return celticMist.thumbnail;

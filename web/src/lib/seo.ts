@@ -4,7 +4,7 @@ export const BRAND_NAME = "Voronyz";
 export const BRAND_LEGAL_NAME = "Voronyz";
 export const BRAND_TAGLINE = "3D-Printed Footwear";
 export const BRAND_DESCRIPTION =
-  "Voronyz designs 3D-printed footwear — one-piece lattice slides, slip-ons, and shoes engineered with foamed TPU. Shop at voronyz.com.";
+  "Voronyz designs 3D-printed footwear — lattice slides, slip-ons, and shoes engineered with foamed TPU for comfort and durability. Shop at voronyz.com.";
 
 /** High-intent terms for metadata (kept short; never stuffed into body copy). */
 export const BRAND_KEYWORDS = [
@@ -13,7 +13,7 @@ export const BRAND_KEYWORDS = [
   "3D-printed footwear",
   "3D-printed slides",
   "3D-printed shoes",
-  "one-piece lattice slides",
+  "lattice slides",
   "3D printed shoes",
 ] as const;
 
@@ -25,7 +25,7 @@ export const BRAND_SAME_AS = [
 
 export const BRAND_LOGO_PATH = "/logo.png";
 /** Matches `V3_SLIDES_HERO_IMAGE` — kept as a string to avoid a footwear↔seo cycle. */
-export const DEFAULT_OG_IMAGE_PATH = "/products/v3-slides/studio-hero.jpg";
+export const DEFAULT_OG_IMAGE_PATH = "/images/showroom/slides/black/hero.webp";
 
 /** Absolute site origin (no trailing slash). Prefer NEXT_PUBLIC_SITE_URL in production. */
 export function siteOrigin(): string {
@@ -98,8 +98,13 @@ export function productJsonLd(input: ProductOfferInput) {
           additionalProperty: [
             {
               "@type": "PropertyValue",
+              name: "Focus",
+              value: "Comfort, durability, fit, and style",
+            },
+            {
+              "@type": "PropertyValue",
               name: "Construction",
-              value: "One-piece 3D-printed lattice",
+              value: "3D-printed foamed TPU lattice",
             },
           ],
         }
@@ -171,7 +176,7 @@ export function organizationWebsiteJsonLd(
           "3D-printed footwear",
           "3D-printed slides",
           "3D-printed shoes",
-          "one-piece lattice slides",
+          "lattice slides",
         ],
         ...(aggregateRating ? { aggregateRating } : {}),
       },

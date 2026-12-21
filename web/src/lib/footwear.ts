@@ -14,9 +14,30 @@ import { catalogSeedListedAt } from "@/lib/newListing";
 
 export const SLIP_ONS_PRICE_CENTS = 11000; // $110
 export const DRAGONFLY_PRICE_CENTS = 16000; // $160
+export const APOCALYPSE_BOOTS_PRICE_CENTS = 18000; // $180
+export const ALIEN_RUNNERS_PRICE_CENTS = 14000; // $140
 
 /** White Slip Ons product photo — only shown when White is selected. */
 export const SLIP_ONS_WHITE_AD_IMAGE = "/products/slip-ons/white-ad.jpg";
+
+/** Locked toe-RIGHT showroom heroes for Slip-Ons / Dragonflies. */
+export const SLIP_ONS_SHOWROOM_IMAGES = [
+  "/images/showroom/slip-ons/black/hero.webp",
+  "/images/showroom/slip-ons/black/angle-01.webp",
+  "/images/showroom/slip-ons/black/angle-02.webp",
+  "/images/showroom/slip-ons/black/angle-03.webp",
+  "/images/showroom/slip-ons/black/angle-04.webp",
+  "/images/showroom/slip-ons/black/angle-05.webp",
+] as const;
+
+export const DRAGONFLY_SHOWROOM_IMAGES = [
+  "/images/showroom/dragonflies/black/hero.webp",
+  "/images/showroom/dragonflies/black/angle-01.webp",
+  "/images/showroom/dragonflies/black/angle-02.webp",
+  "/images/showroom/dragonflies/black/angle-03.webp",
+  "/images/showroom/dragonflies/black/angle-04.webp",
+  "/images/showroom/dragonflies/black/angle-05.webp",
+] as const;
 
 /**
  * One strong hero per Slip On body color. Live Black / White / Alien Green use
@@ -95,10 +116,16 @@ export function slipOnsColorImages(): Record<string, string[]> {
 
 /** PDP / listing copy — colors live on the swatches, not in this paragraph. */
 export const SLIP_ONS_DESCRIPTION =
-  "Engineered for easy everyday wear, built to last. Minimal 3D-printed slip-ons with a flexible lattice sole and a clean, easy-on silhouette.";
+  "Engineered for easy everyday wear. Minimal 3D-printed slip-ons with a flexible lattice sole, clean silhouette, and all-day comfort.";
 
 export const DRAGONFLY_DESCRIPTION =
-  "Engineered for walking and active days, built to last. Lightweight, breathable 3D-printed sneakers featuring a custom lattice sole for unmatched cushioning and style.";
+  "Engineered for walking and active days. Lightweight, breathable 3D-printed sneakers with a custom lattice sole for cushioning, fit, and style.";
+
+export const APOCALYPSE_BOOTS_DESCRIPTION =
+  "Scale-textured 3D-printed boots with a bold stance and durable TPU structure — comfort and presence for hard miles.";
+
+export const ALIEN_RUNNERS_DESCRIPTION =
+  "Smooth clog-inspired runners with a clean side profile and soft lattice underfoot — easy on, built for all-day glide.";
 
 /**
  * Visible Nike-style product name (no “Voronyz” prefix).
@@ -109,12 +136,12 @@ export const RECOVERY_AIR_SLIDES_NAME = "Recovery Air Slides";
 export const RECOVERY_AIR_SLIDES_SEO_NAME = `Voronyz ${RECOVERY_AIR_SLIDES_NAME}`;
 
 /**
- * Recovery Air Slides studio listing set (2000×2000 white-background renders of the print model).
- * Gallery order: hero first; the PDP appends the 360 viewer at the end of this list.
+ * Recovery Air Slides listing set — pure side-view hero first, then vibrant
+ * multi-angle showroom renders. The PDP appends the 360 viewer at the end.
  * Never use `V3_SLIDES_DETAIL_LATTICE_IMAGE` as the main/thumbnail — it is full-bleed.
  */
-export const V3_SLIDES_HERO_IMAGE = "/products/v3-slides/studio-hero.jpg";
-export const V3_SLIDES_HOVER_IMAGE = "/products/v3-slides/studio-side.jpg";
+export const V3_SLIDES_HERO_IMAGE = "/images/showroom/slides/black/hero.webp";
+export const V3_SLIDES_HOVER_IMAGE = "/images/showroom/slides/black/side.webp";
 export const V3_SLIDES_DETAIL_LATTICE_IMAGE =
   "/products/v3-slides/studio-detail-lattice.jpg";
 /** Social-only branded hero — never the site main/thumbnail. */
@@ -124,48 +151,41 @@ export const V3_SLIDES_HERO_BRANDED_IMAGE =
 export const V3_SLIDES_IMAGES = [
   V3_SLIDES_HERO_IMAGE,
   V3_SLIDES_HOVER_IMAGE,
-  "/products/v3-slides/studio-top.jpg",
-  "/products/v3-slides/studio-front.jpg",
-  "/products/v3-slides/studio-back.jpg",
-  "/products/v3-slides/studio-sole.jpg",
-  V3_SLIDES_DETAIL_LATTICE_IMAGE,
-  "/products/v3-slides/studio-pair.jpg",
-  "/products/v3-slides/studio-rear-threequarter.jpg",
-  "/products/v3-slides/studio-top-threequarter.jpg",
+  "/images/showroom/slides/black/front.webp",
+  "/images/showroom/slides/black/back.webp",
+  "/images/showroom/slides/black/top.webp",
+  "/images/showroom/slides/black/top-threequarter.webp",
+  "/images/showroom/slides/black/rear-threequarter.webp",
 ] as const;
 
 /** Descriptive alts for gallery / OG — keep natural, keyword-aware copy. */
 export const V3_SLIDES_IMAGE_ALTS: Record<string, string> = {
   [V3_SLIDES_HERO_IMAGE]:
-    "Voronyz Recovery Air Slides — 3D-printed one-piece lattice slides, three-quarter front view on white",
+    "Voronyz Recovery Air Slides — pure side view, toe right, Alien Green & White lattice footwear",
   [V3_SLIDES_HOVER_IMAGE]:
     "Voronyz Recovery Air Slides side profile — 3D-printed footwear with foamed TPU lattice",
-  "/products/v3-slides/studio-top.jpg":
+  "/images/showroom/slides/black/front.webp":
+    "Voronyz Recovery Air Slides front view — breathable lattice strap and toe",
+  "/images/showroom/slides/black/back.webp":
+    "Voronyz Recovery Air Slides heel view — contoured footbed and lattice structure",
+  "/images/showroom/slides/black/top.webp":
     "Voronyz Recovery Air Slides top view — breathable lattice strap and contoured footbed",
-  "/products/v3-slides/studio-front.jpg":
-    "Voronyz Recovery Air Slides front view — 3D-printed slides toe and lattice upper",
-  "/products/v3-slides/studio-back.jpg":
-    "Voronyz Recovery Air Slides heel view — one-piece 3D-printed lattice slides",
-  "/products/v3-slides/studio-sole.jpg":
-    "Voronyz Recovery Air Slides sole — foamed TPU lattice underside of 3D-printed footwear",
-  [V3_SLIDES_DETAIL_LATTICE_IMAGE]:
-    "Close-up of the Voronyz Recovery Air Slides lattice strap — one-piece 3D-printed footwear texture",
-  "/products/v3-slides/studio-pair.jpg":
-    "Pair of Voronyz Recovery Air Slides — 3D-printed shoes on white studio background",
-  "/products/v3-slides/studio-rear-threequarter.jpg":
+  "/images/showroom/slides/black/top-threequarter.webp":
+    "Voronyz Recovery Air Slides high three-quarter view — lattice slides on studio white",
+  "/images/showroom/slides/black/rear-threequarter.webp":
     "Voronyz Recovery Air Slides rear three-quarter view showing the contoured footbed",
-  "/products/v3-slides/studio-top-threequarter.jpg":
-    "Voronyz Recovery Air Slides high three-quarter view — 3D-printed one-piece lattice slides",
+  [V3_SLIDES_DETAIL_LATTICE_IMAGE]:
+    "Close-up of the Voronyz Recovery Air Slides lattice strap — 3D-printed footwear texture",
 };
 
 export const V3_SLIDES_DESCRIPTION =
-  "One-piece 3D-printed Recovery Air Slides with a foamed TPU lattice underfoot and a breathable upper. Engineered for comfort, built to last — Voronyz footwear from voronyz.com.";
+  "Recovery Air Slides with a foamed TPU lattice underfoot and a breathable upper. Soft, durable, and dialed for everyday comfort — Voronyz footwear from voronyz.com.";
 
 export const V3_SLIDES_META_DESCRIPTION =
-  "Voronyz Recovery Air Slides — 3D-printed one-piece lattice slides with foamed TPU cushioning. Shop 3D-printed footwear at voronyz.com. $75.";
+  "Voronyz Recovery Air Slides — 3D-printed lattice slides with foamed TPU cushioning. Shop 3D-printed footwear at voronyz.com. $75.";
 
 export const V3_SLIDES_HOW_ITS_MADE =
-  "Each pair is 3D-printed as one piece in foamed TPU — a continuous lattice from sole to strap — then finished light, cushioned, and ready to wear.";
+  "Each pair is 3D-printed in foamed TPU AIR with a continuous lattice from sole to strap — finished light, cushioned, and ready to wear.";
 
 /** Core footwear catalog — used as an immediate client seed when /api/search is slow or down. */
 export type FootwearCatalogItem = {
@@ -177,8 +197,8 @@ export type FootwearCatalogItem = {
 };
 
 /**
- * Display order for All Footwear:
- * Recovery Air Slides → Slip Ons → Sneakers (Dragonfly) → Gators.
+ * Display order for All Footwear catalog seed:
+ * Recovery Air Slides → Slip-Ons → Dragonflies → Apocalypse Boots → Alien Runners → Gators.
  * Gators stay last while they still use a coming-soon placeholder image.
  * Lattice Insoles were removed from the live catalog.
  */
@@ -192,36 +212,38 @@ export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
   },
   {
     slug: "slip-ons",
-    name: "Slip Ons",
+    name: "Slip-Ons",
     description: SLIP_ONS_DESCRIPTION,
     priceCents: SLIP_ONS_PRICE_CENTS,
-    images: [
-      "/products/slip-ons/InShot_20260405_203151152.jpg",
-      "/products/slip-ons/InShot_20260405_203425292.jpg",
-      "/products/slip-ons/InShot_20260405_203601045.jpg",
-      "/products/slip-ons/InShot_20260405_203736918.jpg",
-      "/products/slip-ons/InShot_20260405_203930832.jpg",
-      "/products/slip-ons/InShot_20260405_204113872.jpg",
-      "/products/slip-ons/InShot_20260405_204333303.jpg",
-      "/products/slip-ons/InShot_20260405_202911983.jpg",
-    ],
+    images: [...SLIP_ONS_SHOWROOM_IMAGES],
   },
   {
     slug: "dragonfly",
-    name: "The Dragonfly's",
+    name: "Dragonflies",
     description: DRAGONFLY_DESCRIPTION,
     priceCents: DRAGONFLY_PRICE_CENTS,
+    images: [...DRAGONFLY_SHOWROOM_IMAGES],
+  },
+  {
+    slug: "apocalypse-boots",
+    name: "Apocalypse Boots",
+    description: APOCALYPSE_BOOTS_DESCRIPTION,
+    priceCents: APOCALYPSE_BOOTS_PRICE_CENTS,
     images: [
-      // Side profile leads so the shop thumbnail matches the product-page hero.
-      "/products/dragonfly/InShot_20260212_153903491.jpg",
-      "/products/dragonfly/InShot_20260212_153516456.jpg",
-      "/products/dragonfly/InShot_20260212_154319265.jpg",
-      "/products/dragonfly/InShot_20260212_154545771.jpg",
-      "/products/dragonfly/InShot_20260212_154719489.jpg",
-      "/products/dragonfly/InShot_20260212_154956597.jpg",
-      "/products/dragonfly/InShot_20260212_155434004.jpg",
-      "/products/dragonfly/InShot_20260212_155809942.jpg",
-      "/products/dragonfly/InShot_20260212_160512335.jpg",
+      "/images/showroom/apocalypse-boots/black/hero.webp",
+      "/images/showroom/apocalypse-boots/green/hero.webp",
+      "/images/showroom/apocalypse-boots/white/hero.webp",
+    ],
+  },
+  {
+    slug: "alien-runners",
+    name: "Alien Runners",
+    description: ALIEN_RUNNERS_DESCRIPTION,
+    priceCents: ALIEN_RUNNERS_PRICE_CENTS,
+    images: [
+      "/images/showroom/alien-runners/black/hero.webp",
+      "/images/showroom/alien-runners/green/hero.webp",
+      "/images/showroom/alien-runners/white/hero.webp",
     ],
   },
   {
@@ -298,7 +320,7 @@ export function slipOnsCatalogProduct() {
   return {
     id: "slip-ons",
     slug: "slip-ons",
-    name: "Slip Ons",
+    name: "Slip-Ons",
     description: SLIP_ONS_DESCRIPTION,
     priceCents: SLIP_ONS_PRICE_CENTS,
     currency: "usd",
@@ -352,7 +374,7 @@ export function dragonflyCatalogProduct() {
   return {
     id: "dragonfly",
     slug: "dragonfly",
-    name: "The Dragonfly's",
+    name: "Dragonflies",
     description: DRAGONFLY_DESCRIPTION,
     priceCents: DRAGONFLY_PRICE_CENTS,
     currency: "usd",
@@ -366,6 +388,60 @@ export function dragonflyCatalogProduct() {
       sku: `DF-${v.skuSuffix}`,
       stock: v.stock,
       priceCents: null as number | null,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Apocalypse Boots fallback when the catalog DB is unreachable. */
+export function apocalypseBootsCatalogProduct() {
+  const now = new Date(0);
+  const item = FOOTWEAR_CATALOG.find((entry) => entry.slug === "apocalypse-boots")!;
+  return {
+    id: "apocalypse-boots",
+    slug: "apocalypse-boots",
+    name: "Apocalypse Boots",
+    description: APOCALYPSE_BOOTS_DESCRIPTION,
+    priceCents: APOCALYPSE_BOOTS_PRICE_CENTS,
+    currency: "usd",
+    images: item.images,
+    primaryColors: [...FOOTWEAR_PRIMARY_COLORS],
+    secondaryColors: [] as string[],
+    sizes: [...FOOTWEAR_LIVE_SIZES],
+    variants: FOOTWEAR_LIVE_VARIANTS.map((v) => ({
+      id: `AB-${v.skuSuffix}`,
+      color: v.color,
+      sku: `AB-${v.skuSuffix}`,
+      stock: v.stock,
+      priceCents: APOCALYPSE_BOOTS_PRICE_CENTS as number | null,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Alien Runners fallback when the catalog DB is unreachable. */
+export function alienRunnersCatalogProduct() {
+  const now = new Date(0);
+  const item = FOOTWEAR_CATALOG.find((entry) => entry.slug === "alien-runners")!;
+  return {
+    id: "alien-runners",
+    slug: "alien-runners",
+    name: "Alien Runners",
+    description: ALIEN_RUNNERS_DESCRIPTION,
+    priceCents: ALIEN_RUNNERS_PRICE_CENTS,
+    currency: "usd",
+    images: item.images,
+    primaryColors: [...FOOTWEAR_PRIMARY_COLORS],
+    secondaryColors: [] as string[],
+    sizes: [...FOOTWEAR_LIVE_SIZES],
+    variants: FOOTWEAR_LIVE_VARIANTS.map((v) => ({
+      id: `AR-${v.skuSuffix}`,
+      color: v.color,
+      sku: `AR-${v.skuSuffix}`,
+      stock: v.stock,
+      priceCents: ALIEN_RUNNERS_PRICE_CENTS as number | null,
     })),
     createdAt: now,
     updatedAt: now,

@@ -9,9 +9,17 @@ import {
 } from "@/lib/stlFiles";
 import { formatCentsAsCurrency } from "@/lib/money";
 
+const CARD_TINTS = [
+  "linear-gradient(160deg, #dff7c8 0%, #ffffff 58%)",
+  "linear-gradient(160deg, #d9ecff 0%, #ffffff 58%)",
+  "linear-gradient(160deg, #ffe3c4 0%, #ffffff 58%)",
+  "linear-gradient(160deg, #f3dff8 0%, #ffffff 58%)",
+  "linear-gradient(160deg, #d8f3ef 0%, #ffffff 58%)",
+] as const;
+
 /**
- * Image-led $1 STL product listing for the homepage (above Celtic Mist).
- * No orange banner — crisp shoe cards that deep-link into the STL PDP.
+ * Compact, colorful $1 STL product listing for the homepage (above Celtic Mist).
+ * Gators stay excluded from STL_SHOE_FILES.
  */
 export default function HomeStlListing() {
   const price = formatCentsAsCurrency(STL_FILES_PRICE_CENTS);
@@ -29,7 +37,7 @@ export default function HomeStlListing() {
       </div>
 
       <div className="home-stl-listing__grid" role="list">
-        {STL_SHOE_FILES.map((shoe) => {
+        {STL_SHOE_FILES.map((shoe, index) => {
           const cover =
             STL_SHOE_MEDIA[shoe.id]?.images[0] ??
             "/products/stl-files/cover-slip-on.jpg";
@@ -41,6 +49,7 @@ export default function HomeStlListing() {
               role="listitem"
               className="home-stl-listing__card group"
               aria-label={`${shoe.name} STL file — ${price}`}
+              style={{ ["--stl-card-bg" as string]: CARD_TINTS[index % CARD_TINTS.length] }}
             >
               <div className="home-stl-listing__media">
                 <SoftImage

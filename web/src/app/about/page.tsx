@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Voronyz — About",
   description:
-    "Voronyz is 3D-printed footwear from voronyz.com — one-piece lattice slides and shoes engineered with foamed TPU. Learn our story.",
+    "Voronyz is 3D-printed footwear from voronyz.com — lattice slides and shoes engineered with foamed TPU for comfort and durability. Learn our story.",
   alternates: { canonical: "/about" },
 };
 

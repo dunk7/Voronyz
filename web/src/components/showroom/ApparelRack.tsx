@@ -43,60 +43,17 @@ function tagPrice(cents: number) {
   return formatCentsAsCurrency(cents).replace(/\.00$/, "");
 }
 
-/** Ultra-clean brushed-metal boutique hanger — thin hook + slender shoulder bar. */
-function BoutiqueHanger({ uid }: { uid: string }) {
+/** Realistic dark walnut + brushed steel boutique hanger. */
+function BoutiqueHanger() {
   return (
-    <svg
-      className="handrail-hanger-svg"
-      viewBox="0 0 120 36"
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className="handrail-hanger-img"
+      src="/apparel/hanger.webp"
+      alt=""
+      draggable={false}
       aria-hidden
-      focusable="false"
-    >
-      <defs>
-        <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f7f6f3" />
-          <stop offset="40%" stopColor="#c9c7c2" />
-          <stop offset="70%" stopColor="#8e8c87" />
-          <stop offset="100%" stopColor="#d4d2cd" />
-        </linearGradient>
-        <linearGradient id={`${uid}-metal-hi`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#fff" stopOpacity="0.55" />
-          <stop offset="50%" stopColor="#fff" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0.4" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M58.5 5.5 C58.5 3.2 60 2 60 2 C60 2 61.5 3.2 61.5 5.5 L60 16"
-        fill="none"
-        stroke={`url(#${uid}-metal)`}
-        strokeWidth="1.55"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M59.2 6 C59.2 4.1 60 3.1 60 3.1 C60 3.1 60.8 4.1 60.8 6 L60 14.5"
-        fill="none"
-        stroke={`url(#${uid}-metal-hi)`}
-        strokeWidth="0.7"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      <path
-        d="M24 28.5 C40 17.5 48 15.5 60 15.5 C72 15.5 80 17.5 96 28.5"
-        fill="none"
-        stroke={`url(#${uid}-metal)`}
-        strokeWidth="1.85"
-        strokeLinecap="round"
-      />
-      <path
-        d="M30 28 C44 19 51 17.2 60 17.2 C69 17.2 76 19 90 28"
-        fill="none"
-        stroke={`url(#${uid}-metal-hi)`}
-        strokeWidth="0.7"
-        strokeLinecap="round"
-        opacity="0.55"
-      />
-    </svg>
+    />
   );
 }
 
@@ -165,7 +122,6 @@ type InspectState = {
 };
 
 export default function ApparelRack({ active }: Props) {
-  const hangerUid = useId().replace(/:/g, "");
   const scrollRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const railWrapRef = useRef<HTMLDivElement>(null);
@@ -514,7 +470,7 @@ export default function ApparelRack({ active }: Props) {
                         >
                           <span className="handrail-wire" aria-hidden />
                           <span className="handrail-hanger" aria-hidden>
-                            <BoutiqueHanger uid={`${hangerUid}-${index}`} />
+                            <BoutiqueHanger />
                           </span>
                           <span
                             className={`handrail-garment${light ? " handrail-garment--light" : ""}`}
@@ -616,7 +572,7 @@ export default function ApparelRack({ active }: Props) {
                   <div className="handrail-flip__face handrail-flip__face--front">
                     <span className="handrail-inspect-wire" aria-hidden />
                     <span className="handrail-inspect-hanger" aria-hidden>
-                      <BoutiqueHanger uid={`${hangerUid}-inspect-f`} />
+                      <BoutiqueHanger />
                     </span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -633,7 +589,7 @@ export default function ApparelRack({ active }: Props) {
                   <div className="handrail-flip__face handrail-flip__face--back">
                     <span className="handrail-inspect-wire" aria-hidden />
                     <span className="handrail-inspect-hanger" aria-hidden>
-                      <BoutiqueHanger uid={`${hangerUid}-inspect-b`} />
+                      <BoutiqueHanger />
                     </span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
