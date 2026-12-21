@@ -30,7 +30,6 @@ import HomeSecondaryLinks from "@/components/HomeSecondaryLinks";
 import HomeStlListing from "@/components/HomeStlListing";
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
-import AllFootwearStudioRender from "@/components/footwear/AllFootwearStudioRender";
 import CustomerReviewsSection from "@/components/reviews/CustomerReviewsSection";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import {
@@ -412,16 +411,11 @@ export default function ProductsContent({
       </section>
       ) : null;
 
-  // Studio still under All Footwear — futuristic 3D printer (no video / apparel).
-  const studioRender = useFootwearBrowse ? <AllFootwearStudioRender /> : null;
-
+  // All Footwear is footwear-only silhouettes — making-of reel removed; no apparel.
   return (
     <div className={shellClass}>
       {useFootwearBrowse ? (
-        <>
-          <FootwearBrowse products={products} getImages={getImages} />
-          {studioRender}
-        </>
+        <FootwearBrowse products={products} getImages={getImages} />
       ) : (
       <div className="container py-16">
         {catalogHeading}

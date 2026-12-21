@@ -46,7 +46,7 @@ function GlowPoster({
 
 /**
  * Full-bleed foot x-ray pause (legacy artwork helper).
- * All Footwear no longer uses a making-of reel — see AllFootwearStudioRender.
+ * All Footwear no longer uses a making-of reel (removed per Max).
  */
 export default function FootGlowSection({
   className = "",

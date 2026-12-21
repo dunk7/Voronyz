@@ -1415,11 +1415,6 @@ html.site-dark ::selection {
   transform: rotate(-0.7deg);
 }
 
-/* All Footwear studio still — warm alabaster, full 16:9 printer render. */
-.footwear-studio-render {
-  background: #f6f5f1;
-}
-
 .glow-poster-paper {
   position: absolute;
   inset: 0;
