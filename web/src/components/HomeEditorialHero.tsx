@@ -1,10 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
 
 /**
  * Flagship homepage hero — dark architectural grid frames a lifestyle photo
  * in place of the former multi-model lineup. Editorial type sits bottom-left.
  * Brand wordmark lives in the navbar only (never repeat "Voronyz" here).
+ * Shop Footwear CTA lives below the footwear showroom (not in this hero).
  */
 
 export default function HomeEditorialHero() {
@@ -42,11 +42,6 @@ export default function HomeEditorialHero() {
           Lattice-engineered slides, slip-ons, sneakers, and boots — built as
           one piece.
         </p>
-        <div className="home-editorial-hero__cta">
-          <Link href="/products" className="tech-cta-orange">
-            Shop Footwear
-          </Link>
-        </div>
       </div>
     </section>
   );

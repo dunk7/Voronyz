@@ -564,6 +564,7 @@ export default function Header() {
                   { href: "/accessories", label: "Engineering", active: Boolean(pathname?.startsWith("/accessories")) },
                   { href: "/health", label: "Collaborative", active: Boolean(pathname?.startsWith("/health")) },
                   { href: "/gallery", label: "Gallery", active: Boolean(pathname?.startsWith("/gallery")) },
+                  { href: "/reviews", label: "Reviews", active: Boolean(pathname?.startsWith("/reviews")) },
                   { href: "/about", label: "About", active: pathname === "/about" },
                 ] as const
               ).map((item) => (

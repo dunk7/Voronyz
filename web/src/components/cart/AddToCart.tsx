@@ -322,13 +322,15 @@ export default function AddToCart({
 
   const [selectedPrimary, setSelectedPrimary] = useState<string | undefined>(
     () => {
-      const primaryParam = searchParams.get('primary');
+      // Showroom deep-links use ?color=; older spotlights used ?primary= for body color.
+      const fromQuery =
+        searchParams.get("color") || searchParams.get("primary");
       if (
-        primaryParam &&
-        primaryColors.includes(primaryParam.toLowerCase()) &&
-        !unavailableColors.includes(primaryParam.toLowerCase())
+        fromQuery &&
+        primaryColors.includes(fromQuery.toLowerCase()) &&
+        !unavailableColors.includes(fromQuery.toLowerCase())
       ) {
-        return primaryParam.toLowerCase();
+        return fromQuery.toLowerCase();
       }
       // Prefer first in-stock color (matches display order: available first)
       const firstAvailable = primaryColors.find((color) => {
@@ -617,6 +619,7 @@ export default function AddToCart({
       "#c6ff00": "Alien Green",
       "#39FF14": "Alien Green",
       "#39ff14": "Alien Green",
+      "#39C94A": "Alien Green",
       "#C0EA57": "Alien Green",
       "#c0ea57": "Alien Green",
       "#B2ED6F": "Alien Green",
@@ -641,7 +644,7 @@ export default function AddToCart({
       tan: "#d6b698",
       pink: "#d67aa0",
       orange: "#cc763a",
-      green: lace ? "#4a7c59" : "#C0EA57",
+      green: lace ? "#4a7c59" : "#39C94A",
       red: "#b83c3c",
       black: "#1a1a1c",
       white: "#f3f1ee",

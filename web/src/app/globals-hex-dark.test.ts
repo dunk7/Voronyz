@@ -37,7 +37,8 @@ test("homepage hero stage stays black and does not reuse the shop hex tile", () 
 
 test("top hero is a full-bleed multi-model editorial lineup on technical obsidian", () => {
   assert.match(home, /HomeEditorialHero/);
-  assert.match(home, /HomeEngineeringBand/);
+  assert.doesNotMatch(home, /HomeEngineeringBand/);
+  assert.match(home, /TakeTheQuizPromo/);
   assert.doesNotMatch(home, /HomeStlPromoStrip/);
   assert.match(home, /omitHomeFootwearHighlights/);
   assert.match(home, /omitHomeApparelTeaser/);
@@ -54,7 +55,6 @@ test("top hero is a full-bleed multi-model editorial lineup on technical obsidia
   assert.match(css, /\.tech-grid/);
   assert.match(css, /\.tech-grid--lab/);
   assert.match(css, /\.tech-lab/);
-  assert.match(css, /\.home-eng-band/);
   assert.doesNotMatch(css, /\.home-stl-strip/);
   assert.match(css, /\.home-stl-listing/);
   assert.match(css, /\.home-lab-section/);
@@ -107,24 +107,29 @@ test("homepage V3 Slides clip is not a sticky scroll trap", () => {
   assert.match(home, /afterAboutBlock=\{<HomeSlide \/>\}/);
 });
 
-test("homepage keeps Celtic Mist then Engineering with image-led STL, no duplicate grids", () => {
+test("homepage keeps STL above Celtic Mist then Engineering, no duplicate grids", () => {
   const products = readFileSync(join(dir, "products/ProductsContent.tsx"), "utf8");
+  const stlAt = products.indexOf('id="stl-files"');
   const celticAt = products.indexOf('id="celtic-mist"');
   const engineeringAt = products.indexOf('id="engineering"');
+  assert.ok(stlAt >= 0, "expected $1 STL section");
   assert.ok(celticAt >= 0, "expected Celtic Mist section");
   assert.ok(engineeringAt >= 0, "expected Engineering section");
+  assert.ok(stlAt < celticAt, "$1 STL must come before Celtic Mist");
   assert.ok(celticAt < engineeringAt, "Celtic Mist must come before Engineering");
   assert.match(products, /HomeStlListing/);
   assert.match(products, /omitHomeFootwearHighlights/);
   assert.match(products, /omitHomeApparelTeaser/);
   assert.match(home, /omitAdvancedFootwear/);
+  assert.match(home, /TakeTheQuizPromo/);
+  assert.doesNotMatch(products, /CustomerReviewsSection/);
   assert.doesNotMatch(products, /betweenFootwearAndApparel/);
   assert.doesNotMatch(products, /MotionMediaCarousel/);
 
   const blockStart = products.lastIndexOf("{isHomeFootwearTeaser && (");
   assert.ok(blockStart >= 0, "expected homepage teaser block");
   const block = products.slice(blockStart, blockStart + 1600);
-  assert.match(block, /TakeTheQuizPromo/);
+  assert.doesNotMatch(block, /TakeTheQuizPromo/);
   assert.match(block, /HomeSecondaryLinks/);
   assert.match(block, /afterAboutBlock/);
   // Advanced Footwear grid is gated behind omitAdvancedFootwear (homepage omits it).

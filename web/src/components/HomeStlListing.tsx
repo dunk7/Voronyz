@@ -10,7 +10,7 @@ import {
 import { formatCentsAsCurrency } from "@/lib/money";
 
 /**
- * Image-led $1 STL product listing for the homepage Engineering section.
+ * Image-led $1 STL product listing for the homepage (above Celtic Mist).
  * No orange banner — crisp shoe cards that deep-link into the STL PDP.
  */
 export default function HomeStlListing() {

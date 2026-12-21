@@ -32,6 +32,7 @@ export default function Footer() {
           <div className="text-neutral-900 font-medium">Company</div>
           <Link className="hover:text-black" href="/about">About</Link>
           <Link className="hover:text-black" href="/gallery">Gallery</Link>
+          <Link className="hover:text-black" href="/reviews">Reviews</Link>
           <Link className="hover:text-black" href="/careers">Careers</Link>
           <Link className="hover:text-black" href="/affiliates">Affiliates</Link>
           <Link className="hover:text-black" href="/contact">Contact</Link>

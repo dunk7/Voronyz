@@ -88,30 +88,35 @@ export type ShowroomApparelRailPiece = {
 export const HAND_RAIL_SIZES = ["S", "M", "L", "XL"] as const;
 
 /**
- * GB-91 locked-camera showroom cutouts (1200²).
- * Black / Alien Green / White share one camera + silhouette — only color changes.
+ * Pixel-locked GB-91 showroom heroes — one camera per model.
+ * Paths follow `showroom/<slug>/{black,green,white}/hero.webp`
+ * (Recovery Air Slides live under the `slides/` folder; Alien Runners use side-locked heroes).
  */
 const LOCKED_CUTOUTS = {
   "recovery-air-slides": {
-    black: "/images/showroom/cutouts/recovery-air-slides.webp",
+    black: "/images/showroom/slides/black/hero.webp",
     green: "/images/showroom/slides/green/hero.webp",
     white: "/images/showroom/slides/white/hero.webp",
   },
   "slip-ons": {
-    black: "/images/showroom/cutouts/slip-ons.webp",
+    black: "/images/showroom/slip-ons/black/hero.webp",
     green: "/images/showroom/slip-ons/green/hero.webp",
     white: "/images/showroom/slip-ons/white/hero.webp",
   },
   dragonflies: {
-    black: "/images/showroom/cutouts/dragonflies.webp",
+    black: "/images/showroom/dragonflies/black/hero.webp",
     green: "/images/showroom/dragonflies/green/hero.webp",
     white: "/images/showroom/dragonflies/white/hero.webp",
   },
   "apocalypse-boots": {
-    black: "/images/showroom/cutouts/apocalypse-boots.webp",
+    black: "/images/showroom/apocalypse-boots/black/hero.webp",
+    green: "/images/showroom/apocalypse-boots/green/hero.webp",
+    white: "/images/showroom/apocalypse-boots/white/hero.webp",
   },
   "alien-runners": {
-    black: "/images/showroom/cutouts/alien-runners.webp",
+    black: "/images/showroom/alien-runners/black/hero.webp",
+    green: "/images/showroom/alien-runners/green/hero.webp",
+    white: "/images/showroom/alien-runners/white/hero.webp",
   },
 } as const;
 
@@ -126,11 +131,8 @@ function lockedColorways(model: keyof typeof LOCKED_CUTOUTS) {
 const SLIDES_BY_COLOR = lockedColorways("recovery-air-slides");
 const SLIP_ONS_BY_COLOR = lockedColorways("slip-ons");
 const DRAGONFLIES_BY_COLOR = lockedColorways("dragonflies");
-
-const BOOTS_CUTOUTS = [LOCKED_CUTOUTS["apocalypse-boots"].black];
-
-/** Outer side profile — right-facing textured cutout (STL, black-only). */
-const ALIEN_SIDE = LOCKED_CUTOUTS["alien-runners"].black;
+const BOOTS_BY_COLOR = lockedColorways("apocalypse-boots");
+const ALIEN_BY_COLOR = lockedColorways("alien-runners");
 
 const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
@@ -200,9 +202,10 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     series: "04",
     description: "Scale-textured boot geometry. Printable STL — one dollar.",
     priceCents: STL_FILES_PRICE_CENTS,
-    heroImage: BOOTS_CUTOUTS[0],
-    angles: [...BOOTS_CUTOUTS],
-    colors: ["black"],
+    heroImage: BOOTS_BY_COLOR.black[0],
+    angles: [...BOOTS_BY_COLOR.black],
+    anglesByColor: { ...BOOTS_BY_COLOR },
+    colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
     alt: "Voronyz Apocalypse Boots — printable 3D footwear STL",
   },
@@ -215,9 +218,10 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     series: "05",
     description: "Smooth clog form. Outer side profile. Printable STL — one dollar.",
     priceCents: STL_FILES_PRICE_CENTS,
-    heroImage: ALIEN_SIDE,
-    angles: [ALIEN_SIDE],
-    colors: ["black"],
+    heroImage: ALIEN_BY_COLOR.black[0],
+    angles: [...ALIEN_BY_COLOR.black],
+    anglesByColor: { ...ALIEN_BY_COLOR },
+    colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
     alt: "Voronyz Alien Runners — printable 3D footwear STL side profile",
   },
@@ -243,6 +247,24 @@ export function showroomHeroForColor(
   color?: string | null
 ): string {
   return showroomAnglesForColor(item, color)[0] ?? item.heroImage;
+}
+
+/**
+ * PDP gallery map keyed by body color — locked-camera showroom heroes only.
+ * Switching Black / White / Alien Green never changes angle or flips direction.
+ */
+export function showroomColorImagesForProduct(
+  productSlug: string
+): Record<string, string[]> | null {
+  const key = productSlug.trim().toLowerCase();
+  const item = SHOWROOM_FOOTWEAR.find((entry) => entry.productSlug === key);
+  if (!item?.anglesByColor) return null;
+  const map: Record<string, string[]> = {};
+  for (const color of item.colors) {
+    const frames = showroomAnglesForColor(item, color);
+    if (frames.length) map[color] = [...frames];
+  }
+  return Object.keys(map).length ? map : null;
 }
 
 function apparelDisplayName(slug: string, fallback: string) {

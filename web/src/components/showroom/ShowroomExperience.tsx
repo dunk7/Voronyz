@@ -13,8 +13,9 @@ type Props = {
 };
 
 /**
- * Flagship Showroom — dark footwear rail + brushed-metal apparel rack as
- * stacked sections. No "Interactive …" chrome, no mode toggle.
+ * Single shared showcase used by the homepage, /showroom, and /apparel.
+ * Dark footwear rail + straight-bar apparel rack — one polished implementation,
+ * not two divergent surfaces. No mode toggle chrome.
  */
 export default function ShowroomExperience({
   includeSeoHeading = true,
@@ -25,8 +26,15 @@ export default function ShowroomExperience({
   const showApparel =
     hasApparel && (sections === "both" || sections === "apparel");
 
+  const stackId =
+    sections === "footwear"
+      ? "showroom-footwear"
+      : sections === "apparel"
+        ? "showroom-apparel"
+        : "showroom";
+
   return (
-    <div className="showroom-stack" id="showroom">
+    <div className="showroom-stack" id={stackId}>
       {includeSeoHeading ? (
         <h1 className="showroom-sr-only">3D-printed footwear showroom</h1>
       ) : null}
@@ -45,7 +53,7 @@ export default function ShowroomExperience({
       {showApparel ? (
         <section
           className="showroom-root showroom-root--apparel"
-          aria-label="Voronyz apparel collection"
+          aria-label="Apparel collection"
           id="apparel-rack"
         >
           <div className="showroom-stage showroom-stage--apparel" data-mode="apparel">
