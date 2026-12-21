@@ -136,7 +136,7 @@ export default function DiscountUrgencyBanner() {
 
   return (
     <div
-      className="relative z-[45] border-b border-emerald-900/40 bg-emerald-950 text-emerald-50"
+      className="relative z-[45] hidden border-b border-emerald-900/40 bg-emerald-950 text-emerald-50 md:block"
       role="status"
       aria-live="polite"
     >

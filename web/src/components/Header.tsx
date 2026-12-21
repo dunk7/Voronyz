@@ -129,12 +129,25 @@ export default function Header() {
     };
   }, [open]);
 
-  // Allow body scroll even when mobile menu is open (no scroll lock)
+  // Full-height drawer: lock page scroll + Escape to close.
   useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
+
+  // Close the drawer on navigation so it never stacks with the next page.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   // Cleanup blur timeout on unmount
   useEffect(() => {
@@ -447,9 +460,9 @@ export default function Header() {
                 <span className="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white text-black px-1 text-xs font-medium">{cartCount}</span>
               )}
             </Link>
-            {/* Menu toggle — full site nav below xl breakpoint */}
+            {/* Menu toggle — mobile/tablet only; desktop keeps the inline nav links. */}
             <button
-              className="relative w-10 h-10 rounded-full ring-1 ring-white/15 text-white hover:bg-white/10 hover:ring-white/25 active:scale-95 transition-all duration-200 flex items-center justify-center"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-white/15 text-white transition-all duration-200 hover:bg-white/10 hover:ring-white/25 active:scale-95 xl:hidden"
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -478,148 +491,100 @@ export default function Header() {
       {/* Fixed bar no longer occupies flow. This spacer keeps page content below it. */}
       <div className="h-20" aria-hidden />
 
-      {/* Slide-down menu (full site nav on smaller screens) */}
+      {/* One full-height mobile menu drawer — no stacked drop-down strips. */}
       <div
-        className={`fixed inset-0 z-[60] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          open ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'
+        className={`fixed inset-0 z-[60] xl:hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open ? "visible opacity-100" : "invisible pointer-events-none opacity-0"
         }`}
       >
-        {/* Backdrop */}
         <div
-          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+          className="absolute inset-0 bg-black/70 backdrop-blur-sm"
           onClick={() => setOpen(false)}
+          aria-hidden
         />
 
-        {/* Menu Content — scrollable on short screens */}
-        <div className={`absolute top-20 left-0 right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain no-scrollbar transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          open ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'
-        }`}>
-          <div className="bg-neutral-950/90 backdrop-blur-xl border-b border-white/10 shadow-2xl text-white">
-            <div className="container py-6">
-              <nav className="flex flex-col gap-1">
-                <Link
-                  href="/cart"
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
-                    pathname === "/cart"
-                      ? "text-white bg-white/10"
-                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M3 3h2l.4 2M7 13h9l3-8H6.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    <circle cx="9" cy="19" r="1.5" fill="currentColor"/>
-                    <circle cx="17" cy="19" r="1.5" fill="currentColor"/>
-                  </svg>
-                  <span>Cart</span>
-                  {cartCountLoaded && cartCount > 0 && (
-                    <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white text-black px-1.5 text-xs font-semibold">
-                      {cartCount}
-                    </span>
-                  )}
-                </Link>
-                <div className="my-2 h-px bg-white/10" />
-                <Link
-                  href="/showroom"
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
-                    pathname === "/showroom" || pathname === "/"
-                      ? "text-white bg-white/10"
-                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {(pathname === "/showroom" || pathname === "/") && (
-                    <span className="w-1 h-5 rounded-full bg-white/80 flex-shrink-0" />
-                  )}
-                  Showroom
-                </Link>
-                <Link
-                  href="/products"
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
-                    pathname?.startsWith("/products")
-                      ? "text-white bg-white/10"
-                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {pathname?.startsWith("/products") && (
-                    <span className="w-1 h-5 rounded-full bg-white/80 flex-shrink-0" />
-                  )}
-                  All Footwear
-                </Link>
-                <Link
-                  href="/apparel"
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
-                    apparelActive
-                      ? "text-white bg-white/10"
-                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {apparelActive && (
-                    <span className="w-1 h-5 rounded-full bg-white/80 flex-shrink-0" />
-                  )}
-                  Apparel
-                </Link>
-                <Link
-                  href="/accessories"
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
-                    pathname?.startsWith("/accessories")
-                      ? "text-white bg-white/10"
-                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {pathname?.startsWith("/accessories") && (
-                    <span className="w-1 h-5 rounded-full bg-white/80 flex-shrink-0" />
-                  )}
-                  Engineering
-                </Link>
-                <Link
-                  href="/health"
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
-                    pathname?.startsWith("/health")
-                      ? "text-white bg-white/10"
-                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {pathname?.startsWith("/health") && (
-                    <span className="w-1 h-5 rounded-full bg-white/80 flex-shrink-0" />
-                  )}
-                  Collaborative
-                </Link>
-                <Link
-                  href="/gallery"
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
-                    pathname?.startsWith("/gallery")
-                      ? "text-white bg-white/10"
-                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {pathname?.startsWith("/gallery") && (
-                    <span className="w-1 h-5 rounded-full bg-white/80 flex-shrink-0" />
-                  )}
-                  Gallery
-                </Link>
-                <Link
-                  href="/about"
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-xl uppercase tracking-[0.2em] text-[15px] font-medium transition-all duration-200 ${
-                    pathname === "/about"
-                      ? "text-white bg-white/10"
-                      : "text-white/70 hover:text-white hover:bg-white/[.06]"
-                  }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {pathname === "/about" && (
-                    <span className="w-1 h-5 rounded-full bg-white/80 flex-shrink-0" />
-                  )}
-                  About
-                </Link>
-              </nav>
-            </div>
+        <div
+          className={`absolute inset-y-0 right-0 flex h-[100dvh] w-full max-w-md flex-col bg-neutral-950 text-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            open ? "translate-x-0" : "translate-x-full"
+          }`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
+        >
+          <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
+            <span className="font-logo text-sm font-semibold tracking-[0.2em]">
+              MENU
+            </span>
+            <button
+              type="button"
+              className="flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-white/15 transition hover:bg-white/10"
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
           </div>
+
+          <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 no-scrollbar">
+            <div className="flex flex-col gap-1">
+              <Link
+                href="/cart"
+                className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-medium uppercase tracking-[0.2em] transition-all duration-200 ${
+                  pathname === "/cart"
+                    ? "bg-white/10 text-white"
+                    : "text-white/70 hover:bg-white/[.06] hover:text-white"
+                }`}
+                onClick={() => setOpen(false)}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M3 3h2l.4 2M7 13h9l3-8H6.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <circle cx="9" cy="19" r="1.5" fill="currentColor"/>
+                  <circle cx="17" cy="19" r="1.5" fill="currentColor"/>
+                </svg>
+                <span>Cart</span>
+                {cartCountLoaded && cartCount > 0 && (
+                  <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-semibold text-black">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+              <div className="my-2 h-px bg-white/10" />
+              {(
+                [
+                  { href: "/showroom", label: "Showroom", active: pathname === "/showroom" || pathname === "/" },
+                  { href: "/products", label: "All Footwear", active: Boolean(pathname?.startsWith("/products")) },
+                  { href: "/apparel", label: "Apparel", active: apparelActive },
+                  { href: "/accessories", label: "Engineering", active: Boolean(pathname?.startsWith("/accessories")) },
+                  { href: "/health", label: "Collaborative", active: Boolean(pathname?.startsWith("/health")) },
+                  { href: "/gallery", label: "Gallery", active: Boolean(pathname?.startsWith("/gallery")) },
+                  { href: "/about", label: "About", active: pathname === "/about" },
+                ] as const
+              ).map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-medium uppercase tracking-[0.2em] transition-all duration-200 ${
+                    item.active
+                      ? "bg-white/10 text-white"
+                      : "text-white/70 hover:bg-white/[.06] hover:text-white"
+                  }`}
+                  onClick={() => setOpen(false)}
+                >
+                  {item.active ? (
+                    <span className="h-5 w-1 flex-shrink-0 rounded-full bg-white/80" />
+                  ) : null}
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </nav>
         </div>
       </div>
     </>

@@ -8,15 +8,24 @@ import {
   showroomHeroForColor,
   type ShowroomFootwearItem,
 } from "@/lib/showroom";
+import {
+  footwearColorLabel,
+  footwearColorSwatch,
+} from "@/lib/footwearColors";
 
 function ShelfVisual({
   item,
+  color,
   lit,
+  onColorChange,
 }: {
   item: ShowroomFootwearItem;
+  color: string;
   lit?: boolean;
+  onColorChange: (next: string) => void;
 }) {
-  const hero = showroomHeroForColor(item, "black");
+  const hero = showroomHeroForColor(item, color);
+  const switchable = item.colors.length > 1;
 
   return (
     <>
@@ -24,19 +33,75 @@ function ShelfVisual({
         className={`showroom-spot ${lit ? "showroom-spot--on" : ""}`}
         aria-hidden
       />
-      <div className="showroom-product">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={hero}
-          alt={item.alt}
-          className="showroom-product__img"
-          draggable={false}
-        />
-        <span className="showroom-contact-shadow" aria-hidden />
-      </div>
-      <div className="showroom-label showroom-label--always">
-        <span className="showroom-label__name">{item.name}</span>
-      </div>
+      <Link
+        href={showroomFootwearHref(item, color)}
+        className="showroom-shelf__hit"
+        aria-label={`Shop ${item.name}${color ? ` in ${footwearColorLabel(color)}` : ""}`}
+        onClick={(e) => {
+          // Suppress navigation if the user was drag-scrolling the rail.
+          if (
+            (e.currentTarget.closest(".showroom-carousel__track") as HTMLElement | null)
+              ?.dataset.dragging === "1"
+          ) {
+            e.preventDefault();
+          }
+        }}
+      >
+        <div className="showroom-product">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={hero}
+            alt={item.alt}
+            className={`showroom-product__img${
+              item.mirrorX ? " showroom-product__img--mirror" : ""
+            }`}
+            draggable={false}
+          />
+          <span className="showroom-contact-shadow" aria-hidden />
+        </div>
+        <div className="showroom-label showroom-label--always">
+          <span className="showroom-label__name">{item.name}</span>
+        </div>
+      </Link>
+
+      {switchable ? (
+        <div
+          className={`showroom-inline-swatches ${
+            lit ? "showroom-inline-swatches--visible" : ""
+          }`}
+          role="group"
+          aria-label={`${item.name} colorways`}
+          aria-hidden={!lit}
+        >
+          {item.colors.map((c) => {
+            const selected = c === color;
+            return (
+              <button
+                key={c}
+                type="button"
+                className={`showroom-inline-swatch${
+                  selected ? " showroom-inline-swatch--active" : ""
+                }`}
+                aria-label={footwearColorLabel(c)}
+                aria-pressed={selected}
+                tabIndex={lit ? 0 : -1}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onColorChange(c);
+                }}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <span
+                  className="showroom-inline-swatch__dot"
+                  style={{ backgroundColor: footwearColorSwatch(c) }}
+                  aria-hidden
+                />
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
     </>
   );
 }
@@ -46,13 +111,18 @@ type Props = {
 };
 
 /**
- * Clean horizontal footwear rail — soft contact shadows, hover/active
- * spotlight, click straight to the real PDP. No glass bars, bubbles, or
- * inline focus modal.
+ * Zellerfeld-style footwear rail — generous architectural slots, scroll-snap
+ * through ~2–2.5 shoes on desktop / 1 + peeks on mobile, overhead studio
+ * spotlight on the center/hovered shoe, and inline colorway dots.
  */
 export default function FootwearShowroom({ active }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const [colorsById, setColorsById] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      SHOWROOM_FOOTWEAR.map((item) => [item.id, item.colors[0] ?? "black"])
+    )
+  );
   const trackRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -90,6 +160,7 @@ export default function FootwearShowroom({ active }: Props) {
       scrollLeft: el.scrollLeft,
       moved: false,
     };
+    el.dataset.dragging = "0";
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
@@ -97,19 +168,27 @@ export default function FootwearShowroom({ active }: Props) {
     const el = trackRef.current;
     if (!drag || drag.pointerId !== e.pointerId || !el) return;
     const dx = e.clientX - drag.startX;
-    if (Math.abs(dx) > 6) drag.moved = true;
+    if (Math.abs(dx) > 6) {
+      drag.moved = true;
+      el.dataset.dragging = "1";
+    }
     if (!drag.moved) return;
     el.scrollLeft = drag.scrollLeft - dx;
   }
 
   function endPointer(e: React.PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
+    const el = trackRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     dragRef.current = null;
+    // Keep the dragging flag briefly so the click handler can read it.
+    window.setTimeout(() => {
+      if (el) el.dataset.dragging = "0";
+    }, 0);
   }
 
-  function hrefFor(item: ShowroomFootwearItem) {
-    return showroomFootwearHref(item);
+  function setColor(item: ShowroomFootwearItem, next: string) {
+    setColorsById((prev) => ({ ...prev, [item.id]: next }));
   }
 
   if (!active) return null;
@@ -131,10 +210,10 @@ export default function FootwearShowroom({ active }: Props) {
           const lit =
             hoveredId === item.id ||
             (hoveredId === null && carouselIndex === index);
+          const color = colorsById[item.id] ?? item.colors[0] ?? "black";
           return (
-            <Link
+            <div
               key={item.id}
-              href={hrefFor(item)}
               role="listitem"
               data-product={item.id}
               className={`showroom-carousel__slide showroom-shelf ${
@@ -142,18 +221,20 @@ export default function FootwearShowroom({ active }: Props) {
               }`}
               onMouseEnter={() => setHoveredId(item.id)}
               onMouseLeave={() => setHoveredId(null)}
-              onFocus={() => setHoveredId(item.id)}
-              onBlur={() => setHoveredId(null)}
-              onClick={(e) => {
-                // Suppress navigation if the user was drag-scrolling the rail.
-                if (dragRef.current?.moved) {
-                  e.preventDefault();
+              onFocusCapture={() => setHoveredId(item.id)}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setHoveredId(null);
                 }
               }}
-              aria-label={`Shop ${item.name}`}
             >
-              <ShelfVisual item={item} lit={lit} />
-            </Link>
+              <ShelfVisual
+                item={item}
+                color={color}
+                lit={lit}
+                onColorChange={(next) => setColor(item, next)}
+              />
+            </div>
           );
         })}
       </div>

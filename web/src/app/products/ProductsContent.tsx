@@ -533,87 +533,90 @@ export default function ProductsContent({
           <section
             id="engineering"
             aria-labelledby="home-engineering-heading"
-            className="mt-16 sm:mt-24"
+            className="home-lab-section"
           >
-            <div className="mb-8 sm:mb-10 text-center">
-              <h2
-                id="home-engineering-heading"
-                className="home-display-glow text-center text-4xl font-semibold tracking-tight text-white sm:text-5xl md:text-6xl"
-              >
-                Engineering
-              </h2>
-            </div>
-            <div className="grid grid-cols-2 gap-4 sm:gap-6">
-              {getAccessoryCatalogSeed().map((p) => {
-                const slugKey = (p.slug || "").trim().toLowerCase();
-                const { cover, alt } = getImages(p);
-                const isNavigating = navigatingSlug === p.slug;
-                return (
-                  <Link
-                    key={p.id}
-                    href={`/products/${p.slug}`}
-                    onClick={(e) => handleCardClick(e, p.slug)}
-                    className={`group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-                      isNavigating ? "pointer-events-none" : ""
-                    }`}
-                  >
-                    <div
-                      className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
-                        isNavigating ? "ring-black/10 shadow-xl" : ""
+            <div className="tech-grid tech-grid--lab" aria-hidden />
+            <div className="home-lab-section__inner">
+              <div className="mb-8 sm:mb-10 text-center">
+                <h2
+                  id="home-engineering-heading"
+                  className="text-center text-4xl font-semibold tracking-tight text-[#121214] sm:text-5xl md:text-6xl"
+                >
+                  Engineering
+                </h2>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                {getAccessoryCatalogSeed().map((p) => {
+                  const slugKey = (p.slug || "").trim().toLowerCase();
+                  const { cover, alt } = getImages(p);
+                  const isNavigating = navigatingSlug === p.slug;
+                  return (
+                    <Link
+                      key={p.id}
+                      href={`/products/${p.slug}`}
+                      onClick={(e) => handleCardClick(e, p.slug)}
+                      className={`group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
+                        isNavigating ? "pointer-events-none" : ""
                       }`}
                     >
-                      <SoftImage
-                        key={cover}
-                        src={cover}
-                        alt={p.name}
-                        fill
-                        className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
-                          alt ? "group-hover:opacity-0" : "group-hover:scale-105"
-                        } ${isNavigating ? "scale-105 brightness-90" : ""}`}
-                        sizes="(max-width: 768px) 50vw, 33vw"
-                      />
-                      {alt && (
+                      <div
+                        className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_10px_28px_rgba(18,18,20,0.05)] transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
+                          isNavigating ? "ring-black/10 shadow-xl" : ""
+                        }`}
+                      >
                         <SoftImage
-                          key={alt}
-                          src={alt}
-                          alt={`${p.name} – alternate view`}
+                          key={cover}
+                          src={cover}
+                          alt={p.name}
                           fill
-                          showLogoPlaceholder={false}
-                          className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
+                          className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
+                            alt ? "group-hover:opacity-0" : "group-hover:scale-105"
+                          } ${isNavigating ? "scale-105 brightness-90" : ""}`}
                           sizes="(max-width: 768px) 50vw, 33vw"
-                          loading="lazy"
                         />
-                      )}
-                      {slugKey === FILAMENT_SLUG && filamentSoldOut() && (
-                        <div className="absolute top-3 left-3 z-10">
-                          <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
-                            Sold Out
-                          </span>
-                        </div>
-                      )}
-                      {isNavigating && (
-                        <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">
-                          <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-4 px-0.5">
-                      <h3 className="text-[15px] font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2">
-                        {p.name}
-                      </h3>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-            <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-neutral-300 sm:mt-10 sm:text-[15px]">
-              <span className="font-semibold text-white">Why $1?</span>{" "}
-              {STL_FILES_WHY_ONE_DOLLAR}
-            </p>
-            <div className="mt-8 sm:mt-10 flex justify-center">
-              <Link href="/accessories" className={SHOP_ALL_CTA_CLASS}>
-                Shop all engineering
-              </Link>
+                        {alt && (
+                          <SoftImage
+                            key={alt}
+                            src={alt}
+                            alt={`${p.name} – alternate view`}
+                            fill
+                            showLogoPlaceholder={false}
+                            className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
+                            sizes="(max-width: 768px) 50vw, 33vw"
+                            loading="lazy"
+                          />
+                        )}
+                        {slugKey === FILAMENT_SLUG && filamentSoldOut() && (
+                          <div className="absolute top-3 left-3 z-10">
+                            <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
+                              Sold Out
+                            </span>
+                          </div>
+                        )}
+                        {isNavigating && (
+                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">
+                            <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="mt-4 px-0.5">
+                        <h3 className="text-[15px] font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2">
+                          {p.name}
+                        </h3>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+              <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-neutral-600 sm:mt-10 sm:text-[15px]">
+                <span className="font-semibold text-neutral-900">Why $1?</span>{" "}
+                {STL_FILES_WHY_ONE_DOLLAR}
+              </p>
+              <div className="mt-8 sm:mt-10 flex justify-center">
+                <Link href="/accessories" className={SHOP_ALL_CTA_CLASS}>
+                  Shop all engineering
+                </Link>
+              </div>
             </div>
           </section>
         ) : null}
@@ -622,22 +625,23 @@ export default function ProductsContent({
           <section
             id="celtic-mist"
             aria-labelledby="home-celtic-mist-heading"
-            className="mt-16 sm:mt-24"
+            className="home-lab-section"
           >
+            <div className="tech-grid tech-grid--lab" aria-hidden />
             {/* Legacy hash target so /#aine-fern still lands on this partner block. */}
             <span id="aine-fern" className="sr-only" aria-hidden="true" />
+            <div className="home-lab-section__inner">
             <div className="mb-8 sm:mb-10 text-center max-w-3xl mx-auto">
-              {/* Match Engineering: explicit light type so the brand stays readable on dark theme. */}
               <h2
                 id="home-celtic-mist-heading"
-                className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-white text-center"
+                className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#121214] text-center"
               >
                 Celtic Mist
               </h2>
-              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-300">
+              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-600">
                 {CELTIC_MIST_PARTNER_LEDE}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+              <p className="mt-2 text-sm leading-relaxed text-neutral-500">
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
@@ -731,10 +735,10 @@ export default function ProductsContent({
                         )}
                       </div>
                       <div className="mt-2 px-0.5 text-center sm:mt-4">
-                        <h3 className="text-[11px] leading-snug font-semibold text-neutral-100 transition-colors group-hover:text-white line-clamp-2 sm:text-[15px] sm:leading-normal">
+                        <h3 className="text-[11px] leading-snug font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2 sm:text-[15px] sm:leading-normal">
                           {scentLabel}
                         </h3>
-                        <p className="mt-0.5 text-[11px] text-neutral-400 sm:mt-1 sm:text-sm">
+                        <p className="mt-0.5 text-[11px] text-neutral-500 sm:mt-1 sm:text-sm">
                           From $9.50
                         </p>
                       </div>
@@ -742,6 +746,7 @@ export default function ProductsContent({
                   );
                 })}
               </div>
+            </div>
             </div>
           </section>
         ) : null}

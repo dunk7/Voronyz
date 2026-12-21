@@ -52,23 +52,23 @@ function HomeSlide() {
 export default function Home() {
   return (
     <div className="relative bg-[#0A0A0B]">
-      {/* 1) Full-bleed editorial hero — multi-model lineup, bottom-left type. */}
+      {/* 1) Dark Matte Obsidian — multi-model hero lineup. */}
       <HomeEditorialHero />
 
-      {/* 2) Footwear showroom rail. */}
+      {/* 2) Dark Matte Obsidian — Zellerfeld spotlight footwear showroom. */}
       <ShowroomExperience includeSeoHeading={false} sections="footwear" />
 
-      {/* 3) Dark technical-grid engineering / Feel the Difference band. */}
+      {/* 3) Warm Studio Lab Alabaster — Beyond Foam. architectural specs. */}
       <HomeEngineeringBand />
 
-      {/* 4) Apparel rack. */}
+      {/* 4) Warm Studio Lab Alabaster — Apparel Rack. */}
       <ShowroomExperience includeSeoHeading={false} sections="apparel" />
 
-      {/* 5) High-impact $1 STL orange CTA strip. */}
+      {/* 5) Safety-Orange CTA punctuation — $1 STL makers strip. */}
       <HomeStlPromoStrip />
 
-      {/* Remaining shop sections. Advanced Footwear grid stays off the top. */}
-      <div className="bg-black">
+      {/* Remaining shop sections (Engineering + Celtic Mist use lab alabaster). */}
+      <div className="bg-[#0A0A0B]">
         <Suspense
           fallback={
             <div className="container flex min-h-[40vh] items-center justify-center py-16">

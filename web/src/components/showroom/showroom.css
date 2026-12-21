@@ -43,8 +43,8 @@
 
 .showroom-stage--footwear {
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(60, 62, 66, 0.45), transparent 60%),
-    linear-gradient(180deg, #222426 0%, var(--sr-concrete) 38%, var(--sr-concrete-deep) 100%);
+    radial-gradient(ellipse 70% 48% at 50% 0%, rgba(55, 57, 62, 0.5), transparent 62%),
+    linear-gradient(180deg, #141516 0%, #0a0a0b 42%, #070708 100%);
   color: #f4f4f2;
 }
 
@@ -67,9 +67,13 @@
 }
 
 .showroom-stage--apparel {
+  --sr-apparel-bg: #f6f5f1;
   background:
-    radial-gradient(ellipse 70% 45% at 50% 20%, #f7f5f1 0%, transparent 65%),
-    linear-gradient(180deg, #f3f1ec 0%, var(--sr-apparel-bg) 55%, #e4e0d8 100%);
+    linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    radial-gradient(ellipse 70% 45% at 50% 18%, #fbfaf7 0%, transparent 65%),
+    linear-gradient(180deg, #f8f7f3 0%, #f6f5f1 55%, #efede7 100%);
+  background-size: 44px 44px, 44px 44px, auto, auto;
   color: var(--sr-apparel-ink);
 }
 
@@ -110,22 +114,25 @@
 
 .showroom-spot {
   position: absolute;
-  top: -22%;
+  top: -28%;
   left: 50%;
-  width: 160%;
-  height: 78%;
+  width: 170%;
+  height: 88%;
   transform: translateX(-50%);
   pointer-events: none;
-  background: radial-gradient(ellipse at center top, var(--sr-spot), transparent 68%);
-  opacity: 0.12;
+  background:
+    radial-gradient(ellipse 48% 58% at 50% 8%, rgba(255, 248, 230, 0.92), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 18%, rgba(255, 220, 170, 0.28), transparent 72%);
+  opacity: 0.08;
   transition: opacity 0.45s var(--sr-ease);
+  z-index: 1;
 }
 
 .showroom-spot--on,
 .showroom-shelf:hover .showroom-spot,
 .showroom-shelf:focus-visible .showroom-spot,
 .showroom-shelf--lit .showroom-spot {
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .showroom-product {
@@ -155,6 +162,10 @@
   pointer-events: none;
 }
 
+.showroom-product__img--mirror {
+  transform: scaleX(-1);
+}
+
 .showroom-contact-shadow {
   position: absolute;
   left: 18%;
@@ -162,9 +173,18 @@
   bottom: 6%;
   height: 12%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42), transparent 70%);
   pointer-events: none;
   z-index: 0;
+  opacity: 0.55;
+  transition: opacity 0.45s var(--sr-ease), transform 0.45s var(--sr-ease);
+}
+
+.showroom-shelf--lit .showroom-contact-shadow,
+.showroom-shelf:hover .showroom-contact-shadow {
+  opacity: 1;
+  transform: scaleX(1.08);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68), transparent 72%);
 }
 
 .showroom-product > img,
@@ -172,6 +192,18 @@
 .showroom-product .showroom-turntable {
   position: relative;
   z-index: 1;
+}
+
+.showroom-shelf__hit {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  text-decoration: none;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .showroom-label {
@@ -186,14 +218,81 @@
 
 .showroom-label__name {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(244, 244, 242, 0.88);
+  color: rgba(244, 244, 242, 0.9);
 }
 
-/* ── Footwear horizontal rail (desktop + mobile) ── */
+/* Inline colorway dots under the model name / apparel label. */
+.showroom-inline-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  min-height: 1.35rem;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.28s var(--sr-ease), transform 0.28s var(--sr-ease);
+}
+
+.showroom-inline-swatches--visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.showroom-inline-swatches--apparel {
+  margin-top: 0.45rem;
+}
+
+.showroom-inline-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.showroom-inline-swatch__dot {
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.showroom-inline-swatches--apparel .showroom-inline-swatch__dot {
+  border-color: rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.showroom-inline-swatch--active .showroom-inline-swatch__dot,
+.showroom-inline-swatch[aria-pressed="true"] .showroom-inline-swatch__dot {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.95),
+    0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+
+.showroom-inline-swatches--apparel .showroom-inline-swatch--active .showroom-inline-swatch__dot,
+.showroom-inline-swatches--apparel .showroom-inline-swatch[aria-pressed="true"] .showroom-inline-swatch__dot {
+  box-shadow:
+    0 0 0 1.5px #121212,
+    0 0 0 3px rgba(18, 18, 18, 0.18);
+}
+
+/* ── Footwear horizontal rail — Zellerfeld scroll-through slots ── */
 .showroom-carousel,
 .showroom-carousel--rail {
   position: relative;
@@ -201,16 +300,16 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 1.25rem 0 2.5rem;
+  padding: 1.5rem 0 2.85rem;
 }
 
 .showroom-carousel__track {
   display: flex;
-  gap: clamp(0.85rem, 2.2vw, 1.75rem);
+  gap: clamp(1rem, 2.8vw, 2.25rem);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: max(1rem, 8vw);
-  padding: 1.5rem max(1rem, 8vw) 0.75rem;
+  scroll-padding-inline: max(1rem, 11vw);
+  padding: 2rem max(1rem, 11vw) 1rem;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -227,33 +326,44 @@
 }
 
 .showroom-carousel__slide {
-  flex: 0 0 min(72vw, 15.5rem);
-  max-width: 16rem;
+  /* Mobile: one centered hero + peeking neighbors. */
+  flex: 0 0 min(72vw, 20rem);
+  max-width: 20rem;
   scroll-snap-align: center;
   border: 0;
   background: transparent;
   color: inherit;
-  padding: 0;
-  cursor: pointer;
+  padding: 0.35rem 0 0.5rem;
+  cursor: default;
 }
 
 @media (min-width: 768px) {
   .showroom-carousel__slide {
-    flex: 0 0 min(18vw, 15rem);
+    /* Desktop: ~420–480px so ~2–2.5 shoes read in frame. */
+    flex: 0 0 clamp(26.25rem, 34vw, 30rem);
+    max-width: 30rem;
+  }
+
+  .showroom-carousel__track {
+    scroll-padding-inline: max(2rem, 12vw);
+    padding-inline: max(2rem, 12vw);
   }
 }
 
 .showroom-carousel__slide .showroom-product {
-  aspect-ratio: 1.02;
+  aspect-ratio: 1.05;
+  width: 92%;
 }
 
 .showroom-shelf:not(.showroom-shelf--lit) .showroom-product {
-  opacity: 0.78;
+  opacity: 0.52;
+  filter: brightness(0.88);
 }
 
 .showroom-shelf--lit .showroom-product,
 .showroom-shelf:hover .showroom-product {
   opacity: 1;
+  filter: none;
 }
 
 /* ── Focus / detail layout ── */
@@ -670,13 +780,24 @@
   background: transparent;
   color: inherit;
   padding: 0 0 0.35rem;
-  cursor: pointer;
   scroll-snap-align: center;
-  /* Do NOT rotate the whole button — labels stay flat below. */
+  /* Do NOT rotate the whole card — labels stay flat below. */
   transform: none;
   transition: filter 0.45s ease;
   animation: none;
   overflow: visible;
+}
+
+.showroom-hanger__hit {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .showroom-hanger__visual {
@@ -749,12 +870,17 @@
   align-items: center;
   gap: 0.25rem;
   margin-top: 1.1rem;
-  padding-bottom: 0.35rem;
+  padding-bottom: 0.15rem;
   text-align: center;
   /* Flat label plane — never inherits garment rotateY. */
   transform: none !important;
   position: relative;
   z-index: 2;
+}
+
+.showroom-hanger__meta--details {
+  margin-top: 0.35rem;
+  padding-bottom: 0.35rem;
 }
 
 .showroom-hanger__name {

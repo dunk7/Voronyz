@@ -1,6 +1,6 @@
 /**
- * Engineering band — obsidian technical grid + 2×2 graphite spec cards.
- * Prestigious luxury-technical voice (not generic 3D-print basics).
+ * Beyond Foam. — warm R&D lab alabaster + elevated white metric cards
+ * with thin top accent bars (Max / t1008u lab-grid slide).
  */
 
 const SPECS = [
@@ -25,10 +25,10 @@ const SPECS = [
 export default function HomeEngineeringBand() {
   return (
     <section
-      className="home-eng-band tech-obsidian"
+      className="home-eng-band tech-lab"
       aria-labelledby="beyond-foam-heading"
     >
-      <div className="tech-grid" aria-hidden />
+      <div className="tech-grid tech-grid--lab" aria-hidden />
       <div className="home-eng-band__inner">
         <p className="tech-eyebrow">
           <span aria-hidden>— </span>Architectural Footwear

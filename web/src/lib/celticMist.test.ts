@@ -177,7 +177,7 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /lattice footwear|Voronyz lattice footwear/i);
   assert.doesNotMatch(homeSource, /sneakers/);
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
-  assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-white/);
+  assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-\[#121214\]/);
   assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
   // Apparel must render above Celtic Mist on the homepage teaser path.
   const apparelIdx = homeSource.indexOf('id="apparel"');

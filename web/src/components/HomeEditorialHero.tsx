@@ -12,26 +12,32 @@ const LINEUP = [
     src: "/images/showroom/slides/black/side.webp",
     alt: "Recovery Air Slides — side profile",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--slides",
+    /** Cutout faces left — mirror so every hero shoe toes right. */
+    mirrorX: true,
   },
   {
     src: "/images/showroom/slip-ons/black/hero.webp",
     alt: "Slip-Ons — side profile",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--slipons",
+    mirrorX: true,
   },
   {
     src: "/images/showroom/dragonflies/black/hero.webp",
     alt: "Dragonflies — side profile",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--dragonflies",
+    mirrorX: false,
   },
   {
     src: "/images/showroom/apocalypse-boots/hero.webp",
     alt: "Apocalypse Boots — side profile",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--boots",
+    mirrorX: false,
   },
   {
     src: "/images/showroom/alien-runners/side.webp",
     alt: "Alien Runners — side profile",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--alien",
+    mirrorX: false,
   },
 ] as const;
 
@@ -55,7 +61,9 @@ export default function HomeEditorialHero() {
                 height={800}
                 priority
                 sizes="(max-width: 640px) 28vw, (max-width: 1024px) 18vw, 14vw"
-                className="home-editorial-hero__shoe-img"
+                className={`home-editorial-hero__shoe-img${
+                  shoe.mirrorX ? " home-editorial-hero__shoe-img--mirror" : ""
+                }`}
               />
             </div>
           ))}
