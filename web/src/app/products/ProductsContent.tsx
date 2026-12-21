@@ -25,13 +25,11 @@ import {
 import ApparelProductGrid, {
   type ApparelGridProduct,
 } from "@/components/apparel/ApparelProductGrid";
-import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
 import HomeSecondaryLinks from "@/components/HomeSecondaryLinks";
 import HomeStlListing from "@/components/HomeStlListing";
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
 import AllFootwearStudioRender from "@/components/footwear/AllFootwearStudioRender";
-import CustomerReviewsSection from "@/components/reviews/CustomerReviewsSection";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import {
   CELTIC_MIST_HERO_EYEBROW,
@@ -309,7 +307,7 @@ export default function ProductsContent({
     heading
   );
   const shellClass = embedded
-    ? "min-h-[80vh]"
+    ? "min-h-0"
     : "min-h-[80vh] bg-[#F6F5F1]";
 
   /* ── Logo loader only when we have nothing to show yet ── */
@@ -423,7 +421,7 @@ export default function ProductsContent({
           {studioRender}
         </>
       ) : (
-      <div className="container py-16">
+      <div className={`container ${isHomeFootwearTeaser ? "py-0" : "py-16"}`}>
         {catalogHeading}
 
         {/* ── Empty state ── */}
@@ -528,6 +526,22 @@ export default function ProductsContent({
             })}
           </div>
         )}
+
+        {isHomeFootwearTeaser ? (
+          <section
+            id="stl-files"
+            aria-labelledby="home-stl-heading"
+            className="home-lab-section"
+          >
+            <div className="tech-grid tech-grid--lab" aria-hidden />
+            <div className="home-lab-section__inner">
+              <h2 id="home-stl-heading" className="sr-only">
+                $1 STL printable files
+              </h2>
+              <HomeStlListing />
+            </div>
+          </section>
+        ) : null}
 
         {isHomeFootwearTeaser ? (
           <section
@@ -742,8 +756,6 @@ export default function ProductsContent({
                   })}
               </div>
 
-              <HomeStlListing />
-
               <div className="mt-8 sm:mt-10 flex justify-center">
                 <Link href="/accessories" className={SHOP_ALL_CTA_CLASS}>
                   Shop all engineering
@@ -759,7 +771,6 @@ export default function ProductsContent({
 
         {isHomeFootwearTeaser && (
           <>
-            <TakeTheQuizPromo className="mt-16 sm:mt-24 lg:mt-28" />
             <HomeSecondaryLinks className="mt-12 sm:mt-16" />
             {afterAboutBlock}
             {/* Footwear universe lives in the Showroom above — never repeat listings here. */}
@@ -778,10 +789,6 @@ export default function ProductsContent({
                 </div>
               </div>
             ) : null}
-            <CustomerReviewsSection
-              tone="dark"
-              className="mt-16 sm:mt-24 lg:mt-28"
-            />
           </>
         )}
       </div>

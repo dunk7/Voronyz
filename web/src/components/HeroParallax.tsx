@@ -3,53 +3,88 @@ import { useEffect, useRef, useState } from "react";
 
 type FrameSource = HTMLImageElement;
 
+function viewportHeight() {
+  if (typeof window === "undefined") return 800;
+  // iOS Safari URL-bar resize: prefer visualViewport when available.
+  return Math.round(window.visualViewport?.height || window.innerHeight || 800);
+}
+
 export default function HeroParallax({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const smoothedRef = useRef(0);
+  const targetRef = useRef(0);
   const [smoothedProgress, setSmoothedProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const framesRef = useRef<(FrameSource | null)[]>([]);
   const frameCount = 20;
   const revealedRef = useRef(false);
+  const rafSmoothRef = useRef(0);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
     let ticking = false;
+
+    const measureProgress = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = viewportHeight();
+      const elementHeight = rect.height || el.offsetHeight || 1;
+      // Scrub against viewport entry (not offsetTop) so a section below
+      // the hero does not look finished as soon as the page moves.
+      // No sticky scrub track: the page must keep scrolling freely.
+      const entered = vh - rect.top;
+      const isNarrow = window.matchMedia("(max-width: 767px)").matches;
+      // Mobile starts earlier and travels over a longer distance so the
+      // open animation completes while the clip is still on screen.
+      const arrived = vh * (isNarrow ? 0.18 : 0.72);
+      const travel = isNarrow
+        ? Math.max(elementHeight * 0.95, vh * 0.7)
+        : Math.max(elementHeight * 0.85, vh * 0.65);
+      return Math.max(0, Math.min(1, (entered - arrived) / travel));
+    };
+
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        const rect = el.getBoundingClientRect();
-        const elementHeight = rect.height || el.offsetHeight || 1;
-        // Scrub against viewport entry (not offsetTop) so a section below
-        // the hero does not look finished as soon as the page moves.
-        // Desktop holds the closed frame until the slide is mostly in front
-        // of the reader. Mobile starts sooner — tall phones otherwise keep
-        // the closed frame on screen for a long scroll before it opens.
-        // No sticky scrub track: the page must keep scrolling freely.
-        const entered = window.innerHeight - rect.top;
-        const isNarrow = window.matchMedia("(max-width: 767px)").matches;
-        const arrived = window.innerHeight * (isNarrow ? 0.28 : 0.72);
-        const travel = isNarrow
-          ? Math.max(elementHeight * 0.7, window.innerHeight * 0.45)
-          : Math.max(elementHeight * 0.85, window.innerHeight * 0.65);
-        const rawProgress = Math.max(0, Math.min(1, (entered - arrived) / travel));
-        smoothedRef.current = rawProgress;
-        setSmoothedProgress(rawProgress);
+        targetRef.current = measureProgress();
         ticking = false;
       });
     };
 
+    const smoothLoop = () => {
+      const target = targetRef.current;
+      const current = smoothedRef.current;
+      const next = current + (target - current) * 0.22;
+      if (Math.abs(next - current) > 0.0008 || Math.abs(next - target) > 0.001) {
+        smoothedRef.current = next;
+        setSmoothedProgress(next);
+      } else if (current !== target) {
+        smoothedRef.current = target;
+        setSmoothedProgress(target);
+      }
+      rafSmoothRef.current = requestAnimationFrame(smoothLoop);
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
+    window.visualViewport?.addEventListener("resize", onScroll);
+    window.visualViewport?.addEventListener("scroll", onScroll);
+    // Touch devices sometimes skip scroll events mid-gesture — sample on touchmove too.
+    window.addEventListener("touchmove", onScroll, { passive: true });
     onScroll();
+    rafSmoothRef.current = requestAnimationFrame(smoothLoop);
+
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.visualViewport?.removeEventListener("resize", onScroll);
+      window.visualViewport?.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchmove", onScroll);
+      cancelAnimationFrame(rafSmoothRef.current);
     };
   }, []);
 
@@ -82,7 +117,7 @@ export default function HeroParallax({ children }: { children: React.ReactNode }
       const img = framesRef.current[nearest]!;
 
       const { width: logicalWidth, height: logicalHeight } = container.getBoundingClientRect();
-      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
       const targetWidth = Math.max(1, Math.round(logicalWidth * dpr));
       const targetHeight = Math.max(1, Math.round(logicalHeight * dpr));
 
@@ -161,7 +196,10 @@ export default function HeroParallax({ children }: { children: React.ReactNode }
       connection &&
       typeof connection.effectiveType === "string" &&
       /(^2g|3g)/i.test(connection.effectiveType);
-    const maxConcurrent = isSlowNetwork ? 2 : 4;
+    const isNarrow =
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 767px)").matches;
+    const maxConcurrent = isSlowNetwork ? 2 : isNarrow ? 3 : 4;
 
     let cancelled = false;
     const loadImages = async () => {
@@ -185,6 +223,7 @@ export default function HeroParallax({ children }: { children: React.ReactNode }
 
     const onResize = () => renderFrame(smoothedRef.current);
     window.addEventListener("resize", onResize, { passive: true });
+    window.visualViewport?.addEventListener("resize", onResize);
     renderFrame(smoothedRef.current);
     loadImages().catch(() => {});
 
@@ -192,6 +231,7 @@ export default function HeroParallax({ children }: { children: React.ReactNode }
       cancelled = true;
       isMounted = false;
       window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
       delete (canvas as HTMLCanvasElement & { __renderHero?: unknown }).__renderHero;
     };
   }, [frameCount]);
@@ -209,7 +249,7 @@ export default function HeroParallax({ children }: { children: React.ReactNode }
   return (
     <div
       ref={ref}
-      className="relative overflow-visible bg-black min-h-[300px] md:min-h-[50vh] lg:min-h-[62vh]"
+      className="relative overflow-visible bg-black min-h-[280px] sm:min-h-[320px] md:min-h-[50vh] lg:min-h-[62vh]"
     >
       <canvas
         ref={canvasRef}

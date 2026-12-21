@@ -59,7 +59,12 @@ export const V3_SLIDES_360_WHITE: Spin360Config = {
  */
 export function v3Slides360ForColor(color?: string | null): Spin360Config {
   const key = (color || "black").trim().toLowerCase();
-  if (key === "green" || key === "#c0ea57" || key === "#b2ed6f") {
+  if (
+    key === "green" ||
+    key === "#39c94a" ||
+    key === "#c0ea57" ||
+    key === "#b2ed6f"
+  ) {
     return V3_SLIDES_360_GREEN;
   }
   if (key === "white") return V3_SLIDES_360_WHITE;
