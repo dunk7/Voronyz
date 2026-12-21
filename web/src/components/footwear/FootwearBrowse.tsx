@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import SoftImage from "@/components/ui/SoftImage";
 import type { FootwearListProduct } from "@/lib/footwear";
-import { sortFootwearForTab } from "@/lib/footwearRanking";
-import { TRAIL_MIX_SLUG } from "@/lib/trailMix";
+import {
+  SHOWROOM_FOOTWEAR,
+  showroomFootwearHref,
+  showroomHeroForColor,
+  type ShowroomFootwearItem,
+} from "@/lib/showroom";
 
 type BrowseProduct = FootwearListProduct;
 
@@ -15,82 +18,70 @@ type FootwearBrowseProps = {
   /** Home embeds the same shop near the bottom of the page. */
   variant?: "page" | "home";
   heading?: string;
-  /**
-   * Prefer a single crisp cover and dark card stage
-   * so Recovery Air Slides never sticks on a grey placeholder.
-   */
+  /** @deprecated Kept for callers — Nike silhouette grid never uses a dark card stage. */
   crispCovers?: boolean;
 };
 
-/** Clean homepage / grid labels (Nike-style, no odd possessives). */
-const HOME_DISPLAY_NAMES: Record<string, string> = {
+/** Clean Nike-style labels. */
+const DISPLAY_NAMES: Record<string, string> = {
+  "recovery-air-slides": "Recovery Air Slides",
   "v3-slides": "Recovery Air Slides",
   "slip-ons": "Slip-Ons",
   dragonfly: "Dragonflies",
-  gators: "The Gators",
+  "apocalypse-boots": "Apocalypse Boots",
+  "alien-runners": "Alien Runners",
+};
+
+const MIRROR_BY_ID: Record<string, boolean> = {
+  "recovery-air-slides": true,
+  "slip-ons": true,
 };
 
 const CARD_IMAGE_SIZES =
-  "(max-width: 640px) 50vw, (max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw";
+  "(max-width: 640px) 30vw, (max-width: 1024px) 28vw, 18vw";
 
 /**
- * All Footwear grid card — one crisp cover, whole card is a native Link.
- * No nested horizontal scrollers or pointer drag handlers (those trapped
- * vertical page scroll on mobile).
+ * Nike floating-silhouette card — no box, border, tile, price, or badge.
+ * Side-view cutout + model name centered underneath.
  */
-function RankCard({
-  product,
-  cover,
+function SilhouetteCard({
+  item,
   rank,
-  darkStage,
 }: {
-  product: BrowseProduct;
-  cover: string;
+  item: ShowroomFootwearItem;
   rank: number;
-  darkStage?: boolean;
 }) {
-  const slugKey = (product.slug || "").trim().toLowerCase();
-  const soldOut = slugKey === TRAIL_MIX_SLUG;
-  const href = `/products/${product.slug}`;
-  const displayName = HOME_DISPLAY_NAMES[slugKey] ?? product.name;
+  const href = showroomFootwearHref(item, "black");
+  const displayName = DISPLAY_NAMES[item.id] ?? item.name;
+  const silhouette = showroomHeroForColor(item, "black");
+  const mirror = Boolean(MIRROR_BY_ID[item.id] || item.mirrorX);
 
   return (
-    <article className="footwear-browse-item transition-transform duration-200 active:scale-[0.99]">
+    <article className="footwear-browse-item">
       <Link
         href={href}
-        className="group block outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        className="group block outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-4 focus-visible:ring-offset-[#F6F5F1]"
         aria-label={`Shop ${displayName}`}
       >
         <div
-          className={`relative aspect-square w-full overflow-hidden rounded-2xl ring-1 ring-white/10 transition group-hover:ring-white/25 ${
-            darkStage ? "bg-neutral-950" : "bg-neutral-50"
+          className={`relative mx-auto aspect-square w-full max-w-[11rem] sm:max-w-none ${
+            mirror ? "scale-x-[-1]" : ""
           }`}
         >
-          {cover ? (
-            <SoftImage
-              src={cover}
-              alt={displayName}
-              fill
-              className="object-contain object-center transition duration-300 group-hover:scale-[1.02]"
-              sizes={CARD_IMAGE_SIZES}
-              priority={rank < 4}
-              loading={rank < 4 ? undefined : "lazy"}
-              showLogoPlaceholder={!darkStage}
-              placeholderTone={darkStage ? "light" : "dark"}
-            />
-          ) : null}
-
-          {soldOut ? (
-            <div className="pointer-events-none absolute left-3 top-3 z-10">
-              <span className="rounded-full bg-neutral-900 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-sm">
-                Sold Out
-              </span>
-            </div>
-          ) : null}
+          <SoftImage
+            src={silhouette}
+            alt={displayName}
+            fill
+            className="object-contain object-center transition duration-300 group-hover:scale-[1.04]"
+            sizes={CARD_IMAGE_SIZES}
+            priority={rank < 6}
+            loading={rank < 6 ? undefined : "lazy"}
+            showLogoPlaceholder={false}
+          />
         </div>
 
-        <div className="mt-3 px-0.5">
-          <h2 className="text-[15px] font-semibold leading-snug tracking-tight text-white line-clamp-2 transition-colors group-hover:text-white/90">
+        <div className="mt-3 px-1 text-center sm:mt-3.5">
+          <h2 className="text-[12px] font-medium leading-snug tracking-tight text-neutral-900 sm:text-[13px]">
             {displayName}
           </h2>
         </div>
@@ -99,66 +90,47 @@ function RankCard({
   );
 }
 
+/**
+ * All Footwear — Nike floating-silhouette grid on warm alabaster.
+ * Strictly the 5 Voronyz footwear models (no Gators, no apparel).
+ * 3 columns, generous whitespace, zero card chrome.
+ */
 export default function FootwearBrowse({
-  products,
-  getImages,
   variant = "page",
   heading,
-  crispCovers = false,
 }: FootwearBrowseProps) {
-  const ranked = useMemo(() => sortFootwearForTab(products, "trending"), [products]);
   const isHome = variant === "home";
   const title = heading ?? (isHome ? "Advanced Footwear" : "Footwear");
   const TitleTag = isHome ? "h2" : "h1";
+  // Showroom order is the All Footwear universe — never Gators / apparel.
+  const items = SHOWROOM_FOOTWEAR;
 
   return (
     <section
       className={
         isHome
-          ? "overflow-hidden rounded-3xl bg-black text-white ring-1 ring-black/10"
-          : "bg-black text-white"
+          ? "overflow-hidden rounded-3xl bg-[#F6F5F1] text-neutral-900 ring-1 ring-black/5"
+          : "bg-[#F6F5F1] text-neutral-900"
       }
       aria-labelledby={isHome ? "advanced-footwear-heading" : "footwear-browse-heading"}
     >
-      <div
-        className={`mx-auto w-full px-3 pb-12 pt-8 sm:px-5 sm:pt-10 ${
-          isHome || crispCovers
-            ? "max-w-3xl sm:pb-10"
-            : "max-w-6xl sm:pb-14"
-        }`}
-      >
+      <div className="mx-auto w-full max-w-5xl px-4 pb-14 pt-10 sm:px-8 sm:pb-16 sm:pt-12">
         <TitleTag
           id={isHome ? "advanced-footwear-heading" : "footwear-browse-heading"}
-          className={
-            isHome
-              ? "home-display-glow text-4xl font-semibold leading-none tracking-tight text-white sm:text-5xl md:text-6xl"
-              : "text-[2.65rem] font-bold leading-none tracking-tight sm:text-5xl"
-          }
+          className="text-center text-[1.65rem] font-semibold leading-none tracking-tight text-neutral-900 sm:text-4xl"
         >
           {title}
         </TitleTag>
 
         <div
-          className={
-            isHome || crispCovers
-              ? "mt-6 grid grid-cols-2 gap-4 sm:gap-6"
-              : "mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4"
-          }
+          className="mt-8 grid grid-cols-3 gap-x-4 gap-y-8 sm:mt-10 sm:gap-x-8 sm:gap-y-12 md:gap-x-10"
           role="list"
         >
-          {ranked.map((product, index) => {
-            const { cover } = getImages(product);
-            return (
-              <div key={product.id} role="listitem">
-                <RankCard
-                  product={product}
-                  cover={cover}
-                  rank={index + 1}
-                  darkStage={Boolean(crispCovers || isHome)}
-                />
-              </div>
-            );
-          })}
+          {items.map((item, index) => (
+            <div key={item.id} role="listitem">
+              <SilhouetteCard item={item} rank={index + 1} />
+            </div>
+          ))}
         </div>
       </div>
     </section>

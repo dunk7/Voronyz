@@ -179,10 +179,12 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
   assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-\[#121214\]/);
   assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
-  // Apparel must render above Celtic Mist on the homepage teaser path.
-  const apparelIdx = homeSource.indexOf('id="apparel"');
+  // Homepage Apparel Rack lives above ProductsContent; Celtic Mist stays in this file.
+  // Duplicate apparel teasers are omitted on home via omitHomeApparelTeaser.
+  assert.match(homeSource, /omitHomeApparelTeaser/);
   const celticIdx = homeSource.indexOf('id="celtic-mist"');
-  assert.ok(apparelIdx > -1 && celticIdx > -1 && apparelIdx < celticIdx);
+  const engineeringIdx = homeSource.indexOf('id="engineering"');
+  assert.ok(celticIdx > -1 && engineeringIdx > -1 && celticIdx < engineeringIdx);
 
   const pdpSource = readFileSync(
     new URL("../app/products/[slug]/page.tsx", import.meta.url),

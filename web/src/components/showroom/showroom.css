@@ -781,7 +781,7 @@
   color: inherit;
   padding: 0 0 0.35rem;
   scroll-snap-align: center;
-  /* Do NOT rotate the whole card — labels stay flat below. */
+  /* Labels stay flat below — only the visual unit rotates. */
   transform: none;
   transition: filter 0.45s ease;
   animation: none;
@@ -800,34 +800,41 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Hook + garment rotate together as one rigid unit around the rail. */
 .showroom-hanger__visual {
-  display: block;
-  width: 100%;
-  transform-style: preserve-3d;
-  transform-origin: top center;
-  transition: transform 0.55s var(--sr-ease), filter 0.45s ease;
-}
-
-/* Uniform resting diagonal — every garment shares the same +26° rotateY. */
-.showroom-hanger--angled .showroom-hanger__visual {
-  transform: perspective(900px) rotateY(26deg) translateZ(0);
-}
-
-.showroom-hanger--facing {
-  z-index: 3;
-  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.18));
-}
-
-.showroom-hanger--facing .showroom-hanger__visual {
-  transform: perspective(900px) rotateY(0deg) scale(1.08) translateZ(24px);
-}
-
-.showroom-hanger__hook {
   position: relative;
   display: block;
   width: 100%;
-  height: 2.85rem;
-  margin: -14px auto 0;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+  transition: transform 0.6s var(--sr-ease), filter 0.45s ease;
+  will-change: transform;
+}
+
+/* Resting on the rail — angled away until focused. */
+.showroom-hanger--angled .showroom-hanger__visual {
+  transform: perspective(1100px) rotateY(28deg) translateZ(0);
+}
+
+.showroom-hanger--facing {
+  z-index: 4;
+  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.18));
+}
+
+/* Active garment is always completely flat facing the viewer. */
+.showroom-hanger--facing .showroom-hanger__visual {
+  transform: perspective(1100px) rotateY(0deg) scale(1.06) translateZ(18px);
+}
+
+/* Hook loops over the steel rod; neck + shoulders tuck into the collar. */
+.showroom-hanger__hook {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 3.35rem;
+  margin: -1.55rem auto -1.85rem;
+  pointer-events: none;
   background: transparent;
 }
 
@@ -838,24 +845,27 @@
 
 .showroom-hanger__svg {
   display: block;
-  width: 7.5rem;
-  height: 3rem;
+  width: 9.25rem;
+  height: 3.6rem;
   margin: 0 auto;
   overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
 }
 
+/* Garment covers hanger shoulders; collar opening reveals the neck. */
 .showroom-hanger__img {
   position: relative;
+  z-index: 2;
   width: 100%;
   aspect-ratio: 3 / 4;
-  margin-top: -0.35rem;
+  margin-top: 0;
   background: transparent;
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.2));
-  transition: transform 0.45s var(--sr-ease);
+  transition: filter 0.45s var(--sr-ease);
 }
 
 .showroom-hanger--facing .showroom-hanger__img {
-  transform: translateY(-6px);
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.22));
 }
 
 .showroom-hanger__img img {

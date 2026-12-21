@@ -119,9 +119,12 @@ test("Gators catalog photos are a centered black clog on white, not the forest c
     "utf8",
   );
   assert.match(browse, /aspect-square/);
-  assert.match(browse, /grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4/);
+  assert.match(browse, /grid grid-cols-3/);
+  assert.match(browse, /SHOWROOM_FOOTWEAR/);
+  assert.doesNotMatch(browse, /Sold Out/);
   assert.doesNotMatch(browse, /aspect-\[16\/9\]/);
   assert.doesNotMatch(browse, /LATTICE_INSOLES/);
+  assert.doesNotMatch(browse, /animate-bounce/);
   assert.doesNotMatch(GATORS_THUMBNAIL_URL, /forest/);
   const productPageSrc = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), "../app/products/[slug]/page.tsx"),

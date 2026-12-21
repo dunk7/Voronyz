@@ -1,7 +1,6 @@
 import { catalogSeedListedAt } from "@/lib/newListing";
 import type { AccessoryListProduct } from "@/lib/filament";
 import type { Spin360Config } from "@/lib/spin360";
-import { V3_SLIDES_360 } from "@/lib/spin360";
 
 export const STL_FILES_SLUG = "super-high-tech-stl";
 export const STL_FILES_NAME = "Voronyz STL";
@@ -89,13 +88,14 @@ export const STL_SHOE_MEDIA: Record<StlShoeId, StlShoeMedia> = {
       "/products/stl-files/slides/07_detail_lattice.jpg",
       "/products/stl-files/slides/08_pair.jpg",
     ],
+    // Keep the 360° spin video only — do not also append an interactive spin360
+    // viewer (that duplicated the end of the Recovery Air Slides gallery).
     videos: [
       {
         src: "/products/stl-files/slides/voronyz_slide_360_1x1.mp4",
         poster: "/products/stl-files/slides/01_hero.jpg",
       },
     ],
-    spin360: V3_SLIDES_360,
   },
   "slip-ons": {
     images: [
