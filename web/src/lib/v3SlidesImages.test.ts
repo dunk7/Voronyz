@@ -16,8 +16,9 @@ test("V3 gallery leads with pure side-view hero and never thumbs the detail latt
   assert.equal(V3_SLIDES_IMAGES[0], V3_SLIDES_HERO_IMAGE);
   assert.equal(V3_SLIDES_IMAGES[1], V3_SLIDES_HOVER_IMAGE);
   assert.equal(V3_SLIDES_HERO_IMAGE, "/images/showroom/slides/black/hero.webp");
-  assert.ok(!V3_SLIDES_IMAGES.includes(V3_SLIDES_DETAIL_LATTICE_IMAGE));
+  assert.ok(!(V3_SLIDES_IMAGES as readonly string[]).includes(V3_SLIDES_DETAIL_LATTICE_IMAGE));
   assert.notEqual(V3_SLIDES_IMAGES[0], V3_SLIDES_DETAIL_LATTICE_IMAGE);
+  assert.notEqual(V3_SLIDES_IMAGES[1], V3_SLIDES_HERO_IMAGE);
   assert.equal(getProductThumbnail({ slug: "v3-slides" }), V3_SLIDES_HERO_IMAGE);
   assert.equal(
     getProductThumbnail({

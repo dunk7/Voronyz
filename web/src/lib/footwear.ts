@@ -144,7 +144,8 @@ export const RECOVERY_AIR_SLIDES_SEO_NAME = `Voronyz ${RECOVERY_AIR_SLIDES_NAME}
  * Never use `V3_SLIDES_DETAIL_LATTICE_IMAGE` as the main/thumbnail — it is full-bleed.
  */
 export const V3_SLIDES_HERO_IMAGE = "/images/showroom/slides/black/hero.webp";
-export const V3_SLIDES_HOVER_IMAGE = "/images/showroom/slides/black/side.webp";
+/** Distinct second angle (front) — never another copy of the side-view hero. */
+export const V3_SLIDES_HOVER_IMAGE = "/images/showroom/slides/black/front.webp";
 export const V3_SLIDES_DETAIL_LATTICE_IMAGE =
   "/products/v3-slides/studio-detail-lattice.jpg";
 /** Social-only branded hero — never the site main/thumbnail. */
@@ -154,7 +155,6 @@ export const V3_SLIDES_HERO_BRANDED_IMAGE =
 export const V3_SLIDES_IMAGES = [
   V3_SLIDES_HERO_IMAGE,
   V3_SLIDES_HOVER_IMAGE,
-  "/images/showroom/slides/black/front.webp",
   "/images/showroom/slides/black/back.webp",
   "/images/showroom/slides/black/top.webp",
   "/images/showroom/slides/black/top-threequarter.webp",
@@ -166,8 +166,6 @@ export const V3_SLIDES_IMAGE_ALTS: Record<string, string> = {
   [V3_SLIDES_HERO_IMAGE]:
     "Voronyz Recovery Air Slides — pure side view, toe right, Alien Green & White lattice footwear",
   [V3_SLIDES_HOVER_IMAGE]:
-    "Voronyz Recovery Air Slides side profile — 3D-printed footwear with foamed TPU lattice",
-  "/images/showroom/slides/black/front.webp":
     "Voronyz Recovery Air Slides front view — breathable lattice strap and toe",
   "/images/showroom/slides/black/back.webp":
     "Voronyz Recovery Air Slides heel view — contoured footbed and lattice structure",

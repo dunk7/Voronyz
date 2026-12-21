@@ -186,13 +186,23 @@ export default function ApparelRack({ active }: Props) {
     if (bestId) setFocusId((prev) => (prev === bestId ? prev : bestId));
   }, []);
 
-  // Center the second piece on mount / when the section becomes active.
+  // Center the second piece horizontally inside the rail only.
+  // Never use scrollIntoView here — it can jump the whole page to the apparel rack on reload.
   useEffect(() => {
     if (!active) return;
     const id = pieces[Math.min(1, pieces.length - 1)]?.id;
     if (!id) return;
+    const root = scrollRef.current;
     const node = itemRefs.current.get(id);
-    node?.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" });
+    if (root && node) {
+      const rootRect = root.getBoundingClientRect();
+      const nodeRect = node.getBoundingClientRect();
+      const delta =
+        nodeRect.left +
+        nodeRect.width / 2 -
+        (rootRect.left + rootRect.width / 2);
+      root.scrollLeft += delta;
+    }
     setFocusId(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount/active centering only
   }, [active]);
@@ -251,7 +261,15 @@ export default function ApparelRack({ active }: Props) {
     const current = Math.max(0, ids.indexOf(focusId));
     const nextIndex = Math.max(0, Math.min(ids.length - 1, current + dir));
     const node = itemRefs.current.get(ids[nextIndex]!);
-    node?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    if (!node) return;
+    // Horizontal-only centering — avoid scrollIntoView which can shift the page.
+    const rootRect = root.getBoundingClientRect();
+    const nodeRect = node.getBoundingClientRect();
+    const delta =
+      nodeRect.left +
+      nodeRect.width / 2 -
+      (rootRect.left + rootRect.width / 2);
+    root.scrollTo({ left: root.scrollLeft + delta, behavior: "smooth" });
   }, [focusId, pieces]);
 
   useEffect(() => {

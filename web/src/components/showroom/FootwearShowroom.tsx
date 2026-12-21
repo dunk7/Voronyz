@@ -147,12 +147,14 @@ export default function FootwearShowroom({ active }: Props) {
     const clamped = Math.max(0, Math.min(slides.length - 1, index));
     const target = slides[clamped];
     if (!target) return;
-    // Prefer native snap scrollIntoView — avoids fighting scrollLeft math on iOS.
-    target.scrollIntoView({
-      inline: "center",
-      block: "nearest",
-      behavior: "smooth",
-    });
+    // Horizontal-only centering — avoid scrollIntoView which can shift the page.
+    const elRect = el.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const delta =
+      targetRect.left +
+      targetRect.width / 2 -
+      (elRect.left + elRect.width / 2);
+    el.scrollTo({ left: el.scrollLeft + delta, behavior: "smooth" });
   }, []);
 
   const scrollByDir = useCallback(

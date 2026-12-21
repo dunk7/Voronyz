@@ -246,10 +246,10 @@ export function showroomHeroForColor(
   return showroomAnglesForColor(item, color)[0] ?? item.heroImage;
 }
 
-/** Multi-angle PDP frames — Recovery Air Slides open on the clean side-view hero. */
+/** Multi-angle PDP frames — Recovery Air Slides open on the clean side-view hero.
+ *  Do NOT include `side` after `hero` — both are the same side-view angle. */
 const SLIDES_PDP_FRAMES = [
   "hero",
-  "side",
   "front",
   "back",
   "top",
