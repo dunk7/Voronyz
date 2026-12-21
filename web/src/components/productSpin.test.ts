@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -8,27 +8,30 @@ const products = readFileSync(
   join(process.cwd(), "src", "app", "products", "ProductsContent.tsx"),
   "utf8",
 );
+const studio = readFileSync(
+  join(process.cwd(), "src", "components", "footwear", "AllFootwearStudioRender.tsx"),
+  "utf8",
+);
 
-test("All Footwear no longer mounts a making-of reel or rejected printer still", () => {
+test("All Footwear uses exploded toolhead still — not reel or rejected printer JPG", () => {
+  assert.match(products, /AllFootwearStudioRender/);
   assert.doesNotMatch(products, /FootGlowSection/);
   assert.doesNotMatch(products, /ProductSpin/);
-  assert.doesNotMatch(products, /AllFootwearStudioRender/);
-  assert.doesNotMatch(products, /futuristic-3d-printer/);
-  assert.doesNotMatch(products, /voronyz-making-of-reel/);
+  assert.match(studio, /exploded-toolhead\.jpg/);
+  assert.match(studio, /aspect-video/);
+  assert.match(studio, /object-contain/);
+  assert.doesNotMatch(studio, /<video/);
+  assert.doesNotMatch(studio, /futuristic-3d-printer/);
+  assert.equal(existsSync(join(root, "images", "exploded-toolhead.jpg")), true);
+  assert.ok(statSync(join(root, "images", "exploded-toolhead.jpg")).size > 40_000);
+  assert.equal(existsSync(join(root, "images", "futuristic-3d-printer.jpg")), false);
   assert.equal(existsSync(join(root, "graphics", "voronyz-making-of-reel.mp4")), false);
   assert.equal(
     existsSync(join(root, "graphics", "voronyz-making-of-reel-poster.jpg")),
     false,
   );
-  assert.equal(existsSync(join(root, "images", "futuristic-3d-printer.jpg")), false);
   assert.equal(
     existsSync(join(process.cwd(), "src", "components", "ProductSpin.tsx")),
-    false,
-  );
-  assert.equal(
-    existsSync(
-      join(process.cwd(), "src", "components", "footwear", "AllFootwearStudioRender.tsx"),
-    ),
     false,
   );
 });

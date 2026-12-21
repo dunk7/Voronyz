@@ -208,16 +208,16 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
     image: "/products/apparel/shirt-front-v3.jpg",
     images: [
       "/products/apparel/shirt-front-v3.jpg",
-      "/products/apparel/shirt-back-blank-v3.jpg",
+      "/products/apparel/shirt-back-black-voronyz.jpg",
     ],
     imagesByColor: {
       white: [
         "/products/apparel/shirt-front-white-v3.jpg",
-        "/products/apparel/shirt-back-blank-white-v3.jpg",
+        "/products/apparel/shirt-back-white-voronyz.jpg",
       ],
       grey: [
         "/products/apparel/shirt-front-grey-v4.jpg",
-        "/products/apparel/shirt-back-blank-grey-v4.jpg",
+        "/products/apparel/shirt-back-grey-voronyz.jpg",
       ],
     },
     skuPrefix: "APP-TEE",
