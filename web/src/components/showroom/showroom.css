@@ -66,13 +66,10 @@
 }
 
 .showroom-stage--apparel {
-  --sr-apparel-bg: #f6f5f1;
+  --sr-apparel-bg: #f6f5f2;
   background:
-    linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
-    radial-gradient(ellipse 70% 45% at 50% 18%, #fbfaf7 0%, transparent 65%),
-    linear-gradient(180deg, #f8f7f3 0%, #f6f5f1 55%, #efede7 100%);
-  background-size: 44px 44px, 44px 44px, auto, auto;
+    radial-gradient(ellipse 80% 50% at 50% 12%, #fbfaf8 0%, transparent 70%),
+    linear-gradient(180deg, #f7f6f3 0%, #f6f5f2 55%, #f1efe9 100%);
   color: var(--sr-apparel-ink);
 }
 
@@ -668,114 +665,158 @@
   color: rgba(255, 220, 150, 0.75);
 }
 
-/* ── Apparel rack — full-width scrolling steel bar + real hangers ── */
-.showroom-rack {
+/* ── Hand Rail Pro — curved gallery apparel rail ── */
+.handrail {
+  --hr-canvas: #f6f5f2;
+  --hr-ink: #121212;
+  --hr-muted: rgba(18, 18, 18, 0.48);
+  --hr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hr-rail-h: 5rem;
   position: relative;
   z-index: 1;
-  min-height: min(68svh, 40rem);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  /* Extra bottom clearance so flat garment titles never clip. */
-  padding: 1.75rem 0 4.25rem;
-  perspective: 1200px;
+  min-height: 0;
+  padding: 1.5rem 0 1rem;
+  color: var(--hr-ink);
 }
 
-.showroom-rack-scroll {
+.handrail-header {
+  display: flex;
+  justify-content: center;
+  padding: 0 1.25rem 1.5rem;
+}
+
+.handrail-kicker {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 560;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 18, 0.55);
+}
+
+.handrail-kicker__sep {
+  opacity: 0.35;
+  letter-spacing: 0;
+}
+
+.handrail-stage {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: min(58svh, 32rem);
+}
+
+.handrail-nav {
+  position: absolute;
+  top: 42%;
+  z-index: 6;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 18, 18, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  color: rgba(18, 18, 18, 0.7);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+}
+
+.handrail-nav:hover {
+  background: #fff;
+  color: #121212;
+}
+
+.handrail-nav--prev { left: max(0.5rem, 1.5vw); }
+.handrail-nav--next { right: max(0.5rem, 1.5vw); }
+
+@media (max-width: 720px) {
+  .handrail-nav { display: none; }
+}
+
+.handrail-scroll {
   width: 100%;
+  height: 100%;
   overflow-x: auto;
   overflow-y: visible;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: max(1rem, 8vw);
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding-bottom: 0.75rem;
+  cursor: grab;
+  touch-action: pan-x;
+  padding: 0.5rem 0 1rem;
 }
 
-.showroom-rack-scroll::-webkit-scrollbar {
-  display: none;
-}
+.handrail-scroll:active { cursor: grabbing; }
+.handrail-scroll::-webkit-scrollbar { display: none; }
 
-.showroom-rack-track {
+.handrail-track {
   position: relative;
   display: inline-flex;
   flex-direction: column;
-  min-width: max(100%, 42rem);
-  padding: 0 max(1rem, 8vw);
+  min-width: max(100%, 64rem);
+  padding: 0 max(2.5rem, 8vw);
   box-sizing: border-box;
 }
 
-.showroom-rod {
+.handrail-rail-wrap {
   position: relative;
-  height: 6px;
+  z-index: 1;
   width: 100%;
-  border-radius: 999px;
-  background:
-    linear-gradient(
-      180deg,
-      #d2cfc8 0%,
-      #9a978f 28%,
-      #5c5954 52%,
-      #8e8b84 78%,
-      #c8c6c1 100%
-    );
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.65),
-    0 10px 24px rgba(0, 0, 0, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  height: var(--hr-rail-h);
+  pointer-events: none;
 }
 
-.showroom-rod::before,
-.showroom-rod::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ddd9d2, #6a6761 70%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transform: translateY(-50%);
-}
-
-.showroom-rod::before {
-  left: -3px;
-}
-
-.showroom-rod::after {
-  right: -3px;
-}
-
-.showroom-hangers {
-  display: flex;
-  justify-content: flex-start;
-  align-items: flex-start;
-  gap: clamp(1.5rem, 5vw, 3.75rem);
+.handrail-curve {
+  display: block;
   width: 100%;
-  margin: 0;
-  padding: 0.05rem 0.5rem 0;
-}
-
-.showroom-hanger {
-  position: relative;
-  flex: 0 0 clamp(12rem, 28vw, 17rem);
-  width: clamp(12rem, 28vw, 17rem);
-  max-width: 17rem;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  padding: 0 0 0.35rem;
-  scroll-snap-align: center;
-  /* Labels stay flat below — only the visual unit rotates. */
-  transform: none;
-  transition: filter 0.45s ease;
-  animation: none;
+  height: 100%;
   overflow: visible;
 }
 
-.showroom-hanger__hit {
+.handrail-pieces {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: clamp(0.2rem, 1vw, 0.85rem);
+  width: 100%;
+  /* Fully overlap the rail wrap so padding-top == rail Y puts the wire tip on the curve. */
+  margin-top: calc(var(--hr-rail-h) * -1);
+  padding: 0 0.15rem 0.5rem;
+  min-height: 0;
+}
+
+.handrail-piece {
+  position: relative;
+  flex: 1 1 0;
+  /* Wider columns → taller garments via aspect-ratio (not a padded empty box). */
+  min-width: clamp(9rem, 13.5vw, 12.75rem);
+  max-width: clamp(11rem, 16vw, 14.5rem);
+  /* Wire tip lands on the measured catenary Y for this garment's mid-x. */
+  padding-top: var(--handrail-rail-y, 1.1rem);
+  transition:
+    padding-top 0.35s var(--hr-ease),
+    flex-basis 0.55s var(--hr-ease),
+    min-width 0.55s var(--hr-ease),
+    max-width 0.55s var(--hr-ease);
+  scroll-snap-align: center;
+}
+
+.handrail-piece--active {
+  flex: 1.55 1 0;
+  min-width: clamp(15rem, 24vw, 20rem);
+  max-width: clamp(17rem, 28vw, 22rem);
+  z-index: 4;
+}
+
+.handrail-piece__hit {
   display: block;
   width: 100%;
   border: 0;
@@ -783,319 +824,579 @@
   color: inherit;
   padding: 0;
   cursor: pointer;
-  text-align: inherit;
+  text-align: left;
   -webkit-tap-highlight-color: transparent;
 }
 
-/*
- * Hook + shoulders + garment rotate as one rigid unit.
- * Transform origin = hook contact on the rail (top center of the visual).
- */
-.showroom-hanger__visual {
+.handrail-piece__stack {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.handrail-piece__visual {
   position: relative;
   display: block;
   width: 100%;
   transform-style: preserve-3d;
-  transform-origin: 50% 0.55rem; /* rail contact — inside the hook eye */
-  transition: transform 0.6s var(--sr-ease), filter 0.45s ease;
+  transform-origin: 50% 0;
   will-change: transform;
-  /* Room above the garment for the chrome eye to wrap the rod. */
-  margin-top: -0.35rem;
-  padding-top: 1.55rem;
+  /* No filter here — filter flattens preserve-3d and would skew the price tag. */
 }
 
-/* Resting on the rail — angled away until focused. */
-.showroom-hanger--angled .showroom-hanger__visual {
-  transform: perspective(1100px) rotateY(28deg) translateZ(0);
-}
-
-.showroom-hanger--facing {
-  z-index: 4;
-  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.18));
-}
-
-/* Active garment is always completely flat facing the viewer. */
-.showroom-hanger--facing .showroom-hanger__visual {
-  transform: perspective(1100px) rotateY(0deg) scale(1.06) translateZ(18px);
-}
-
-/*
- * Matte charcoal shoulders — behind the garment cutout, seated under the
- * collar/hood so they never peek through transparent hood silhouettes.
- */
-.showroom-hanger__body {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  /*
-   * Deep under the opaque garment mass — colorways have uneven top
-   * padding in the cutouts (white tee especially), so stay clear of
-   * transparent canvas above the collar.
-   */
-  top: 5.1rem;
-  width: 58%;
-  height: 1.7rem;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.showroom-hanger__body-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.22));
-}
-
-/*
- * Chrome hook in front — tip above the rod, eye wraps the bar,
- * stem drops into the collar opening.
- */
-.showroom-hanger__hook {
-  position: absolute;
+.handrail-wire {
+  position: relative;
   z-index: 3;
-  left: 50%;
-  /* Tip rests on the rod crown; eye wraps under the bar. */
-  top: -0.22rem;
-  width: 3.1rem;
-  height: 3.05rem;
-  transform: translateX(-50%);
-  pointer-events: none;
-  background: transparent;
+  display: block;
+  width: 1px;
+  height: 1.2rem;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #9a9892 0%, #5c5a55 100%);
+  box-shadow: 0 0 0 0.4px rgba(255, 255, 255, 0.35);
 }
 
-.showroom-hanger__hook::before,
-.showroom-hanger__hook::after {
-  content: none;
-}
-
-.showroom-hanger__hook-svg {
+.handrail-hanger {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+  /* Neck tip peeks in the collar hole; shoulder bar stays behind fabric. */
+  margin: 0 auto -3.15rem;
+  transform: translateY(0.35rem);
+  pointer-events: none;
 }
 
-/* Legacy single-svg class kept harmless if referenced elsewhere. */
-.showroom-hanger__svg {
+.handrail-hanger-svg {
   display: block;
-  width: 9.25rem;
-  height: 3.6rem;
+  width: 7.25rem;
+  height: 2.15rem;
   margin: 0 auto;
   overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
 }
 
-/* Garment sits over wooden shoulders; collar/hood read in front. */
-.showroom-hanger__img {
+.handrail-piece--active .handrail-hanger-svg {
+  width: 10.25rem;
+  height: 3rem;
+}
+
+.handrail-price-tag {
+  position: absolute;
+  top: 2.85rem;
+  right: 10%;
+  z-index: 8;
+  min-width: 2.45rem;
+  padding: 0.22rem 0.4rem;
+  border-radius: 0.12rem;
+  background: #fff;
+  color: #161616;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-align: center;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.06),
+    0 6px 14px rgba(0, 0, 0, 0.12);
+  opacity: 1;
+  pointer-events: none;
+}
+
+.handrail-piece:not(.handrail-piece--active) .handrail-price-tag {
+  opacity: 0.96;
+  font-size: 0.66rem;
+}
+
+.handrail-price-tag--active {
+  opacity: 1;
+  font-size: 0.76rem;
+  padding: 0.26rem 0.46rem;
+}
+
+.handrail-garment {
   position: relative;
   z-index: 2;
+  display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  margin-top: 0;
-  background: transparent;
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.2));
-  transition: filter 0.45s var(--sr-ease);
+  /* Width-driven height so cutouts actually fill the box (~65–70% of stage). */
+  aspect-ratio: 3 / 4.35;
+  height: auto;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.16));
 }
 
-.showroom-hanger--facing .showroom-hanger__img {
-  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.22));
+.handrail-piece--active .handrail-garment {
+  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.2));
 }
 
-/* Light colorways need a crisp silhouette on the alabaster rack. */
-.showroom-hanger__img--light {
-  filter:
-    drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.28))
-    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.14))
-    drop-shadow(0 18px 28px rgba(0, 0, 0, 0.18));
-}
-
-.showroom-hanger--facing .showroom-hanger__img--light {
-  filter:
-    drop-shadow(0 0 0.7px rgba(0, 0, 0, 0.32))
-    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.16))
-    drop-shadow(0 22px 34px rgba(0, 0, 0, 0.2));
-}
-
-.showroom-hanger__img img {
+.handrail-garment img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   object-position: top center;
   background: transparent !important;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.showroom-hanger__meta {
+.handrail-garment--light {
+  filter:
+    drop-shadow(0 0 0.55px rgba(0, 0, 0, 0.28))
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12))
+    drop-shadow(0 22px 34px rgba(0, 0, 0, 0.14));
+}
+
+.handrail-bar {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 1.1rem;
-  padding-bottom: 0.15rem;
-  text-align: center;
-  /* Flat label plane — never inherits garment rotateY. */
-  transform: none !important;
-  position: relative;
-  z-index: 2;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem max(1.25rem, 4vw) 0.75rem;
+  border-top: 1px solid rgba(18, 18, 18, 0.06);
+  margin-top: 0.5rem;
 }
 
-.showroom-hanger__meta--details {
-  margin-top: 0.35rem;
-  padding-bottom: 0.35rem;
-}
-
-.showroom-hanger__name {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(18, 18, 18, 0.78);
-  white-space: nowrap;
-}
-
-.showroom-hanger__price {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: rgba(18, 18, 18, 0.55);
-  font-variant-numeric: tabular-nums;
-}
-
-.showroom-hanger__cue {
-  margin-top: 0.15rem;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(18, 18, 18, 0.42);
-}
-
-/* Apparel focus */
-.showroom-apparel-focus {
-  display: grid;
-  grid-template-columns: auto 1fr minmax(16rem, 22rem);
-  gap: 1.25rem;
-  align-items: center;
-  min-height: 0;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 2.5rem;
-}
-
-@media (max-width: 767px) {
-  .showroom-apparel-focus {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    padding: 1rem 1rem 2rem;
-  }
-}
-
-.showroom-thumb-rail {
+.handrail-bar__left,
+.handrail-bar__right {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  min-width: 0;
 }
 
-@media (max-width: 767px) {
-  .showroom-thumb-rail {
-    order: 2;
-    flex-direction: row;
-    overflow-x: auto;
-    gap: 0.45rem;
-    padding-bottom: 0.25rem;
-    -webkit-overflow-scrolling: touch;
+.handrail-bar__right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.handrail-status {
+  margin: 0;
+  min-height: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.handrail-status__hint,
+.handrail-status__meta,
+.handrail-tagline {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--hr-muted);
+}
+
+.handrail-status__name {
+  font-size: 0.82rem;
+  font-weight: 620;
+  letter-spacing: 0.04em;
+  color: var(--hr-ink);
+}
+
+.handrail-progress {
+  width: min(14rem, 42vw);
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(18, 18, 18, 0.1);
+  overflow: hidden;
+}
+
+.handrail-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(18, 18, 18, 0.55);
+  transition: width 0.25s var(--hr-ease);
+}
+
+.handrail-shop {
+  font-size: 0.78rem;
+  font-weight: 620;
+  letter-spacing: 0.04em;
+  color: var(--hr-ink);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(18, 18, 18, 0.28);
+  padding-bottom: 0.08rem;
+  transition: border-color 0.25s ease;
+}
+
+.handrail-shop:hover {
+  border-color: rgba(18, 18, 18, 0.7);
+}
+
+@media (max-width: 720px) {
+  .handrail {
+    padding-top: 1.15rem;
+  }
+
+  .handrail-stage {
+    min-height: 0;
+  }
+
+  .handrail-pieces {
+    justify-content: flex-start;
+    gap: 0.55rem;
+  }
+
+  .handrail-piece {
+    flex: 0 0 auto;
+    min-width: clamp(7.25rem, 30vw, 9.5rem);
+    max-width: clamp(8rem, 34vw, 10.5rem);
+  }
+
+  .handrail-piece--active {
+    min-width: clamp(12rem, 52vw, 15.5rem);
+    max-width: clamp(13rem, 56vw, 16.5rem);
+  }
+
+  .handrail-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .handrail-bar__right {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .handrail-progress {
+    width: 100%;
   }
 }
 
-.showroom-thumb {
-  width: 4.25rem;
-  height: 5.25rem;
-  flex-shrink: 0;
-  border-radius: 0.35rem;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  overflow: hidden;
-  background: #fff;
-  padding: 0;
+/* Inspect overlay */
+.handrail-inspect {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1rem max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.handrail-inspect__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(18, 18, 18, 0.28);
   cursor: pointer;
 }
 
-.showroom-thumb[aria-current="true"] {
+.handrail-inspect__panel {
+  position: relative;
+  z-index: 1;
+  width: min(1100px, 100%);
+  max-height: min(92svh, 860px);
+  overflow: auto;
+  background: #f6f5f2;
+  border-radius: 0.35rem;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.22);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  animation: handrail-inspect-in 0.45s var(--hr-ease) both;
+}
+
+@keyframes handrail-inspect-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.handrail-inspect__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  border: 0;
+  background: transparent;
+  color: rgba(18, 18, 18, 0.55);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  padding: 0.35rem 0.45rem;
+}
+
+.handrail-inspect__close:hover {
+  color: #121212;
+}
+
+.handrail-inspect__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .handrail-inspect__grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.handrail-inspect__visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  min-height: 0;
+}
+
+.handrail-flip {
+  position: relative;
+  width: min(100%, 26rem);
+  aspect-ratio: 3 / 4.1;
+  perspective: 1600px;
+  transform-style: preserve-3d;
+}
+
+.handrail-flip__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.85s var(--hr-ease);
+  /* Flat stacking so the garment img reliably paints over the wooden hanger. */
+  transform-style: flat;
+  overflow: visible;
+}
+
+.handrail-flip__face--front {
+  transform: rotateY(0deg);
+}
+
+.handrail-flip__face--back {
+  transform: rotateY(180deg);
+}
+
+.handrail-flip--back .handrail-flip__face--front {
+  transform: rotateY(-180deg);
+}
+
+.handrail-flip--back .handrail-flip__face--back {
+  transform: rotateY(0deg);
+}
+
+.handrail-inspect-wire {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 1px;
+  height: 2.05rem;
+  background: linear-gradient(180deg, #9a9892, #5c5a55);
+}
+
+.handrail-inspect-hanger {
+  position: absolute;
+  top: 1.55rem;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  /* Mild tuck: short wooden neck tip visible in the collar opening. */
+  transform: translateY(0.45rem);
+  pointer-events: none;
+}
+
+.handrail-inspect-hanger .handrail-hanger-svg {
+  width: 8.25rem;
+  height: 2.45rem;
+}
+
+.handrail-inspect-img {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  margin-top: 0.05rem;
+  object-fit: contain;
+  object-position: top center;
+  background: transparent !important;
+  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.16));
+}
+
+.handrail-inspect-img--light {
+  filter:
+    drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.28))
+    drop-shadow(0 22px 40px rgba(0, 0, 0, 0.14));
+}
+
+.handrail-inspect-img--back {
+  border-radius: 0.15rem;
+  object-fit: contain;
+  background: #f6f5f2 !important;
+}
+
+.handrail-face-tabs {
+  display: inline-flex;
+  gap: 1.35rem;
+}
+
+.handrail-face-tab {
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 18, 0.38);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+
+.handrail-face-tab--active {
+  color: #121212;
+  border-bottom-color: #121212;
+}
+
+.handrail-inspect__details {
+  position: relative;
+  padding-top: 0.5rem;
+}
+
+.handrail-inspect__count {
+  margin: 0 0 1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: rgba(18, 18, 18, 0.38);
+}
+
+.handrail-inspect__title {
+  margin: 0;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.handrail-inspect__price {
+  margin: 0.45rem 0 1.5rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: rgba(18, 18, 18, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.handrail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1.15rem;
+}
+
+.handrail-field__label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 18, 0.4);
+}
+
+.handrail-swatches,
+.handrail-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.handrail-swatch {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 18, 18, 0.14);
+  background: #fff;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.handrail-swatch--active {
   border-color: #121212;
   box-shadow: 0 0 0 1px #121212;
 }
 
-.showroom-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
+.handrail-swatch__dot {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.showroom-apparel-hero {
-  position: relative;
-  width: min(100%, 28rem);
-  margin: 0 auto;
-  aspect-ratio: 3 / 4;
+.handrail-size {
+  min-width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 18, 18, 0.18);
   background: transparent;
-  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.18));
-}
-
-.showroom-apparel-hero img {
-  background: transparent !important;
-}
-
-.showroom-apparel-card {
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 0.75rem;
-  padding: 1.35rem 1.25rem;
-  backdrop-filter: blur(10px);
   color: #121212;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.showroom-apparel-card .showroom-crumb {
-  color: rgba(0, 0, 0, 0.4);
-}
-
-.showroom-apparel-card .showroom-title {
-  font-size: clamp(1.4rem, 3vw, 2rem);
-}
-
-.showroom-apparel-card .showroom-copy {
-  color: rgba(0, 0, 0, 0.62);
-}
-
-.showroom-apparel-card .showroom-field__label {
-  color: rgba(0, 0, 0, 0.45);
-}
-
-.showroom-apparel-card .showroom-swatch,
-.showroom-apparel-card .showroom-size {
-  color: #121212;
-  border-color: rgba(0, 0, 0, 0.2);
-}
-
-.showroom-apparel-card .showroom-swatch[aria-pressed="true"],
-.showroom-apparel-card .showroom-size[aria-pressed="true"] {
+.handrail-size--active {
   background: #121212;
   color: #fff;
   border-color: #121212;
 }
 
-.showroom-apparel-card .showroom-btn--primary {
+.handrail-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 22rem;
+  min-height: 3.15rem;
+  margin-top: 0.35rem;
+  border: 0;
+  border-radius: 999px;
   background: #121212;
   color: #fff;
+  font-size: 0.92rem;
+  font-weight: 620;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s var(--hr-ease), opacity 0.2s ease;
 }
 
-.showroom-apparel-card .showroom-btn--ghost {
-  color: #121212;
-  border-color: rgba(0, 0, 0, 0.25);
+.handrail-add:hover {
+  transform: translateY(-1px);
 }
 
-.showroom-apparel-card .showroom-actions {
-  background: transparent;
+.handrail-add:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
-@media (max-width: 767px) {
-  .showroom-apparel-focus {
-    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+.handrail-add--done {
+  background: #0b6625;
+}
+
+.handrail-inspect__whisper {
+  margin: 2rem 0 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: rgba(18, 18, 18, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handrail-piece,
+  .handrail-piece__visual,
+  .handrail-flip__face,
+  .handrail-inspect__panel,
+  .handrail-progress__fill {
+    transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -1133,9 +1434,10 @@
   .showroom-label,
   .showroom-spot,
   .showroom-focus__panel,
-  .showroom-hanger,
-  .showroom-hanger__img,
-  .showroom-stage {
+  .showroom-stage,
+  .handrail-piece,
+  .handrail-piece__visual,
+  .handrail-flip__face {
     animation: none !important;
     transition: none !important;
   }

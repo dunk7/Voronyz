@@ -45,7 +45,7 @@ export default function ShowroomExperience({
       {showApparel ? (
         <section
           className="showroom-root showroom-root--apparel"
-          aria-label="Apparel rack"
+          aria-label="Voronyz apparel collection"
           id="apparel-rack"
         >
           <div className="showroom-stage showroom-stage--apparel" data-mode="apparel">
