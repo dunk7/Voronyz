@@ -126,17 +126,20 @@ export default function ApparelRack({ active }: Props) {
                   }
                   aria-pressed={facing}
                 >
-                  <span className="showroom-hanger__hook" aria-hidden>
-                    <CoatHanger />
-                  </span>
-                  <span className="showroom-hanger__img relative block">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.imageForColor(color)}
-                      alt={item.alt}
-                      className="absolute inset-0 h-full w-full object-contain object-top"
-                      draggable={false}
-                    />
+                  {/* Rotate only the garment visual — keep title labels flat & unclipped. */}
+                  <span className="showroom-hanger__visual">
+                    <span className="showroom-hanger__hook" aria-hidden>
+                      <CoatHanger />
+                    </span>
+                    <span className="showroom-hanger__img relative block">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.imageForColor(color)}
+                        alt={item.alt}
+                        className="absolute inset-0 h-full w-full object-contain object-top"
+                        draggable={false}
+                      />
+                    </span>
                   </span>
                   <span className="showroom-hanger__meta">
                     <span className="showroom-hanger__name">{item.name}</span>

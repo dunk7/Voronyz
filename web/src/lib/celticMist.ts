@@ -53,13 +53,16 @@ export type CelticMistProduct = {
 
 const brandFolder = "/products/celtic-mist";
 
-/** Cache-bust when the hero lifestyle photo is replaced in place. */
-export const CELTIC_MIST_LIFESTYLE_SHOES = `${brandFolder}/use-shoes.jpg?v=20261220`;
-/** Pre-framed 21:9 crop of the Dragonflies spray lifestyle for desktop banners. */
-export const CELTIC_MIST_LIFESTYLE_SHOES_WIDE = `${brandFolder}/use-shoes-21x9.jpg?v=20261220`;
+/**
+ * Homepage / Collaborative lead — crisp lattice footwear renders (never the
+ * rubbery gym-bench lifestyle still). Cache-bust when the composite is replaced.
+ */
+export const CELTIC_MIST_LIFESTYLE_SHOES = `${brandFolder}/lattice-footwear-16x9.jpg?v=20261221`;
+/** Wide desktop crop of the same lattice footwear lead. */
+export const CELTIC_MIST_LIFESTYLE_SHOES_WIDE = `${brandFolder}/lattice-footwear-21x9.jpg?v=20261221`;
 export const CELTIC_MIST_LIFESTYLE_GYM_BAG = `${brandFolder}/use-gym-bag.jpg`;
 export const CELTIC_MIST_LIFESTYLE_ON_THE_GO = `${brandFolder}/use-on-the-go.jpg`;
-/** Updated 3-bottle studio trio (Amber / Emerald / Amethyst). */
+/** Studio trio still available for gallery/PDP — homepage no longer shows it. */
 export const CELTIC_MIST_BOTTLES_TRIO = `${brandFolder}/bottles-trio.jpg?v=20261220`;
 export const CELTIC_MIST_OG_IMAGE = `${brandFolder}/og-image.jpg?v=20261220`;
 

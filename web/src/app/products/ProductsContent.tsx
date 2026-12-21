@@ -34,7 +34,6 @@ import FootGlowSection from "@/components/FootGlowSection";
 import CustomerReviewsSection from "@/components/reviews/CustomerReviewsSection";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import {
-  CELTIC_MIST_BOTTLES_TRIO,
   CELTIC_MIST_HERO_EYEBROW,
   CELTIC_MIST_HERO_LINE,
   CELTIC_MIST_LIFESTYLE_SHOES,
@@ -642,30 +641,30 @@ export default function ProductsContent({
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
-            {/* Footwear-first lifestyle lead, then the three scents (always 3-across; compact on mobile). */}
+            {/* Lattice footwear lead + individual scent cards only. */}
             <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-6">
               <Link
                 href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
                 onClick={(e) => handleCardClick(e, HOME_CELTIC_MIST_TEASER_SLUGS[0])}
-                className="group relative block w-full overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-black/5 transition-all duration-300 hover:shadow-xl hover:ring-black/10 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
+                className="group relative block w-full overflow-hidden rounded-2xl bg-neutral-950 ring-1 ring-white/10 transition-all duration-300 hover:shadow-xl hover:ring-white/20 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
               >
-                {/* Mobile 16:9 — full lifestyle frame, keep shoes + bottle in crop. */}
+                {/* Mobile 16:9 — crisp lattice footwear renders. */}
                 <SoftImage
                   src={CELTIC_MIST_LIFESTYLE_SHOES}
-                  alt="Celtic Mist Emerald Rain sprayed onto matte black Voronyz Dragonflies on a gym bench"
+                  alt="Voronyz lattice footwear — Recovery Air Slides, Dragonflies, and Slip-Ons for Celtic Mist freshening"
                   fill
-                  className="object-cover object-[center_58%] transition-transform duration-500 group-hover:scale-[1.03] sm:hidden"
+                  className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:hidden"
                   sizes="100vw"
                 />
-                {/* Desktop 21:9 — pre-framed wide crop so shoes + bottle stay fully visible. */}
+                {/* Desktop 21:9 — same lattice lineup, wide crop. */}
                 <SoftImage
                   src={CELTIC_MIST_LIFESTYLE_SHOES_WIDE}
-                  alt="Celtic Mist Emerald Rain sprayed onto matte black Voronyz Dragonflies on a gym bench"
+                  alt="Voronyz lattice footwear — Recovery Air Slides, Dragonflies, and Slip-Ons for Celtic Mist freshening"
                   fill
                   className="hidden object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:block"
                   sizes="64rem"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 text-white">
                   <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/80">
                     {CELTIC_MIST_HERO_EYEBROW}
@@ -675,18 +674,6 @@ export default function ProductsContent({
                   </p>
                 </div>
               </Link>
-              <div className="overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-black/5 sm:rounded-3xl">
-                {/* Match the studio trio’s ~3:2 frame so caps/bases stay fully visible. */}
-                <div className="relative aspect-[3/2] w-full">
-                  <SoftImage
-                    src={CELTIC_MIST_BOTTLES_TRIO}
-                    alt="Celtic Mist freshening spray trio — Amber Sunshower, Emerald Rain, and Amethyst Starlight"
-                    fill
-                    className="object-contain object-center"
-                    sizes="(max-width: 768px) 100vw, 64rem"
-                  />
-                </div>
-              </div>
               <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
                 {HOME_CELTIC_MIST_TEASER_SLUGS.flatMap((slug) => {
                   const p = getHealthCatalogSeed().find(

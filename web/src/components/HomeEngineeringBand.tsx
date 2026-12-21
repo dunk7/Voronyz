@@ -1,24 +1,24 @@
 /**
- * "Feel the Difference" engineering band — obsidian technical grid +
- * 2×2 graphite spec cards. Safety-orange accents, no icons.
+ * Engineering band — obsidian technical grid + 2×2 graphite spec cards.
+ * Prestigious luxury-technical voice (not generic 3D-print basics).
  */
 
 const SPECS = [
   {
-    title: "Multi-density lattice",
-    body: "Firmer where you need support. Softer under heel and forefoot. Cushion is printed into the structure.",
+    title: "Tri-Density Cushion",
+    body: "Three calibrated density zones under one foot — structured heel lock, responsive arch, cloud-soft strike.",
   },
   {
-    title: "Engineered in-house",
-    body: "Geometry, materials, and finishing designed by Voronyz — from lattice cells to sole tread.",
+    title: "Breathable Geometry",
+    body: "Open-cell lattice architecture channels heat out with every step instead of trapping it inside foam.",
   },
   {
-    title: "Printed to order",
-    body: "Each pair starts as a file and becomes a one-piece print. No warehouse foam slabs waiting to flatten.",
+    title: "Studio-Made to Order",
+    body: "Zero warehouse overstock. Every pair is produced directly in our studio in your exact size and colorway.",
   },
   {
-    title: "One-piece print",
-    body: "Sole and upper as one continuous structure. No glue lines. No stitched seams. Built to stay whole.",
+    title: "Built to Outlast",
+    body: "Engineered elastic lattice rebounds mile after mile without collapsing flat like conventional EVA.",
   },
 ] as const;
 
@@ -26,23 +26,19 @@ export default function HomeEngineeringBand() {
   return (
     <section
       className="home-eng-band tech-obsidian"
-      aria-labelledby="feel-the-difference-heading"
+      aria-labelledby="beyond-foam-heading"
     >
       <div className="tech-grid" aria-hidden />
       <div className="home-eng-band__inner">
         <p className="tech-eyebrow">
-          <span aria-hidden>— </span>Engineered to be worn
+          <span aria-hidden>— </span>Architectural Footwear
         </p>
-        <h2
-          id="feel-the-difference-heading"
-          className="home-eng-band__title"
-        >
-          Feel the{" "}
-          <span className="tech-accent">Difference</span>
+        <h2 id="beyond-foam-heading" className="home-eng-band__title">
+          Beyond <span className="tech-accent">Foam.</span>
         </h2>
         <p className="home-eng-band__lede">
-          Lattice, not foam. Printed as one continuous piece — open cells that
-          rebound, density tuned to the foot.
+          Sculpted in our studio. Tuned in three densities. Made to order for
+          those who don&apos;t wait for mass production.
         </p>
 
         <div className="home-eng-band__grid">
