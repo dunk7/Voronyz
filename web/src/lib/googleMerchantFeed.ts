@@ -12,6 +12,15 @@ import {
   type ApparelCatalogItem,
 } from "@/lib/apparel";
 import {
+  CELTIC_MIST_BRAND,
+  CELTIC_MIST_PRICE_2OZ_CENTS,
+  CELTIC_MIST_PRICE_4OZ_CENTS,
+  CELTIC_MIST_PRODUCTS,
+  CELTIC_MIST_SIZE_2OZ,
+  CELTIC_MIST_SIZE_4OZ,
+  type CelticMistProduct,
+} from "@/lib/celticMist";
+import {
   FOOTWEAR_CATALOG,
   SLIP_ONS_SIZES,
   SLIP_ONS_VARIANTS,
@@ -30,6 +39,8 @@ import { absoluteUrl, BRAND_NAME, siteOrigin } from "@/lib/seo";
 const GPC_SHOES = "187";
 const GPC_SHIRTS = "212";
 const GPC_HOODIES = "212";
+/** Home & Garden > Household Supplies > Air Fresheners */
+const GPC_AIR_FRESHENERS = "606";
 
 const FOOTWEAR_VARIANTS: Record<
   string,
@@ -223,11 +234,58 @@ function apparelFeedItems(item: ApparelCatalogItem): MerchantFeedItem[] {
   return out;
 }
 
+function celticMistFeedItems(item: CelticMistProduct): MerchantFeedItem[] {
+  const link = absoluteUrl(`/products/${item.slug}`);
+  const images = item.images.map(absoluteImage);
+  const image = images[0] || absoluteUrl(item.thumbnail);
+  const additional = images.slice(1, 10);
+  const colorLabel = item.noteLabel;
+  const sku = item.variants[0]?.sku || item.slug.toUpperCase();
+  const stock = item.variants[0]?.stock ?? 0;
+  const availability =
+    stock > 0 ? ("in_stock" as const) : ("out_of_stock" as const);
+  const productType =
+    "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne";
+  const sizes: Array<{ size: string; priceCents: number; idSuffix: string }> = [
+    {
+      size: CELTIC_MIST_SIZE_2OZ,
+      priceCents: CELTIC_MIST_PRICE_2OZ_CENTS,
+      idSuffix: "2OZ",
+    },
+    {
+      size: CELTIC_MIST_SIZE_4OZ,
+      priceCents: CELTIC_MIST_PRICE_4OZ_CENTS,
+      idSuffix: "4OZ",
+    },
+  ];
+
+  return sizes.map(({ size, priceCents, idSuffix }) => ({
+    id: `${sku}-${idSuffix}`,
+    title: `${BRAND_NAME} ${CELTIC_MIST_BRAND} ${item.name} — ${size}`,
+    description: item.description,
+    link,
+    image_link: image,
+    additional_image_link: additional.length > 0 ? additional : undefined,
+    price: formatPriceUsd(priceCents),
+    availability,
+    brand: BRAND_NAME,
+    condition: "new" as const,
+    google_product_category: GPC_AIR_FRESHENERS,
+    item_group_id: item.slug,
+    color: colorLabel,
+    size,
+    gender: "unisex" as const,
+    age_group: "adult" as const,
+    product_type: productType,
+  }));
+}
+
 /** All Merchant Center items from the live shop catalog. */
 export function buildGoogleMerchantItems(): MerchantFeedItem[] {
   const footwear = FOOTWEAR_CATALOG.flatMap(footwearFeedItems);
   const apparel = APPAREL_CATALOG.flatMap(apparelFeedItems);
-  return [...footwear, ...apparel];
+  const celticMist = CELTIC_MIST_PRODUCTS.flatMap(celticMistFeedItems);
+  return [...footwear, ...apparel, ...celticMist];
 }
 
 function itemToXml(item: MerchantFeedItem): string {
@@ -284,7 +342,7 @@ export function buildGoogleMerchantFeedXml(): string {
   <channel>
     <title>${escapeXml(BRAND_NAME)} Product Feed</title>
     <link>${escapeXml(origin)}</link>
-    <description>Google Merchant Center product feed for ${escapeXml(BRAND_NAME)} 3D-printed footwear and apparel.</description>
+    <description>Google Merchant Center product feed for ${escapeXml(BRAND_NAME)} 3D-printed footwear, apparel, and Celtic Mist.</description>
 ${body}
   </channel>
 </rss>

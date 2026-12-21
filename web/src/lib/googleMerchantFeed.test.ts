@@ -42,6 +42,22 @@ test("merchant feed includes apparel and footwear item groups", () => {
   assert.ok(groups.has("v3-slides"));
   assert.ok(groups.has("slip-ons"));
   assert.ok(groups.has("dragonfly"));
+  assert.ok(groups.has("gators"));
   assert.ok(groups.has("voronyz-oversized-tee"));
   assert.ok(groups.has("voronyz-core-hoodie"));
+});
+
+test("merchant feed includes Celtic Mist Emerald Rain in stock", () => {
+  const items = buildGoogleMerchantItems().filter(
+    (item) => item.item_group_id === "emerald-rain-freshening-mist",
+  );
+  assert.ok(items.length >= 2, "expected 2oz and 4oz variants");
+  const sample = items.find((item) => item.availability === "in_stock");
+  assert.ok(sample);
+  assert.equal(sample!.brand, "Voronyz");
+  assert.match(sample!.title, /Voronyz.*Celtic Mist.*Emerald Rain/i);
+  assert.match(sample!.price, /9\.50 USD|14\.50 USD/);
+  assert.match(sample!.image_link, /^https?:\/\//);
+  assert.equal(sample!.condition, "new");
+  assert.equal(sample!.google_product_category, "606");
 });

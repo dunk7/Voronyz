@@ -99,7 +99,8 @@ import {
 } from "@/lib/apparel";
 import { redirect } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
-import { brandDescription, brandTitle, productJsonLd } from "@/lib/seo";
+import { brandDescription, brandTitle, faqPageJsonLd, productJsonLd } from "@/lib/seo";
+import type { FAQItem } from "@/components/FAQ";
 import { V3_SLIDES_360, spin360FrameSrc, type Spin360Config } from "@/lib/spin360";
 
 // Avoid build-time database access (SSG) in environments where the DB may not be reachable.
@@ -510,10 +511,102 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     </div>
   );
 
+  const faqItems: FAQItem[] = isFilament
+    ? []
+    : isStlFiles
+      ? [
+          { q: "What do I get?", a: "The print file for the shoe you select — Recovery Air Slides, Slip-Ons, Dragonflies, Apocalypse Boots, or Alien Runners. Each 3D printed shoe STL includes the left, right, and two-piece files when available." },
+          { q: "How do I download it?", a: "After checkout, the confirmation page has a download button for the shoe you bought." },
+          { q: "What filament should I use?", a: "TPU-90A, the same material we print footwear with. We sell it on Engineering." },
+          { q: "How much is it?", a: "$1 per printable footwear STL file. Another shoe is another dollar. No shipping — it's a digital download for 3D printed shoes." },
+          { q: "Why $1?", a: "Most footwear brands lock their engineering away. We'd rather open the files and let anyone with a printer test real TPU lattice shoes — more builders printing means better 3D printed footwear for everyone." },
+        ]
+      : isDragonfly
+        ? [
+            { q: "What colors are available?", a: "Black, White, and Alien Green. Laces can be any color you want." },
+            { q: "Are they true to size?", a: "Yes — we offer Men's, Women's, and Kids' sizing. They're designed for a comfortable, snug fit right out of the box." },
+            { q: "How long does production take?", a: "Each pair is 3D-printed to order. Production takes about 1-2 days, then ships out next business day." },
+            { q: "Is shipping really free?", a: "Yes! We offer free shipping on all domestic US orders. No minimum purchase required. We currently only ship within the US." },
+            { q: "Can I wash them?", a: "Absolutely. The lattice sole and upper are fully washable — toss them in the washer on a gentle cycle." },
+          ]
+        : isSlipOns
+          ? [
+              { q: "What colors can I order?", a: "Black, White, and Alien Green. Each pair is one solid body color." },
+              { q: "Are they true to size?", a: "Use the Men's / Women's / Kids' toggles on the product page to pick your usual US size." },
+              { q: "How long does production take?", a: "About 1–2 days to print, then we ship the next business day." },
+              { q: "What are they made of?", a: "Flexible multi-density TPU lattice — soft underfoot, never hard plastic. 3D printed shoes made to order in the US." },
+            ]
+          : isTrailMix
+            ? [
+                { q: "What flavors are available?", a: "Wild Berry, Super Protein, and Chocolate — all currently sold out." },
+                { q: "Does it come in sizes?", a: "No sizes — choose a flavor instead." },
+                { q: "How much does it cost?", a: "$60 per bag when back in stock." },
+                { q: "When will it restock?", a: "We're restocking the next batch soon. Check back on Collaborative." },
+              ]
+            : isCelticMist && celticMist
+              ? [
+                  { q: "What is Celtic Mist?", a: `${celticMist.note} A botanical freshening spray from our partner brand Celtic Mist — for body, belongings, and everyday spaces, including shoes.` },
+                  { q: "Does it work with shoes?", a: "Yes — spray lightly from 6–8 in. onto shoes, sneakers, slides, and gym shoes for a fresh scent. Not for leather, silk, or delicate finishes. Spot-test first." },
+                  { q: "Is this a sanitizer?", a: "No. This is a freshening spray for scent and everyday freshness — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections or any disease." },
+                  { q: "How do I use it?", a: "Shake well before each use. Spray lightly from 6–8 in. onto body, shoes, clothes, and belongings, then allow to dry. Spot-test skin and fabric first." },
+                  { q: "What sizes and prices?", a: "2 fl oz for $9.50 and 4 fl oz for $14.50 — matching Celtic Mist’s shop. Buy 2, Get 1 Free on any 3 bottles of the same size (mix and match scents)." },
+                  { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
+                ]
+              : isApparel && !apparelItem?.comingSoon
+                ? [
+                    { q: "What sizes are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
+                      ? "The Voronyz Tee ships in XS, S, M, L, XL, and XXL. Smaller sizes cost less than Medium; larger sizes cost more."
+                      : apparelItem?.slug === "voronyz-core-hoodie"
+                        ? "XS–XXL. Large is priced under Medium — the deal size on this hoodie."
+                      : "This piece runs XS–XXL." },
+                    { q: "What colors are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
+                      ? "Black, white, and grey are in stock. Pick a color to see the matching front and back shots."
+                      : apparelItem?.slug === "voronyz-core-hoodie"
+                        ? "Black, grey, and white. Black uses the original hoodie photo; grey costs a little more, and white is the most expensive. The gallery updates to the selected color, with the back of the same hoodie on the second photo."
+                        : apparelItem?.outOfStockColors?.includes("grey")
+                        ? "Grey is currently out of stock. Choose another listed color."
+                        : "Pick any listed color that is in stock." },
+                    ...(apparelItem?.slug === "voronyz-core-hoodie"
+                      ? [{ q: "How much does it cost?", a: "Price depends on size. Each hoodie is marked down about 60% from the listed compare-at — sale prices run from $74 (XS) to $99 (XXL), never under $70." }]
+                      : []),
+                    { q: "When will my order ship?", a: "Orders typically ship within a few business days. You'll get updates by email." },
+                    { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more." },
+                    { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
+                  ]
+                : isApparel
+                  ? [
+                      { q: "What sizes are available?", a: "Most pieces run XS–XXL." },
+                      { q: "What colors are available?", a: "Grey is currently out of stock on apparel. Other listed colors can be pre-ordered." },
+                      { q: "Can I pre-order coming soon pieces?", a: "Yes. Choose your color and size, then pay now to join the waitlist. We ship your order when that product arrives — timing can be a day or much longer depending on the drop." },
+                      { q: "When will my pre-order ship?", a: "As soon as we receive the product. You'll get updates by email. Pre-orders are paid reservations, not instant ship." },
+                      { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more. Engineering is separate." },
+                      { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders once your pre-order ships." },
+                    ]
+                  : isGators
+                    ? [
+                        { q: "What is The Gators?", a: "A comfort clog named for the alligator — closed toe, open back, thick cushioned platform, and easy slip-on wear for all-day comfort. Soft multi-density TPU, never hard plastic." },
+                        { q: "What colors are available?", a: "Black, White, and Alien Green. Grab your size while pairs last." },
+                        { q: "How much do they cost?", a: "$100 per pair." },
+                        { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog fit." },
+                        { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
+                        { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
+                      ]
+                    : [
+                        { q: "What are Recovery Air Slides?", a: "Voronyz Recovery Air Slides are one-piece 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight 3D-printed footwear made to order at voronyz.com." },
+                        { q: "What colors are available?", a: "Black, White, and Alien Green." },
+                        { q: "Are they hard plastic?", a: "No. Soft, flexible multi-density TPU lattice — never hard plastic." },
+                        { q: "What if my size doesn't fit?", a: "Easy size exchanges. They're designed to fit and feel extremely comfortable." },
+                        { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
+                        { q: "How long does production take?", a: "Each pair is 3D-printed to order in about a day, then ships the next business day." },
+                      ];
+
+  const faqSchema = faqPageJsonLd(faqItems);
+
   return (
     <FilamentPageFrame enabled={isFilament} initialKey={FILAMENT_DEFAULT_COLOR}>
     <div className="bg-texture-white">
       <JsonLd data={productSchema} />
+      {faqSchema ? <JsonLd data={faqSchema} /> : null}
       <div className="mx-auto w-full max-w-[1500px] pt-3 pb-12 lg:pt-5 lg:px-6">
         <div className="mb-3 lg:mb-5 px-4 sm:px-6 lg:px-0">
           <Link
@@ -732,79 +825,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
         )}
 
-        {!isFilament && (
+        {faqItems.length > 0 && (
         <div className="mt-12">
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">FAQs</h2>
-          <FAQ
-            items={isStlFiles ? [
-              { q: "What do I get?", a: "The print file for the shoe you select. Right now only Slip Ons is in stock — it includes the left, right, and two-piece files. Other shoes show as out of stock until their files are ready." },
-              { q: "How do I download it?", a: "After checkout, the confirmation page has a download button for the shoe you bought." },
-              { q: "What filament should I use?", a: "TPU-90A, the same material we print footwear with. We sell it on Engineering." },
-              { q: "How much is it?", a: "$1 per printable footwear STL file. Another shoe is another dollar. No shipping — it's a digital download for 3D printed shoes." },
-              { q: "Why $1?", a: "Most footwear brands lock their engineering away. We'd rather open the files and let anyone with a printer test real TPU lattice shoes — more builders printing means better 3D printed footwear for everyone." },
-            ] : isDragonfly ? [
-              { q: "What colors are available?", a: "Black, White, and Alien Green. Laces can be any color you want." },
-              { q: "Are they true to size?", a: "Yes — we offer Men's, Women's, and Kids' sizing. They're designed for a comfortable, snug fit right out of the box." },
-              { q: "How long does production take?", a: "Each pair is 3D-printed to order. Production takes about 1-2 days, then ships out next business day." },
-              { q: "Is shipping really free?", a: "Yes! We offer free shipping on all domestic US orders. No minimum purchase required. We currently only ship within the US." },
-              { q: "Can I wash them?", a: "Absolutely. The lattice sole and upper are fully washable — toss them in the washer on a gentle cycle." },
-            ] : isSlipOns ? [
-              { q: "What colors can I order?", a: "Black, White, and Alien Green. Each pair is one solid body color." },
-              { q: "Are they true to size?", a: "Use the Men's / Women's / Kids' toggles on the product page to pick your usual US size." },
-              { q: "How long does production take?", a: "About 1–2 days to print, then we ship the next business day." },
-            ] : isTrailMix ? [
-              { q: "What flavors are available?", a: "Wild Berry, Super Protein, and Chocolate — all currently sold out." },
-              { q: "Does it come in sizes?", a: "No sizes — choose a flavor instead." },
-              { q: "How much does it cost?", a: "$60 per bag when back in stock." },
-              { q: "When will it restock?", a: "We're restocking the next batch soon. Check back on Collaborative." },
-            ] : isCelticMist && celticMist ? [
-              { q: "What is Celtic Mist?", a: `${celticMist.note} A botanical freshening spray from our partner brand Celtic Mist — for body, belongings, and everyday spaces, including shoes.` },
-              { q: "Does it work with shoes?", a: "Yes — spray lightly from 6–8 in. onto shoes, sneakers, slides, and gym shoes for a fresh scent. Not for leather, silk, or delicate finishes. Spot-test first." },
-              { q: "Is this a sanitizer?", a: "No. This is a freshening spray for scent and everyday freshness — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections or any disease." },
-              { q: "How do I use it?", a: "Shake well before each use. Spray lightly from 6–8 in. onto body, shoes, clothes, and belongings, then allow to dry. Spot-test skin and fabric first." },
-              { q: "What sizes and prices?", a: "2 fl oz for $9.50 and 4 fl oz for $14.50 — matching Celtic Mist’s shop. Buy 2, Get 1 Free on any 3 bottles of the same size (mix and match scents)." },
-              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
-            ] : isApparel && !apparelItem?.comingSoon ? [
-              { q: "What sizes are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
-                ? "The Voronyz Tee ships in XS, S, M, L, XL, and XXL. Smaller sizes cost less than Medium; larger sizes cost more."
-                : apparelItem?.slug === "voronyz-core-hoodie"
-                  ? "XS–XXL. Large is priced under Medium — the deal size on this hoodie."
-                : "This piece runs XS–XXL." },
-              { q: "What colors are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
-                ? "Black, white, and grey are in stock. Pick a color to see the matching front and back shots."
-                : apparelItem?.slug === "voronyz-core-hoodie"
-                  ? "Black, grey, and white. Black uses the original hoodie photo; grey costs a little more, and white is the most expensive. The gallery updates to the selected color, with the back of the same hoodie on the second photo."
-                  : apparelItem?.outOfStockColors?.includes("grey")
-                  ? "Grey is currently out of stock. Choose another listed color."
-                  : "Pick any listed color that is in stock." },
-              ...(apparelItem?.slug === "voronyz-core-hoodie"
-                ? [{ q: "How much does it cost?", a: "Price depends on size. Each hoodie is marked down about 60% from the listed compare-at — sale prices run from $74 (XS) to $99 (XXL), never under $70." }]
-                : []),
-              { q: "When will my order ship?", a: "Orders typically ship within a few business days. You'll get updates by email." },
-              { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more." },
-              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
-            ] : isApparel ? [
-              { q: "What sizes are available?", a: "Most pieces run XS–XXL." },
-              { q: "What colors are available?", a: "Grey is currently out of stock on apparel. Other listed colors can be pre-ordered." },
-              { q: "Can I pre-order coming soon pieces?", a: "Yes. Choose your color and size, then pay now to join the waitlist. We ship your order when that product arrives — timing can be a day or much longer depending on the drop." },
-              { q: "When will my pre-order ship?", a: "As soon as we receive the product. You'll get updates by email. Pre-orders are paid reservations, not instant ship." },
-              { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more. Engineering is separate." },
-              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders once your pre-order ships." },
-            ] : isGators ? [
-              { q: "What is The Gators?", a: "A comfort clog named for the alligator 🐊 — closed toe, open back, thick cushioned platform, and easy slip-on wear for all-day comfort." },
-              { q: "What colors are available?", a: "Black, White, and Alien Green. Grab your size while pairs last." },
-              { q: "How much do they cost?", a: "$100 per pair." },
-              { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog fit." },
-              { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
-              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
-            ] : [
-              { q: "What are Recovery Air Slides?", a: "Voronyz Recovery Air Slides are one-piece 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight 3D-printed footwear made to order at voronyz.com." },
-              { q: "What colors are available?", a: "Black, White, and Alien Green." },
-              { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process." },
-              { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
-              { q: "How long does production take?", a: "Each pair is 3D-printed to order in about a day, then ships the next business day." },
-            ]}
-          />
+          <FAQ items={faqItems} />
         </div>
         )}
       </div>
@@ -819,9 +843,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // Static metadata for known products — titles lead with Voronyz.
   if (slug === "dragonfly") {
     return pdpMetadata({
-      titleName: "The Dragonfly's",
+      titleName: "The Dragonfly's — 3D Printed Shoes",
       description:
-        "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $160.",
+        "Voronyz The Dragonfly's — lightweight 3D printed shoes with TPU lattice soles and interchangeable laces. Shop 3D-printed sneakers at voronyz.com. $160.",
       images: ["/products/dragonfly/InShot_20260212_153903491.jpg"],
       slug,
     });
@@ -829,8 +853,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (slug === "slip-ons") {
     return pdpMetadata({
-      titleName: "Slip Ons",
-      description: `Minimal 3D-printed slip-ons with a flexible lattice sole. $${SLIP_ONS_PRICE_CENTS / 100}.`,
+      titleName: "Slip Ons — 3D Printed Shoes",
+      description: `Voronyz Slip Ons — minimal 3D printed shoes with a flexible TPU lattice sole. Shop at voronyz.com. $${SLIP_ONS_PRICE_CENTS / 100}.`,
       images: ["/products/slip-ons/InShot_20260405_203151152.jpg"],
       slug,
     });
@@ -866,8 +890,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (slug === GATORS_SLUG) {
     return pdpMetadata({
-      titleName: GATORS_NAME,
-      description: GATORS_DESCRIPTION,
+      titleName: `${GATORS_NAME} — 3D Printed Clogs`,
+      description:
+        "Voronyz The Gators — 3D printed clogs with soft multi-density TPU cushioning. Comfort clog footwear made to order at voronyz.com. $100.",
       images: [GATORS_THUMBNAIL_URL],
       slug,
     });

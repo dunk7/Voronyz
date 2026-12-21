@@ -376,3 +376,46 @@ async function sendOrderPaidEmail(order: Order): Promise<boolean> {
 
   return sendAdminEmail(subject, text, html);
 }
+
+/** Fire-and-forget newsletter / drop-alert signup email. */
+export function notifyNewsletterSignup(input: {
+  email: string;
+  source?: string;
+  id?: string;
+}): void {
+  void notifyNewsletterSignupAsync(input).catch((err) => {
+    console.error("Admin notify newsletter failed:", err);
+  });
+}
+
+async function notifyNewsletterSignupAsync(input: {
+  email: string;
+  source?: string;
+  id?: string;
+}): Promise<void> {
+  const adminUrl = `${siteBaseUrl()}/orders`;
+  const source = (input.source || "drop-alerts").trim() || "drop-alerts";
+  const subject = `Drop alert signup: ${input.email}`;
+  const text = [
+    `New drop-alert email signup on voronyz.com`,
+    ``,
+    `Email: ${input.email}`,
+    `Source: ${source}`,
+    input.id ? `ID: ${input.id}` : null,
+    ``,
+    `Welcome code: DROP10 (10% off footwear)`,
+    `View admin: ${adminUrl}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const html = [
+    `<p><strong>New drop-alert signup</strong></p>`,
+    `<p>Email: <a href="mailto:${escapeHtml(input.email)}">${escapeHtml(input.email)}</a><br>`,
+    `Source: ${escapeHtml(source)}`,
+    input.id ? `<br>ID: ${escapeHtml(input.id)}` : "",
+    `</p>`,
+    `<p>Welcome code: <strong>DROP10</strong> (10% off footwear)</p>`,
+    `<p><a href="${escapeHtml(adminUrl)}">Open orders admin</a></p>`,
+  ].join("");
+  await sendAdminEmail(subject, text, html);
+}

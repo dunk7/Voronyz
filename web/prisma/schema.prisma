@@ -207,6 +207,18 @@ model QuizResponse {
   @@index([resultProfile])
 }
 
+/// Drop-alert / newsletter email capture (DROP10 welcome code).
+model NewsletterSignup {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String   @default("drop-alerts")
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([ipHash, createdAt])
+}
+
 /// Clicks on public auto-apply discount short links (e.g. /aryan50).
 model DiscountCodeClick {
   id        String   @id @default(cuid())

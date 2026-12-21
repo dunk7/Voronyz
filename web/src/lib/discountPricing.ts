@@ -28,7 +28,11 @@ export const VALID_DISCOUNT_CODES = [
   "winter25",
   "pink2",
   "tonight10",
+  /** Newsletter / drop-alert welcome — 10% off footwear pairs. */
+  "drop10",
 ] as const;
+
+export const DROP10_DISCOUNT_CODE = "drop10";
 
 /** Makes exactly one cart unit free (highest-priced item). */
 export const ONE_ITEM_FREE_DISCOUNT_CODE = "famzero";
@@ -104,6 +108,8 @@ export function getDiscountCodeDescription(
       return "PINK2: slides $60 each";
     case "tonight10":
       return "$10 off one pair of slides";
+    case "drop10":
+      return "10% off footwear";
     default:
       return "$5 off the whole order";
   }
@@ -148,6 +154,8 @@ export function getDiscountCodeShopperDescription(
       return "PINK2: slides $60 each";
     case "tonight10":
       return "$10 off one pair of slides";
+    case "drop10":
+      return "10% off your first pair";
     default:
       return "$5 off your whole order";
   }
@@ -157,6 +165,40 @@ export function isSlidesProduct(productSlug?: string, productName?: string): boo
   const slug = (productSlug || "").toLowerCase();
   const name = (productName || "").toLowerCase();
   return slug === "v3-slides" || slug.includes("slide") || name.includes("slide");
+}
+
+/** Physical footwear pairs eligible for DROP10 (not STL / apparel / mist). */
+export function isDrop10FootwearProduct(
+  productSlug?: string,
+  productName?: string,
+): boolean {
+  const slug = (productSlug || "").trim().toLowerCase();
+  if (
+    slug === "v3-slides" ||
+    slug === "slip-ons" ||
+    slug === "dragonfly" ||
+    slug === "gators"
+  ) {
+    return true;
+  }
+  const name = (productName || "").toLowerCase();
+  if (!name) return false;
+  return (
+    name.includes("recovery air") ||
+    name.includes("slip on") ||
+    name.includes("dragonfly") ||
+    name.includes("gator")
+  );
+}
+
+export function isDrop10DiscountCode(code: string | null | undefined): boolean {
+  return normalizeDiscountCode(code) === DROP10_DISCOUNT_CODE;
+}
+
+/** 10% off unit price for DROP10 footwear lines. */
+export function drop10UnitCents(baseUnitCents: number): number {
+  const base = Math.max(0, Math.floor(baseUnitCents));
+  return Math.max(0, Math.round(base * 0.9));
 }
 
 /** Count slide pairs across cart/checkout lines (for pink2). */
@@ -197,6 +239,12 @@ export function getDiscountedUnitPriceCents(
 
   if (normalizedCode === "emptyaus" && productSlug === "dragonfly") return 2000;
   if (normalizedCode === "aryan10" && isSlidesProduct(productSlug, productName)) return 1000;
+  if (
+    normalizedCode === DROP10_DISCOUNT_CODE &&
+    isDrop10FootwearProduct(productSlug, productName)
+  ) {
+    return drop10UnitCents(baseUnitPriceCents);
+  }
   // pink2: any quantity of slides at $60 each.
   if (
     normalizedCode === "pink2" &&

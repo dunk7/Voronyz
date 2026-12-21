@@ -15,8 +15,11 @@ import {
   getTonight10SlidesLineIndex,
   isOneItemFreeDiscountCode,
   isPink2GroupDealCode,
+  isDrop10DiscountCode,
   isTonight10DiscountCode,
   isValidDiscountCode,
+  drop10UnitCents,
+  DROP10_DISCOUNT_CODE,
   PINK2_MIN_SLIDES_PAIRS,
   PINK2_SLIDES_UNIT_CENTS,
   TONIGHT10_DISCOUNT_CODE,
@@ -220,6 +223,37 @@ test("tonight10 is a live catalog code with $10-off-one-pair copy", () => {
   assert.equal(
     getDiscountCodeShopperDescription("tonight10"),
     "$10 off one pair of slides"
+  );
+});
+
+test("drop10 is a live catalog code with 10% off footwear", () => {
+  assert.equal(isValidDiscountCode("DROP10"), true);
+  assert.ok((VALID_DISCOUNT_CODES as readonly string[]).includes("drop10"));
+  assert.equal(DROP10_DISCOUNT_CODE, "drop10");
+  assert.equal(isDrop10DiscountCode("DROP10"), true);
+  assert.equal(drop10UnitCents(7500), 6750);
+  assert.equal(
+    getDiscountedUnitPriceCents(7500, "drop10", {
+      productSlug: "v3-slides",
+      productName: "Recovery Air Slides",
+    }),
+    6750,
+  );
+  assert.equal(
+    getDiscountedUnitPriceCents(11000, "drop10", { productSlug: "slip-ons" }),
+    9900,
+  );
+  assert.equal(
+    getDiscountedUnitPriceCents(950, "drop10", {
+      productSlug: "emerald-rain-freshening-mist",
+    }),
+    950,
+    "Celtic Mist is not footwear — DROP10 should not apply",
+  );
+  assert.equal(getDiscountCodeDescription("drop10"), "10% off footwear");
+  assert.equal(
+    getDiscountCodeShopperDescription("drop10"),
+    "10% off your first pair",
   );
 });
 
