@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import DiscountUrgencyBanner from "@/components/discount/DiscountUrgencyBanner";
 import WinterPairPopup from "@/components/season/WinterPairPopup";
 import InitialSplash from "@/components/ui/InitialSplash";
+import ScrollToTopOnLoad from "@/components/ScrollToTopOnLoad";
 import SiteTheme from "@/components/SiteTheme";
 import TrybeCapture from "@/components/trybe/TrybeCapture";
 import TrybePixel from "@/components/trybe/TrybePixel";
@@ -240,6 +241,7 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <Header />
         </Suspense>
+        <ScrollToTopOnLoad />
         <main>{children}</main>
         <Footer />
       </body>

@@ -251,7 +251,7 @@ async function main() {
       console.log("Updated Dragonfly product and variants.");
     }
 
-    // ── Slip Ons ──
+    // ── Sport Clogs (slug stays slip-ons) ──
     /* Former 2nd image rotated to end; others shift forward (thumbnail unchanged). */
     const slipOnImages = [
       "/products/slip-ons/InShot_20260405_203151152.jpg",
@@ -264,12 +264,12 @@ async function main() {
       "/products/slip-ons/InShot_20260405_202911983.jpg",
     ];
     const existingSo = await prisma.product.findUnique({ where: { slug: "slip-ons" } });
-    console.log("Slip Ons product check:", existingSo ? "Found" : "Not found");
+    console.log("Sport Clogs product check:", existingSo ? "Found" : "Not found");
     if (!existingSo) {
       const soProduct = await prisma.product.create({
         data: {
           slug: "slip-ons",
-          name: "Slip Ons",
+          name: "Sport Clogs",
           description: SLIP_ONS_DESCRIPTION,
           priceCents: SLIP_ONS_PRICE_CENTS,
           currency: "usd",
@@ -293,11 +293,11 @@ async function main() {
       });
       console.log("Seeded product:", soProduct.slug);
     } else {
-      console.log("Updating existing Slip Ons product...");
+      console.log("Updating existing Sport Clogs product...");
       await prisma.product.update({
         where: { id: existingSo.id },
         data: {
-          name: "Slip Ons",
+          name: "Sport Clogs",
           description: SLIP_ONS_DESCRIPTION,
           priceCents: SLIP_ONS_PRICE_CENTS,
           images: slipOnImages,
@@ -327,7 +327,7 @@ async function main() {
           },
         });
       }
-      console.log("Updated Slip Ons product and variants.");
+      console.log("Updated Sport Clogs product and variants.");
     }
 
     // ── Remove retired Magikid Shoes listing ──

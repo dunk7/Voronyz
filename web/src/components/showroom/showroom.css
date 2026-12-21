@@ -45,27 +45,14 @@
 
 
 .showroom-stage--footwear {
-  /* Even, diffused studio wash — no overhead orb / radial ball. */
-  background: linear-gradient(180deg, #121314 0%, #0b0c0d 48%, #080809 100%);
-  color: #f4f4f2;
+  /* Clean white studio surface — black footwear reads clearly. */
+  background: #ffffff;
+  color: #121212;
 }
 
 .showroom-stage--footwear::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 118px,
-      rgba(255, 255, 255, 0.015) 118px,
-      rgba(255, 255, 255, 0.015) 120px
-    ),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
+  content: none;
+  display: none;
 }
 
 .showroom-stage--apparel {
@@ -108,7 +95,7 @@
 }
 
 .showroom-shelf:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline: 2px solid rgba(18, 18, 18, 0.55);
   outline-offset: 8px;
 }
 
@@ -204,7 +191,11 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(244, 244, 242, 0.9);
+  color: rgba(18, 18, 18, 0.88);
+}
+
+.showroom-root--footwear .showroom-label__name {
+  color: rgba(18, 18, 18, 0.88);
 }
 
 /* Inline colorway dots under the model name / apparel label. */
@@ -248,9 +239,14 @@
   width: 0.78rem;
   height: 0.78rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.showroom-root--footwear .showroom-inline-swatch__dot {
+  border-color: rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
 }
 
 .showroom-inline-swatches--apparel .showroom-inline-swatch__dot {
@@ -262,8 +258,8 @@
 .showroom-inline-swatch[aria-pressed="true"] .showroom-inline-swatch__dot {
   transform: scale(1.18);
   box-shadow:
-    0 0 0 1.5px rgba(255, 255, 255, 0.95),
-    0 0 0 3px rgba(255, 255, 255, 0.28);
+    0 0 0 1.5px #121212,
+    0 0 0 3px rgba(18, 18, 18, 0.18);
 }
 
 .showroom-inline-swatches--apparel .showroom-inline-swatch--active .showroom-inline-swatch__dot,
@@ -355,19 +351,20 @@
   width: 2.55rem;
   height: 2.55rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(18, 18, 20, 0.55);
-  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.92);
+  color: rgba(18, 18, 18, 0.88);
   font-size: 1.55rem;
   line-height: 1;
   cursor: pointer;
   backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
   transition: background 0.2s ease, opacity 0.2s ease, color 0.2s ease;
 }
 
 .showroom-carousel__nav:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: #fff;
+  color: #000;
 }
 
 .showroom-carousel__nav:disabled {
@@ -399,13 +396,13 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(18, 18, 18, 0.22);
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .showroom-carousel__dot--active {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(18, 18, 18, 0.88);
   transform: scale(1.25);
 }
 
@@ -415,7 +412,7 @@
   font-weight: 560;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(244, 244, 242, 0.55);
+  color: rgba(18, 18, 18, 0.45);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1019,6 +1016,9 @@
   /* Soft fabric thickness — avoids flat cardboard cutout look. */
   border-radius: 0.35rem;
   transform: translateZ(8px) scaleX(1.01);
+  /* Clip baked-in floating hanger hooks at the top of cutouts.
+     The boutique hanger above sits into the collar instead. */
+  clip-path: inset(4.5% 0 0 0);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
@@ -1305,6 +1305,8 @@
   object-fit: contain;
   object-position: top center;
   background: transparent !important;
+  /* Hide baked-in floating hanger hooks; boutique hanger sits above. */
+  clip-path: inset(4.5% 0 0 0);
   filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.16));
 }
 

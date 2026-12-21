@@ -72,7 +72,7 @@ const productMeta: Record<string, {
   altImage?: string;
 }> = {
   "v3-slides": {
-    altImage: "/images/showroom/slides/black/side.webp",
+    altImage: "/images/showroom/slides/black/front.webp",
   },
   dragonfly: {
     altImage: "/images/showroom/dragonflies/black/angle-01.webp",

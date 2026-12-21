@@ -24,6 +24,7 @@ test("STL listing is Voronyz STL at $1 per shoe file", () => {
   assert.equal(isDigitalProductSlug(STL_FILES_SLUG), true);
   assert.equal(isDigitalProductSlug("slip-ons"), false);
   assert.equal(orderIncludesStlDownload([{ productSlug: STL_FILES_SLUG }]), true);
+  assert.equal(orderIncludesStlDownload([{ name: "Sport Clogs" }]), false);
   assert.equal(orderIncludesStlDownload([{ name: "Slip-Ons" }]), false);
 });
 
@@ -40,7 +41,7 @@ test("five $1 shoes with Nike-style names and no Gators", () => {
   );
   assert.deepEqual(
     STL_SHOE_FILES.map((shoe) => shoe.name),
-    ["Recovery Air Slides", "Slip-Ons", "Dragonflies", "Apocalypse Boots", "Alien Runners"],
+    ["Recovery Air Slides", "Sport Clogs", "Dragonflies", "Apocalypse Boots", "Alien Runners"],
   );
   assert.equal(
     STL_SHOE_FILES.some((shoe) => (shoe.id as string) === "gators"),
@@ -75,6 +76,7 @@ test("five $1 shoes with Nike-style names and no Gators", () => {
 
   // Success-page download buttons match flavor labels exactly.
   assert.equal(stlShoeByName("Slides")?.id, "v3-slides");
+  assert.equal(stlShoeByName("Sport Clogs")?.id, "slip-ons");
   assert.equal(stlShoeByName("Slip-Ons")?.id, "slip-ons");
   assert.equal(stlShoeByName("Dragonflies")?.id, "dragonfly");
   assert.equal(stlShoeByName("Apocalypse Boots")?.id, "apocalypse-boots");
@@ -85,7 +87,7 @@ test("download auth only allows shoes present on the paid order", () => {
   const order = [
     {
       productSlug: STL_FILES_SLUG,
-      variantName: "Slip-Ons",
+      variantName: "Sport Clogs",
       color: "slip-ons",
     },
   ];
@@ -94,6 +96,13 @@ test("download auth only allows shoes present on the paid order", () => {
     ["slip-ons"],
   );
   assert.equal(orderPurchasedRequestedShoe(order, "slip-ons"), true);
+  assert.equal(
+    orderPurchasedRequestedShoe(
+      [{ productSlug: STL_FILES_SLUG, variantName: "Slip-Ons" }],
+      "slip-ons",
+    ),
+    true,
+  );
   assert.equal(orderPurchasedRequestedShoe(order, "v3-slides"), false);
   assert.equal(orderPurchasedRequestedShoe(order, "alien-runners"), false);
 });

@@ -14,6 +14,7 @@ test("detects an STL purchase from slug or name", () => {
     true
   );
   assert.equal(orderIncludesStlDownload([{ productSlug: "tpu-90a-filament" }]), false);
+  assert.equal(orderIncludesStlDownload([{ name: "Sport Clogs" }]), false);
   assert.equal(orderIncludesStlDownload([{ name: "Slip Ons" }]), false);
 });
 

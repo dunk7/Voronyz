@@ -75,6 +75,7 @@ import {
   SLIP_ONS_DESCRIPTION,
   SLIP_ONS_PRICE_CENTS,
   SLIP_ONS_SHOWROOM_IMAGES,
+  SPORT_CLOGS_NAME,
   V3_SLIDES_DESCRIPTION,
   V3_SLIDES_HERO_IMAGE,
   V3_SLIDES_HOW_ITS_MADE,
@@ -393,7 +394,9 @@ export default async function ProductDetailPage({
     src,
     alt:
       (slug === "v3-slides" && V3_SLIDES_IMAGE_ALTS[src]) ||
-      `${product.name} — Voronyz 3D-printed footwear`,
+      (slug === "slip-ons"
+        ? `Voronyz ${SPORT_CLOGS_NAME} — 3D-printed lattice footwear`
+        : `${product.name} — Voronyz 3D-printed footwear`),
   }));
   if (slug === "slip-ons") {
     galleryMedia.push({
@@ -428,7 +431,9 @@ export default async function ProductDetailPage({
       : isApparelSlug(slug)
         ? apparelProductShopLabel(slug)
         : "Back to Shop";
-  const displayName = isTrailMix
+  const displayName = isSlipOns
+      ? SPORT_CLOGS_NAME
+      : isTrailMix
       ? TRAIL_MIX_NAME
       : isCelticMist
         ? celticMist!.name
@@ -480,7 +485,7 @@ export default async function ProductDetailPage({
     product.variants[0]?.sku ||
     slug;
   const productSchema = productJsonLd({
-    name: displayName,
+    name: isSlipOns ? `Voronyz ${SPORT_CLOGS_NAME}` : displayName,
     description:
       displayDescription ||
       product.description ||
@@ -785,7 +790,7 @@ export default async function ProductDetailPage({
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">FAQs</h2>
           <FAQ
             items={isStlFiles ? [
-              { q: "What do I get?", a: "The print file for the shoe you select. Right now only Slip Ons is in stock — it includes the left, right, and two-piece files. Other shoes show as out of stock until their files are ready." },
+              { q: "What do I get?", a: "The print file for the shoe you select. Right now only Sport Clogs is in stock — it includes the left, right, and two-piece files. Other shoes show as out of stock until their files are ready." },
               { q: "How do I download it?", a: "After checkout, the confirmation page has a download button for the shoe you bought." },
               { q: "What filament should I use?", a: "TPU-90A, the same material we print footwear with. We sell it on Engineering." },
               { q: "How much is it?", a: "$1 per printable footwear STL file. Another shoe is another dollar. No shipping — it's a digital download for 3D printed shoes." },
@@ -889,8 +894,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (slug === "slip-ons") {
     return pdpMetadata({
-      titleName: "Slip-Ons",
-      description: `Minimal 3D-printed slip-ons with a flexible lattice sole. $${SLIP_ONS_PRICE_CENTS / 100}.`,
+      titleName: SPORT_CLOGS_NAME,
+      description: `Sport Clogs — minimal 3D-printed footwear with a flexible lattice sole. $${SLIP_ONS_PRICE_CENTS / 100}.`,
       images: ["/images/showroom/slip-ons/black/hero.webp"],
       slug,
     });
@@ -964,7 +969,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pdpMetadata({
       titleName: "3D Printed Shoes STL Files — Printable Footwear $1",
       description:
-        "Buy printable footwear STL files for Voronyz 3D printed shoes — Recovery Air Slides, Slip-Ons, Dragonflies, Apocalypse Boots, Alien Runners. Each 3D printed shoes STL is $1. TPU lattice footwear files.",
+        "Buy printable footwear STL files for Voronyz 3D printed shoes — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, Alien Runners. Each 3D printed shoes STL is $1. TPU lattice footwear files.",
       images: [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
       slug,
     });

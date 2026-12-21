@@ -9,6 +9,7 @@
 import {
   RECOVERY_AIR_SLIDES_NAME,
   SLIP_ONS_PRICE_CENTS,
+  SPORT_CLOGS_NAME,
   DRAGONFLY_PRICE_CENTS,
 } from "@/lib/footwear";
 import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
@@ -165,7 +166,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     id: "slip-ons",
     kind: "wearable",
     productSlug: "slip-ons",
-    name: "Slip-Ons",
+    name: SPORT_CLOGS_NAME,
     series: "02",
     description: "Easy-on silhouette. Flexible lattice sole. Zero fuss.",
     priceCents: SLIP_ONS_PRICE_CENTS,
@@ -174,7 +175,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     anglesByColor: { ...SLIP_ONS_BY_COLOR },
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
-    alt: "Voronyz Slip-Ons — 3D-printed lattice slip-ons",
+    alt: "Voronyz Sport Clogs — 3D-printed lattice footwear",
   },
   {
     id: "dragonfly",
@@ -245,10 +246,10 @@ export function showroomHeroForColor(
   return showroomAnglesForColor(item, color)[0] ?? item.heroImage;
 }
 
-/** Multi-angle PDP frames — Recovery Air Slides open on the clean side-view hero. */
+/** Multi-angle PDP frames — Recovery Air Slides open on the clean side-view hero.
+ *  Do NOT include `side` after `hero` — both are the same side-view angle. */
 const SLIDES_PDP_FRAMES = [
   "hero",
-  "side",
   "front",
   "back",
   "top",

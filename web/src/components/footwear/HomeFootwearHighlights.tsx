@@ -35,7 +35,7 @@ export default function HomeFootwearHighlights({ hideHeading = false }: Props) {
         <HomeProductSpotlight slug={SPOTLIGHT_SLUGS[0]} />
       </section>
 
-      <section aria-label="Slip Ons">
+      <section aria-label="Sport Clogs">
         <HomeProductSpotlight slug={SPOTLIGHT_SLUGS[1]} />
       </section>
     </div>

@@ -58,7 +58,7 @@ export default function PdpGalleryBuyBox({
   colorMedia?: Record<string, Media[]>;
   /** Deep-link color from `?color=` / `?primary=` so SSR + first paint match. */
   initialColor?: string;
-  /** When true (Slip Ons), fall back to per-color hero logic if colorImages is unset. */
+  /** When true (Sport Clogs), fall back to per-color hero logic if colorImages is unset. */
   leadWhiteSlipOns?: boolean;
   fit: "cover" | "contain";
   galleryClassName?: string;
@@ -96,7 +96,7 @@ export default function PdpGalleryBuyBox({
             src,
             alt,
           }));
-          // Slip Ons black multi-shot gallery keeps the motion clip near the end.
+          // Sport Clogs black multi-shot gallery keeps the motion clip near the end.
           // Single-frame color heroes stay image-only so they don't scroll.
           if (leadWhiteSlipOns && imageMedia.length > 1 && videos.length > 0) {
             next = withSpin([...imageMedia, ...videos]);
