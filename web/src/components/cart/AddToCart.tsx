@@ -322,13 +322,15 @@ export default function AddToCart({
 
   const [selectedPrimary, setSelectedPrimary] = useState<string | undefined>(
     () => {
-      const primaryParam = searchParams.get('primary');
+      // Showroom deep-links use ?color=; older spotlights used ?primary= for body color.
+      const fromQuery =
+        searchParams.get("color") || searchParams.get("primary");
       if (
-        primaryParam &&
-        primaryColors.includes(primaryParam.toLowerCase()) &&
-        !unavailableColors.includes(primaryParam.toLowerCase())
+        fromQuery &&
+        primaryColors.includes(fromQuery.toLowerCase()) &&
+        !unavailableColors.includes(fromQuery.toLowerCase())
       ) {
-        return primaryParam.toLowerCase();
+        return fromQuery.toLowerCase();
       }
       // Prefer first in-stock color (matches display order: available first)
       const firstAvailable = primaryColors.find((color) => {
