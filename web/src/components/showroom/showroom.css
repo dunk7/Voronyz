@@ -860,9 +860,9 @@
   z-index: 1;
   display: block;
   width: 100%;
-  /* Deep tuck — wooden bar sits behind the collar / inside the hood. */
-  margin: 0 auto -3.85rem;
-  transform: translateY(0.85rem);
+  /* Neck tip peeks in the collar hole; shoulder bar stays behind fabric. */
+  margin: 0 auto -3.15rem;
+  transform: translateY(0.35rem);
   pointer-events: none;
 }
 
@@ -1185,19 +1185,20 @@
   z-index: 3;
   display: block;
   width: 1px;
-  height: 1.75rem;
+  height: 2.05rem;
   background: linear-gradient(180deg, #9a9892, #5c5a55);
 }
 
 .handrail-inspect-hanger {
   position: absolute;
-  top: 1.35rem;
+  top: 1.55rem;
   left: 0;
   right: 0;
   z-index: 1;
   display: block;
   width: 100%;
-  transform: translateY(1.45rem);
+  /* Mild tuck: short wooden neck tip visible in the collar opening. */
+  transform: translateY(0.45rem);
   pointer-events: none;
 }
 
