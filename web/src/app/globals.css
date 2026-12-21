@@ -431,7 +431,7 @@ video {
   pointer-events: none;
 }
 
-/* Toe-right lineup — flip left-facing cutouts (no wordmarks on these assets). */
+/* Legacy mirror helper — Black cutouts now face right natively (no flip). */
 .home-editorial-hero__shoe-img--mirror {
   transform: scaleX(-1);
 }

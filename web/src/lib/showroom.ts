@@ -1,8 +1,9 @@
 /**
  * Flagship Showroom catalog — footwear shelves + apparel rack.
  * Visible names stay Nike-style (no "Voronyz" prefix). SEO/alts still brand.
- * Shelf / turntable assets are transparent PNG cutouts under /images/showroom/.
+ * Shelf / turntable assets are transparent PNG/WebP cutouts under /images/showroom/.
  * Wearable colorways (Black / White / Alien Green) each have their own cutout set.
+ * Default Black cutouts face uniformly right — no CSS horizontal flip.
  */
 
 import {
@@ -46,8 +47,8 @@ export type ShowroomFootwearItem = {
   supportsRecolor: boolean;
   alt: string;
   /**
-   * Horizontally mirror the showroom hero so the toe points right
-   * (matches Apocalypse Boots / Alien Runners / Dragonflies).
+   * Horizontally mirror the showroom hero so the toe points right.
+   * Unused when Black cutouts already face right.
    */
   mirrorX?: boolean;
 };
@@ -63,6 +64,15 @@ export type ShowroomApparelItem = {
   imageForColor: (color: string) => string;
   alt: string;
 };
+
+/** Right-facing Black studio cutouts (1200², real Voronyz lattice textures). */
+const BLACK_CUTOUTS = {
+  "recovery-air-slides": "/images/showroom/cutouts/recovery-air-slides.webp",
+  "slip-ons": "/images/showroom/cutouts/slip-ons.webp",
+  dragonflies: "/images/showroom/cutouts/dragonflies.webp",
+  "apocalypse-boots": "/images/showroom/cutouts/apocalypse-boots.webp",
+  "alien-runners": "/images/showroom/cutouts/alien-runners.webp",
+} as const;
 
 const SLIDES_FILES = [
   "hero.webp",
@@ -108,19 +118,26 @@ function wearableColorways(folder: string, files: readonly string[]) {
   } as const;
 }
 
-const SLIDES_BY_COLOR = wearableColorways("slides", SLIDES_FILES);
-const SLIP_ONS_BY_COLOR = wearableColorways("slip-ons", SLIP_ONS_FILES);
-const DRAGONFLIES_BY_COLOR = wearableColorways("dragonflies", DRAGONFLIES_FILES);
+const SLIDES_BY_COLOR = {
+  ...wearableColorways("slides", SLIDES_FILES),
+  // Black default = new right-facing textured cutout (no CSS flip).
+  black: [BLACK_CUTOUTS["recovery-air-slides"]] as string[],
+};
 
-const BOOTS_CUTOUTS = [
-  "/images/showroom/apocalypse-boots/hero.webp",
-  "/images/showroom/apocalypse-boots/angle-01.webp",
-  "/images/showroom/apocalypse-boots/angle-02.webp",
-  "/images/showroom/apocalypse-boots/angle-03.webp",
-] as const;
+const SLIP_ONS_BY_COLOR = {
+  ...wearableColorways("slip-ons", SLIP_ONS_FILES),
+  black: [BLACK_CUTOUTS["slip-ons"]] as string[],
+};
 
-/** Outer side profile only — never the 6-view sheet or sole. */
-const ALIEN_SIDE = "/images/showroom/alien-runners/side.webp";
+const DRAGONFLIES_BY_COLOR = {
+  ...wearableColorways("dragonflies", DRAGONFLIES_FILES),
+  black: [BLACK_CUTOUTS.dragonflies] as string[],
+};
+
+const BOOTS_CUTOUTS = [BLACK_CUTOUTS["apocalypse-boots"]];
+
+/** Outer side profile — right-facing textured cutout. */
+const ALIEN_SIDE = BLACK_CUTOUTS["alien-runners"];
 
 const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
@@ -165,7 +182,6 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
     alt: "Voronyz Slip-Ons — 3D-printed lattice slip-ons",
-    mirrorX: true,
   },
   {
     id: "dragonfly",

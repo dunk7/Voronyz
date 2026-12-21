@@ -887,11 +887,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       titleName: "3D Printed Shoes STL Files — Printable Footwear $1",
       description:
         "Buy printable footwear STL files for Voronyz 3D printed shoes — Recovery Air Slides, Slip-Ons, Dragonflies, Apocalypse Boots, Alien Runners. Each 3D printed shoes STL is $1. TPU lattice footwear files.",
-      images: [
-        "/products/stl-files/slides/01_hero.jpg",
-        STL_FILES_THUMBNAIL_URL,
-        STL_FILES_ALT_IMAGE_URL,
-      ],
+      images: [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
       slug,
     });
   }

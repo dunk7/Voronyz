@@ -8,11 +8,13 @@ export const STL_FILES_NAME = "Voronyz STL";
 export const STL_FILES_PRICE_CENTS = 100;
 
 /**
- * CAD wireframe art leads — reads as an STL file, not a product photo.
- * cover-slip-on.jpg is the approved open-back Slip On mesh (not Dragonfly).
+ * Textured studio lineup cover — real Voronyz printed/lattice textures.
+ * Gators stay excluded from this digital files listing.
  */
-export const STL_FILES_THUMBNAIL_URL = "/products/stl-files/cover-slip-on.jpg";
-export const STL_FILES_ALT_IMAGE_URL = "/products/stl-files/alt.jpg";
+export const STL_FILES_THUMBNAIL_URL =
+  "/products/stl-files/textured/lineup-cover.webp";
+export const STL_FILES_ALT_IMAGE_URL =
+  "/products/stl-files/textured/slip-ons.webp";
 
 /** Fallback gallery when no shoe is selected yet. */
 export const STL_FILES_IMAGES = [
@@ -75,83 +77,46 @@ export const STL_SHOE_FILES = [
 
 export type StlShoeId = (typeof STL_SHOE_FILES)[number]["id"];
 
+/** Per-shoe textured studio thumbnails (lattice / printed surfaces — no wireframe sheets). */
+const STL_TEXTURED = {
+  "v3-slides": "/products/stl-files/textured/recovery-air-slides.webp",
+  "slip-ons": "/products/stl-files/textured/slip-ons.webp",
+  dragonfly: "/products/stl-files/textured/dragonflies.webp",
+  "apocalypse-boots": "/products/stl-files/textured/apocalypse-boots.webp",
+  "alien-runners": "/products/stl-files/textured/alien-runners.webp",
+} as const satisfies Record<StlShoeId, string>;
+
 /** Per-shoe PDP gallery media — swaps when the flavor/shoe selector changes. */
 export const STL_SHOE_MEDIA: Record<StlShoeId, StlShoeMedia> = {
   "v3-slides": {
-    images: [
-      "/products/stl-files/slides/01_hero.jpg",
-      "/products/stl-files/slides/02_side.jpg",
-      "/products/stl-files/slides/03_top.jpg",
-      "/products/stl-files/slides/04_front.jpg",
-      "/products/stl-files/slides/05_back.jpg",
-      "/products/stl-files/slides/06_sole.jpg",
-      "/products/stl-files/slides/07_detail_lattice.jpg",
-      "/products/stl-files/slides/08_pair.jpg",
-    ],
+    images: [STL_TEXTURED["v3-slides"], STL_FILES_THUMBNAIL_URL],
     // Keep the 360° spin video only — do not also append an interactive spin360
     // viewer (that duplicated the end of the Recovery Air Slides gallery).
     videos: [
       {
         src: "/products/stl-files/slides/voronyz_slide_360_1x1.mp4",
-        poster: "/products/stl-files/slides/01_hero.jpg",
+        poster: STL_TEXTURED["v3-slides"],
       },
     ],
   },
   "slip-ons": {
-    images: [
-      "/products/stl-files/slip-ons/01_hero.jpg",
-      "/products/stl-files/slip-ons/02_side_lateral.jpg",
-      "/products/stl-files/slip-ons/03_side_medial.jpg",
-      "/products/stl-files/slip-ons/04_pair_staggered.jpg",
-      "/products/stl-files/slip-ons/05_pair_top.jpg",
-      "/products/stl-files/slip-ons/06_rear_threequarter.jpg",
-      "/products/stl-files/slip-ons/07_front.jpg",
-      "/products/stl-files/slip-ons/08_sole.jpg",
-      "/products/stl-files/slip-ons/09_detail.jpg",
-      "/products/stl-files/slip-ons/slipon_3density_exterior_views.png",
-      "/products/stl-files/slip-ons/slipon_3density_side_cutaway.png",
-    ],
+    images: [STL_TEXTURED["slip-ons"], STL_FILES_THUMBNAIL_URL],
     videos: [
       {
         src: "/products/stl-files/slip-ons/C1150.mp4",
-        poster: "/products/stl-files/slip-ons/01_hero.jpg",
+        poster: STL_TEXTURED["slip-ons"],
       },
     ],
   },
   dragonfly: {
-    images: [
-      "/products/stl-files/dragonflies/01_hero.jpg",
-      "/products/stl-files/dragonflies/02_side_lateral.jpg",
-      "/products/stl-files/dragonflies/03_side_medial.jpg",
-      "/products/stl-files/dragonflies/04_pair_staggered.jpg",
-      "/products/stl-files/dragonflies/05_pair_top.jpg",
-      "/products/stl-files/dragonflies/06_rear_threequarter.jpg",
-      "/products/stl-files/dragonflies/07_front.jpg",
-      "/products/stl-files/dragonflies/08_sole.jpg",
-      "/products/stl-files/dragonflies/09_detail.jpg",
-    ],
+    images: [STL_TEXTURED.dragonfly, STL_FILES_THUMBNAIL_URL],
   },
   "apocalypse-boots": {
-    images: [
-      "/products/stl-files/apocalypse-boots/01_hero.png",
-      "/products/stl-files/apocalypse-boots/02_side_lateral.png",
-      "/products/stl-files/apocalypse-boots/03_side_medial.png",
-      "/products/stl-files/apocalypse-boots/04_pair_staggered.png",
-      "/products/stl-files/apocalypse-boots/05_pair_top.png",
-      "/products/stl-files/apocalypse-boots/06_rear_threequarter.png",
-    ],
-    videos: [
-      {
-        src: "/products/stl-files/apocalypse-boots/RA-1_11_R_boot_timelapse_720p.mp4",
-        poster: "/products/stl-files/apocalypse-boots/01_hero.png",
-      },
-    ],
+    // No Apocalypse Boot time-lapse — Max removed it from the site.
+    images: [STL_TEXTURED["apocalypse-boots"], STL_FILES_THUMBNAIL_URL],
   },
   "alien-runners": {
-    images: [
-      "/products/stl-files/alien-runners/ak40_views_R.png",
-      "/products/stl-files/alien-runners/ak40_density_side_profile.png",
-    ],
+    images: [STL_TEXTURED["alien-runners"], STL_FILES_THUMBNAIL_URL],
   },
 };
 
@@ -283,8 +248,6 @@ export function orderIncludesStlDownload(
 
 export function getStlFilesCatalogProduct(): AccessoryListProduct {
   const listedAt = catalogSeedListedAt(STL_FILES_SLUG);
-  const hero =
-    STL_SHOE_MEDIA["v3-slides"]?.images[0] ?? STL_FILES_THUMBNAIL_URL;
   return {
     id: `catalog-${STL_FILES_SLUG}`,
     slug: STL_FILES_SLUG,
@@ -292,8 +255,8 @@ export function getStlFilesCatalogProduct(): AccessoryListProduct {
     description: STL_FILES_DESCRIPTION_SHORT,
     priceCents: STL_FILES_PRICE_CENTS,
     currency: "usd",
-    images: [hero, STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
-    thumbnail: hero,
+    images: [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
+    thumbnail: STL_FILES_THUMBNAIL_URL,
     createdAt: listedAt,
     updatedAt: listedAt,
   };
@@ -302,8 +265,6 @@ export function getStlFilesCatalogProduct(): AccessoryListProduct {
 /** In-memory listing when the catalog DB is unreachable. */
 export function stlFilesCatalogProduct() {
   const listedAt = new Date(catalogSeedListedAt(STL_FILES_SLUG));
-  const hero =
-    STL_SHOE_MEDIA["v3-slides"]?.images[0] ?? STL_FILES_THUMBNAIL_URL;
   return {
     id: `catalog-${STL_FILES_SLUG}`,
     slug: STL_FILES_SLUG,
@@ -311,7 +272,7 @@ export function stlFilesCatalogProduct() {
     description: STL_FILES_DESCRIPTION_SHORT,
     priceCents: STL_FILES_PRICE_CENTS,
     currency: "usd",
-    images: [hero, STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
+    images: [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
     primaryColors: [...STL_FILES_PRIMARY_COLORS],
     secondaryColors: [] as string[],
     sizes: [...STL_FILES_SIZES],
