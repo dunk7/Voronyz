@@ -29,10 +29,6 @@ function ShelfVisual({
 
   return (
     <>
-      <span
-        className={`showroom-spot ${lit ? "showroom-spot--on" : ""}`}
-        aria-hidden
-      />
       <Link
         href={showroomFootwearHref(item, color)}
         className="showroom-shelf__hit"
@@ -112,8 +108,8 @@ type Props = {
 
 /**
  * Zellerfeld-style footwear rail — generous architectural slots, scroll-snap
- * through ~2–2.5 shoes on desktop / 1 + peeks on mobile, overhead studio
- * spotlight on the center/hovered shoe, and inline colorway dots.
+ * through ~2–2.5 shoes on desktop / 1 + peeks on mobile, even diffused studio
+ * lighting (no overhead orb), soft contact shadows, and inline colorway dots.
  */
 export default function FootwearShowroom({ active }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
