@@ -54,12 +54,14 @@ export type CelticMistProduct = {
 const brandFolder = "/products/celtic-mist";
 
 /**
- * Homepage / Collaborative lead — crisp lattice footwear renders (never the
- * rubbery gym-bench lifestyle still). Cache-bust when the composite is replaced.
+ * Homepage / Collaborative lead — GB-91 Celtic Mist spray hero (1280×720).
+ * Cache-bust when the composite is replaced.
  */
-export const CELTIC_MIST_LIFESTYLE_SHOES = `${brandFolder}/lattice-footwear-16x9.jpg?v=20261221`;
-/** Wide desktop crop of the same lattice footwear lead. */
-export const CELTIC_MIST_LIFESTYLE_SHOES_WIDE = `${brandFolder}/lattice-footwear-21x9.jpg?v=20261221`;
+export const CELTIC_MIST_LIFESTYLE_SHOES =
+  "/images/celtic-mist-spray.webp?v=20261221";
+/** Desktop crop uses the same spray hero (object-cover into 21:9). */
+export const CELTIC_MIST_LIFESTYLE_SHOES_WIDE =
+  "/images/celtic-mist-spray.webp?v=20261221";
 export const CELTIC_MIST_LIFESTYLE_GYM_BAG = `${brandFolder}/use-gym-bag.jpg`;
 export const CELTIC_MIST_LIFESTYLE_ON_THE_GO = `${brandFolder}/use-on-the-go.jpg`;
 /** Studio trio still available for gallery/PDP — homepage no longer shows it. */

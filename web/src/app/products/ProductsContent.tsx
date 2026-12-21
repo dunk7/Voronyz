@@ -567,25 +567,25 @@ export default function ProductsContent({
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
-            {/* Lattice footwear lead + individual scent cards only. */}
+            {/* Celtic Mist spray lead + individual scent cards only. */}
             <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-6">
               <Link
                 href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
                 onClick={(e) => handleCardClick(e, HOME_CELTIC_MIST_TEASER_SLUGS[0])}
                 className="group relative block w-full overflow-hidden rounded-2xl bg-neutral-950 ring-1 ring-white/10 transition-all duration-300 hover:shadow-xl hover:ring-white/20 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
               >
-                {/* Mobile 16:9 — crisp lattice footwear renders. */}
+                {/* Mobile 16:9 — Celtic Mist spray hero. */}
                 <SoftImage
                   src={CELTIC_MIST_LIFESTYLE_SHOES}
-                  alt="Voronyz lattice footwear — Recovery Air Slides, Dragonflies, and Slip-Ons for Celtic Mist freshening"
+                  alt="Celtic Mist freshening spray — keep every Voronyz pair fresh"
                   fill
                   className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:hidden"
                   sizes="100vw"
                 />
-                {/* Desktop 21:9 — same lattice lineup, wide crop. */}
+                {/* Desktop 21:9 — same spray hero, wide crop. */}
                 <SoftImage
                   src={CELTIC_MIST_LIFESTYLE_SHOES_WIDE}
-                  alt="Voronyz lattice footwear — Recovery Air Slides, Dragonflies, and Slip-Ons for Celtic Mist freshening"
+                  alt="Celtic Mist freshening spray — keep every Voronyz pair fresh"
                   fill
                   className="hidden object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:block"
                   sizes="64rem"

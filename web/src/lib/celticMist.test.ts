@@ -64,8 +64,8 @@ test("Celtic Mist catalog matches shopcelticmist.com prices and footwear-first o
   assert.ok(
     existsSync(join(publicDir, CELTIC_MIST_BOTTLES_TRIO.slice(1).split("?")[0]!)),
   );
-  assert.match(CELTIC_MIST_LIFESTYLE_SHOES, /lattice-footwear-16x9\.jpg\?v=/);
-  assert.match(CELTIC_MIST_LIFESTYLE_SHOES_WIDE, /lattice-footwear-21x9\.jpg\?v=/);
+  assert.match(CELTIC_MIST_LIFESTYLE_SHOES, /celtic-mist-spray\.webp\?v=/);
+  assert.match(CELTIC_MIST_LIFESTYLE_SHOES_WIDE, /celtic-mist-spray\.webp\?v=/);
   assert.match(CELTIC_MIST_BOTTLES_TRIO, /bottles-trio\.jpg\?v=/);
 });
 
@@ -174,7 +174,7 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES_WIDE/);
   // Homepage drops the bottles-trio block — individual scent cards only.
   assert.doesNotMatch(homeSource, /CELTIC_MIST_BOTTLES_TRIO|bottles-trio/);
-  assert.match(homeSource, /lattice footwear|Voronyz lattice footwear/i);
+  assert.match(homeSource, /Celtic Mist freshening spray|celtic-mist-spray/i);
   assert.doesNotMatch(homeSource, /sneakers/);
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
   assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-\[#121214\]/);
