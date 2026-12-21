@@ -120,8 +120,8 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: "dragonfly-studio",
-    src: "/products/dragonfly/InShot_20260212_153516456.jpg",
-    alt: "Black Voronyz Dragonfly 3D-printed sneaker with lattice upper and laces",
+    src: "/images/showroom/dragonflies/black/hero.webp",
+    alt: "Black Voronyz Dragonflies — real TPU lattice 3D-printed sneakers",
     layout: "square",
   },
 ];

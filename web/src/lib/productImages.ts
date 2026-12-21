@@ -41,7 +41,9 @@ export function getProductThumbnail(input: { slug?: string; images?: unknown }):
   // Special-case: canonical cover assets for known products
   // V3 detail lattice is full-bleed — never use it as a main/thumbnail.
   if (input.slug === "v3-slides") return V3_SLIDES_HERO;
-  if (input.slug === "dragonfly") return "/products/dragonfly/InShot_20260212_153903491.jpg";
+  if (input.slug === "dragonfly") {
+    return "/images/showroom/dragonflies/black/hero.webp";
+  }
   if (input.slug === "slip-ons") return "/products/slip-ons/InShot_20260405_203151152.jpg";
   if (input.slug === "antioxidant-trail-mix") return TRAIL_MIX_THUMBNAIL_URL;
   const celticMist = getCelticMistProduct(input.slug);

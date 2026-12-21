@@ -56,7 +56,15 @@ test("five $1 shoes with Nike-style names and no Gators", () => {
     assert.ok(shoe.file);
     assert.ok(STL_SHOE_MEDIA[shoe.id]?.images.length);
     // Textured studio thumbs — not wireframe covers or multi-view diagram sheets.
-    assert.match(STL_SHOE_MEDIA[shoe.id].images[0], /\/products\/stl-files\/textured\//);
+    // Dragonflies use the real-lattice showroom hero (same asset as the finished pair PDP).
+    if (shoe.id === "dragonfly") {
+      assert.match(
+        STL_SHOE_MEDIA[shoe.id].images[0],
+        /\/images\/showroom\/dragonflies\/black\/hero\.webp$/,
+      );
+    } else {
+      assert.match(STL_SHOE_MEDIA[shoe.id].images[0], /\/products\/stl-files\/textured\//);
+    }
   }
 
   assert.match(STL_FILES_THUMBNAIL_URL, /lineup-cover/);

@@ -63,7 +63,10 @@ Public discovery endpoints (production):
 
 - Sitemap: `https://voronyz.com/sitemap.xml`
 - Robots: `https://voronyz.com/robots.txt` (allows crawling; points at the sitemap)
-- Google Merchant Center product feed: `https://voronyz.com/feed/google.xml` (RSS 2.0 + `g:` namespace from the live catalog)
+- Google Merchant Center product feed (RSS 2.0 + `g:` namespace from the live catalog):
+  - `https://voronyz.com/feed/google.xml` (primary)
+  - `https://voronyz.com/feed.xml`
+  - `https://voronyz.com/google-merchant.xml`
 
 ### Marketplace order ingest
 

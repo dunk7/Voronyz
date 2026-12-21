@@ -94,13 +94,13 @@ JOBS: list[tuple[str, Path | Image.Image]] = [
     ("slip-ons/angle-03.png", PUBLIC / "products/slip-ons/InShot_20260405_203736918.jpg"),
     ("slip-ons/angle-04.png", PUBLIC / "products/slip-ons/InShot_20260405_203930832.jpg"),
     ("slip-ons/angle-05.png", PUBLIC / "products/slip-ons/InShot_20260405_204113872.jpg"),
-    # Dragonflies
-    ("dragonflies/hero.png", PUBLIC / "products/dragonfly/InShot_20260212_153903491.jpg"),
-    ("dragonflies/angle-01.png", PUBLIC / "products/dragonfly/InShot_20260212_153516456.jpg"),
-    ("dragonflies/angle-02.png", PUBLIC / "products/dragonfly/InShot_20260212_154319265.jpg"),
-    ("dragonflies/angle-03.png", PUBLIC / "products/dragonfly/InShot_20260212_154545771.jpg"),
-    ("dragonflies/angle-04.png", PUBLIC / "products/dragonfly/InShot_20260212_154719489.jpg"),
-    ("dragonflies/angle-05.png", PUBLIC / "products/dragonfly/InShot_20260212_154956597.jpg"),
+    # Dragonflies — real-lattice showroom renders (never the retired InShot jpgs)
+    ("dragonflies/hero.png", PUBLIC / "images/showroom/dragonflies/black/hero.webp"),
+    ("dragonflies/angle-01.png", PUBLIC / "images/showroom/dragonflies/black/angle-01.webp"),
+    ("dragonflies/angle-02.png", PUBLIC / "images/showroom/dragonflies/black/angle-02.webp"),
+    ("dragonflies/angle-03.png", PUBLIC / "images/showroom/dragonflies/black/angle-03.webp"),
+    ("dragonflies/angle-04.png", PUBLIC / "images/showroom/dragonflies/black/angle-04.webp"),
+    ("dragonflies/angle-05.png", PUBLIC / "images/showroom/dragonflies/black/angle-05.webp"),
     # Apocalypse Boots
     ("apocalypse-boots/hero.png", PUBLIC / "products/stl-files/apocalypse-boots/02_side_lateral.png"),
     ("apocalypse-boots/angle-01.png", PUBLIC / "products/stl-files/apocalypse-boots/01_hero.png"),

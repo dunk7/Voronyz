@@ -481,10 +481,13 @@ export async function POST(request: NextRequest) {
 
     const session = await stripe.checkout.sessions.create({
       // $0 orders (famzero with a single item) skip method types so Stripe does not collect a charge.
+      // Card path: omit payment_method_types so Checkout uses Dashboard-enabled methods
+      // (card + Link / Apple Pay / Google Pay) for fast mobile wallets.
+      // ACH path stays explicit (us_bank_account only).
       ...(payableCents > 0
-        ? {
-            payment_method_types: isAch ? ["us_bank_account"] : ["card"],
-            ...(isAch && {
+        ? isAch
+          ? {
+              payment_method_types: ["us_bank_account"],
               payment_method_options: {
                 us_bank_account: {
                   financial_connections: {
@@ -493,8 +496,8 @@ export async function POST(request: NextRequest) {
                   verification_method: "automatic",
                 },
               },
-            }),
-          }
+            }
+          : {}
         : {}),
       line_items: stripeLineItems,
       mode: 'payment',

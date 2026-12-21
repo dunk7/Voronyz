@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import DropAlertBar from "@/components/DropAlertBar";
 import DiscountUrgencyBanner from "@/components/discount/DiscountUrgencyBanner";
 import WinterPairPopup from "@/components/season/WinterPairPopup";
 import InitialSplash from "@/components/ui/InitialSplash";
@@ -241,6 +242,7 @@ export default async function RootLayout({
           <Header />
         </Suspense>
         <main>{children}</main>
+        <DropAlertBar />
         <Footer />
       </body>
     </html>

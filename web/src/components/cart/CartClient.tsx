@@ -63,6 +63,7 @@ import Link from "next/link";
 import LogoLoader from "@/components/ui/LogoLoader";
 import { catalogUnitPriceCents, getApparelSizeOffer } from "@/lib/apparel";
 import ComplementaryRecs from "@/components/products/ComplementaryRecs";
+import CartSmartUpsells from "@/components/cart/CartSmartUpsells";
 import { getComplementaryRecommendations } from "@/lib/complementaryRecommendations";
 import { trailMixFlavorLabel } from "@/lib/trailMix";
 import {
@@ -436,6 +437,27 @@ export default function CartClient() {
       window.dispatchEvent(new Event('cartUpdated'));
     } catch (error) {
       console.error("Failed to save cart to localStorage:", error);
+    }
+  };
+
+  /** Re-read cart after 1-tap upsells mutate localStorage. */
+  const reloadCartFromStorage = () => {
+    try {
+      const cartDataStr = localStorage.getItem("cart");
+      if (!cartDataStr) {
+        setItems([]);
+        return;
+      }
+      const parsed = JSON.parse(cartDataStr) as CartData;
+      const loadedItems = (parsed.items || []).map((it) => {
+        const base = typeof it.basePriceCents === "number" ? it.basePriceCents : it.priceCents;
+        return { ...it, basePriceCents: base, priceCents: base };
+      });
+      setItems(loadedItems);
+      setDiscountCode(normalizeDiscountCode(parsed.discountCode));
+      setShippingInsurance(isShippingInsuranceRequested(parsed.shippingInsurance));
+    } catch (error) {
+      console.error("Failed to reload cart:", error);
     }
   };
 
@@ -1036,10 +1058,11 @@ export default function CartClient() {
             </div>
           </div>
         ))}
+        <CartSmartUpsells items={items} onCartChange={reloadCartFromStorage} />
         <ComplementaryRecs
           recs={cartRecs}
           heading="Goes with your cart"
-          ctaLabel="Add"
+          ctaLabel="Shop"
         />
       </div>
       <div className="space-y-4">

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -91,17 +92,46 @@ test("Lattice Insoles are removed from the live footwear catalog", () => {
   assert.doesNotMatch(productPage, /latticeInsolesCatalogProduct/);
 });
 
-test("Dragonfly thumbnail is the side-profile photo", () => {
+test("Dragonfly listing uses real-lattice showroom heroes everywhere", () => {
   const dragonfly = FOOTWEAR_CATALOG.find((item) => item.slug === "dragonfly");
-  const sideProfile = "/products/dragonfly/InShot_20260212_153903491.jpg";
-  const threeQuarter = "/products/dragonfly/InShot_20260212_153516456.jpg";
-  assert.equal(dragonfly?.images[0], sideProfile);
-  assert.equal(dragonfly?.images[1], threeQuarter);
-  assert.equal(getProductThumbnail({ slug: "dragonfly", images: dragonfly?.images }), sideProfile);
-  assert.match(
-    productPage,
-    /const dragonflyImages = \[\s*"\/products\/dragonfly\/InShot_20260212_153903491\.jpg",/,
-  );
+  const hero = "/images/showroom/dragonflies/black/hero.webp";
+  const angle01 = "/images/showroom/dragonflies/black/angle-01.webp";
+  assert.equal(dragonfly?.images[0], hero);
+  assert.equal(dragonfly?.images[1], angle01);
+  assert.equal(getProductThumbnail({ slug: "dragonfly", images: dragonfly?.images }), hero);
+  assert.match(productPage, /DRAGONFLY_IMAGES/);
+  assert.match(productPage, /DRAGONFLY_HERO_IMAGE/);
+  assert.doesNotMatch(productPage, /\/products\/dragonfly\/InShot_/);
+
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+  // Quoted path literals only — no retired Dragonflies InShot assets in code.
+  let rgOut = "";
+  try {
+    rgOut = execFileSync(
+      "rg",
+      [
+        "-n",
+        "--glob",
+        "!**/footwear.test.ts",
+        String.raw`["']/products/dragonfly/InShot_`,
+        join(root, "src"),
+        join(root, "prisma"),
+        join(root, "scripts"),
+      ],
+      { encoding: "utf8" },
+    );
+  } catch (err) {
+    const failed = err as { status?: number };
+    if (failed.status !== 1) throw err;
+    rgOut = "";
+  }
+  assert.equal(rgOut.trim(), "", `retired Dragonflies InShot path still referenced:\n${rgOut}`);
+
+  const oldDir = join(root, "public/products/dragonfly");
+  if (existsSync(oldDir)) {
+    const leftovers = readdirSync(oldDir).filter((name) => /^InShot_/i.test(name));
+    assert.deepEqual(leftovers, [], `old Dragonflies InShot files still in public: ${leftovers.join(", ")}`);
+  }
 });
 
 test("Gators catalog photos are a centered black clog on white, not the forest crop", () => {

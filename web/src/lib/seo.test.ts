@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   BRAND_DESCRIPTION,
+  BRAND_KEYWORDS,
   BRAND_TAGLINE,
   DEFAULT_OG_IMAGE_PATH,
   brandDescription,
   brandTitle,
   aggregateRatingJsonLd,
+  faqPageJsonLd,
   organizationWebsiteJsonLd,
   productJsonLd,
 } from "./seo";
@@ -72,12 +74,33 @@ test("productJsonLd emits USD offer with brand Voronyz", () => {
     inStock: true,
   });
   assert.equal(data["@type"], "Product");
+  assert.equal(data.name, "Voronyz Recovery Air Slides");
   assert.equal(data.brand.name, "Voronyz");
   assert.equal(data.offers.price, "75.00");
   assert.equal(data.offers.priceCurrency, "USD");
   assert.match(data.offers.availability, /InStock/);
   assert.match(String(data.offers.url), /\/products\/v3-slides$/);
-  assert.equal(data.category, "3D-printed footwear");
+  assert.equal(data.category, "3D printed slides");
   assert.match(String(data.offers.seller.url), /voronyz\.com|localhost/);
   assert.equal("aggregateRating" in data, false);
+});
+
+test("faqPageJsonLd emits FAQPage with questions", () => {
+  const data = faqPageJsonLd([
+    { q: "Are they hard plastic?", a: "No — soft multi-density TPU." },
+  ]);
+  assert.ok(data);
+  assert.equal(data!["@type"], "FAQPage");
+  const entity = data!.mainEntity as Array<Record<string, unknown>>;
+  assert.equal(entity.length, 1);
+  assert.equal(entity[0]!["@type"], "Question");
+});
+
+test("brand keywords cover high-intent footwear queries", () => {
+  const joined = BRAND_KEYWORDS.join(" ").toLowerCase();
+  assert.match(joined, /3d printed slides/);
+  assert.match(joined, /3d printed shoes/);
+  assert.match(joined, /3d printed clogs/);
+  assert.match(joined, /tpu lattice/);
+  assert.match(joined, /stl/);
 });

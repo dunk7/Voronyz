@@ -81,7 +81,8 @@ export type StlShoeId = (typeof STL_SHOE_FILES)[number]["id"];
 const STL_TEXTURED = {
   "v3-slides": "/products/stl-files/textured/recovery-air-slides.webp",
   "slip-ons": "/products/stl-files/textured/slip-ons.webp",
-  dragonfly: "/products/stl-files/textured/dragonflies.webp",
+  // Real-lattice showroom hero — same asset as the finished Dragonflies PDP.
+  dragonfly: "/images/showroom/dragonflies/black/hero.webp",
   "apocalypse-boots": "/products/stl-files/textured/apocalypse-boots.webp",
   "alien-runners": "/products/stl-files/textured/alien-runners.webp",
 } as const satisfies Record<StlShoeId, string>;

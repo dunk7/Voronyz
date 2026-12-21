@@ -36,7 +36,12 @@ import {
   STL_FILES_VARIANTS,
 } from "../src/lib/stlFiles";
 import { LATTICE_INSOLES_SLUG } from "../src/lib/latticeInsoles";
-import { DRAGONFLY_DESCRIPTION, SLIP_ONS_DESCRIPTION, SLIP_ONS_PRICE_CENTS } from "../src/lib/footwear";
+import {
+  DRAGONFLY_DESCRIPTION,
+  DRAGONFLY_IMAGES,
+  SLIP_ONS_DESCRIPTION,
+  SLIP_ONS_PRICE_CENTS,
+} from "../src/lib/footwear";
 import {
   GATORS_DESCRIPTION_SHORT,
   GATORS_IMAGES,
@@ -171,17 +176,7 @@ async function main() {
           description: DRAGONFLY_DESCRIPTION,
           priceCents: 16000,
           currency: "usd",
-          images: [
-            "/products/dragonfly/InShot_20260212_153903491.jpg",
-            "/products/dragonfly/InShot_20260212_153516456.jpg",
-            "/products/dragonfly/InShot_20260212_154319265.jpg",
-            "/products/dragonfly/InShot_20260212_154545771.jpg",
-            "/products/dragonfly/InShot_20260212_154719489.jpg",
-            "/products/dragonfly/InShot_20260212_154956597.jpg",
-            "/products/dragonfly/InShot_20260212_155434004.jpg",
-            "/products/dragonfly/InShot_20260212_155809942.jpg",
-            "/products/dragonfly/InShot_20260212_160512335.jpg",
-          ],
+          images: [...DRAGONFLY_IMAGES],
           primaryColors: ["black", "white", "green"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
@@ -208,17 +203,7 @@ async function main() {
           name: "The Dragonfly's",
           description: DRAGONFLY_DESCRIPTION,
           priceCents: 16000,
-          images: [
-            "/products/dragonfly/InShot_20260212_153903491.jpg",
-            "/products/dragonfly/InShot_20260212_153516456.jpg",
-            "/products/dragonfly/InShot_20260212_154319265.jpg",
-            "/products/dragonfly/InShot_20260212_154545771.jpg",
-            "/products/dragonfly/InShot_20260212_154719489.jpg",
-            "/products/dragonfly/InShot_20260212_154956597.jpg",
-            "/products/dragonfly/InShot_20260212_155434004.jpg",
-            "/products/dragonfly/InShot_20260212_155809942.jpg",
-            "/products/dragonfly/InShot_20260212_160512335.jpg",
-          ],
+          images: [...DRAGONFLY_IMAGES],
           primaryColors: ["black", "white", "green"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],

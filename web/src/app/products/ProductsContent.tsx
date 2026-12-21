@@ -75,7 +75,7 @@ const productMeta: Record<string, {
     altImage: "/products/v3-slides/studio-side.jpg",
   },
   dragonfly: {
-    altImage: "/products/dragonfly/InShot_20260212_153516456.jpg",
+    altImage: "/images/showroom/dragonflies/black/angle-01.webp",
   },
   "slip-ons": {
     altImage: "/products/slip-ons/InShot_20260405_203425292.jpg",

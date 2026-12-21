@@ -4,6 +4,7 @@ import { formatCentsAsCurrency, SHOP_PRICE_CLASS } from "@/lib/money";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getApparelSizeOffer } from "@/lib/apparel";
+import FitConfidenceStrip from "@/components/products/FitConfidenceStrip";
 import {
   trackAddToCart,
   trackColorSelected,
@@ -1266,6 +1267,7 @@ export default function AddToCart({
           productDescription={productDescription}
           imageUrl={resolvedCoverImage}
         />
+        {isFootwearBuyBox ? <FitConfidenceStrip /> : null}
       </div>
       {isFootwearBuyBox ? (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">

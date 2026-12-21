@@ -12,9 +12,14 @@ export const BRAND_KEYWORDS = [
   "voronyz.com",
   "3D-printed footwear",
   "3D-printed slides",
+  "3D printed slides",
   "3D-printed shoes",
-  "one-piece lattice slides",
   "3D printed shoes",
+  "3D printed clogs",
+  "3D printed boots",
+  "TPU lattice footwear",
+  "3D printed shoe STL",
+  "one-piece lattice slides",
 ] as const;
 
 export const BRAND_SAME_AS = [
@@ -69,6 +74,71 @@ export type ProductOfferInput = {
   brandName?: string;
 };
 
+/** High-intent Product extras by slug (JSON-LD / Merchant — not visible H1 copy). */
+function footwearSeoExtras(slug: string): Record<string, unknown> {
+  const latticeProperty = {
+    "@type": "PropertyValue" as const,
+    name: "Construction",
+    value: "3D-printed TPU lattice",
+  };
+  switch (slug) {
+    case "v3-slides":
+      return {
+        category: "3D printed slides",
+        material: "Foamed TPU",
+        additionalProperty: [
+          {
+            "@type": "PropertyValue",
+            name: "Construction",
+            value: "One-piece 3D-printed lattice",
+          },
+          {
+            "@type": "PropertyValue",
+            name: "Search intent",
+            value: "3D printed slides, TPU lattice footwear",
+          },
+        ],
+      };
+    case "slip-ons":
+      return {
+        category: "3D printed shoes",
+        material: "TPU",
+        additionalProperty: [latticeProperty],
+      };
+    case "dragonfly":
+      return {
+        category: "3D printed shoes",
+        material: "TPU",
+        additionalProperty: [latticeProperty],
+      };
+    case "gators":
+      return {
+        category: "3D printed clogs",
+        material: "TPU",
+        additionalProperty: [latticeProperty],
+      };
+    case "super-high-tech-stl":
+      return {
+        category: "3D printed shoe STL",
+        additionalProperty: [
+          {
+            "@type": "PropertyValue",
+            name: "Format",
+            value: "Printable footwear STL",
+          },
+          {
+            "@type": "PropertyValue",
+            name: "Models",
+            value:
+              "Recovery Air Slides, Slip-Ons, Dragonflies, Apocalypse Boots, Alien Runners",
+          },
+        ],
+      };
+    default:
+      return {};
+  }
+}
+
 /** Schema.org Product JSON-LD for a product detail page. */
 export function productJsonLd(input: ProductOfferInput) {
   const currency = (input.currency || "USD").toUpperCase();
@@ -77,33 +147,25 @@ export function productJsonLd(input: ProductOfferInput) {
     .map((src) => absoluteUrl(src));
   const url = absoluteUrl(`/products/${input.slug}`);
   const price = (Math.max(0, input.priceCents) / 100).toFixed(2);
-  const isV3Slides = input.slug === "v3-slides";
+  const brandName = input.brandName || BRAND_NAME;
+  // JSON-LD / SEO name leads with Voronyz; visible PDP H1 stays clean.
+  const schemaName = /^voronyz\b/i.test(input.name.trim())
+    ? input.name.trim()
+    : `${brandName} ${input.name.trim()}`;
 
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: input.name,
+    name: schemaName,
     description: input.description,
     image: images.length > 0 ? images : [absoluteUrl(DEFAULT_OG_IMAGE_PATH)],
     sku: input.sku || input.slug,
     url,
     brand: {
       "@type": "Brand",
-      name: input.brandName || BRAND_NAME,
+      name: brandName,
     },
-    ...(isV3Slides
-      ? {
-          category: "3D-printed footwear",
-          material: "Foamed TPU",
-          additionalProperty: [
-            {
-              "@type": "PropertyValue",
-              name: "Construction",
-              value: "One-piece 3D-printed lattice",
-            },
-          ],
-        }
-      : {}),
+    ...footwearSeoExtras(input.slug),
     offers: {
       "@type": "Offer",
       url,
@@ -119,6 +181,37 @@ export function productJsonLd(input: ProductOfferInput) {
         url: siteOrigin(),
       },
     },
+  };
+}
+
+export type FaqJsonLdItem = {
+  q: string;
+  a: string;
+};
+
+/** Schema.org FAQPage JSON-LD for product / support FAQs. */
+export function faqPageJsonLd(items: FaqJsonLdItem[]) {
+  const mainEntity = items
+    .map((item) => ({
+      q: (item.q || "").trim(),
+      a: (item.a || "").trim(),
+    }))
+    .filter((item) => item.q && item.a)
+    .map((item) => ({
+      "@type": "Question" as const,
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer" as const,
+        text: item.a,
+      },
+    }));
+
+  if (mainEntity.length === 0) return null;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity,
   };
 }
 
@@ -170,7 +263,13 @@ export function organizationWebsiteJsonLd(
         knowsAbout: [
           "3D-printed footwear",
           "3D-printed slides",
+          "3D printed slides",
           "3D-printed shoes",
+          "3D printed shoes",
+          "3D printed clogs",
+          "3D printed boots",
+          "TPU lattice footwear",
+          "3D printed shoe STL",
           "one-piece lattice slides",
         ],
         ...(aggregateRating ? { aggregateRating } : {}),
