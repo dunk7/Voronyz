@@ -1,6 +1,7 @@
 import type { Review } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ensureReviewTable } from "@/lib/ensureReviewTable";
+import { withTimeout } from "@/lib/ssrSafe";
 
 export const REVIEW_STATUSES = ["pending", "approved", "rejected"] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
@@ -196,12 +197,20 @@ export async function getApprovedReviewStats(): Promise<ReviewStats | null> {
 }
 
 export async function getApprovedReviewStatsSafe(): Promise<ReviewStats | null> {
-  try {
-    return await getApprovedReviewStats();
-  } catch (err) {
-    console.error("Failed to load review stats safely:", err);
-    return null;
-  }
+  // Hard-cap so layout SSR never waits on ensureReviewTable / Postgres cold start.
+  return withTimeout(
+    (async () => {
+      try {
+        return await getApprovedReviewStats();
+      } catch (err) {
+        console.error("Failed to load review stats safely:", err);
+        return null;
+      }
+    })(),
+    600,
+    null,
+    "getApprovedReviewStatsSafe"
+  );
 }
 
 export async function persistPendingReview(

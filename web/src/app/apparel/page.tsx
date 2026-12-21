@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import ApparelHubContent from "./ApparelHubContent";
 import ShowroomExperience from "@/components/showroom/ShowroomExperience";
 
+/** ISR — apparel hub + rack stay available even if DB is cold. */
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Voronyz — Apparel",
   description:

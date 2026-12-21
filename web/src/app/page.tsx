@@ -8,6 +8,9 @@ import Link from "next/link";
 import HeroParallax from "@/components/HeroParallax";
 import { V3_SLIDES_HERO_IMAGE } from "@/lib/footwear";
 
+/** ISR — homepage must not die on Netlify cold starts / slow DB. */
+export const revalidate = 60;
+
 function HomeSlide() {
   return (
     <section className="hero-stage relative left-1/2 my-16 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden bg-black sm:my-24">

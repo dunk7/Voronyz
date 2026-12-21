@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
-import { unstable_noStore as noStore } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { withTimeout } from "@/lib/ssrSafe";
 import {
   SITE_DARK_MODE_BY_DEFAULT,
   parseSiteDarkModeValue,
@@ -79,18 +79,24 @@ async function getSiteDarkModeFromDb(): Promise<boolean> {
   return parseSiteDarkModeValue(row?.value);
 }
 
+/**
+ * Layout-safe theme read. Never calls `noStore()` (that would force every page
+ * dynamic and make Netlify cold starts hang on DB). Hard-capped so a slow
+ * Postgres never 500s marketing pages.
+ */
 export async function getSiteDarkMode(): Promise<boolean> {
-  noStore();
   if (!isDatabaseConfigured()) return readLocalTheme();
 
-  try {
-    const dark = await getSiteDarkModeFromDb();
-    memoryDark = dark;
-    return dark;
-  } catch (error) {
-    console.error("Failed to read dark_mode setting:", error);
-    return memoryDark;
-  }
+  return withTimeout(
+    (async () => {
+      const dark = await getSiteDarkModeFromDb();
+      memoryDark = dark;
+      return dark;
+    })(),
+    600,
+    memoryDark,
+    "getSiteDarkMode"
+  );
 }
 
 export async function setSiteDarkMode(dark: boolean): Promise<boolean> {

@@ -8,6 +8,8 @@ This writes colorway folders:
   …/green/*.png  (Alien Green #C0EA57)
 
 Never generates Pink or Tan.
+
+Output is WebP (alpha preserved) to keep Netlify CDN + cold-start bundles small.
 """
 
 from __future__ import annotations
@@ -17,32 +19,34 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1] / "public" / "images" / "showroom"
+MAX_EDGE = 800
+WEBP_QUALITY = 78
 
 FOLDERS: dict[str, list[str]] = {
     "slides": [
-        "hero.png",
-        "side.png",
-        "front.png",
-        "back.png",
-        "top.png",
-        "rear-threequarter.png",
-        "top-threequarter.png",
+        "hero.webp",
+        "side.webp",
+        "front.webp",
+        "back.webp",
+        "top.webp",
+        "rear-threequarter.webp",
+        "top-threequarter.webp",
     ],
     "slip-ons": [
-        "hero.png",
-        "angle-01.png",
-        "angle-02.png",
-        "angle-03.png",
-        "angle-04.png",
-        "angle-05.png",
+        "hero.webp",
+        "angle-01.webp",
+        "angle-02.webp",
+        "angle-03.webp",
+        "angle-04.webp",
+        "angle-05.webp",
     ],
     "dragonflies": [
-        "hero.png",
-        "angle-01.png",
-        "angle-02.png",
-        "angle-03.png",
-        "angle-04.png",
-        "angle-05.png",
+        "hero.webp",
+        "angle-01.webp",
+        "angle-02.webp",
+        "angle-03.webp",
+        "angle-04.webp",
+        "angle-05.webp",
     ],
 }
 
@@ -118,30 +122,41 @@ def recolor_green(im: Image.Image) -> Image.Image:
     return im
 
 
+def save_webp(im: Image.Image, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    w, h = im.size
+    if max(w, h) > MAX_EDGE:
+        ratio = MAX_EDGE / max(w, h)
+        im = im.resize(
+            (max(1, int(w * ratio)), max(1, int(h * ratio))),
+            Image.Resampling.LANCZOS,
+        )
+    im.save(dest, "WEBP", quality=WEBP_QUALITY, method=6)
+    print(f"  wrote {dest.relative_to(ROOT)} ({dest.stat().st_size // 1024}KB)")
+
+
 def main() -> None:
     for folder, files in FOLDERS.items():
         src_dir = ROOT / folder
         black_dir = src_dir / "black"
-        black_dir.mkdir(parents=True, exist_ok=True)
         for fname in files:
-            master_path = src_dir / fname
-            if not master_path.exists():
-                print(f"SKIP missing {master_path}")
+            # Prefer existing black master; fall back to legacy root PNG/WebP.
+            stem = Path(fname).stem
+            candidates = [
+                black_dir / fname,
+                black_dir / f"{stem}.png",
+                src_dir / fname,
+                src_dir / f"{stem}.png",
+            ]
+            master_path = next((p for p in candidates if p.exists()), None)
+            if not master_path:
+                print(f"SKIP missing master for {folder}/{fname}")
                 continue
-            master = Image.open(master_path)
-            black_out = black_dir / fname
-            master.save(black_out, "PNG", optimize=True)
-            print(f"black {folder}/{fname}")
-
-            white_out = src_dir / "white" / fname
-            white_out.parent.mkdir(parents=True, exist_ok=True)
-            print(f"recolor {folder}/white/{fname}…")
-            recolor_white(master.copy()).save(white_out, "PNG", optimize=True)
-
-            green_out = src_dir / "green" / fname
-            green_out.parent.mkdir(parents=True, exist_ok=True)
-            print(f"recolor {folder}/green/{fname}…")
-            recolor_green(master.copy()).save(green_out, "PNG", optimize=True)
+            master = Image.open(master_path).convert("RGBA")
+            print(f"master {master_path.relative_to(ROOT)}")
+            save_webp(master.copy(), black_dir / fname)
+            save_webp(recolor_white(master.copy()), src_dir / "white" / fname)
+            save_webp(recolor_green(master.copy()), src_dir / "green" / fname)
 
     print("done")
 

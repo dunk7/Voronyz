@@ -60,31 +60,31 @@ export type ShowroomApparelItem = {
 };
 
 const SLIDES_FILES = [
-  "hero.png",
-  "side.png",
-  "front.png",
-  "back.png",
-  "top.png",
-  "rear-threequarter.png",
-  "top-threequarter.png",
+  "hero.webp",
+  "side.webp",
+  "front.webp",
+  "back.webp",
+  "top.webp",
+  "rear-threequarter.webp",
+  "top-threequarter.webp",
 ] as const;
 
 const SLIP_ONS_FILES = [
-  "hero.png",
-  "angle-01.png",
-  "angle-02.png",
-  "angle-03.png",
-  "angle-04.png",
-  "angle-05.png",
+  "hero.webp",
+  "angle-01.webp",
+  "angle-02.webp",
+  "angle-03.webp",
+  "angle-04.webp",
+  "angle-05.webp",
 ] as const;
 
 const DRAGONFLIES_FILES = [
-  "hero.png",
-  "angle-01.png",
-  "angle-02.png",
-  "angle-03.png",
-  "angle-04.png",
-  "angle-05.png",
+  "hero.webp",
+  "angle-01.webp",
+  "angle-02.webp",
+  "angle-03.webp",
+  "angle-04.webp",
+  "angle-05.webp",
 ] as const;
 
 function colorwaySet(
@@ -108,25 +108,25 @@ const SLIP_ONS_BY_COLOR = wearableColorways("slip-ons", SLIP_ONS_FILES);
 const DRAGONFLIES_BY_COLOR = wearableColorways("dragonflies", DRAGONFLIES_FILES);
 
 const BOOTS_CUTOUTS = [
-  "/images/showroom/apocalypse-boots/hero.png",
-  "/images/showroom/apocalypse-boots/angle-01.png",
-  "/images/showroom/apocalypse-boots/angle-02.png",
-  "/images/showroom/apocalypse-boots/angle-03.png",
+  "/images/showroom/apocalypse-boots/hero.webp",
+  "/images/showroom/apocalypse-boots/angle-01.webp",
+  "/images/showroom/apocalypse-boots/angle-02.webp",
+  "/images/showroom/apocalypse-boots/angle-03.webp",
 ] as const;
 
 /** Outer side profile only — never the 6-view sheet or sole. */
-const ALIEN_SIDE = "/images/showroom/alien-runners/side.png";
+const ALIEN_SIDE = "/images/showroom/alien-runners/side.webp";
 
 const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
-    black: "/images/showroom/apparel/tee-black.png",
-    white: "/images/showroom/apparel/tee-white.png",
-    grey: "/images/showroom/apparel/tee-grey.png",
+    black: "/images/showroom/apparel/tee-black.webp",
+    white: "/images/showroom/apparel/tee-white.webp",
+    grey: "/images/showroom/apparel/tee-grey.webp",
   },
   "voronyz-core-hoodie": {
-    black: "/images/showroom/apparel/hoodie-black.png",
-    white: "/images/showroom/apparel/hoodie-white.png",
-    grey: "/images/showroom/apparel/hoodie-grey.png",
+    black: "/images/showroom/apparel/hoodie-black.webp",
+    white: "/images/showroom/apparel/hoodie-white.webp",
+    grey: "/images/showroom/apparel/hoodie-grey.webp",
   },
 };
 
