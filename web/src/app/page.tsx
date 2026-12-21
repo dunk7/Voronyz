@@ -4,7 +4,6 @@ import LogoLoader from "@/components/ui/LogoLoader";
 import ShowroomExperience from "@/components/showroom/ShowroomExperience";
 import HomeEditorialHero from "@/components/HomeEditorialHero";
 import HomeEngineeringBand from "@/components/HomeEngineeringBand";
-import HomeStlPromoStrip from "@/components/HomeStlPromoStrip";
 import Image from "next/image";
 import Link from "next/link";
 import HeroParallax from "@/components/HeroParallax";
@@ -55,19 +54,16 @@ export default function Home() {
       {/* 1) Dark Matte Obsidian — multi-model hero lineup. */}
       <HomeEditorialHero />
 
-      {/* 2) Dark Matte Obsidian — Zellerfeld spotlight footwear showroom. */}
+      {/* 2) ONE footwear universe — Zellerfeld spotlight showroom. */}
       <ShowroomExperience includeSeoHeading={false} sections="footwear" />
 
       {/* 3) Warm Studio Lab Alabaster — Beyond Foam. architectural specs. */}
       <HomeEngineeringBand />
 
-      {/* 4) Warm Studio Lab Alabaster — Apparel Rack. */}
+      {/* 4) Warm Studio Lab Alabaster — Apparel Rack (only apparel surface). */}
       <ShowroomExperience includeSeoHeading={false} sections="apparel" />
 
-      {/* 5) Safety-Orange CTA punctuation — $1 STL makers strip. */}
-      <HomeStlPromoStrip />
-
-      {/* Remaining shop sections (Engineering + Celtic Mist use lab alabaster). */}
+      {/* 5) Celtic Mist + Engineering (image-led $1 STL lives inside Engineering). */}
       <div className="bg-[#0A0A0B]">
         <Suspense
           fallback={
@@ -81,6 +77,8 @@ export default function Home() {
             embedded
             omitAdvancedFootwear
             omitStepIntoHeading
+            omitHomeFootwearHighlights
+            omitHomeApparelTeaser
             afterAboutBlock={<HomeSlide />}
           />
         </Suspense>

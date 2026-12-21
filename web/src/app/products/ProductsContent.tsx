@@ -17,7 +17,6 @@ import {
   STL_FILES_ALT_IMAGE_URL,
   STL_FILES_SLUG,
   STL_FILES_THUMBNAIL_URL,
-  STL_FILES_WHY_ONE_DOLLAR,
 } from "@/lib/stlFiles";
 import {
   APPAREL_CATALOG,
@@ -28,9 +27,10 @@ import ApparelProductGrid, {
 } from "@/components/apparel/ApparelProductGrid";
 import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
 import HomeSecondaryLinks from "@/components/HomeSecondaryLinks";
+import HomeStlListing from "@/components/HomeStlListing";
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
-import FootGlowSection from "@/components/FootGlowSection";
+import AllFootwearStudioRender from "@/components/footwear/AllFootwearStudioRender";
 import CustomerReviewsSection from "@/components/reviews/CustomerReviewsSection";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import {
@@ -126,6 +126,16 @@ type ProductsContentProps = {
    * duplicate spotlight heading.
    */
   omitStepIntoHeading?: boolean;
+  /**
+   * Homepage Footwear Showroom is the one footwear universe — skip the
+   * duplicate per-shoe spotlight grid in ProductsContent.
+   */
+  omitHomeFootwearHighlights?: boolean;
+  /**
+   * Homepage Apparel Rack already features apparel — skip the duplicate
+   * apparel teaser cards lower on the page.
+   */
+  omitHomeApparelTeaser?: boolean;
 };
 
 function categorySeed(category: ProductsContentProps["category"]): Product[] {
@@ -142,6 +152,8 @@ export default function ProductsContent({
   afterAboutBlock = null,
   omitAdvancedFootwear = false,
   omitStepIntoHeading = false,
+  omitHomeFootwearHighlights = false,
+  omitHomeApparelTeaser = false,
 }: ProductsContentProps) {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("q");
@@ -296,22 +308,9 @@ export default function ProductsContent({
   ) : (
     heading
   );
-  const scrollCue = showScrollCue && !searchQuery && (
-    <svg
-      className="mx-auto mt-2 h-4 w-4 animate-bounce text-neutral-400"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      strokeWidth={1.5}
-      aria-hidden
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-    </svg>
-  );
-
   const shellClass = embedded
     ? "min-h-[80vh]"
-    : "bg-texture-white min-h-[80vh]";
+    : "min-h-[80vh] bg-[#F6F5F1]";
 
   /* ── Logo loader only when we have nothing to show yet ── */
   if (loading && products.length === 0) {
@@ -380,12 +379,16 @@ export default function ProductsContent({
     </div>
   );
 
+  // All Footwear is footwear-only — never append Apparel under the silhouette grid.
   const apparelSection =
-    showApparelContinuation && apparelTeaserProducts.length > 0 ? (
+    !useFootwearBrowse &&
+    showApparelContinuation &&
+    !omitHomeApparelTeaser &&
+    apparelTeaserProducts.length > 0 ? (
       <section
         id="apparel"
         aria-labelledby="footwear-apparel-heading"
-        className={useFootwearBrowse ? "container py-16 sm:py-24" : ""}
+        className="container py-16 sm:py-24"
       >
         <div className="mb-8 sm:mb-10 text-center">
           <h2
@@ -394,7 +397,6 @@ export default function ProductsContent({
           >
             Apparel
           </h2>
-          {scrollCue}
         </div>
 
         <ApparelProductGrid products={apparelTeaserProducts} />
@@ -410,17 +412,15 @@ export default function ProductsContent({
       </section>
       ) : null;
 
-  const footGlow = showApparelContinuation && !isHomeFootwearTeaser ? (
-    <FootGlowSection variant="print" />
-  ) : null;
+  // All Footwear: Nike silhouettes + exploded toolhead still (no video / apparel).
+  const studioRender = useFootwearBrowse ? <AllFootwearStudioRender /> : null;
 
   return (
     <div className={shellClass}>
       {useFootwearBrowse ? (
         <>
           <FootwearBrowse products={products} getImages={getImages} />
-          {footGlow}
-          {apparelSection}
+          {studioRender}
         </>
       ) : (
       <div className="container py-16">
@@ -445,10 +445,10 @@ export default function ProductsContent({
               {emptyLabel}
             </Link>
           </div>
-        ) : isHomeFootwearTeaser ? (
-          /* ── Homepage: per-shoe spotlights (All Footwear lives at the bottom) ── */
+        ) : isHomeFootwearTeaser && !omitHomeFootwearHighlights ? (
+          /* ── Optional homepage spotlights (skipped when Showroom is the footwear universe) ── */
           <HomeFootwearHighlights hideHeading={omitStepIntoHeading} />
-        ) : (
+        ) : isHomeFootwearTeaser ? null : (
           /* ── Product grid (Engineering / Collaborative / search) ── */
           <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
             {displayProducts.map((p) => {
@@ -529,98 +529,6 @@ export default function ProductsContent({
           </div>
         )}
 
-        {isHomeFootwearTeaser ? (
-          <section
-            id="engineering"
-            aria-labelledby="home-engineering-heading"
-            className="home-lab-section"
-          >
-            <div className="tech-grid tech-grid--lab" aria-hidden />
-            <div className="home-lab-section__inner">
-              <div className="mb-8 sm:mb-10 text-center">
-                <h2
-                  id="home-engineering-heading"
-                  className="text-center text-4xl font-semibold tracking-tight text-[#121214] sm:text-5xl md:text-6xl"
-                >
-                  Engineering
-                </h2>
-              </div>
-              <div className="grid grid-cols-2 gap-4 sm:gap-6">
-                {getAccessoryCatalogSeed().map((p) => {
-                  const slugKey = (p.slug || "").trim().toLowerCase();
-                  const { cover, alt } = getImages(p);
-                  const isNavigating = navigatingSlug === p.slug;
-                  return (
-                    <Link
-                      key={p.id}
-                      href={`/products/${p.slug}`}
-                      onClick={(e) => handleCardClick(e, p.slug)}
-                      className={`group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-                        isNavigating ? "pointer-events-none" : ""
-                      }`}
-                    >
-                      <div
-                        className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_10px_28px_rgba(18,18,20,0.05)] transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
-                          isNavigating ? "ring-black/10 shadow-xl" : ""
-                        }`}
-                      >
-                        <SoftImage
-                          key={cover}
-                          src={cover}
-                          alt={p.name}
-                          fill
-                          className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
-                            alt ? "group-hover:opacity-0" : "group-hover:scale-105"
-                          } ${isNavigating ? "scale-105 brightness-90" : ""}`}
-                          sizes="(max-width: 768px) 50vw, 33vw"
-                        />
-                        {alt && (
-                          <SoftImage
-                            key={alt}
-                            src={alt}
-                            alt={`${p.name} – alternate view`}
-                            fill
-                            showLogoPlaceholder={false}
-                            className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
-                            sizes="(max-width: 768px) 50vw, 33vw"
-                            loading="lazy"
-                          />
-                        )}
-                        {slugKey === FILAMENT_SLUG && filamentSoldOut() && (
-                          <div className="absolute top-3 left-3 z-10">
-                            <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
-                              Sold Out
-                            </span>
-                          </div>
-                        )}
-                        {isNavigating && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">
-                            <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="mt-4 px-0.5">
-                        <h3 className="text-[15px] font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2">
-                          {p.name}
-                        </h3>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-              <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-neutral-600 sm:mt-10 sm:text-[15px]">
-                <span className="font-semibold text-neutral-900">Why $1?</span>{" "}
-                {STL_FILES_WHY_ONE_DOLLAR}
-              </p>
-              <div className="mt-8 sm:mt-10 flex justify-center">
-                <Link href="/accessories" className={SHOP_ALL_CTA_CLASS}>
-                  Shop all engineering
-                </Link>
-              </div>
-            </div>
-          </section>
-        ) : null}
-        {isHomeFootwearTeaser ? apparelSection : null}
         {isHomeFootwearTeaser ? (
           <section
             id="celtic-mist"
@@ -750,18 +658,111 @@ export default function ProductsContent({
             </div>
           </section>
         ) : null}
-        {footGlow}
-        {/* Apparel already rendered above Celtic Mist on the homepage. */}
-        {!isHomeFootwearTeaser ? apparelSection : null}
+
+        {isHomeFootwearTeaser ? (
+          <section
+            id="engineering"
+            aria-labelledby="home-engineering-heading"
+            className="home-lab-section"
+          >
+            <div className="tech-grid tech-grid--lab" aria-hidden />
+            <div className="home-lab-section__inner">
+              <div className="mb-8 sm:mb-10 text-center">
+                <h2
+                  id="home-engineering-heading"
+                  className="text-center text-4xl font-semibold tracking-tight text-[#121214] sm:text-5xl md:text-6xl"
+                >
+                  Engineering
+                </h2>
+              </div>
+              {/* Filament first — STLs only appear here as the image-led listing below. */}
+              <div className="mx-auto grid max-w-md grid-cols-1 gap-4 sm:gap-6">
+                {getAccessoryCatalogSeed()
+                  .filter((p) => (p.slug || "").trim().toLowerCase() === FILAMENT_SLUG)
+                  .map((p) => {
+                    const slugKey = (p.slug || "").trim().toLowerCase();
+                    const { cover, alt } = getImages(p);
+                    const isNavigating = navigatingSlug === p.slug;
+                    return (
+                      <Link
+                        key={p.id}
+                        href={`/products/${p.slug}`}
+                        onClick={(e) => handleCardClick(e, p.slug)}
+                        className={`group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
+                          isNavigating ? "pointer-events-none" : ""
+                        }`}
+                      >
+                        <div
+                          className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_10px_28px_rgba(18,18,20,0.05)] transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
+                            isNavigating ? "ring-black/10 shadow-xl" : ""
+                          }`}
+                        >
+                          <SoftImage
+                            key={cover}
+                            src={cover}
+                            alt={p.name}
+                            fill
+                            className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
+                              alt ? "group-hover:opacity-0" : "group-hover:scale-105"
+                            } ${isNavigating ? "scale-105 brightness-90" : ""}`}
+                            sizes="(max-width: 768px) 80vw, 24rem"
+                          />
+                          {alt && (
+                            <SoftImage
+                              key={alt}
+                              src={alt}
+                              alt={`${p.name} – alternate view`}
+                              fill
+                              showLogoPlaceholder={false}
+                              className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
+                              sizes="(max-width: 768px) 80vw, 24rem"
+                              loading="lazy"
+                            />
+                          )}
+                          {filamentSoldOut() && (
+                            <div className="absolute top-3 left-3 z-10">
+                              <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
+                                Sold Out
+                              </span>
+                            </div>
+                          )}
+                          {isNavigating && (
+                            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">
+                              <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="mt-4 px-0.5">
+                          <h3 className="text-[15px] font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2">
+                            {p.name}
+                          </h3>
+                        </div>
+                      </Link>
+                    );
+                  })}
+              </div>
+
+              <HomeStlListing />
+
+              <div className="mt-8 sm:mt-10 flex justify-center">
+                <Link href="/accessories" className={SHOP_ALL_CTA_CLASS}>
+                  Shop all engineering
+                </Link>
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        {/* Apparel Rack already covers apparel on the homepage — no duplicate teaser.
+            All Footwear never shows apparel (gated inside apparelSection). */}
+        {apparelSection}
 
         {isHomeFootwearTeaser && (
           <>
             <TakeTheQuizPromo className="mt-16 sm:mt-24 lg:mt-28" />
-            {/* About links + everything under them, then the sliding clips */}
             <HomeSecondaryLinks className="mt-12 sm:mt-16" />
-            {/* Feel the Difference / engineering band lives above the apparel rack on home. */}
             {afterAboutBlock}
-            {/* Footwear catalog — only when not already rendered at the top of home */}
+            {/* Footwear universe lives in the Showroom above — never repeat listings here. */}
             {!omitAdvancedFootwear ? (
               <div className="mt-16 space-y-8 sm:mt-24 sm:space-y-10 lg:mt-28">
                 <FootwearBrowse

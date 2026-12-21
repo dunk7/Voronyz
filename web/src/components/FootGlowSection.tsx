@@ -1,14 +1,11 @@
 import type { ReactNode } from "react";
-import ProductSpin from "@/components/ProductSpin";
 
 type FootGlowSectionProps = {
   className?: string;
   /** Smaller print — homepage placement above the catalog. */
   poster?: boolean;
-  /**
-   * Homepage keeps the foot x-ray. All Footwear uses the making-of Reel loop.
-   */
-  variant?: "xray" | "print";
+  /** Foot x-ray artwork (print reel removed — All Footwear uses the studio printer still). */
+  variant?: "xray";
   /** Homepage hero. Dominant foot glow on the full-bleed paper stage. */
   hero?: boolean;
   /** Sits under the poster, left-aligned, so it never covers the artwork. */
@@ -23,52 +20,39 @@ const XRAY_HERO_SRC = "/graphics/foot-xray-glow.png";
 const HATCH_HERO_SRC = "/graphics/foot-hatch-glow.png";
 const PAPER_SRC = "/graphics/crinkled-poster.jpg";
 const POSTER_LINE = "Shaped around your foot.";
-const SPIN_LINE = "Making of the Recovery Air Slides.";
 
 function GlowPoster({
   children,
   compact = false,
   line = POSTER_LINE,
-  paper = true,
-  /** Hide the caption under the sheet (print reel has no brand label chrome). */
-  hideCaption = false,
 }: {
   children: ReactNode;
   compact?: boolean;
   line?: string;
-  /** Crinkled overlay — skip for the making-of Reel stage. */
-  paper?: boolean;
-  hideCaption?: boolean;
 }) {
   return (
     <figure
       className={`glow-poster ${compact ? "glow-poster-compact" : "glow-poster-run"}`}
     >
-      <div className={`glow-poster-sheet ${paper ? "" : "glow-poster-sheet-spin"}`}>
+      <div className="glow-poster-sheet">
         {children}
-        {paper ? (
-          // eslint-disable-next-line @next/next/no-img-element -- paper grain overlay
-          <img src={PAPER_SRC} alt="" aria-hidden className="glow-poster-paper" />
-        ) : null}
+        {/* eslint-disable-next-line @next/next/no-img-element -- paper grain overlay */}
+        <img src={PAPER_SRC} alt="" aria-hidden className="glow-poster-paper" />
       </div>
-      {hideCaption ? null : (
-        <figcaption className="glow-poster-copy">{line}</figcaption>
-      )}
+      <figcaption className="glow-poster-copy">{line}</figcaption>
     </figure>
   );
 }
 
 /**
- * Full-bleed pause between Footwear and Apparel.
- * The line drawing sits over the x-ray as a soft screen overlay and slowly breathes.
- * All Footwear uses the making-of Reel (supports → finished slide spin).
+ * Full-bleed foot x-ray pause (legacy artwork helper).
+ * All Footwear no longer uses a making-of reel (removed per Max).
  */
 export default function FootGlowSection({
   className = "",
   poster = false,
   hero = false,
   caption,
-  variant = "xray",
 }: FootGlowSectionProps) {
   const xraySrc = hero ? XRAY_HERO_SRC : XRAY_SRC;
   const hatchSrc = hero ? HATCH_HERO_SRC : HATCH_SRC;
@@ -121,20 +105,6 @@ export default function FootGlowSection({
             {caption ? <div className="mt-4 text-left">{caption}</div> : null}
           </div>
         </div>
-      </section>
-    );
-  }
-
-  if (variant === "print") {
-    return (
-      <section
-        aria-label="Making of the Recovery Air Slides reel"
-        className={`foot-glow-section foot-glow-section--reel relative py-10 sm:py-14 ${className}`}
-      >
-        {/* White studio stage, no brand wordmark / label above the reel. */}
-        <GlowPoster paper={false} line={SPIN_LINE} hideCaption>
-          <ProductSpin />
-        </GlowPoster>
       </section>
     );
   }
