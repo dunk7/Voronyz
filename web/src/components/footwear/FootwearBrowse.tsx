@@ -32,17 +32,13 @@ const DISPLAY_NAMES: Record<string, string> = {
   "alien-runners": "Alien Runners",
 };
 
-const MIRROR_BY_ID: Record<string, boolean> = {
-  "recovery-air-slides": true,
-  "slip-ons": true,
-};
-
 const CARD_IMAGE_SIZES =
   "(max-width: 640px) 30vw, (max-width: 1024px) 28vw, 18vw";
 
 /**
  * Nike floating-silhouette card — no box, border, tile, price, or badge.
  * Side-view cutout + model name centered underneath.
+ * Black cutouts already face right — never CSS-flip them.
  */
 function SilhouetteCard({
   item,
@@ -54,7 +50,6 @@ function SilhouetteCard({
   const href = showroomFootwearHref(item, "black");
   const displayName = DISPLAY_NAMES[item.id] ?? item.name;
   const silhouette = showroomHeroForColor(item, "black");
-  const mirror = Boolean(MIRROR_BY_ID[item.id] || item.mirrorX);
 
   return (
     <article className="footwear-browse-item">
@@ -63,11 +58,7 @@ function SilhouetteCard({
         className="group block outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 focus-visible:ring-offset-4 focus-visible:ring-offset-[#F6F5F1]"
         aria-label={`Shop ${displayName}`}
       >
-        <div
-          className={`relative mx-auto aspect-square w-full max-w-[11rem] sm:max-w-none ${
-            mirror ? "scale-x-[-1]" : ""
-          }`}
-        >
+        <div className="relative mx-auto aspect-square w-full max-w-[11rem] sm:max-w-none [filter:drop-shadow(0_14px_28px_rgba(0,0,0,0.14))]">
           <SoftImage
             src={silhouette}
             alt={displayName}
