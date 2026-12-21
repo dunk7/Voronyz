@@ -5,39 +5,34 @@ import Link from "next/link";
  * Flagship homepage hero — full-bleed obsidian studio with a pulled-back
  * multi-model side-profile lineup. Editorial type sits bottom-left.
  * Brand wordmark lives in the navbar only (never repeat "Voronyz" here).
+ * All five Black cutouts face uniformly right — no CSS horizontal flip.
  */
 
 const LINEUP = [
   {
-    src: "/images/showroom/slides/black/side.webp",
-    alt: "Recovery Air Slides — side profile",
+    src: "/images/showroom/cutouts/recovery-air-slides.webp",
+    alt: "Voronyz Recovery Air Slides — side profile lattice cutout",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--slides",
-    /** Cutout faces left — mirror so every hero shoe toes right. */
-    mirrorX: true,
   },
   {
-    src: "/images/showroom/slip-ons/black/hero.webp",
-    alt: "Slip-Ons — side profile",
+    src: "/images/showroom/cutouts/slip-ons.webp",
+    alt: "Voronyz Slip-Ons — side profile lattice cutout",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--slipons",
-    mirrorX: true,
   },
   {
-    src: "/images/showroom/dragonflies/black/hero.webp",
-    alt: "Dragonflies — side profile",
+    src: "/images/showroom/cutouts/dragonflies.webp",
+    alt: "Voronyz Dragonflies — side profile lattice cutout",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--dragonflies",
-    mirrorX: false,
   },
   {
-    src: "/images/showroom/apocalypse-boots/hero.webp",
-    alt: "Apocalypse Boots — side profile",
+    src: "/images/showroom/cutouts/apocalypse-boots.webp",
+    alt: "Voronyz Apocalypse Boots — side profile lattice cutout",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--boots",
-    mirrorX: false,
   },
   {
-    src: "/images/showroom/alien-runners/side.webp",
-    alt: "Alien Runners — side profile",
+    src: "/images/showroom/cutouts/alien-runners.webp",
+    alt: "Voronyz Alien Runners — side profile lattice cutout",
     className: "home-editorial-hero__shoe home-editorial-hero__shoe--alien",
-    mirrorX: false,
   },
 ] as const;
 
@@ -61,9 +56,7 @@ export default function HomeEditorialHero() {
                 height={800}
                 priority
                 sizes="(max-width: 640px) 28vw, (max-width: 1024px) 18vw, 14vw"
-                className={`home-editorial-hero__shoe-img${
-                  shoe.mirrorX ? " home-editorial-hero__shoe-img--mirror" : ""
-                }`}
+                className="home-editorial-hero__shoe-img"
               />
             </div>
           ))}

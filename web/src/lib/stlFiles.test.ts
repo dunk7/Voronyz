@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  STL_FILES_ALT_IMAGE_URL,
   STL_FILES_NAME,
   STL_FILES_PRICE_CENTS,
   STL_FILES_SLUG,
+  STL_FILES_THUMBNAIL_URL,
   STL_FILES_VARIANTS,
   STL_SHOE_FILES,
   STL_SHOE_MEDIA,
@@ -53,7 +55,18 @@ test("five $1 shoes with Nike-style names and no Gators", () => {
     assert.equal(stlShoeHasFile(shoe), true);
     assert.ok(shoe.file);
     assert.ok(STL_SHOE_MEDIA[shoe.id]?.images.length);
+    // Textured studio thumbs — not wireframe covers or multi-view diagram sheets.
+    assert.match(STL_SHOE_MEDIA[shoe.id].images[0], /\/products\/stl-files\/textured\//);
   }
+
+  assert.match(STL_FILES_THUMBNAIL_URL, /lineup-cover/);
+  assert.match(STL_FILES_ALT_IMAGE_URL, /\/products\/stl-files\/textured\//);
+  assert.equal(
+    STL_SHOE_MEDIA["apocalypse-boots"].videos?.some((v) =>
+      /timelapse/i.test(v.src),
+    ),
+    undefined,
+  );
 
   for (const variant of STL_FILES_VARIANTS) {
     assert.equal(variant.stock, 9999);
