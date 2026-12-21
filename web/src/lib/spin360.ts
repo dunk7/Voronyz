@@ -41,3 +41,34 @@ export const V3_SLIDES_360: Spin360Config = {
   extension: ".webp",
   pad: 2,
 };
+
+/** Pre-baked Alien Green / White turntables (full color — no live grayscale recolor). */
+export const V3_SLIDES_360_GREEN: Spin360Config = {
+  ...V3_SLIDES_360,
+  basePath: "/360/v3-slides/green",
+};
+
+export const V3_SLIDES_360_WHITE: Spin360Config = {
+  ...V3_SLIDES_360,
+  basePath: "/360/v3-slides/white",
+};
+
+/**
+ * Resolve the V3 Slides 360 set for a body colorway.
+ * Black uses the graded master sequence; green/white use baked full-color frames.
+ */
+export function v3Slides360ForColor(color?: string | null): Spin360Config {
+  const key = (color || "black").trim().toLowerCase();
+  if (key === "green" || key === "#c0ea57" || key === "#b2ed6f") {
+    return V3_SLIDES_360_GREEN;
+  }
+  if (key === "white") return V3_SLIDES_360_WHITE;
+  return V3_SLIDES_360;
+}
+
+/** True when the spin set is already full-color (skip live canvas recolor). */
+export function spin360IsPrecolored(config: Spin360Config): boolean {
+  return (
+    config.basePath.includes("/green") || config.basePath.includes("/white")
+  );
+}

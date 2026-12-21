@@ -101,7 +101,7 @@ export const RECOVERY_AIR_SLIDES_SEO_NAME = `Voronyz ${RECOVERY_AIR_SLIDES_NAME}
 
 /**
  * Recovery Air Slides studio listing set (2000×2000 white-background renders of the print model).
- * Gallery order: hero first; the PDP inserts the 360 viewer as slot #2 after this list.
+ * Gallery order: hero first; the PDP appends the 360 viewer at the end of this list.
  * Never use `V3_SLIDES_DETAIL_LATTICE_IMAGE` as the main/thumbnail — it is full-bleed.
  */
 export const V3_SLIDES_HERO_IMAGE = "/products/v3-slides/studio-hero.jpg";
@@ -273,6 +273,15 @@ export const SLIP_ONS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as con
 /** Colors shoppers can pick — Black, White, Alien Green only. */
 export const SLIP_ONS_PRIMARY_COLORS = FOOTWEAR_PRIMARY_COLORS;
 
+/** Shared live body colors for catalog footwear fallbacks. */
+const FOOTWEAR_LIVE_VARIANTS = [
+  { color: "black", skuSuffix: "BLK", stock: footwearCatalogStock("black") },
+  { color: "white", skuSuffix: "WHT", stock: footwearCatalogStock("white") },
+  { color: "green", skuSuffix: "GRN", stock: footwearCatalogStock("green") },
+] as const;
+
+const FOOTWEAR_LIVE_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
+
 /** In-memory listing when the catalog DB is unreachable. */
 export function slipOnsCatalogProduct() {
   const now = new Date(0);
@@ -292,6 +301,60 @@ export function slipOnsCatalogProduct() {
       id: v.sku,
       color: v.color,
       sku: v.sku,
+      stock: v.stock,
+      priceCents: null as number | null,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Recovery Air Slides fallback when the catalog DB is unreachable. */
+export function v3SlidesCatalogProduct() {
+  const now = new Date(0);
+  const item = FOOTWEAR_CATALOG.find((entry) => entry.slug === "v3-slides")!;
+  return {
+    id: "v3-slides",
+    slug: "v3-slides",
+    name: RECOVERY_AIR_SLIDES_NAME,
+    description: V3_SLIDES_DESCRIPTION,
+    priceCents: item.priceCents,
+    currency: "usd",
+    images: item.images,
+    primaryColors: [...FOOTWEAR_PRIMARY_COLORS],
+    secondaryColors: [] as string[],
+    sizes: [...FOOTWEAR_LIVE_SIZES],
+    variants: FOOTWEAR_LIVE_VARIANTS.map((v) => ({
+      id: `V3-${v.skuSuffix}`,
+      color: v.color,
+      sku: `V3-${v.skuSuffix}`,
+      stock: v.stock,
+      priceCents: null as number | null,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Dragonflies fallback when the catalog DB is unreachable. */
+export function dragonflyCatalogProduct() {
+  const now = new Date(0);
+  const item = FOOTWEAR_CATALOG.find((entry) => entry.slug === "dragonfly")!;
+  return {
+    id: "dragonfly",
+    slug: "dragonfly",
+    name: "The Dragonfly's",
+    description: DRAGONFLY_DESCRIPTION,
+    priceCents: DRAGONFLY_PRICE_CENTS,
+    currency: "usd",
+    images: item.images,
+    primaryColors: [...FOOTWEAR_PRIMARY_COLORS],
+    secondaryColors: ["black", "white", "green"] as string[],
+    sizes: [...FOOTWEAR_LIVE_SIZES],
+    variants: FOOTWEAR_LIVE_VARIANTS.map((v) => ({
+      id: `DF-${v.skuSuffix}`,
+      color: v.color,
+      sku: `DF-${v.skuSuffix}`,
       stock: v.stock,
       priceCents: null as number | null,
     })),

@@ -45,6 +45,11 @@ export type ShowroomFootwearItem = {
    */
   supportsRecolor: boolean;
   alt: string;
+  /**
+   * Horizontally mirror the showroom hero so the toe points right
+   * (matches Apocalypse Boots / Alien Runners / Dragonflies).
+   */
+  mirrorX?: boolean;
 };
 
 export type ShowroomApparelItem = {
@@ -160,6 +165,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
     alt: "Voronyz Slip-Ons — 3D-printed lattice slip-ons",
+    mirrorX: true,
   },
   {
     id: "dragonfly",
@@ -274,4 +280,26 @@ export function showroomHasApparel() {
 /** Shelf index → focus panel docks on the opposite side (alternating L/R). */
 export function showroomFocusSide(index: number): "left" | "right" {
   return index % 2 === 0 ? "right" : "left";
+}
+
+/** Direct PDP href for a showroom shoe (STL flavors deep-link via ?primary=). */
+export function showroomFootwearHref(
+  item: ShowroomFootwearItem,
+  color?: string | null
+): string {
+  if (item.kind === "stl" && item.stlShoeId) {
+    return `/products/${item.productSlug}?primary=${encodeURIComponent(item.stlShoeId)}`;
+  }
+  const key = (color || "black").trim().toLowerCase() || "black";
+  return `/products/${item.productSlug}?color=${encodeURIComponent(key)}`;
+}
+
+/** Apparel rack → PDP with the active garment colorway. */
+export function showroomApparelHref(
+  item: ShowroomApparelItem,
+  color?: string | null
+): string {
+  const key =
+    (color || item.colors[0] || "black").trim().toLowerCase() || "black";
+  return `/products/${item.productSlug}?color=${encodeURIComponent(key)}`;
 }

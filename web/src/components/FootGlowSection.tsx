@@ -30,12 +30,15 @@ function GlowPoster({
   compact = false,
   line = POSTER_LINE,
   paper = true,
+  /** Hide the caption under the sheet (print reel has no brand label chrome). */
+  hideCaption = false,
 }: {
   children: ReactNode;
   compact?: boolean;
   line?: string;
   /** Crinkled overlay — skip for the making-of Reel stage. */
   paper?: boolean;
+  hideCaption?: boolean;
 }) {
   return (
     <figure
@@ -48,7 +51,9 @@ function GlowPoster({
           <img src={PAPER_SRC} alt="" aria-hidden className="glow-poster-paper" />
         ) : null}
       </div>
-      <figcaption className="glow-poster-copy">{line}</figcaption>
+      {hideCaption ? null : (
+        <figcaption className="glow-poster-copy">{line}</figcaption>
+      )}
     </figure>
   );
 }
@@ -56,7 +61,7 @@ function GlowPoster({
 /**
  * Full-bleed pause between Footwear and Apparel.
  * The line drawing sits over the x-ray as a soft screen overlay and slowly breathes.
- * All Footwear uses the Voronyz making-of Reel (supports → finished slide).
+ * All Footwear uses the making-of Reel (supports → finished slide spin).
  */
 export default function FootGlowSection({
   className = "",
@@ -123,10 +128,11 @@ export default function FootGlowSection({
   if (variant === "print") {
     return (
       <section
-        aria-label="Voronyz making of Recovery Air Slides reel"
-        className={`foot-glow-section relative py-10 sm:py-14 ${className}`}
+        aria-label="Making of the Recovery Air Slides reel"
+        className={`foot-glow-section foot-glow-section--reel relative py-10 sm:py-14 ${className}`}
       >
-        <GlowPoster paper={false} line={SPIN_LINE}>
+        {/* White studio stage, no brand wordmark / label above the reel. */}
+        <GlowPoster paper={false} line={SPIN_LINE} hideCaption>
           <ProductSpin />
         </GlowPoster>
       </section>

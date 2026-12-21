@@ -64,8 +64,8 @@ test("Celtic Mist catalog matches shopcelticmist.com prices and footwear-first o
   assert.ok(
     existsSync(join(publicDir, CELTIC_MIST_BOTTLES_TRIO.slice(1).split("?")[0]!)),
   );
-  assert.match(CELTIC_MIST_LIFESTYLE_SHOES, /use-shoes\.jpg\?v=/);
-  assert.match(CELTIC_MIST_LIFESTYLE_SHOES_WIDE, /use-shoes-21x9\.jpg\?v=/);
+  assert.match(CELTIC_MIST_LIFESTYLE_SHOES, /lattice-footwear-16x9\.jpg\?v=/);
+  assert.match(CELTIC_MIST_LIFESTYLE_SHOES_WIDE, /lattice-footwear-21x9\.jpg\?v=/);
   assert.match(CELTIC_MIST_BOTTLES_TRIO, /bottles-trio\.jpg\?v=/);
 });
 
@@ -170,16 +170,14 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /Celtic Mist/);
   assert.doesNotMatch(homeSource, /Áine & Fern/);
   assert.match(homeSource, /HOME_CELTIC_MIST_TEASER_SLUGS/);
-  assert.match(homeSource, /object-contain object-center/);
-  assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES|use-shoes/);
-  assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES_WIDE|use-shoes-21x9/);
-  assert.match(homeSource, /CELTIC_MIST_BOTTLES_TRIO|bottles-trio/);
-  assert.match(homeSource, /object-\[center_58%\]/);
-  assert.match(homeSource, /matte black Voronyz Dragonflies/);
-  assert.match(homeSource, /Amber Sunshower, Emerald Rain, and Amethyst Starlight/);
+  assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES/);
+  assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES_WIDE/);
+  // Homepage drops the bottles-trio block — individual scent cards only.
+  assert.doesNotMatch(homeSource, /CELTIC_MIST_BOTTLES_TRIO|bottles-trio/);
+  assert.match(homeSource, /lattice footwear|Voronyz lattice footwear/i);
   assert.doesNotMatch(homeSource, /sneakers/);
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
-  assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-white/);
+  assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-\[#121214\]/);
   assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
   // Apparel must render above Celtic Mist on the homepage teaser path.
   const apparelIdx = homeSource.indexOf('id="apparel"');

@@ -6,7 +6,12 @@ import V3Gallery from "@/components/V3Gallery";
 import LogoLoader from "@/components/ui/LogoLoader";
 import { slipOnsImagesForColor } from "@/lib/footwear";
 import { footwearImageRecolor } from "@/lib/footwearRanking";
-import type { Spin360Config } from "@/lib/spin360";
+import {
+  spin360FrameSrc,
+  spin360IsPrecolored,
+  v3Slides360ForColor,
+  type Spin360Config,
+} from "@/lib/spin360";
 
 type Media = {
   type: "image" | "video" | "spin360";
@@ -15,6 +20,20 @@ type Media = {
   poster?: string;
   spin360?: Spin360Config;
 };
+
+/** Swap V3 Slides 360 masters to the matching full-color colorway set. */
+function applyV3SpinColorway(items: Media[], color?: string | null): Media[] {
+  const config = v3Slides360ForColor(color);
+  return items.map((item) => {
+    if (item.type !== "spin360" || !item.spin360) return item;
+    if (!item.spin360.basePath.includes("/360/v3-slides")) return item;
+    return {
+      ...item,
+      src: spin360FrameSrc(config, 0),
+      spin360: config,
+    };
+  });
+}
 
 /**
  * Product gallery + buy column. When `colorImages` / `colorMedia` is set,
@@ -48,59 +67,65 @@ export default function PdpGalleryBuyBox({
 
   const galleryMedia = useMemo(() => {
     const key = color?.trim().toLowerCase();
+    let next: Media[];
     if (key && colorMedia?.[key]?.length) {
-      return colorMedia[key]!;
-    }
+      next = colorMedia[key]!;
+    } else {
+      const videos = media.filter((item) => item.type === "video");
+      const spins = media.filter((item) => item.type === "spin360");
+      /** Keep 360 in the gallery so color swaps still show a live spin viewer. */
+      const withSpin = (items: Media[]) => {
+        if (spins.length === 0) return items;
+        const withoutSpin = items.filter((item) => item.type !== "spin360");
+        // Match PDP convention: hero first, then photos/videos, 360 last.
+        if (withoutSpin.length === 0) return [...spins];
+        return [...withoutSpin, ...spins];
+      };
 
-    const videos = media.filter((item) => item.type === "video");
-    const spins = media.filter((item) => item.type === "spin360");
-    /** Keep 360 in the gallery so color swaps still show a live spin viewer. */
-    const withSpin = (items: Media[]) => {
-      if (spins.length === 0) return items;
-      const withoutSpin = items.filter((item) => item.type !== "spin360");
-      // Match PDP convention: hero image first, 360 second, then the rest.
-      if (withoutSpin.length === 0) return [...spins];
-      return [withoutSpin[0]!, ...spins, ...withoutSpin.slice(1)];
-    };
-
-    if (key && colorImages) {
-      const shots = colorImages[key];
-      if (shots && shots.length > 0) {
-        const alt = media[0]?.alt;
-        const imageMedia = shots.map((src) => ({
-          type: "image" as const,
-          src,
-          alt,
-        }));
-        // Slip Ons black multi-shot gallery keeps the motion clip near the end.
-        // Single-frame color heroes stay image-only so they don't scroll.
-        if (leadWhiteSlipOns && imageMedia.length > 1 && videos.length > 0) {
-          return withSpin([...imageMedia, ...videos]);
+      if (key && colorImages) {
+        const shots = colorImages[key];
+        if (shots && shots.length > 0) {
+          const alt = media[0]?.alt;
+          const imageMedia = shots.map((src) => ({
+            type: "image" as const,
+            src,
+            alt,
+          }));
+          // Slip Ons black multi-shot gallery keeps the motion clip near the end.
+          // Single-frame color heroes stay image-only so they don't scroll.
+          if (leadWhiteSlipOns && imageMedia.length > 1 && videos.length > 0) {
+            next = withSpin([...imageMedia, ...videos]);
+          } else if (!leadWhiteSlipOns || imageMedia.length > 1) {
+            // Dedicated color heroes: keep 360 when the product has one.
+            next = withSpin(imageMedia);
+          } else {
+            next = imageMedia;
+          }
+        } else {
+          next = media;
         }
-        // Dedicated color heroes: keep 360 (recolored) when the product has one.
-        if (!leadWhiteSlipOns || imageMedia.length > 1) {
-          return withSpin(imageMedia);
-        }
-        return imageMedia;
+      } else if (leadWhiteSlipOns) {
+        const images = media.filter((item) => item.type === "image");
+        const ordered = slipOnsImagesForColor(
+          images.map((item) => item.src),
+          color,
+        );
+        const bySrc = new Map(images.map((item) => [item.src, item]));
+        const imageMedia: Media[] = ordered.map((src) => {
+          const existing = bySrc.get(src);
+          if (existing) return existing;
+          return { type: "image", src, alt: media[0]?.alt };
+        });
+        // Color hero is a single frame — skip the motion clip so the gallery doesn't scroll.
+        next =
+          color && imageMedia.length === 1
+            ? imageMedia
+            : withSpin([...imageMedia, ...videos]);
+      } else {
+        next = media;
       }
     }
-    if (leadWhiteSlipOns) {
-      const images = media.filter((item) => item.type === "image");
-      const ordered = slipOnsImagesForColor(
-        images.map((item) => item.src),
-        color,
-      );
-      const bySrc = new Map(images.map((item) => [item.src, item]));
-      const imageMedia: Media[] = ordered.map((src) => {
-        const existing = bySrc.get(src);
-        if (existing) return existing;
-        return { type: "image", src, alt: media[0]?.alt };
-      });
-      // Color hero is a single frame — skip the motion clip so the gallery doesn't scroll.
-      if (color && imageMedia.length === 1) return imageMedia;
-      return withSpin([...imageMedia, ...videos]);
-    }
-    return media;
+    return applyV3SpinColorway(next, color);
   }, [color, colorImages, colorMedia, leadWhiteSlipOns, media]);
 
   // Prefer a real product photo (never the 360 frame) for cart / share cover.
@@ -112,15 +137,19 @@ export default function PdpGalleryBuyBox({
     "";
 
   // Real per-color / per-shoe media already matches the selection — skip still
-  // recolor. Always recolor the 360 masters when needed.
+  // recolor. Pre-baked green/white 360 frames skip live canvas recolor too.
   const hasColorPhotos =
     !!color &&
     (!!colorMedia?.[color.trim().toLowerCase()]?.length ||
       !!colorImages?.[color.trim().toLowerCase()]?.length);
-  const spinRecolor = footwearImageRecolor(color);
+  const activeSpin = galleryMedia.find((item) => item.type === "spin360")?.spin360;
+  const spinRecolor =
+    activeSpin && spin360IsPrecolored(activeSpin)
+      ? ({ kind: "none" } as const)
+      : footwearImageRecolor(color);
   const imageRecolor = hasColorPhotos
     ? { kind: "none" as const }
-    : spinRecolor;
+    : footwearImageRecolor(color);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-start">

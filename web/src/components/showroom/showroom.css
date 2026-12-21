@@ -29,44 +29,22 @@
   color: #f4f4f2;
 }
 
+.showroom-root--apparel {
+  /* Labels sit below hangers — allow them past the section edge. */
+  overflow: visible;
+}
+
 .showroom-stage {
   position: relative;
   min-height: 0;
   transition: background-color 0.7s var(--sr-ease), color 0.5s ease;
 }
 
-.showroom-stage:has(.showroom-focus),
-.showroom-stage:has(.showroom-apparel-focus) {
-  min-height: min(78svh, 46rem);
-}
-
-.showroom-section-kicker {
-  position: relative;
-  z-index: 2;
-  margin: 0;
-  padding: 1.1rem 1.25rem 0;
-  text-align: center;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(244, 244, 242, 0.55);
-}
-
-.showroom-section-kicker--light {
-  color: rgba(18, 18, 18, 0.45);
-}
-
-@media (min-width: 768px) {
-  .showroom-section-kicker {
-    padding-top: 1.35rem;
-  }
-}
 
 .showroom-stage--footwear {
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(60, 62, 66, 0.45), transparent 60%),
-    linear-gradient(180deg, #222426 0%, var(--sr-concrete) 38%, var(--sr-concrete-deep) 100%);
+    radial-gradient(ellipse 70% 48% at 50% 0%, rgba(55, 57, 62, 0.5), transparent 62%),
+    linear-gradient(180deg, #141516 0%, #0a0a0b 42%, #070708 100%);
   color: #f4f4f2;
 }
 
@@ -89,9 +67,13 @@
 }
 
 .showroom-stage--apparel {
+  --sr-apparel-bg: #f6f5f1;
   background:
-    radial-gradient(ellipse 70% 45% at 50% 20%, #f7f5f1 0%, transparent 65%),
-    linear-gradient(180deg, #f3f1ec 0%, var(--sr-apparel-bg) 55%, #e4e0d8 100%);
+    linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+    radial-gradient(ellipse 70% 45% at 50% 18%, #fbfaf7 0%, transparent 65%),
+    linear-gradient(180deg, #f8f7f3 0%, #f6f5f1 55%, #efede7 100%);
+  background-size: 44px 44px, 44px 44px, auto, auto;
   color: var(--sr-apparel-ink);
 }
 
@@ -109,29 +91,9 @@
 
 /* Mode dock removed — footwear + apparel stack as natural page sections. */
 
-/* ── Footwear shelves (desktop) ── */
-.showroom-shelves {
-  position: relative;
-  z-index: 1;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(1.25rem, 2.8vw, 2.75rem);
-  min-height: min(70svh, 42rem);
-  padding: 1.5rem 2rem 2.75rem;
-}
-
-@media (min-width: 768px) {
-  .showroom-shelves {
-    display: flex;
-  }
-}
-
+/* ── Footwear shelf items (shared by the horizontal rail) ── */
 .showroom-shelf {
   position: relative;
-  flex: 0 1 15rem;
-  max-width: 16rem;
-  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -140,7 +102,8 @@
   background: transparent;
   color: inherit;
   padding: 0;
-  transition: opacity 0.55s var(--sr-ease), transform 0.55s var(--sr-ease), filter 0.55s ease;
+  text-decoration: none;
+  transition: opacity 0.55s var(--sr-ease), transform 0.55s var(--sr-ease);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -149,53 +112,27 @@
   outline-offset: 8px;
 }
 
-.showroom-shelf--dim {
-  opacity: 0;
-  pointer-events: none;
-  transform: scale(0.92);
-  filter: brightness(0.2);
-}
-
-.showroom-shelf--focus {
-  z-index: 5;
-}
-
-.showroom-shelf--dock-left {
-  position: absolute;
-  left: clamp(1.25rem, 4vw, 3.5rem);
-  top: 48%;
-  transform: translateY(-52%);
-  flex-basis: min(46vw, 30rem);
-  max-width: min(46vw, 30rem);
-}
-
-.showroom-shelf--dock-right {
-  position: absolute;
-  right: clamp(1.25rem, 4vw, 3.5rem);
-  top: 48%;
-  transform: translateY(-52%);
-  flex-basis: min(46vw, 30rem);
-  max-width: min(46vw, 30rem);
-}
-
 .showroom-spot {
   position: absolute;
-  top: -18%;
+  top: -28%;
   left: 50%;
-  width: 140%;
-  height: 70%;
+  width: 170%;
+  height: 88%;
   transform: translateX(-50%);
   pointer-events: none;
-  background: radial-gradient(ellipse at center top, var(--sr-spot), transparent 68%);
-  opacity: 0.22;
+  background:
+    radial-gradient(ellipse 48% 58% at 50% 8%, rgba(255, 248, 230, 0.92), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 18%, rgba(255, 220, 170, 0.28), transparent 72%);
+  opacity: 0.08;
   transition: opacity 0.45s var(--sr-ease);
+  z-index: 1;
 }
 
+.showroom-spot--on,
 .showroom-shelf:hover .showroom-spot,
 .showroom-shelf:focus-visible .showroom-spot,
-.showroom-shelf--lit .showroom-spot,
-.showroom-shelf--focus .showroom-spot {
-  opacity: 0.85;
+.showroom-shelf--lit .showroom-spot {
+  opacity: 1;
 }
 
 .showroom-product {
@@ -225,6 +162,10 @@
   pointer-events: none;
 }
 
+.showroom-product__img--mirror {
+  transform: scaleX(-1);
+}
+
 .showroom-contact-shadow {
   position: absolute;
   left: 18%;
@@ -232,9 +173,18 @@
   bottom: 6%;
   height: 12%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.42), transparent 70%);
   pointer-events: none;
   z-index: 0;
+  opacity: 0.55;
+  transition: opacity 0.45s var(--sr-ease), transform 0.45s var(--sr-ease);
+}
+
+.showroom-shelf--lit .showroom-contact-shadow,
+.showroom-shelf:hover .showroom-contact-shadow {
+  opacity: 1;
+  transform: scaleX(1.08);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.68), transparent 72%);
 }
 
 .showroom-product > img,
@@ -244,103 +194,131 @@
   z-index: 1;
 }
 
-.showroom-glass {
+.showroom-shelf__hit {
   position: relative;
-  z-index: 1;
-  width: 108%;
-  height: 0.7rem;
-  margin-top: -0.35rem;
-  border-radius: 2px;
-  background: linear-gradient(
-    180deg,
-    rgba(210, 240, 230, 0.28) 0%,
-    rgba(140, 190, 180, 0.12) 45%,
-    rgba(40, 50, 55, 0.35) 100%
-  );
-  box-shadow:
-    0 0 0 1px var(--sr-glass-edge),
-    0 10px 28px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(2px);
-}
-
-.showroom-glass::after {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -1.1rem;
-  height: 1.4rem;
-  background: radial-gradient(ellipse at center, var(--sr-spot-soft), transparent 70%);
-  opacity: 0.35;
-  transition: opacity 0.45s ease;
-}
-
-.showroom-shelf:hover .showroom-glass::after,
-.showroom-shelf--lit .showroom-glass::after,
-.showroom-shelf--focus .showroom-glass::after {
-  opacity: 1;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  text-decoration: none;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .showroom-label {
-  margin-top: 1.15rem;
+  margin-top: 0.85rem;
   text-align: center;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.35s ease, transform 0.35s var(--sr-ease);
 }
 
-.showroom-shelf:hover .showroom-label,
-.showroom-shelf:focus-visible .showroom-label,
-.showroom-shelf--lit .showroom-label {
+.showroom-label--always {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 .showroom-label__name {
   display: block;
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: rgba(244, 244, 242, 0.9);
 }
 
-.showroom-label__series {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.65rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+/* Inline colorway dots under the model name / apparel label. */
+.showroom-inline-swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  min-height: 1.35rem;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.28s var(--sr-ease), transform 0.28s var(--sr-ease);
 }
 
-/* ── Mobile footwear carousel ── */
-.showroom-carousel {
+.showroom-inline-swatches--visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.showroom-inline-swatches--apparel {
+  margin-top: 0.45rem;
+}
+
+.showroom-inline-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.showroom-inline-swatch__dot {
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.showroom-inline-swatches--apparel .showroom-inline-swatch__dot {
+  border-color: rgba(0, 0, 0, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.showroom-inline-swatch--active .showroom-inline-swatch__dot,
+.showroom-inline-swatch[aria-pressed="true"] .showroom-inline-swatch__dot {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.95),
+    0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+
+.showroom-inline-swatches--apparel .showroom-inline-swatch--active .showroom-inline-swatch__dot,
+.showroom-inline-swatches--apparel .showroom-inline-swatch[aria-pressed="true"] .showroom-inline-swatch__dot {
+  box-shadow:
+    0 0 0 1.5px #121212,
+    0 0 0 3px rgba(18, 18, 18, 0.18);
+}
+
+/* ── Footwear horizontal rail — Zellerfeld scroll-through slots ── */
+.showroom-carousel,
+.showroom-carousel--rail {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 0.5rem 0 2.25rem;
-}
-
-@media (min-width: 768px) {
-  .showroom-carousel {
-    display: none;
-  }
+  padding: 1.5rem 0 2.85rem;
 }
 
 .showroom-carousel__track {
   display: flex;
-  gap: 0.75rem;
+  gap: clamp(1rem, 2.8vw, 2.25rem);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 12vw;
-  padding: 1rem 12vw 0.5rem;
+  scroll-padding-inline: max(1rem, 11vw);
+  padding: 2rem max(1rem, 11vw) 1rem;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+
+.showroom-carousel__track:active {
+  cursor: grabbing;
 }
 
 .showroom-carousel__track::-webkit-scrollbar {
@@ -348,48 +326,44 @@
 }
 
 .showroom-carousel__slide {
-  flex: 0 0 76vw;
+  /* Mobile: one centered hero + peeking neighbors. */
+  flex: 0 0 min(72vw, 20rem);
   max-width: 20rem;
   scroll-snap-align: center;
   border: 0;
   background: transparent;
   color: inherit;
-  padding: 0;
-  cursor: pointer;
+  padding: 0.35rem 0 0.5rem;
+  cursor: default;
+}
+
+@media (min-width: 768px) {
+  .showroom-carousel__slide {
+    /* Desktop: ~420–480px so ~2–2.5 shoes read in frame. */
+    flex: 0 0 clamp(26.25rem, 34vw, 30rem);
+    max-width: 30rem;
+  }
+
+  .showroom-carousel__track {
+    scroll-padding-inline: max(2rem, 12vw);
+    padding-inline: max(2rem, 12vw);
+  }
 }
 
 .showroom-carousel__slide .showroom-product {
   aspect-ratio: 1.05;
+  width: 92%;
 }
 
-.showroom-carousel__dots {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.85rem;
-  padding: 0 1rem;
+.showroom-shelf:not(.showroom-shelf--lit) .showroom-product {
+  opacity: 0.52;
+  filter: brightness(0.88);
 }
 
-.showroom-carousel__dot {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0.35rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: transparent;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 0.58rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.showroom-carousel__dot[aria-current="true"] {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
+.showroom-shelf--lit .showroom-product,
+.showroom-shelf:hover .showroom-product {
+  opacity: 1;
+  filter: none;
 }
 
 /* ── Focus / detail layout ── */
@@ -707,36 +681,61 @@
   color: rgba(255, 220, 150, 0.75);
 }
 
-/* ── Apparel rack ── */
+/* ── Apparel rack — full-width scrolling steel bar + real hangers ── */
 .showroom-rack {
   position: relative;
   z-index: 1;
-  min-height: min(62svh, 36rem);
+  min-height: min(68svh, 40rem);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 1.5rem 1.25rem 2.75rem;
+  /* Extra bottom clearance so flat garment titles never clip. */
+  padding: 1.75rem 0 4.25rem;
+  perspective: 1200px;
+}
+
+.showroom-rack-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(1rem, 8vw);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 0.75rem;
+}
+
+.showroom-rack-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.showroom-rack-track {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  min-width: max(100%, 42rem);
+  padding: 0 max(1rem, 8vw);
+  box-sizing: border-box;
 }
 
 .showroom-rod {
   position: relative;
-  height: 5px;
-  width: min(92%, 58rem);
-  max-width: 64rem;
-  margin: 0 auto;
+  height: 6px;
+  width: 100%;
   border-radius: 999px;
   background:
     linear-gradient(
       180deg,
-      #c8c6c1 0%,
-      #8e8b84 28%,
+      #d2cfc8 0%,
+      #9a978f 28%,
       #5c5954 52%,
-      #9a978f 78%,
-      #d2cfc8 100%
+      #8e8b84 78%,
+      #c8c6c1 100%
     );
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.65),
-    0 8px 22px rgba(0, 0, 0, 0.18),
+    0 10px 24px rgba(0, 0, 0, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(0, 0, 0, 0.25);
 }
@@ -746,8 +745,8 @@
   content: "";
   position: absolute;
   top: 50%;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ddd9d2, #6a6761 70%);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
@@ -755,115 +754,108 @@
 }
 
 .showroom-rod::before {
-  left: -2px;
+  left: -3px;
 }
 
 .showroom-rod::after {
-  right: -2px;
+  right: -3px;
 }
 
 .showroom-hangers {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-start;
-  gap: clamp(1rem, 4vw, 3.5rem);
-  max-width: 64rem;
-  margin: 0 auto;
-  padding-top: 0.15rem;
-}
-
-@media (max-width: 767px) {
-  .showroom-hangers {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 12vw;
-    justify-content: flex-start;
-    gap: 0.75rem;
-    padding: 0.15rem 12vw 0;
-    -webkit-overflow-scrolling: touch;
-  }
+  gap: clamp(1.5rem, 5vw, 3.75rem);
+  width: 100%;
+  margin: 0;
+  padding: 0.05rem 0.5rem 0;
 }
 
 .showroom-hanger {
   position: relative;
-  flex: 0 0 clamp(11rem, 22vw, 16rem);
-  width: clamp(11rem, 22vw, 16rem);
-  max-width: 16rem;
+  flex: 0 0 clamp(12rem, 28vw, 17rem);
+  width: clamp(12rem, 28vw, 17rem);
+  max-width: 17rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0 0 0.35rem;
+  scroll-snap-align: center;
+  /* Do NOT rotate the whole card — labels stay flat below. */
+  transform: none;
+  transition: filter 0.45s ease;
+  animation: none;
+  overflow: visible;
+}
+
+.showroom-hanger__hit {
+  display: block;
+  width: 100%;
   border: 0;
   background: transparent;
   color: inherit;
   padding: 0;
   cursor: pointer;
-  animation: showroom-sway 5.5s ease-in-out infinite;
+  text-align: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@media (max-width: 767px) {
-  .showroom-hanger {
-    flex: 0 0 70vw;
-    max-width: 18rem;
-    scroll-snap-align: center;
-  }
+.showroom-hanger__visual {
+  display: block;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform-origin: top center;
+  transition: transform 0.55s var(--sr-ease), filter 0.45s ease;
 }
 
-.showroom-hanger:nth-child(2) {
-  animation-delay: -1.8s;
+/* Uniform resting diagonal — every garment shares the same +26° rotateY. */
+.showroom-hanger--angled .showroom-hanger__visual {
+  transform: perspective(900px) rotateY(26deg) translateZ(0);
 }
 
-.showroom-hanger:nth-child(3) {
-  animation-delay: -3.2s;
+.showroom-hanger--facing {
+  z-index: 3;
+  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.18));
+}
+
+.showroom-hanger--facing .showroom-hanger__visual {
+  transform: perspective(900px) rotateY(0deg) scale(1.08) translateZ(24px);
 }
 
 .showroom-hanger__hook {
   position: relative;
-  width: 2px;
-  height: 1.85rem;
-  margin: -2px auto 0;
-  background: linear-gradient(180deg, #2a2a2a, #111);
-  border-radius: 1px;
-}
-
-.showroom-hanger__hook::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 14px;
-  height: 12px;
-  border: 2px solid #1a1a1a;
-  border-bottom: 0;
-  border-radius: 12px 12px 0 0;
-  transform: translateX(-50%);
+  display: block;
+  width: 100%;
+  height: 2.85rem;
+  margin: -14px auto 0;
   background: transparent;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
+.showroom-hanger__hook::before,
 .showroom-hanger__hook::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -2px;
-  width: 28px;
-  height: 3px;
-  border-radius: 2px;
-  background: #1a1a1a;
-  transform: translateX(-50%);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  content: none;
+}
+
+.showroom-hanger__svg {
+  display: block;
+  width: 7.5rem;
+  height: 3rem;
+  margin: 0 auto;
+  overflow: visible;
 }
 
 .showroom-hanger__img {
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  margin-top: 0.35rem;
+  margin-top: -0.35rem;
   background: transparent;
-  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.2));
   transition: transform 0.45s var(--sr-ease);
 }
 
-.showroom-hanger:hover .showroom-hanger__img,
-.showroom-hanger:focus-visible .showroom-hanger__img {
-  transform: translateY(-4px) scale(1.02);
+.showroom-hanger--facing .showroom-hanger__img {
+  transform: translateY(-6px);
 }
 
 .showroom-hanger__img img {
@@ -872,24 +864,48 @@
   background: transparent !important;
 }
 
-.showroom-hanger__name {
-  margin-top: 0.85rem;
+.showroom-hanger__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.1rem;
+  padding-bottom: 0.15rem;
   text-align: center;
+  /* Flat label plane — never inherits garment rotateY. */
+  transform: none !important;
+  position: relative;
+  z-index: 2;
+}
+
+.showroom-hanger__meta--details {
+  margin-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+.showroom-hanger__name {
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(18, 18, 18, 0.7);
+  color: rgba(18, 18, 18, 0.78);
+  white-space: nowrap;
 }
 
-@keyframes showroom-sway {
-  0%,
-  100% {
-    transform: rotate(-0.7deg);
-  }
-  50% {
-    transform: rotate(0.7deg);
-  }
+.showroom-hanger__price {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(18, 18, 18, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.showroom-hanger__cue {
+  margin-top: 0.15rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 18, 0.42);
 }
 
 /* Apparel focus */

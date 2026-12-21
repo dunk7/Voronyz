@@ -24,12 +24,28 @@ export default function WinterPairPopup() {
 
   useEffect(() => {
     if (!isWinterPairSeason() || hiddenPath(pathname) || shownThisLoad) return;
+    // Mobile stays ultra-clean — no auto seasonal modal stacked on the header.
+    const mq = window.matchMedia("(max-width: 767.98px)");
+    if (mq.matches) return;
     const timer = window.setTimeout(() => {
+      // Re-check at fire time in case the viewport shrunk to mobile.
+      if (window.matchMedia("(max-width: 767.98px)").matches) return;
       shownThisLoad = true;
       setOpen(true);
     }, 900);
     return () => window.clearTimeout(timer);
   }, [pathname]);
+
+  // Never keep the seasonal modal open under the mobile breakpoint.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767.98px)");
+    const sync = () => {
+      if (mq.matches) setOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     if (!open) return;

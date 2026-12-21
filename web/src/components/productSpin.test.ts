@@ -18,8 +18,9 @@ test("All Footwear uses the making-of Reel loop, not the sprint canvas", () => {
   assert.match(footGlow, /ProductSpin/);
   assert.doesNotMatch(footGlow, /DragonflySprint/);
   assert.match(footGlow, /paper=\{false\}/);
-  assert.match(footGlow, /making of Recovery Air Slides reel/i);
-  assert.match(footGlow, /Making of the Recovery Air Slides/);
+  assert.match(footGlow, /Making of the Recovery Air Slides reel/i);
+  assert.match(footGlow, /hideCaption/);
+  assert.doesNotMatch(footGlow, /aria-label="Voronyz/);
 });
 
 test("making-of Reel ships as a square MP4 with poster and mute control", () => {
@@ -43,7 +44,8 @@ test("making-of Reel ships as a square MP4 with poster and mute control", () => 
   assert.match(productSpin, /loop/);
   assert.doesNotMatch(productSpin, /\.gif/);
   assert.doesNotMatch(productSpin, /spinning 360/);
-  assert.match(css, /\.glow-poster-sheet-spin \{[\s\S]*?#d6d6d6/);
+  assert.match(css, /\.glow-poster-sheet-spin \{[\s\S]*?#ffffff/);
+  assert.match(css, /\.product-reel-video \{[\s\S]*?#ffffff/);
   assert.match(css, /\.product-reel-mute/);
 });
 
