@@ -56,7 +56,7 @@ export default function Home() {
 
       {/* Shop Footwear CTA sits below the footwear rail. */}
       <div className="flex justify-center bg-white px-4 pb-10 pt-1 sm:pb-12">
-        <Link href="/products" className="tech-cta-orange">
+        <Link href="/products" className="shop-footwear-cta">
           Shop Footwear
         </Link>
       </div>

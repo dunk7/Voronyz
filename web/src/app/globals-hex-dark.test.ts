@@ -56,7 +56,7 @@ test("top hero is a full-bleed multi-model editorial lineup on technical obsidia
   assert.match(css, /\.tech-grid--lab/);
   assert.match(css, /\.tech-lab/);
   assert.doesNotMatch(css, /\.home-stl-strip/);
-  assert.match(css, /\.home-stl-listing/);
+  assert.match(css, /\.stl-portal|\.home-stl-listing/);
   assert.match(css, /\.home-lab-section/);
   assert.doesNotMatch(home, /glow-poster-compact/);
 });

@@ -50,6 +50,8 @@ export default function V3Gallery({
    * color stills can skip recolor while the spin masters still update.
    */
   spinRecolor,
+  /** Soft charcoal halo + cool pedestal when White sits on a white stage. */
+  whiteStudioContrast = false,
 }: {
   media: Media[];
   className?: string;
@@ -57,6 +59,7 @@ export default function V3Gallery({
   fit?: "cover" | "contain";
   imageRecolor?: FootwearImageRecolor;
   spinRecolor?: FootwearImageRecolor;
+  whiteStudioContrast?: boolean;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [fadeKey, setFadeKey] = useState(0);
@@ -406,6 +409,7 @@ export default function V3Gallery({
     if (m.type === "image") {
       // Real white product photo — never recolor it.
       const skipRecolor = m.src === SLIP_ONS_WHITE_AD_IMAGE;
+      const whiteClass = whiteStudioContrast ? " v3-gallery-white-silhouette" : "";
       if (!skipRecolor && recolorHex) {
         return (
           <FootwearRecolorImage
@@ -414,7 +418,7 @@ export default function V3Gallery({
             alt={m.alt || "Product image"}
             color={recolorHex}
             fill
-            className={`${imageFitClass(m.src)} pointer-events-none`}
+            className={`${imageFitClass(m.src)} pointer-events-none${whiteClass}`}
             priority={index <= 1}
             draggable={false}
           />
@@ -426,7 +430,7 @@ export default function V3Gallery({
           src={m.src}
           alt={m.alt || "Product image"}
           fill
-          className={`${imageFitClass(m.src)} pointer-events-none`}
+          className={`${imageFitClass(m.src)} pointer-events-none${whiteClass}`}
           priority={index <= 1}
           loading={index <= 2 ? "eager" : "lazy"}
           sizes="(max-width: 1024px) 100vw, 75vw"
@@ -470,7 +474,11 @@ export default function V3Gallery({
       <div
         ref={containerRef}
         className={`relative w-full overflow-hidden rounded-2xl sm:rounded-3xl ring-1 ring-black/5 group select-none ${
-          fit === "contain" ? "bg-white" : "bg-neutral-100"
+          fit === "contain"
+            ? whiteStudioContrast
+              ? "v3-gallery-white-stage"
+              : "bg-white"
+            : "bg-neutral-100"
         } ${aspect === "landscape" ? "aspect-[4/3]" : "aspect-square"}`}
         style={{ touchAction: "pan-y pinch-zoom" }}
         onTouchStart={active?.type === "spin360" ? undefined : handleTouchStart}

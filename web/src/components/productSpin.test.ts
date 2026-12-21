@@ -13,18 +13,19 @@ const studio = readFileSync(
   "utf8",
 );
 
-test("All Footwear uses in-house TPU AIR manufacturing still — not reel or rejected printer JPG", () => {
+test("All Footwear uses real in-house extruder photo — not reel or rejected printer JPG", () => {
   assert.match(products, /AllFootwearStudioRender/);
   assert.doesNotMatch(products, /FootGlowSection/);
   assert.doesNotMatch(products, /ProductSpin/);
-  assert.match(studio, /tpu-air-manufacturing\.webp/);
+  assert.match(studio, /extruder-real\.jpg/);
+  assert.match(products, /extruder-real\.jpg/);
   assert.match(studio, /aspect-video/);
   assert.match(studio, /TPU AIR/);
   assert.doesNotMatch(studio, /<video/);
   assert.doesNotMatch(studio, /futuristic-3d-printer/);
   assert.doesNotMatch(studio, /Siraya/);
-  assert.equal(existsSync(join(root, "images", "tpu-air-manufacturing.webp")), true);
-  assert.ok(statSync(join(root, "images", "tpu-air-manufacturing.webp")).size > 40_000);
+  assert.equal(existsSync(join(root, "images", "extruder-real.jpg")), true);
+  assert.ok(statSync(join(root, "images", "extruder-real.jpg")).size > 40_000);
   assert.equal(existsSync(join(root, "images", "futuristic-3d-printer.jpg")), false);
   assert.equal(existsSync(join(root, "graphics", "voronyz-making-of-reel.mp4")), false);
   assert.equal(

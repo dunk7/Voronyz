@@ -25,9 +25,16 @@ type Props = {
 };
 
 /** Sideways profile until focused — then opens to face you. */
-const PROFILE_ROTATE = 52;
-const PROFILE_SCALE = 0.92;
+const PROFILE_ROTATE = 38;
+const PROFILE_SCALE = 0.94;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+function isHoodiePiece(piece: { productSlug: string; name: string }) {
+  return (
+    piece.productSlug.includes("hoodie") ||
+    /hoodie|sweater|fleece/i.test(piece.name)
+  );
+}
 
 function tagPrice(cents: number) {
   return formatCentsAsCurrency(cents).replace(/\.00$/, "");
@@ -355,14 +362,22 @@ export default function ApparelRack({ active }: Props) {
                   piece.color === "white" ||
                   piece.color === "grey" ||
                   piece.color === "gray";
+                const hoodie = isHoodiePiece(piece);
                 const href = showroomApparelHref(piece);
+                const pieceClass = [
+                  "handrail-piece",
+                  isActive ? "handrail-piece--active" : "",
+                  hoodie ? "handrail-piece--hoodie" : "handrail-piece--tee",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
 
                 return (
                   <div
                     key={piece.id}
                     ref={(node) => setItemRef(piece.id, node)}
                     role="listitem"
-                    className={`handrail-piece${isActive ? " handrail-piece--active" : ""}`}
+                    className={pieceClass}
                     style={{
                       ["--handrail-spread" as string]: `${spread}px`,
                     }}

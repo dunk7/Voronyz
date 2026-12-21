@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import {
   SHOWROOM_FOOTWEAR,
@@ -13,6 +19,9 @@ import {
   footwearColorSwatch,
 } from "@/lib/footwearColors";
 
+/** Three copies → seamless infinite loop (jump stays in the middle set). */
+const LOOP_COPIES = 3;
+
 function ShelfVisual({
   item,
   color,
@@ -24,6 +33,7 @@ function ShelfVisual({
 }) {
   const hero = showroomHeroForColor(item, color);
   const switchable = item.colors.length > 1;
+  const isWhite = color.trim().toLowerCase() === "white";
 
   return (
     <>
@@ -40,14 +50,19 @@ function ShelfVisual({
           }
         }}
       >
-        <div className="showroom-product">
+        <div
+          className={`showroom-product${isWhite ? " showroom-product--white" : ""}`}
+        >
+          {isWhite ? (
+            <span className="showroom-white-pedestal" aria-hidden />
+          ) : null}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={hero}
             alt={item.alt}
             className={`showroom-product__img${
               item.mirrorX ? " showroom-product__img--mirror" : ""
-            }`}
+            }${isWhite ? " showroom-product__img--white" : ""}`}
             draggable={false}
           />
           <span className="showroom-contact-shadow" aria-hidden />
@@ -101,8 +116,8 @@ type Props = {
 
 /**
  * Shared footwear showcase rail — used on the homepage and /showroom.
- * Mobile: native scroll-snap only (no JS drag fighting touch).
- * Desktop: optional mouse-drag assist + chevron / counter chrome.
+ * Infinite horizontal loop; active/centered shoe gets a soft studio lift.
+ * Mobile: native scroll-snap. Desktop: mouse-drag assist + chevrons.
  */
 export default function FootwearShowroom({ active }: Props) {
   const [carouselIndex, setCarouselIndex] = useState(0);
@@ -112,6 +127,7 @@ export default function FootwearShowroom({ active }: Props) {
     )
   );
   const trackRef = useRef<HTMLDivElement>(null);
+  const loopingRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -119,13 +135,45 @@ export default function FootwearShowroom({ active }: Props) {
     moved: boolean;
   } | null>(null);
 
-  const total = SHOWROOM_FOOTWEAR.length;
+  const items = SHOWROOM_FOOTWEAR;
+  const total = items.length;
 
-  const onCarouselScroll = useCallback(() => {
+  const loopSlides = useMemo(
+    () =>
+      Array.from({ length: LOOP_COPIES }, (_, copy) =>
+        items.map((item) => ({
+          item,
+          copy,
+          key: `${copy}-${item.id}`,
+        }))
+      ).flat(),
+    [items]
+  );
+
+  const scrollSlideIntoView = useCallback(
+    (slideIndex: number, behavior: ScrollBehavior) => {
+      const el = trackRef.current;
+      if (!el) return;
+      const slides = Array.from(el.children) as HTMLElement[];
+      const target = slides[slideIndex];
+      if (!target) return;
+      const elRect = el.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const delta =
+        targetRect.left +
+        targetRect.width / 2 -
+        (elRect.left + elRect.width / 2);
+      el.scrollTo({ left: el.scrollLeft + delta, behavior });
+    },
+    []
+  );
+
+  const syncFromScroll = useCallback(() => {
     const el = trackRef.current;
-    if (!el) return;
+    if (!el || loopingRef.current || total === 0) return;
     const slides = Array.from(el.children) as HTMLElement[];
     if (slides.length === 0) return;
+
     const mid = el.scrollLeft + el.clientWidth / 2;
     let best = 0;
     let bestDist = Number.POSITIVE_INFINITY;
@@ -137,32 +185,54 @@ export default function FootwearShowroom({ active }: Props) {
         best = i;
       }
     });
-    setCarouselIndex(best);
-  }, []);
 
-  const scrollToIndex = useCallback((index: number) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const slides = Array.from(el.children) as HTMLElement[];
-    const clamped = Math.max(0, Math.min(slides.length - 1, index));
-    const target = slides[clamped];
-    if (!target) return;
-    // Horizontal-only centering — avoid scrollIntoView which can shift the page.
-    const elRect = el.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    const delta =
-      targetRect.left +
-      targetRect.width / 2 -
-      (elRect.left + elRect.width / 2);
-    el.scrollTo({ left: el.scrollLeft + delta, behavior: "smooth" });
-  }, []);
+    const logical = ((best % total) + total) % total;
+    setCarouselIndex(logical);
+
+    // Keep the viewport inside the middle copy so looping never hits a hard edge.
+    if (best < total || best >= total * 2) {
+      const targetIndex = total + logical;
+      const target = slides[targetIndex];
+      if (!target) return;
+      loopingRef.current = true;
+      const delta =
+        target.offsetLeft +
+        target.offsetWidth / 2 -
+        mid;
+      el.scrollLeft += delta;
+      requestAnimationFrame(() => {
+        loopingRef.current = false;
+      });
+    }
+  }, [total]);
+
+  const scrollToLogical = useCallback(
+    (logicalIndex: number, behavior: ScrollBehavior = "smooth") => {
+      const clamped = ((logicalIndex % total) + total) % total;
+      // Prefer the middle copy so we never animate across a loop jump.
+      scrollSlideIntoView(total + clamped, behavior);
+      setCarouselIndex(clamped);
+    },
+    [scrollSlideIntoView, total]
+  );
 
   const scrollByDir = useCallback(
     (dir: -1 | 1) => {
-      scrollToIndex(carouselIndex + dir);
+      scrollToLogical(carouselIndex + dir, "smooth");
     },
-    [carouselIndex, scrollToIndex]
+    [carouselIndex, scrollToLogical]
   );
+
+  // Land on the middle copy of the first model when the section activates.
+  useEffect(() => {
+    if (!active || total === 0) return;
+    const id = window.requestAnimationFrame(() => {
+      scrollSlideIntoView(total, "auto");
+      setCarouselIndex(0);
+      syncFromScroll();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [active, scrollSlideIntoView, syncFromScroll, total]);
 
   useEffect(() => {
     if (!active) return;
@@ -179,11 +249,15 @@ export default function FootwearShowroom({ active }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [active, scrollByDir]);
 
-  /** Mouse-only drag. Touch uses native pan-x + mandatory snap (no JS scrollLeft). */
+  /** Mouse-only drag. Touch uses native pan-x + mandatory snap. */
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest(".showroom-carousel__nav, .showroom-inline-swatch, .showroom-carousel__dot")) {
+    if (
+      target?.closest(
+        ".showroom-carousel__nav, .showroom-inline-swatch, .showroom-carousel__dot"
+      )
+    ) {
       return;
     }
     const el = trackRef.current;
@@ -220,8 +294,7 @@ export default function FootwearShowroom({ active }: Props) {
     window.setTimeout(() => {
       if (el) el.dataset.dragging = "0";
     }, 0);
-    // Snap to nearest after a mouse drag ends.
-    if (wasDragging) onCarouselScroll();
+    if (wasDragging) syncFromScroll();
   }
 
   function setColor(item: ShowroomFootwearItem, next: string) {
@@ -236,7 +309,6 @@ export default function FootwearShowroom({ active }: Props) {
         type="button"
         className="showroom-carousel__nav showroom-carousel__nav--prev"
         aria-label="Previous footwear"
-        disabled={carouselIndex <= 0}
         onClick={() => scrollByDir(-1)}
       >
         ‹
@@ -245,7 +317,6 @@ export default function FootwearShowroom({ active }: Props) {
         type="button"
         className="showroom-carousel__nav showroom-carousel__nav--next"
         aria-label="Next footwear"
-        disabled={carouselIndex >= total - 1}
         onClick={() => scrollByDir(1)}
       >
         ›
@@ -254,7 +325,7 @@ export default function FootwearShowroom({ active }: Props) {
       <div
         ref={trackRef}
         className="showroom-carousel__track"
-        onScroll={onCarouselScroll}
+        onScroll={syncFromScroll}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endPointer}
@@ -262,14 +333,19 @@ export default function FootwearShowroom({ active }: Props) {
         role="list"
         aria-label="Footwear showroom"
       >
-        {SHOWROOM_FOOTWEAR.map((item) => {
+        {loopSlides.map(({ item, key }, slideIndex) => {
           const color = colorsById[item.id] ?? item.colors[0] ?? "black";
+          const logical = slideIndex % total;
+          const isActive = logical === carouselIndex;
           return (
             <div
-              key={item.id}
+              key={key}
               role="listitem"
               data-product={item.id}
-              className="showroom-carousel__slide showroom-shelf showroom-shelf--lit"
+              data-copy={Math.floor(slideIndex / total)}
+              className={`showroom-carousel__slide showroom-shelf${
+                isActive ? " showroom-shelf--active showroom-shelf--lit" : ""
+              }`}
             >
               <ShelfVisual
                 item={item}
@@ -282,8 +358,12 @@ export default function FootwearShowroom({ active }: Props) {
       </div>
 
       <div className="showroom-carousel__chrome" aria-live="polite">
-        <div className="showroom-carousel__dots" role="tablist" aria-label="Footwear models">
-          {SHOWROOM_FOOTWEAR.map((item, index) => (
+        <div
+          className="showroom-carousel__dots"
+          role="tablist"
+          aria-label="Footwear models"
+        >
+          {items.map((item, index) => (
             <button
               key={item.id}
               type="button"
@@ -293,7 +373,7 @@ export default function FootwearShowroom({ active }: Props) {
               className={`showroom-carousel__dot${
                 carouselIndex === index ? " showroom-carousel__dot--active" : ""
               }`}
-              onClick={() => scrollToIndex(index)}
+              onClick={() => scrollToLogical(index)}
             />
           ))}
         </div>

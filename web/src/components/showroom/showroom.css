@@ -120,9 +120,22 @@
   transition: transform 0.35s var(--sr-ease);
 }
 
+.showroom-shelf .showroom-product {
+  transform: translateY(0) scale(0.96);
+  opacity: 0.72;
+  filter: saturate(0.92);
+  transition:
+    transform 0.45s var(--sr-ease),
+    opacity 0.35s ease,
+    filter 0.35s ease;
+}
+
 .showroom-shelf:hover .showroom-product,
-.showroom-shelf--lit .showroom-product {
-  transform: translateY(-4px);
+.showroom-shelf--lit .showroom-product,
+.showroom-shelf--active .showroom-product {
+  transform: translateY(-10px) scale(1);
+  opacity: 1;
+  filter: none;
 }
 
 .showroom-product img,
@@ -136,10 +149,57 @@
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.1));
   user-select: none;
   pointer-events: none;
+  transition: filter 0.35s ease;
+}
+
+.showroom-shelf--active .showroom-product__img,
+.showroom-shelf--lit .showroom-product__img,
+.showroom-shelf:hover .showroom-product__img {
+  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.16));
 }
 
 .showroom-product__img--mirror {
   transform: scaleX(-1);
+}
+
+/* White colorway on white stage — soft charcoal silhouette halo + cool pedestal. */
+.showroom-product--white {
+  isolation: isolate;
+}
+
+.showroom-white-pedestal {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 18%;
+  bottom: 12%;
+  z-index: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(148, 163, 184, 0.22) 0%,
+      rgba(148, 163, 184, 0.1) 38%,
+      rgba(148, 163, 184, 0.03) 62%,
+      transparent 76%
+    );
+  pointer-events: none;
+}
+
+.showroom-product__img--white {
+  filter:
+    drop-shadow(0 0 0.55px rgba(15, 23, 42, 0.45))
+    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.18))
+    drop-shadow(0 12px 28px rgba(15, 23, 42, 0.16)) !important;
+}
+
+.showroom-shelf--active .showroom-product__img--white,
+.showroom-shelf--lit .showroom-product__img--white,
+.showroom-shelf:hover .showroom-product__img--white {
+  filter:
+    drop-shadow(0 0 0.65px rgba(15, 23, 42, 0.5))
+    drop-shadow(0 2px 4px rgba(15, 23, 42, 0.2))
+    drop-shadow(0 18px 36px rgba(15, 23, 42, 0.18)) !important;
 }
 
 .showroom-contact-shadow {
@@ -154,6 +214,11 @@
   z-index: 0;
   opacity: 0.55;
   filter: blur(3px);
+}
+
+.showroom-product--white .showroom-contact-shadow {
+  opacity: 0.35;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.14), transparent 74%);
 }
 
 .showroom-product > img,
@@ -335,14 +400,7 @@
   width: 92%;
 }
 
-/* Steady crisp lighting — never dim unfocused slides (avoids scroll-lag glitch). */
-.showroom-shelf .showroom-product,
-.showroom-shelf:not(.showroom-shelf--lit) .showroom-product,
-.showroom-shelf--lit .showroom-product,
-.showroom-shelf:hover .showroom-product {
-  opacity: 1;
-  filter: none;
-}
+/* Active/centered shoe lifts; off-center stays softer (see .showroom-shelf rules). */
 
 .showroom-carousel__nav {
   position: absolute;
@@ -824,7 +882,8 @@
   touch-action: pan-x pan-y;
   padding: 0.5rem 0 1rem;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: max(1.5rem, 8vw);
+  /* Center any piece — including first/last — under the viewport mid-line. */
+  scroll-padding-inline: 50%;
 }
 
 .handrail-scroll:active { cursor: grabbing; }
@@ -837,7 +896,8 @@
   /* Wide enough that all 6 garments (tees + hoodies) require scroll. */
   width: max-content;
   min-width: max(100%, 78rem);
-  padding: 0 max(2.5rem, 8vw);
+  /* Side padding ≈ half viewport so edge pieces can snap to center. */
+  padding: 0 max(42vw, 14rem);
   box-sizing: border-box;
 }
 
@@ -877,6 +937,8 @@
   /* Fixed boutique columns — never compress so hoodies become unreachable. */
   width: clamp(10.5rem, 14vw, 13.25rem);
   --hr-hanger-w: 7.4rem;
+  --hr-hanger-tuck: 0.5;
+  --hr-hanger-drop: 0.05rem;
   transition: width 0.55s var(--hr-ease);
   scroll-snap-align: center;
   scroll-snap-stop: always;
@@ -886,6 +948,33 @@
   width: clamp(15.5rem, 22vw, 20.5rem);
   --hr-hanger-w: 10.25rem;
   z-index: 4;
+}
+
+/* Tees: hook + short wood neck peek from the natural crew collar. */
+.handrail-piece--tee {
+  --hr-hanger-tuck: 0.5;
+  --hr-hanger-drop: 0.08rem;
+}
+
+.handrail-piece--tee.handrail-piece--active {
+  --hr-hanger-w: 9.6rem;
+}
+
+/*
+ * Hoodies: narrower hanger + deeper drop so wooden arms sit inside the
+ * shoulder mass (never antlers beside the hood). Only the steel hook
+ * rises from the hood/neck seam.
+ */
+.handrail-piece--hoodie {
+  --hr-hanger-w: 5.85rem;
+  --hr-hanger-tuck: 0.7;
+  /* Shallower drop so the steel hook clearly rises from the hood/neck seam. */
+  --hr-hanger-drop: 1.35rem;
+}
+
+.handrail-piece--hoodie.handrail-piece--active {
+  --hr-hanger-w: 7.85rem;
+  --hr-hanger-drop: 1.85rem;
 }
 
 .handrail-piece__hit {
@@ -936,14 +1025,12 @@
   display: block;
   width: 100%;
   /*
-   * Cropped hanger ≈ 1.77w:1h. Metal stem meets wood at ~40% down;
-   * wooden arms/arch sit from ~40–97%. Overlap ~74% of hanger height
-   * (≈ 0.42 × width) so the collar sits on the upper wood neck:
-   * the steel hook emerges from the neck opening, and wood arms
-   * stay tucked behind the shoulders with no background gap.
+   * Cropped hanger ≈ 1.77w:1h. Per-piece --hr-hanger-tuck / --hr-hanger-drop
+   * seat the wood behind tee collars or hoodie shoulders so only the
+   * steel hook rises cleanly — never a flat crop on the garment.
    */
-  margin: 0 auto calc(var(--hr-hanger-w) * -0.42);
-  transform: translateZ(-2px);
+  margin: 0 auto calc(var(--hr-hanger-w) * var(--hr-hanger-tuck) * -1);
+  transform: translateY(var(--hr-hanger-drop)) translateZ(-2px);
   pointer-events: none;
 }
 
@@ -1023,14 +1110,12 @@
   background: transparent !important;
   user-select: none;
   -webkit-user-drag: none;
-  /* Soft fabric thickness — avoids flat cardboard cutout look. */
-  border-radius: 0.35rem;
-  transform: translateZ(8px) scaleX(1.01);
-  /* Clip baked-in floating hanger hooks at the top of cutouts.
-     The boutique hanger above sits into the collar instead. */
-  clip-path: inset(4.5% 0 0 0);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  /* Preserve the full cutout silhouette — curved collar + natural shoulders. */
+  border-radius: 0;
+  transform: translateZ(8px);
+  clip-path: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .handrail-garment--light {
@@ -1147,6 +1232,24 @@
   .handrail-piece--active {
     width: clamp(12.5rem, 54vw, 16rem);
     --hr-hanger-w: 8.6rem;
+  }
+
+  .handrail-piece--tee.handrail-piece--active {
+    --hr-hanger-w: 8.1rem;
+  }
+
+  .handrail-piece--hoodie {
+    --hr-hanger-w: 4.85rem;
+    --hr-hanger-drop: 1.05rem;
+  }
+
+  .handrail-piece--hoodie.handrail-piece--active {
+    --hr-hanger-w: 6.55rem;
+    --hr-hanger-drop: 1.45rem;
+  }
+
+  .handrail-track {
+    padding-inline: max(38vw, 8rem);
   }
 
   .handrail-bar {

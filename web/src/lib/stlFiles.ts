@@ -8,13 +8,14 @@ export const STL_FILES_NAME = "Voronyz STL";
 export const STL_FILES_PRICE_CENTS = 100;
 
 /**
- * Textured studio lineup cover — real Voronyz printed/lattice textures.
+ * Full-color showroom studio renders — real Voronyz lattice textures.
+ * Never use the old grayscale /products/stl-files/textured/* previews.
  * Gators stay excluded from this digital files listing.
  */
 export const STL_FILES_THUMBNAIL_URL =
-  "/products/stl-files/textured/lineup-cover.webp";
+  "/images/showroom/slides/green/hero.webp";
 export const STL_FILES_ALT_IMAGE_URL =
-  "/products/stl-files/textured/slip-ons.webp";
+  "/images/showroom/slip-ons/green/hero.webp";
 
 /** Fallback gallery when no shoe is selected yet. */
 export const STL_FILES_IMAGES = [
@@ -77,19 +78,31 @@ export const STL_SHOE_FILES = [
 
 export type StlShoeId = (typeof STL_SHOE_FILES)[number]["id"];
 
-/** Per-shoe textured studio thumbnails (lattice / printed surfaces — no wireframe sheets). */
+/**
+ * Per-shoe full-color studio side renders (heel-left / toe-right).
+ * Alien Green reads clearly as full color; black/white stay available on PDPs.
+ */
 const STL_TEXTURED = {
-  "v3-slides": "/products/stl-files/textured/recovery-air-slides.webp",
-  "slip-ons": "/products/stl-files/textured/slip-ons.webp",
-  dragonfly: "/products/stl-files/textured/dragonflies.webp",
-  "apocalypse-boots": "/products/stl-files/textured/apocalypse-boots.webp",
-  "alien-runners": "/products/stl-files/textured/alien-runners.webp",
+  "v3-slides": "/images/showroom/slides/green/hero.webp",
+  "slip-ons": "/images/showroom/slip-ons/green/hero.webp",
+  dragonfly: "/images/showroom/dragonflies/green/hero.webp",
+  "apocalypse-boots": "/images/showroom/apocalypse-boots/green/hero.webp",
+  "alien-runners": "/images/showroom/alien-runners/green/hero.webp",
+} as const satisfies Record<StlShoeId, string>;
+
+/** Black studio hero fallback for each shoe (same locked camera). */
+const STL_TEXTURED_BLACK = {
+  "v3-slides": "/images/showroom/slides/black/hero.webp",
+  "slip-ons": "/images/showroom/slip-ons/black/hero.webp",
+  dragonfly: "/images/showroom/dragonflies/black/hero.webp",
+  "apocalypse-boots": "/images/showroom/apocalypse-boots/black/hero.webp",
+  "alien-runners": "/images/showroom/alien-runners/black/hero.webp",
 } as const satisfies Record<StlShoeId, string>;
 
 /** Per-shoe PDP gallery media — swaps when the flavor/shoe selector changes. */
 export const STL_SHOE_MEDIA: Record<StlShoeId, StlShoeMedia> = {
   "v3-slides": {
-    images: [STL_TEXTURED["v3-slides"], STL_FILES_THUMBNAIL_URL],
+    images: [STL_TEXTURED["v3-slides"], STL_TEXTURED_BLACK["v3-slides"]],
     // Keep the 360° spin video only — do not also append an interactive spin360
     // viewer (that duplicated the end of the Recovery Air Slides gallery).
     videos: [
@@ -100,7 +113,7 @@ export const STL_SHOE_MEDIA: Record<StlShoeId, StlShoeMedia> = {
     ],
   },
   "slip-ons": {
-    images: [STL_TEXTURED["slip-ons"], STL_FILES_THUMBNAIL_URL],
+    images: [STL_TEXTURED["slip-ons"], STL_TEXTURED_BLACK["slip-ons"]],
     videos: [
       {
         src: "/products/stl-files/slip-ons/C1150.mp4",
@@ -109,16 +122,22 @@ export const STL_SHOE_MEDIA: Record<StlShoeId, StlShoeMedia> = {
     ],
   },
   dragonfly: {
-    images: [STL_TEXTURED.dragonfly, STL_FILES_THUMBNAIL_URL],
+    images: [STL_TEXTURED.dragonfly, STL_TEXTURED_BLACK.dragonfly],
   },
   "apocalypse-boots": {
     // No Apocalypse Boot time-lapse — Max removed it from the site.
-    images: [STL_TEXTURED["apocalypse-boots"], STL_FILES_THUMBNAIL_URL],
+    images: [STL_TEXTURED["apocalypse-boots"], STL_TEXTURED_BLACK["apocalypse-boots"]],
   },
   "alien-runners": {
-    images: [STL_TEXTURED["alien-runners"], STL_FILES_THUMBNAIL_URL],
+    images: [STL_TEXTURED["alien-runners"], STL_TEXTURED_BLACK["alien-runners"]],
   },
 };
+
+/** Cover path for MakerWorld-style cards / homepage portal. */
+export function stlShoeCover(shoeId: StlShoeId | string): string {
+  const key = shoeId as StlShoeId;
+  return STL_TEXTURED[key] ?? STL_FILES_THUMBNAIL_URL;
+}
 
 /** colorImages map for PdpGalleryBuyBox — keys are shoe ids (flavor values). */
 export function stlFilesColorImages(): Record<string, string[]> {

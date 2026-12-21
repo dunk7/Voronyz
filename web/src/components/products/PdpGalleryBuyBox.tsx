@@ -167,6 +167,7 @@ export default function PdpGalleryBuyBox({
             fit={fit}
             imageRecolor={imageRecolor}
             spinRecolor={spinRecolor}
+            whiteStudioContrast={color?.trim().toLowerCase() === "white"}
             className={galleryClassName}
           />
         </div>

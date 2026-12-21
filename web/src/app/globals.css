@@ -238,6 +238,89 @@ video {
   outline-offset: 3px;
 }
 
+/* White footwear on white stages — soft charcoal halo + cool pedestal. */
+.footwear-white-stage {
+  isolation: isolate;
+  background:
+    radial-gradient(
+      ellipse at 50% 58%,
+      rgba(148, 163, 184, 0.2) 0%,
+      rgba(148, 163, 184, 0.08) 42%,
+      rgba(148, 163, 184, 0.02) 64%,
+      transparent 78%
+    );
+  filter: none;
+}
+
+.footwear-white-silhouette {
+  filter:
+    drop-shadow(0 0 0.55px rgba(15, 23, 42, 0.45))
+    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.18))
+    drop-shadow(0 14px 30px rgba(15, 23, 42, 0.16));
+}
+
+.v3-gallery-white-stage {
+  background:
+    radial-gradient(
+      ellipse at 50% 55%,
+      rgba(148, 163, 184, 0.18) 0%,
+      rgba(148, 163, 184, 0.07) 40%,
+      transparent 72%
+    ),
+    #fff;
+}
+
+.v3-gallery-white-silhouette {
+  filter:
+    drop-shadow(0 0 0.6px rgba(15, 23, 42, 0.42))
+    drop-shadow(0 2px 4px rgba(15, 23, 42, 0.16))
+    drop-shadow(0 16px 34px rgba(15, 23, 42, 0.14));
+}
+
+/* Homepage Shop Footwear — Nike/Salomon monochrome pill. */
+.shop-footwear-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.85rem 2.15rem;
+  border-radius: 999px;
+  background: #0a0a0b;
+  color: #f5f5f4;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid #0a0a0b;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.shop-footwear-cta:hover {
+  background: #171717;
+  border-color: #171717;
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.1) inset,
+    0 10px 24px rgba(10, 10, 11, 0.18);
+}
+
+.shop-footwear-cta:active {
+  transform: translateY(0);
+  background: #000;
+}
+
+.shop-footwear-cta:focus-visible {
+  outline: 2px solid #0a0a0b;
+  outline-offset: 3px;
+}
+
 /* R&D lab metric cards — pure white, elevated, thin top accent bars. */
 .tech-spec-card {
   position: relative;
@@ -574,20 +657,21 @@ video {
   }
 }
 
-/* Compact, colorful $1 STL listing — homepage places this above Celtic Mist. */
+/* MakerWorld-inspired STL portal — homepage Print-Your-Own feature block. */
+.stl-portal,
 .home-stl-listing {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
 }
 
-.home-stl-listing__header {
+.stl-portal__header {
   text-align: center;
-  max-width: 34rem;
-  margin: 0 auto 0.85rem;
+  max-width: 38rem;
+  margin: 0 auto 1.25rem;
 }
 
-.home-stl-listing__eyebrow {
+.stl-portal__eyebrow {
   margin: 0;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.62rem;
@@ -597,107 +681,451 @@ video {
   color: rgba(18, 18, 20, 0.55);
 }
 
-.home-stl-listing__title {
-  margin: 0.3rem 0 0;
-  font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+.stl-portal__title {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  color: #121214;
+}
+
+.stl-portal__lede {
+  margin: 0.45rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: rgba(18, 18, 20, 0.62);
+}
+
+.stl-portal__stage {
+  display: grid;
+  gap: 0.9rem;
+}
+
+@media (min-width: 900px) {
+  .stl-portal__stage {
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.85fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+}
+
+.stl-portal__featured {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  box-shadow:
+    0 14px 36px rgba(18, 18, 20, 0.07),
+    0 0 0 1px rgba(18, 18, 20, 0.05);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.stl-portal__featured:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 42px rgba(18, 18, 20, 0.1),
+    0 0 0 1px rgba(18, 18, 20, 0.08);
+}
+
+@media (min-width: 640px) {
+  .stl-portal__featured {
+    grid-template-columns: minmax(0, 1.1fr) minmax(12rem, 0.9fr);
+    align-items: center;
+    padding: 1.15rem;
+  }
+}
+
+.stl-portal__featured-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 50% 60%, rgba(148, 163, 184, 0.16), transparent 68%),
+    #f7f7f5;
+}
+
+.stl-portal__featured-kicker {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 20, 0.5);
+}
+
+.stl-portal__featured-name {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #121214;
 }
 
-.home-stl-listing__lede {
+.stl-portal__featured-price {
   margin: 0.35rem 0 0;
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: rgba(18, 18, 20, 0.62);
-}
-
-.home-stl-listing__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
-}
-
-@media (min-width: 640px) {
-  .home-stl-listing__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .home-stl-listing__grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.85rem;
-  }
-}
-
-.home-stl-listing__card {
-  display: block;
-  outline: none;
-  text-decoration: none;
-  color: inherit;
-  transition: transform 180ms ease;
-}
-
-.home-stl-listing__card:active {
-  transform: scale(0.98);
-}
-
-.home-stl-listing__card:focus-visible {
-  outline: 2px solid #121214;
-  outline-offset: 3px;
-  border-radius: 0.9rem;
-}
-
-.home-stl-listing__media {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: 0.9rem;
-  background: var(--stl-card-bg, #fff);
-  box-shadow:
-    0 8px 20px rgba(18, 18, 20, 0.05),
-    0 0 0 1px rgba(18, 18, 20, 0.05);
-  transition: box-shadow 220ms ease, transform 220ms ease;
-}
-
-.home-stl-listing__card:hover .home-stl-listing__media {
-  box-shadow:
-    0 14px 28px rgba(18, 18, 20, 0.1),
-    0 0 0 1px rgba(18, 18, 20, 0.08);
-}
-
-.home-stl-listing__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.12rem;
-  margin-top: 0.45rem;
-  padding-inline: 0.1rem;
-}
-
-.home-stl-listing__name {
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #121214;
-  line-height: 1.2;
-}
-
-.home-stl-listing__price {
-  font-size: 0.74rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
   color: #1f7a3a;
 }
 
-.home-stl-listing__why {
-  margin: 1rem auto 0;
-  max-width: 38rem;
+.stl-portal__badges,
+.stl-library__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+}
+
+.stl-portal__badge,
+.stl-library__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.55rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(18, 18, 20, 0.05);
+  color: rgba(18, 18, 20, 0.78);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stl-portal__stack {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.stl-portal__stack-card {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.55rem;
+  border-radius: 1rem;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  box-shadow:
+    0 8px 20px rgba(18, 18, 20, 0.05),
+    0 0 0 1px rgba(18, 18, 20, 0.05);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.stl-portal__stack-card:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 26px rgba(18, 18, 20, 0.09),
+    0 0 0 1px rgba(18, 18, 20, 0.08);
+}
+
+.stl-portal__stack-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #f7f7f5;
+}
+
+.stl-portal__stack-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.stl-portal__stack-name {
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: #121214;
+}
+
+.stl-portal__stack-price {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: #1f7a3a;
+}
+
+.stl-portal__stack-tags {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 20, 0.48);
+}
+
+.stl-portal__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
   text-align: center;
-  font-size: 0.8rem;
-  line-height: 1.45;
+}
+
+.stl-portal__why {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
   color: rgba(18, 18, 20, 0.62);
+}
+
+.stl-portal__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.85rem;
+  padding: 0.7rem 1.55rem;
+  border-radius: 999px;
+  background: #0a0a0b;
+  color: #f5f5f4;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.stl-portal__cta:hover {
+  background: #171717;
+  transform: translateY(-1px);
+}
+
+/* Dedicated STL PDP — MakerWorld-style model library. */
+.stl-library {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.stl-library__intro {
+  text-align: center;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.stl-library__eyebrow {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 20, 0.5);
+}
+
+.stl-library__title {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  color: #121214;
+}
+
+.stl-library__lede {
+  margin: 0.45rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: rgba(18, 18, 20, 0.62);
+}
+
+.stl-library__spotlight {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 1.35rem;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  box-shadow:
+    0 16px 40px rgba(18, 18, 20, 0.07),
+    0 0 0 1px rgba(18, 18, 20, 0.05);
+}
+
+@media (min-width: 768px) {
+  .stl-library__spotlight {
+    grid-template-columns: minmax(0, 1.1fr) minmax(14rem, 0.9fr);
+    align-items: center;
+    padding: 1.25rem;
+  }
+}
+
+.stl-library__spotlight-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background:
+    radial-gradient(ellipse at 50% 58%, rgba(148, 163, 184, 0.18), transparent 70%),
+    #f7f7f5;
+}
+
+.stl-library__spotlight-kicker {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 20, 0.5);
+}
+
+.stl-library__spotlight-name {
+  margin: 0.4rem 0 0;
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  color: #121214;
+}
+
+.stl-library__spotlight-price {
+  margin: 0.35rem 0 0;
+  font-size: 1rem;
+  font-weight: 650;
+  color: #1f7a3a;
+}
+
+.stl-library__spotlight-cta {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #121214;
+}
+
+.stl-library__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+}
+
+.stl-library__filter {
+  min-height: 2.15rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 18, 20, 0.1);
+  background: #fff;
+  color: rgba(18, 18, 20, 0.72);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.stl-library__filter--active,
+.stl-library__filter[aria-selected="true"] {
+  background: #121214;
+  border-color: #121214;
+  color: #f5f5f4;
+}
+
+.stl-library__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .stl-library__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .stl-library__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.stl-library__card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  box-shadow:
+    0 10px 24px rgba(18, 18, 20, 0.05),
+    0 0 0 1px rgba(18, 18, 20, 0.05);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.stl-library__card:hover,
+.stl-library__card--active {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 32px rgba(18, 18, 20, 0.1),
+    0 0 0 1px rgba(18, 18, 20, 0.1);
+}
+
+.stl-library__card--active {
+  box-shadow:
+    0 16px 32px rgba(18, 18, 20, 0.1),
+    0 0 0 1.5px #121214;
+}
+
+.stl-library__card-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background:
+    radial-gradient(ellipse at 50% 60%, rgba(148, 163, 184, 0.14), transparent 68%),
+    #f7f7f5;
+}
+
+.stl-library__card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.7rem 0.75rem 0.85rem;
+}
+
+.stl-library__card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stl-library__card-name {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #121214;
+  line-height: 1.25;
+}
+
+.stl-library__card-price {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: #1f7a3a;
+}
+
+.stl-library__card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.58rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 20, 0.48);
+}
+
+.stl-library__card-tags span {
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(18, 18, 20, 0.045);
 }
 
 .hero-industrial {

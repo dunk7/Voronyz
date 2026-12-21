@@ -56,12 +56,13 @@ test("five $1 shoes with Nike-style names and no Gators", () => {
     assert.equal(stlShoeHasFile(shoe), true);
     assert.ok(shoe.file);
     assert.ok(STL_SHOE_MEDIA[shoe.id]?.images.length);
-    // Textured studio thumbs — not wireframe covers or multi-view diagram sheets.
-    assert.match(STL_SHOE_MEDIA[shoe.id].images[0], /\/products\/stl-files\/textured\//);
+    // Full-color showroom studio renders — never the old grayscale textured stubs.
+    assert.match(STL_SHOE_MEDIA[shoe.id].images[0], /\/images\/showroom\//);
+    assert.doesNotMatch(STL_SHOE_MEDIA[shoe.id].images[0], /\/products\/stl-files\/textured\//);
   }
 
-  assert.match(STL_FILES_THUMBNAIL_URL, /lineup-cover/);
-  assert.match(STL_FILES_ALT_IMAGE_URL, /\/products\/stl-files\/textured\//);
+  assert.match(STL_FILES_THUMBNAIL_URL, /\/images\/showroom\//);
+  assert.match(STL_FILES_ALT_IMAGE_URL, /\/images\/showroom\//);
   assert.equal(
     STL_SHOE_MEDIA["apocalypse-boots"].videos?.some((v) =>
       /timelapse/i.test(v.src),
