@@ -103,19 +103,19 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: "voronyz-03",
     src: "/gallery/voronyz-03.jpg",
-    alt: "Pair of white Voronyz slip-ons on a black textured surface, top and side view",
+    alt: "Pair of white Voronyz Sport Clogs on a black textured surface, top and side view",
     layout: "square",
   },
   {
     id: "slip-ons-listing",
     src: "/products/slip-ons/listing-cover.jpg",
-    alt: "Black Voronyz lattice slip-on in side profile on a warm studio background",
+    alt: "Black Voronyz Sport Clog in side profile on a warm studio background",
     layout: "square",
   },
   {
     id: "slip-ons-inshot",
     src: "/images/showroom/slip-ons/black/hero.webp",
-    alt: "Side view of a black 3D-printed Voronyz lattice slip-on, toe right",
+    alt: "Side view of a black 3D-printed Voronyz Sport Clog, toe right",
     layout: "square",
   },
   {

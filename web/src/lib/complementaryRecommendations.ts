@@ -36,8 +36,9 @@ export type ComplementaryRecommendation = {
 };
 
 const NAME_SLUG_HINTS: Array<[RegExp, string]> = [
-  [/slip[\s-]?on\s*stl|\bstl\b.*slip[\s-]?on/i, STL_FILES_SLUG],
+  [/slip[\s-]?on\s*stl|\bstl\b.*slip[\s-]?on|\bstl\b.*sport\s*clogs?/i, STL_FILES_SLUG],
   [/tpu-?90a|\bfilament\b/i, FILAMENT_SLUG],
+  [/sport\s*clogs?/i, SLIP_ONS_SLUG],
   [/slip[\s-]?on/i, SLIP_ONS_SLUG],
   [/v3 slide/i, "v3-slides"],
   [/dragonfly/i, "dragonfly"],

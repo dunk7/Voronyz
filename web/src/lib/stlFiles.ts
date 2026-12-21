@@ -26,7 +26,7 @@ export const STL_FILES_DESCRIPTION_SHORT =
   "Printable footwear STL files for Voronyz shoes. Pick a shoe — each file is $1.";
 
 export const STL_FILES_DESCRIPTION =
-  "3D printed shoes STL files from Voronyz. Choose the shoe you want to print — Recovery Air Slides, Slip-Ons, Dragonflies, Apocalypse Boots, or Alien Runners. Each printable footwear STL file is $1 after checkout. Slice it and print lattice-engineered TPU footwear.";
+  "3D printed shoes STL files from Voronyz. Choose the shoe you want to print — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, or Alien Runners. Each printable footwear STL file is $1 after checkout. Slice it and print lattice-engineered TPU footwear.";
 
 export const STL_FILES_HOW_ITS_MADE =
   "One listing for every Voronyz shoe file. Select the shoe, pay $1 for that 3D printed shoes STL, then download it after checkout.";
@@ -55,7 +55,7 @@ export const STL_SHOE_FILES = [
   },
   {
     id: "slip-ons",
-    name: "Slip-Ons",
+    name: "Sport Clogs",
     file: "slip-on/voronyz-slip-ons.zip" as string | null,
   },
   {
@@ -146,11 +146,15 @@ export function stlShoeById(id: string | null | undefined) {
   return STL_SHOE_FILES.find((shoe) => shoe.id === key) ?? null;
 }
 
-/** Legacy cart / Stripe labels that still resolve to Recovery Air Slides. */
+/** Legacy cart / Stripe labels that still resolve to a shoe file. */
 const STL_SHOE_NAME_ALIASES: Record<string, string> = {
   slides: "v3-slides",
   "v3 slides": "v3-slides",
   "recovery air slides": "v3-slides",
+  "slip-ons": "slip-ons",
+  "slip ons": "slip-ons",
+  "slip-on": "slip-ons",
+  "slip on": "slip-ons",
 };
 
 export function stlShoeByName(name: string | null | undefined) {

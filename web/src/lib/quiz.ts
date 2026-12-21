@@ -65,7 +65,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       {
         id: "relaxed",
         label: "Relaxed & comfort-first",
-        hint: "I want slip-ons or easy shoes I can live in",
+        hint: "I want sport clogs or easy shoes I can live in",
       },
       {
         id: "mixed",
@@ -161,7 +161,7 @@ export const QUIZ_PROFILES: Record<QuizProfileId, QuizProfile> = {
     id: "relaxed",
     title: "Comfort comes first",
     summary:
-      "You want easy, low-effort footwear — slip-ons and slides that feel good the moment you put them on.",
+      "You want easy, low-effort footwear — sport clogs and slides that feel good the moment you put them on.",
     why: "Your answers point to comfort and convenience over high-performance gear.",
     productSlugs: ["slip-ons", "v3-slides"],
   },
@@ -177,7 +177,7 @@ export const QUIZ_PROFILES: Record<QuizProfileId, QuizProfile> = {
     id: "kids",
     title: "Kid-ready picks",
     summary:
-      "You're shopping for younger feet — Recovery Air Slides and Slip Ons both offer youth sizing for growing kids.",
+      "You're shopping for younger feet — Recovery Air Slides and Sport Clogs both offer youth sizing for growing kids.",
     why: "You told us this is for kids, so we're focusing on youth-friendly options.",
     productSlugs: ["v3-slides", "slip-ons"],
   },

@@ -17,10 +17,10 @@ export const DRAGONFLY_PRICE_CENTS = 16000; // $160
 export const APOCALYPSE_BOOTS_PRICE_CENTS = 18000; // $180
 export const ALIEN_RUNNERS_PRICE_CENTS = 14000; // $140
 
-/** White Slip Ons product photo — only shown when White is selected. */
+/** White Sport Clogs product photo — only shown when White is selected. */
 export const SLIP_ONS_WHITE_AD_IMAGE = "/products/slip-ons/white-ad.jpg";
 
-/** Locked toe-RIGHT showroom heroes for Slip-Ons / Dragonflies. */
+/** Locked toe-RIGHT showroom heroes for Sport Clogs / Dragonflies. */
 export const SLIP_ONS_SHOWROOM_IMAGES = [
   "/images/showroom/slip-ons/black/hero.webp",
   "/images/showroom/slip-ons/black/angle-01.webp",
@@ -40,7 +40,7 @@ export const DRAGONFLY_SHOWROOM_IMAGES = [
 ] as const;
 
 /**
- * One strong hero per Slip On body color. Live Black / White / Alien Green use
+ * One strong hero per Sport Clog body color. Live Black / White / Alien Green use
  * locked-camera showroom heroes (no rotation jump). Legacy grey / orange / pink
  * keep their studio square shots.
  */
@@ -54,14 +54,14 @@ export const SLIP_ONS_COLOR_IMAGES: Record<string, string> = {
   pink: "/products/slip-ons/color-pink.jpg",
 };
 
-/** All Slip On color hero paths (including aliases) — strip these from studio lists. */
+/** All Sport Clog color hero paths (including aliases) — strip these from studio lists. */
 export const SLIP_ONS_COLOR_IMAGE_PATHS = new Set(Object.values(SLIP_ONS_COLOR_IMAGES));
 
 export function isWhiteColor(color: string | undefined | null): boolean {
   return color?.trim().toLowerCase() === "white";
 }
 
-/** True for the default black Slip On swatch (studio gallery, scrollable). */
+/** True for the default black Sport Clog swatch (studio gallery, scrollable). */
 export function isBlackSlipOnColor(color: string | undefined | null): boolean {
   if (!color) return true;
   return color.trim().toLowerCase() === "black";
@@ -72,14 +72,14 @@ export function slipOnsHeroForColor(color?: string | null): string | undefined {
   return SLIP_ONS_COLOR_IMAGES[color.trim().toLowerCase()];
 }
 
-/** Studio product shots for Slip Ons (square) — used when Black is selected. */
+/** Studio product shots for Sport Clogs (square) — used when Black is selected. */
 export function slipOnsStudioImages(): string[] {
   const item = FOOTWEAR_CATALOG.find((entry) => entry.slug === "slip-ons");
   return item ? [...item.images] : [];
 }
 
 /**
- * Gallery for a Slip On color swatch:
+ * Gallery for a Sport Clog color swatch:
  * - Live Black / White / Alien Green → locked showroom hero (no angle jump)
  * - Legacy grey / orange / pink → one square hero
  * - Unknown / missing → studio shots
@@ -114,9 +114,12 @@ export function slipOnsColorImages(): Record<string, string[]> {
   };
 }
 
+/** Shopper-facing name. URL slug stays `slip-ons`. */
+export const SPORT_CLOGS_NAME = "Sport Clogs";
+
 /** PDP / listing copy — colors live on the swatches, not in this paragraph. */
 export const SLIP_ONS_DESCRIPTION =
-  "Engineered for easy everyday wear. Minimal 3D-printed slip-ons with a flexible lattice sole, clean silhouette, and all-day comfort.";
+  "Engineered for easy everyday wear. Minimal 3D-printed sport clogs with a flexible lattice sole, clean silhouette, and all-day comfort.";
 
 export const DRAGONFLY_DESCRIPTION =
   "Engineered for walking and active days. Lightweight, breathable 3D-printed sneakers with a custom lattice sole for cushioning, fit, and style.";
@@ -198,7 +201,7 @@ export type FootwearCatalogItem = {
 
 /**
  * Display order for All Footwear catalog seed:
- * Recovery Air Slides → Slip-Ons → Dragonflies → Apocalypse Boots → Alien Runners → Gators.
+ * Recovery Air Slides → Sport Clogs → Dragonflies → Apocalypse Boots → Alien Runners → Gators.
  * Gators stay last while they still use a coming-soon placeholder image.
  * Lattice Insoles were removed from the live catalog.
  */
@@ -212,7 +215,7 @@ export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
   },
   {
     slug: "slip-ons",
-    name: "Slip-Ons",
+    name: SPORT_CLOGS_NAME,
     description: SLIP_ONS_DESCRIPTION,
     priceCents: SLIP_ONS_PRICE_CENTS,
     images: [...SLIP_ONS_SHOWROOM_IMAGES],
@@ -289,7 +292,7 @@ export function getFootwearCatalogSeed(): FootwearListProduct[] {
   });
 }
 
-/** Slip Ons variants — live Black / Alien Green / White; Pink + Tan stay hidden (stock 0). */
+/** Sport Clogs variants — live Black / Alien Green / White; Pink + Tan stay hidden (stock 0). */
 export const SLIP_ONS_VARIANTS = [
   { color: "black", sku: "SO-BLK", stock: footwearCatalogStock("black") },
   { color: "grey", sku: "SO-GRY", stock: 0 },
@@ -320,7 +323,7 @@ export function slipOnsCatalogProduct() {
   return {
     id: "slip-ons",
     slug: "slip-ons",
-    name: "Slip-Ons",
+    name: SPORT_CLOGS_NAME,
     description: SLIP_ONS_DESCRIPTION,
     priceCents: SLIP_ONS_PRICE_CENTS,
     currency: "usd",

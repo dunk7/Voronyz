@@ -32,7 +32,7 @@ type FootwearBrowseProps = {
 const DISPLAY_NAMES: Record<string, string> = {
   "recovery-air-slides": "Recovery Air Slides",
   "v3-slides": "Recovery Air Slides",
-  "slip-ons": "Slip-Ons",
+  "slip-ons": "Sport Clogs",
   dragonfly: "Dragonflies",
   "apocalypse-boots": "Apocalypse Boots",
   "alien-runners": "Alien Runners",

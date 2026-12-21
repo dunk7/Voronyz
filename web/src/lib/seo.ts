@@ -4,7 +4,7 @@ export const BRAND_NAME = "Voronyz";
 export const BRAND_LEGAL_NAME = "Voronyz";
 export const BRAND_TAGLINE = "3D-Printed Footwear";
 export const BRAND_DESCRIPTION =
-  "Voronyz designs 3D-printed footwear — lattice slides, slip-ons, and shoes engineered with foamed TPU for comfort and durability. Shop at voronyz.com.";
+  "Voronyz designs 3D-printed footwear — lattice slides, sport clogs, and shoes engineered with foamed TPU for comfort and durability. Shop at voronyz.com.";
 
 /** High-intent terms for metadata (kept short; never stuffed into body copy). */
 export const BRAND_KEYWORDS = [

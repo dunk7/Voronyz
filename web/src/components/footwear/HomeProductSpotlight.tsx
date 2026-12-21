@@ -78,7 +78,7 @@ export default function HomeProductSpotlight({
       src,
       alt: item?.name ?? "Voronyz footwear",
     }));
-    // Slip Ons black gallery: motion clip as one of the last scroll frames.
+    // Sport Clogs black gallery: motion clip as one of the last scroll frames.
     if (
       slug.trim().toLowerCase() === "slip-ons" &&
       isBlackSlipOnColor(selectedColor) &&
@@ -87,7 +87,7 @@ export default function HomeProductSpotlight({
       items.push({
         type: "video",
         src: "/products/slip-ons/C1150.mp4",
-        alt: "Slip Ons in motion",
+        alt: "Voronyz Sport Clogs in motion",
         poster: "/images/showroom/slip-ons/black/hero.webp",
       });
     }
@@ -100,7 +100,7 @@ export default function HomeProductSpotlight({
     selectedColor != null
       ? `/products/${item.slug}?primary=${encodeURIComponent(selectedColor)}`
       : `/products/${item.slug}`;
-  // Slip Ons color heroes are already the right body color — skip still recolor.
+  // Sport Clogs color heroes are already the right body color — skip still recolor.
   const hasRealColorHero =
     slug.trim().toLowerCase() === "slip-ons" &&
     !isBlackSlipOnColor(selectedColor) &&

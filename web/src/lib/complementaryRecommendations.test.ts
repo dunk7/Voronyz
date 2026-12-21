@@ -12,6 +12,7 @@ import { FILAMENT_SLUG } from "./filament";
 import { STL_FILES_SLUG } from "./stlFiles";
 
 test("infers catalog slugs from Stripe line names when metadata is missing", () => {
+  assert.equal(inferProductSlug({ name: "Sport Clogs × 1" }), SLIP_ONS_SLUG);
   assert.equal(inferProductSlug({ name: "Slip Ons × 1" }), SLIP_ONS_SLUG);
   assert.equal(inferProductSlug({ productName: "Lattice Insoles" }), null);
   assert.equal(inferProductSlug({ name: "Voronyz Tee" }), OVERSIZED_TEE_SLUG);
@@ -68,6 +69,10 @@ test("filament purchase recommends the Slip On STL", () => {
 test("Slip On STL name does not infer the physical slip-ons", () => {
   assert.equal(
     inferProductSlug({ name: "Voronyz Slip On STL" }),
+    STL_FILES_SLUG
+  );
+  assert.equal(
+    inferProductSlug({ name: "Voronyz STL - Sport Clogs" }),
     STL_FILES_SLUG
   );
 });

@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Voronyz — Shop 3D-Printed Footwear",
   description:
-    "Shop Voronyz 3D-printed footwear at voronyz.com — Recovery Air Slides, Slip-Ons, Dragonflies, Apocalypse Boots, Alien Runners, and more.",
+    "Shop Voronyz 3D-printed footwear at voronyz.com — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, Alien Runners, and more.",
   alternates: { canonical: "/products" },
 };
 
