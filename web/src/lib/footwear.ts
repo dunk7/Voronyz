@@ -101,6 +101,29 @@ export const DRAGONFLY_DESCRIPTION =
   "Engineered for walking and active days, built to last. Lightweight, breathable 3D-printed sneakers featuring a custom lattice sole for unmatched cushioning and style.";
 
 /**
+ * Real-lattice Dragonflies studio set (GB-91 locked-camera showroom renders).
+ * Black hero leads every listing / OG / cart thumbnail; green + white are
+ * colorway heroes. Never use the retired InShot Dragonflies jpgs.
+ */
+export const DRAGONFLY_HERO_IMAGE =
+  "/images/showroom/dragonflies/black/hero.webp";
+export const DRAGONFLY_HOVER_IMAGE =
+  "/images/showroom/dragonflies/black/angle-01.webp";
+export const DRAGONFLY_COLOR_HEROES = {
+  black: "/images/showroom/dragonflies/black/hero.webp",
+  green: "/images/showroom/dragonflies/green/hero.webp",
+  white: "/images/showroom/dragonflies/white/hero.webp",
+} as const;
+export const DRAGONFLY_IMAGES = [
+  DRAGONFLY_HERO_IMAGE,
+  "/images/showroom/dragonflies/black/angle-01.webp",
+  "/images/showroom/dragonflies/black/angle-02.webp",
+  "/images/showroom/dragonflies/black/angle-03.webp",
+  "/images/showroom/dragonflies/black/angle-04.webp",
+  "/images/showroom/dragonflies/black/angle-05.webp",
+] as const;
+
+/**
  * Visible Nike-style product name (no “Voronyz” prefix).
  * SEO / JSON-LD / alts still lead with Voronyz; URL slug stays `v3-slides`.
  */
@@ -211,18 +234,7 @@ export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
     name: "The Dragonfly's",
     description: DRAGONFLY_DESCRIPTION,
     priceCents: DRAGONFLY_PRICE_CENTS,
-    images: [
-      // Side profile leads so the shop thumbnail matches the product-page hero.
-      "/products/dragonfly/InShot_20260212_153903491.jpg",
-      "/products/dragonfly/InShot_20260212_153516456.jpg",
-      "/products/dragonfly/InShot_20260212_154319265.jpg",
-      "/products/dragonfly/InShot_20260212_154545771.jpg",
-      "/products/dragonfly/InShot_20260212_154719489.jpg",
-      "/products/dragonfly/InShot_20260212_154956597.jpg",
-      "/products/dragonfly/InShot_20260212_155434004.jpg",
-      "/products/dragonfly/InShot_20260212_155809942.jpg",
-      "/products/dragonfly/InShot_20260212_160512335.jpg",
-    ],
+    images: [...DRAGONFLY_IMAGES],
   },
   {
     slug: GATORS_SLUG,

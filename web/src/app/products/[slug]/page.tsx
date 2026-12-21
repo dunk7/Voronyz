@@ -69,6 +69,8 @@ import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
 import { showroomColorImagesForProduct } from "@/lib/showroom";
 import {
   DRAGONFLY_DESCRIPTION,
+  DRAGONFLY_HERO_IMAGE,
+  DRAGONFLY_IMAGES,
   SLIP_ONS_DESCRIPTION,
   SLIP_ONS_PRICE_CENTS,
   V3_SLIDES_DESCRIPTION,
@@ -290,17 +292,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   // V3 studio set: hero first; 360 viewer is appended at the end of the gallery.
   const defaultImages = [...V3_SLIDES_IMAGES];
-  const dragonflyImages = [
-    "/products/dragonfly/InShot_20260212_153903491.jpg",
-    "/products/dragonfly/InShot_20260212_153516456.jpg",
-    "/products/dragonfly/InShot_20260212_154319265.jpg",
-    "/products/dragonfly/InShot_20260212_154545771.jpg",
-    "/products/dragonfly/InShot_20260212_154719489.jpg",
-    "/products/dragonfly/InShot_20260212_154956597.jpg",
-    "/products/dragonfly/InShot_20260212_155434004.jpg",
-    "/products/dragonfly/InShot_20260212_155809942.jpg",
-    "/products/dragonfly/InShot_20260212_160512335.jpg",
-  ];
+  const dragonflyImages = [...DRAGONFLY_IMAGES];
   const slipOnsImages = [
     "/products/slip-ons/InShot_20260405_202911983.jpg",
     "/products/slip-ons/InShot_20260405_203151152.jpg",
@@ -846,7 +838,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       titleName: "The Dragonfly's — 3D Printed Shoes",
       description:
         "Voronyz The Dragonfly's — lightweight 3D printed shoes with TPU lattice soles and interchangeable laces. Shop 3D-printed sneakers at voronyz.com. $160.",
-      images: ["/products/dragonfly/InShot_20260212_153903491.jpg"],
+      images: [DRAGONFLY_HERO_IMAGE, ...DRAGONFLY_IMAGES.slice(1)],
       slug,
     });
   }
