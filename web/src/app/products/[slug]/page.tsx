@@ -76,8 +76,10 @@ import {
   V3_SLIDES_IMAGE_ALTS,
   V3_SLIDES_IMAGES,
   V3_SLIDES_META_DESCRIPTION,
+  dragonflyCatalogProduct,
   slipOnsCatalogProduct,
   slipOnsColorImages,
+  v3SlidesCatalogProduct,
 } from "@/lib/footwear";
 import {
   applyTanFootwearRemainingToVariants,
@@ -229,8 +231,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     const catalogFallback = getApparelItem(slug);
     if (catalogFallback) {
       product = apparelCatalogProduct(catalogFallback);
+    } else if (slug === "v3-slides") {
+      product = v3SlidesCatalogProduct();
     } else if (slug === "slip-ons") {
       product = slipOnsCatalogProduct();
+    } else if (slug === "dragonfly") {
+      product = dragonflyCatalogProduct();
     } else if (slug === STL_FILES_SLUG) {
       product = stlFilesCatalogProduct();
     } else if (slug === GATORS_SLUG) {
@@ -256,7 +262,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   if (!product) {
     const catalogFallback = getApparelItem(slug);
     if (catalogFallback) product = apparelCatalogProduct(catalogFallback);
+    else if (slug === "v3-slides") product = v3SlidesCatalogProduct();
     else if (slug === "slip-ons") product = slipOnsCatalogProduct();
+    else if (slug === "dragonfly") product = dragonflyCatalogProduct();
     else if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
     else if (slug === GATORS_SLUG) product = gatorsCatalogProduct();
     else if (slug === FILAMENT_SLUG) product = filamentCatalogProduct();
@@ -278,7 +286,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     }
   }
 
-  // V3 studio set: hero first; 360 viewer is spliced into slot #2 below.
+  // V3 studio set: hero first; 360 viewer is appended at the end of the gallery.
   const defaultImages = [...V3_SLIDES_IMAGES];
   const dragonflyImages = [
     "/products/dragonfly/InShot_20260212_153903491.jpg",
@@ -327,20 +335,20 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       (slug === "v3-slides" && V3_SLIDES_IMAGE_ALTS[src]) ||
       `${product.name} — Voronyz 3D-printed footwear`,
   }));
-  if (slug === "v3-slides") {
-    // Second gallery slot — main product photo stays first for thumbs, OG, and Shopping feed.
-    galleryMedia.splice(1, 0, {
-      type: "spin360",
-      src: spin360FrameSrc(V3_SLIDES_360, 0),
-      alt: "Voronyz Recovery Air Slides 360° view — drag to spin 3D-printed one-piece lattice slides",
-      spin360: V3_SLIDES_360,
-    });
-  }
   if (slug === "slip-ons") {
     galleryMedia.push({
       type: "video",
       src: "/products/slip-ons/C1150.mp4",
       poster: "/products/slip-ons/InShot_20260405_203151152.jpg",
+    });
+  }
+  if (slug === "v3-slides") {
+    // Last gallery slot — hero studio photo leads; full-color 360 spin closes the set.
+    galleryMedia.push({
+      type: "spin360",
+      src: spin360FrameSrc(V3_SLIDES_360, 0),
+      alt: "Voronyz Recovery Air Slides 360° view — drag to spin 3D-printed one-piece lattice slides",
+      spin360: V3_SLIDES_360,
     });
   }
 
@@ -551,20 +559,21 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       src,
                       alt,
                     }));
-                    if (pack?.spin360) {
-                      items.splice(1, 0, {
-                        type: "spin360",
-                        src: spin360FrameSrc(pack.spin360, 0),
-                        alt: `Voronyz ${shoe.name} 360° view`,
-                        spin360: pack.spin360,
-                      });
-                    }
                     for (const video of pack?.videos ?? []) {
                       items.push({
                         type: "video",
                         src: video.src,
                         poster: video.poster,
                         alt: `Voronyz ${shoe.name} video`,
+                      });
+                    }
+                    // 360 closes the gallery — after stills + motion clips.
+                    if (pack?.spin360) {
+                      items.push({
+                        type: "spin360",
+                        src: spin360FrameSrc(pack.spin360, 0),
+                        alt: `Voronyz ${shoe.name} 360° view`,
+                        spin360: pack.spin360,
                       });
                     }
                     return [shoe.id, items];

@@ -28,7 +28,6 @@ import ApparelProductGrid, {
 } from "@/components/apparel/ApparelProductGrid";
 import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
 import HomeSecondaryLinks from "@/components/HomeSecondaryLinks";
-import PrintedFootwearEducation from "@/components/apparel/PrintedFootwearEducation";
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
 import FootGlowSection from "@/components/FootGlowSection";
@@ -123,6 +122,11 @@ type ProductsContentProps = {
    * duplicate grid near the bottom.
    */
   omitAdvancedFootwear?: boolean;
+  /**
+   * Homepage editorial hero already says "Step Into the Future" — skip the
+   * duplicate spotlight heading.
+   */
+  omitStepIntoHeading?: boolean;
 };
 
 function categorySeed(category: ProductsContentProps["category"]): Product[] {
@@ -138,6 +142,7 @@ export default function ProductsContent({
   embedded = false,
   afterAboutBlock = null,
   omitAdvancedFootwear = false,
+  omitStepIntoHeading = false,
 }: ProductsContentProps) {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("q");
@@ -443,7 +448,7 @@ export default function ProductsContent({
           </div>
         ) : isHomeFootwearTeaser ? (
           /* ── Homepage: per-shoe spotlights (All Footwear lives at the bottom) ── */
-          <HomeFootwearHighlights />
+          <HomeFootwearHighlights hideHeading={omitStepIntoHeading} />
         ) : (
           /* ── Product grid (Engineering / Collaborative / search) ── */
           <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
@@ -762,7 +767,7 @@ export default function ProductsContent({
             <TakeTheQuizPromo className="mt-16 sm:mt-24 lg:mt-28" />
             {/* About links + everything under them, then the sliding clips */}
             <HomeSecondaryLinks className="mt-12 sm:mt-16" />
-            <PrintedFootwearEducation className="mt-16 sm:mt-24 lg:mt-28" />
+            {/* Feel the Difference / engineering band lives above the apparel rack on home. */}
             {afterAboutBlock}
             {/* Footwear catalog — only when not already rendered at the top of home */}
             {!omitAdvancedFootwear ? (

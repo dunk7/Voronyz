@@ -13,8 +13,8 @@ type Props = {
 };
 
 /**
- * Flagship interactive Showroom — dark concrete footwear shelves and
- * brushed-metal apparel rack as naturally stacked sections (no mode toggle).
+ * Flagship Showroom — dark footwear rail + brushed-metal apparel rack as
+ * stacked sections. No "Interactive …" chrome, no mode toggle.
  */
 export default function ShowroomExperience({
   includeSeoHeading = true,
@@ -34,10 +34,9 @@ export default function ShowroomExperience({
       {showFootwear ? (
         <section
           className="showroom-root showroom-root--footwear"
-          aria-label="Interactive footwear showroom"
+          aria-label="Footwear showroom"
         >
           <div className="showroom-stage showroom-stage--footwear" data-mode="footwear">
-            <p className="showroom-section-kicker">Interactive Footwear Showroom</p>
             <FootwearShowroom active />
           </div>
         </section>
@@ -46,13 +45,10 @@ export default function ShowroomExperience({
       {showApparel ? (
         <section
           className="showroom-root showroom-root--apparel"
-          aria-label="Interactive apparel rack"
+          aria-label="Apparel rack"
           id="apparel-rack"
         >
           <div className="showroom-stage showroom-stage--apparel" data-mode="apparel">
-            <p className="showroom-section-kicker showroom-section-kicker--light">
-              Interactive Apparel Rack
-            </p>
             <ApparelRack active />
           </div>
         </section>

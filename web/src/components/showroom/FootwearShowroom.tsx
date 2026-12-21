@@ -1,63 +1,41 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useRef, useState } from "react";
+import Link from "next/link";
 import {
   SHOWROOM_FOOTWEAR,
-  showroomAnglesForColor,
-  showroomFocusSide,
+  showroomFootwearHref,
   showroomHeroForColor,
   type ShowroomFootwearItem,
 } from "@/lib/showroom";
-import TurntableViewer from "./TurntableViewer";
-import { FootwearBuyControls } from "./ShowroomBuyControls";
 
 function ShelfVisual({
   item,
   lit,
-  interactive,
-  color,
 }: {
   item: ShowroomFootwearItem;
   lit?: boolean;
-  interactive?: boolean;
-  color?: string;
 }) {
-  const activeColor = color ?? "black";
-  const angles = showroomAnglesForColor(item, activeColor);
-  const hero = showroomHeroForColor(item, activeColor);
+  const hero = showroomHeroForColor(item, "black");
 
   return (
     <>
-      <span className="showroom-spot" aria-hidden />
+      <span
+        className={`showroom-spot ${lit ? "showroom-spot--on" : ""}`}
+        aria-hidden
+      />
       <div className="showroom-product">
-        {interactive ? (
-          <TurntableViewer
-            key={`${item.id}-${activeColor}`}
-            angles={angles}
-            alt={item.alt}
-            color={activeColor}
-            supportsRecolor={false}
-          />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={hero}
-            alt={item.alt}
-            className="showroom-product__img"
-            draggable={false}
-          />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={hero}
+          alt={item.alt}
+          className="showroom-product__img"
+          draggable={false}
+        />
         <span className="showroom-contact-shadow" aria-hidden />
       </div>
-      <div className="showroom-glass" aria-hidden />
-      <div className="showroom-label">
+      <div className="showroom-label showroom-label--always">
         <span className="showroom-label__name">{item.name}</span>
-        <span className="showroom-label__series">{item.series} / SERIES</span>
       </div>
     </>
   );
@@ -67,37 +45,21 @@ type Props = {
   active: boolean;
 };
 
+/**
+ * Clean horizontal footwear rail — soft contact shadows, hover/active
+ * spotlight, click straight to the real PDP. No glass bars, bubbles, or
+ * inline focus modal.
+ */
 export default function FootwearShowroom({ active }: Props) {
-  const [focusedId, setFocusedId] = useState<string | null>(null);
-  const [focusColor, setFocusColor] = useState("black");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
-  const focused = SHOWROOM_FOOTWEAR.find((item) => item.id === focusedId) ?? null;
-  const focusIndex = focused
-    ? SHOWROOM_FOOTWEAR.findIndex((item) => item.id === focused.id)
-    : -1;
-  const panelSide = focusIndex >= 0 ? showroomFocusSide(focusIndex) : "left";
-
-  const clearFocus = useCallback(() => setFocusedId(null), []);
-
-  const openFocus = useCallback((item: ShowroomFootwearItem) => {
-    setFocusColor(item.colors[0] ?? "black");
-    setFocusedId(item.id);
-  }, []);
-
-  useEffect(() => {
-    if (!active) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") clearFocus();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [active, clearFocus]);
-
-  useEffect(() => {
-    if (!active) setFocusedId(null);
-  }, [active]);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    scrollLeft: number;
+    moved: boolean;
+  } | null>(null);
 
   const onCarouselScroll = useCallback(() => {
     const el = trackRef.current;
@@ -118,114 +80,83 @@ export default function FootwearShowroom({ active }: Props) {
     setCarouselIndex(best);
   }, []);
 
-  function scrollToSlide(index: number) {
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
     const el = trackRef.current;
-    const slide = el?.children[index] as HTMLElement | undefined;
-    slide?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-    setCarouselIndex(index);
+    if (!el) return;
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      scrollLeft: el.scrollLeft,
+      moved: false,
+    };
   }
 
-  /* ── Focused detail (shared mobile/desktop structure via CSS) ── */
-  if (focused) {
-    return (
-      <div className="showroom-focus" role="dialog" aria-label={`${focused.name} details`}>
-        <div className="showroom-focus__hero md:hidden">
-          <div className="showroom-shelf showroom-shelf--lit showroom-shelf--focus">
-            <ShelfVisual item={focused} lit interactive color={focusColor} />
-          </div>
-        </div>
-
-        {/* Desktop: docked shelf + panel */}
-        <div className="hidden md:contents">
-          <div
-            className={`showroom-shelf showroom-shelf--lit showroom-shelf--focus showroom-shelf--dock-${
-              panelSide === "left" ? "right" : "left"
-            }`}
-          >
-            <ShelfVisual item={focused} lit interactive color={focusColor} />
-          </div>
-        </div>
-
-        <div
-          className={`showroom-focus__panel showroom-focus__panel--${panelSide}`}
-        >
-          <FootwearBuyControls
-            item={focused}
-            color={focusColor}
-            onColorChange={setFocusColor}
-            onBack={clearFocus}
-          />
-        </div>
-      </div>
-    );
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    const el = trackRef.current;
+    if (!drag || drag.pointerId !== e.pointerId || !el) return;
+    const dx = e.clientX - drag.startX;
+    if (Math.abs(dx) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    el.scrollLeft = drag.scrollLeft - dx;
   }
+
+  function endPointer(e: React.PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+  }
+
+  function hrefFor(item: ShowroomFootwearItem) {
+    return showroomFootwearHref(item);
+  }
+
+  if (!active) return null;
 
   return (
-    <>
-      {/* Desktop shelves */}
-      <div className="showroom-shelves" role="list" aria-label="Footwear showroom">
-        {SHOWROOM_FOOTWEAR.map((item) => {
-          const lit = hoveredId === item.id;
+    <div className="showroom-carousel showroom-carousel--rail">
+      <div
+        ref={trackRef}
+        className="showroom-carousel__track"
+        onScroll={onCarouselScroll}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
+        role="list"
+        aria-label="Footwear showroom"
+      >
+        {SHOWROOM_FOOTWEAR.map((item, index) => {
+          const lit =
+            hoveredId === item.id ||
+            (hoveredId === null && carouselIndex === index);
           return (
-            <button
+            <Link
               key={item.id}
-              type="button"
+              href={hrefFor(item)}
               role="listitem"
               data-product={item.id}
-              className={`showroom-shelf ${lit ? "showroom-shelf--lit" : ""}`}
+              className={`showroom-carousel__slide showroom-shelf ${
+                lit ? "showroom-shelf--lit" : ""
+              }`}
               onMouseEnter={() => setHoveredId(item.id)}
               onMouseLeave={() => setHoveredId(null)}
               onFocus={() => setHoveredId(item.id)}
               onBlur={() => setHoveredId(null)}
-              onClick={() => openFocus(item)}
-              aria-label={`View ${item.name}`}
+              onClick={(e) => {
+                // Suppress navigation if the user was drag-scrolling the rail.
+                if (dragRef.current?.moved) {
+                  e.preventDefault();
+                }
+              }}
+              aria-label={`Shop ${item.name}`}
             >
               <ShelfVisual item={item} lit={lit} />
-            </button>
+            </Link>
           );
         })}
       </div>
-
-      {/* Mobile carousel */}
-      <div className="showroom-carousel">
-        <div
-          ref={trackRef}
-          className="showroom-carousel__track"
-          onScroll={onCarouselScroll}
-          role="list"
-          aria-label="Footwear carousel"
-        >
-          {SHOWROOM_FOOTWEAR.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              role="listitem"
-              data-product={item.id}
-              className={`showroom-carousel__slide showroom-shelf ${
-                carouselIndex === index ? "showroom-shelf--lit" : ""
-              }`}
-              onClick={() => openFocus(item)}
-              aria-label={`View ${item.name}`}
-            >
-              <ShelfVisual item={item} lit={carouselIndex === index} />
-            </button>
-          ))}
-        </div>
-        <div className="showroom-carousel__dots" role="tablist" aria-label="Models">
-          {SHOWROOM_FOOTWEAR.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              className="showroom-carousel__dot"
-              aria-current={carouselIndex === index}
-              onClick={() => scrollToSlide(index)}
-            >
-              {item.name}
-            </button>
-          ))}
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

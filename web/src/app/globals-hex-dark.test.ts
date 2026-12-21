@@ -35,24 +35,22 @@ test("homepage hero stage stays black and does not reuse the shop hex tile", () 
   assert.match(hero[0], /background-color:\s*#000/);
 });
 
-test("top hero is a full-bleed industrial product photograph, not paper or a skeleton", () => {
-  assert.match(home, /Voronyz/);
-  assert.match(home, /hero-industrial/);
-  assert.match(home, /side-render-of-both\.jpg/);
-  assert.match(home, /Shop footwear/);
-  assert.match(home, /href="\/products"/);
+test("top hero is a full-bleed multi-model editorial lineup on technical obsidian", () => {
+  assert.match(home, /HomeEditorialHero/);
+  assert.match(home, /HomeEngineeringBand/);
+  assert.match(home, /HomeStlPromoStrip/);
+  assert.match(home, /sections="footwear"/);
+  assert.match(home, /sections="apparel"/);
   assert.doesNotMatch(home, /FootGlowSection/);
   assert.doesNotMatch(home, /hero-paper/);
   assert.doesNotMatch(home, /crinkled-poster/);
   assert.doesNotMatch(css, /\.hero-paper/);
-  assert.doesNotMatch(css, /crinkled-poster\.jpg/);
-  const industrial = css.match(/\.hero-industrial \{[\s\S]*?\n\}/);
-  assert.ok(industrial, "expected a full-bleed industrial hero stage");
-  assert.match(industrial[0], /background-color:\s*#000/);
-  const photo = css.match(/\.hero-industrial-photo \{[\s\S]*?\n\}/);
-  assert.ok(photo, "expected a full-bleed industrial hero photo plane");
-  assert.match(photo[0], /object-fit:\s*cover/);
-  assert.match(home, /max-w-7xl/);
+  assert.match(css, /\.home-editorial-hero/);
+  assert.match(css, /--tech-orange:\s*#ff7a33/i);
+  assert.match(css, /--tech-obsidian:\s*#0a0a0b/i);
+  assert.match(css, /\.tech-grid/);
+  assert.match(css, /\.home-eng-band/);
+  assert.match(css, /\.home-stl-strip/);
   assert.doesNotMatch(home, /glow-poster-compact/);
 });
 
@@ -73,8 +71,8 @@ test("homepage uses solid black without hex; shop pages keep the honeycomb", () 
   assert.doesNotMatch(home, /shop-hex-rail/);
   assert.doesNotMatch(home, /bg-texture-hex/);
   assert.doesNotMatch(home, /bg-texture-white/);
-  assert.match(home, /className="bg-black"/);
-  assert.match(home, /hero-industrial/);
+  assert.match(home, /bg-\[#0A0A0B\]|bg-black/);
+  assert.match(home, /HomeEditorialHero/);
   assert.doesNotMatch(home, /hero-paper/);
   assert.match(footer, /bg-texture-white/);
   assert.doesNotMatch(footer, /bg-texture-hex/);
@@ -110,7 +108,6 @@ test("homepage sliding clips sit below About links and the blocks under them", (
   const order = [
     "TakeTheQuizPromo",
     "HomeSecondaryLinks",
-    "PrintedFootwearEducation",
     "afterAboutBlock",
     "FootwearBrowse",
   ].map((name) => {
@@ -121,7 +118,7 @@ test("homepage sliding clips sit below About links and the blocks under them", (
   for (let i = 1; i < order.length; i++) {
     assert.ok(
       order[i] > order[i - 1],
-      "V3 clip must come after About links + education, before Advanced Footwear",
+      "V3 clip must come after About links, before Advanced Footwear",
     );
   }
   assert.match(block, /heading="Advanced Footwear"/);

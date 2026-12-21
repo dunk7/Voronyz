@@ -10,33 +10,43 @@ import {
   footwearColorSwatch,
 } from "@/lib/footwearColors";
 import { footwearImageRecolor } from "@/lib/footwearRanking";
-import { V3_SLIDES_360, spin360FrameSrc } from "@/lib/spin360";
+import {
+  spin360FrameSrc,
+  spin360IsPrecolored,
+  v3Slides360ForColor,
+  type Spin360Config,
+} from "@/lib/spin360";
 
 export default function DevV3GalleryClient() {
   const [color, setColor] = useState<string>("black");
 
   // Explicit union so splicing the 360 slide doesn't widen from image-only inference.
   const galleryMedia = useMemo(() => {
+    const spin = v3Slides360ForColor(color);
     const items: Array<{
       type: "image" | "spin360";
       src: string;
       alt: string;
-      spin360?: typeof V3_SLIDES_360;
+      spin360?: Spin360Config;
     }> = V3_SLIDES_IMAGES.map((src) => ({
       type: "image" as const,
       src,
       alt: V3_SLIDES_IMAGE_ALTS[src] || "Voronyz Recovery Air Slides",
     }));
-    items.splice(1, 0, {
+    // 360 closes the gallery — hero studio photo leads.
+    items.push({
       type: "spin360",
-      src: spin360FrameSrc(V3_SLIDES_360, 0),
+      src: spin360FrameSrc(spin, 0),
       alt: "Voronyz Recovery Air Slides 360° view — drag to spin",
-      spin360: V3_SLIDES_360,
+      spin360: spin,
     });
     return items;
-  }, []);
+  }, [color]);
 
   const imageRecolor = footwearImageRecolor(color);
+  const spinRecolor = spin360IsPrecolored(v3Slides360ForColor(color))
+    ? ({ kind: "none" } as const)
+    : imageRecolor;
 
   return (
     <main className="min-h-screen bg-neutral-100 px-4 py-8 sm:px-8">
@@ -45,9 +55,9 @@ export default function DevV3GalleryClient() {
           V3 gallery harness
         </h1>
         <p className="mb-4 text-sm text-neutral-600">
-          Hero → 360 → remaining photos. Pick a body color to live-recolor every
-          still and the 360° viewer ({ALIEN_NEON_GREEN_LABEL}, White, sold-out
-          Pink/Bisque). Stage stays untinted white.
+          Hero studio photos first; 360° spin last. Green/White use baked
+          full-color frames ({ALIEN_NEON_GREEN_LABEL}). Stage stays untinted
+          white.
         </p>
 
         <div
@@ -84,7 +94,7 @@ export default function DevV3GalleryClient() {
           media={galleryMedia}
           fit="contain"
           imageRecolor={imageRecolor}
-          spinRecolor={imageRecolor}
+          spinRecolor={spinRecolor}
         />
       </div>
     </main>

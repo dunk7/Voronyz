@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: brandTitle("Showroom"),
   description: brandDescription(
-    "Explore Voronyz 3D-printed footwear and apparel in an interactive showroom — glass shelves, hanging rack, and live add-to-bag."
+    "Explore Voronyz 3D-printed footwear and apparel in the showroom — footwear rail, apparel rack, and direct product pages."
   ),
   alternates: { canonical: "/showroom" },
 };

@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Voronyz making-of Reel — print supports to finished V3 slide (1:1). */
+/** Making-of Reel — print supports to finished V3 slide (1:1). */
 const REEL_MP4 = "/graphics/voronyz-making-of-reel.mp4";
 const REEL_POSTER = "/graphics/voronyz-making-of-reel-poster.jpg";
 
 /**
  * Making-of Reel loop for All Footwear: supports → finished slide spin.
  * Autoplay starts muted; a subtle control unmutes the track.
+ * Container stays clean white — no brand label chrome above the video.
  */
 export default function ProductSpin() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -53,19 +54,21 @@ export default function ProductSpin() {
 
   return (
     <div className="product-reel relative">
-      <video
-        ref={videoRef}
-        src={REEL_MP4}
-        className="product-reel-video block h-auto w-full"
-        style={{ aspectRatio: "1 / 1" }}
-        poster={REEL_POSTER}
-        muted={muted}
-        loop
-        playsInline
-        autoPlay
-        preload="auto"
-        aria-label="Voronyz making-of reel: V3 slide from print supports to finished product"
-      />
+      {/* Crop the burned-in brand wordmark that sits in the top of the reel frames. */}
+      <div className="product-reel-frame">
+        <video
+          ref={videoRef}
+          src={REEL_MP4}
+          className="product-reel-video block h-full w-full object-cover object-bottom"
+          poster={REEL_POSTER}
+          muted={muted}
+          loop
+          playsInline
+          autoPlay
+          preload="auto"
+          aria-label="Making-of reel: Recovery Air Slides from print supports to finished product"
+        />
+      </div>
       <button
         type="button"
         className="product-reel-mute"

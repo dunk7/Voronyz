@@ -275,3 +275,11 @@ export function showroomHasApparel() {
 export function showroomFocusSide(index: number): "left" | "right" {
   return index % 2 === 0 ? "right" : "left";
 }
+
+/** Direct PDP href for a showroom shoe (STL flavors deep-link via ?primary=). */
+export function showroomFootwearHref(item: ShowroomFootwearItem): string {
+  if (item.kind === "stl" && item.stlShoeId) {
+    return `/products/${item.productSlug}?primary=${encodeURIComponent(item.stlShoeId)}`;
+  }
+  return `/products/${item.productSlug}`;
+}

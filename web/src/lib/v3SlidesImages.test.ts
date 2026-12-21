@@ -34,11 +34,11 @@ test("V3 studio listing photo files exist in public/", () => {
   }
 });
 
-test("V3 PDP keeps 360 as gallery slot #2 after hero", () => {
-  // Mirrors products/[slug]/page.tsx: images first, then splice spin360 at index 1.
+test("V3 PDP keeps 360 as the last gallery item after stills", () => {
+  // Mirrors products/[slug]/page.tsx: images first, then push spin360 at the end.
   const gallery: string[] = [...V3_SLIDES_IMAGES];
-  gallery.splice(1, 0, "__spin360__");
+  gallery.push("__spin360__");
   assert.equal(gallery[0], V3_SLIDES_HERO_IMAGE);
-  assert.equal(gallery[1], "__spin360__");
-  assert.equal(gallery[2], V3_SLIDES_HOVER_IMAGE);
+  assert.equal(gallery[1], V3_SLIDES_HOVER_IMAGE);
+  assert.equal(gallery[gallery.length - 1], "__spin360__");
 });

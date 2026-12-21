@@ -4,9 +4,13 @@ import { join } from "node:path";
 import { test } from "node:test";
 import {
   V3_SLIDES_360,
+  V3_SLIDES_360_GREEN,
+  V3_SLIDES_360_WHITE,
   spin360FrameSrc,
+  spin360IsPrecolored,
   spin360PadWidth,
   spin360WrapIndex,
+  v3Slides360ForColor,
 } from "./spin360";
 
 test("V3 slides 360 config points at sixty padded webp frames", () => {
@@ -18,12 +22,13 @@ test("V3 slides 360 config points at sixty padded webp frames", () => {
   assert.equal(spin360FrameSrc(V3_SLIDES_360, -1), "/360/v3-slides/slide_59.webp");
 });
 
-test("v3-slides PDP inserts 360 as the second gallery item after the hero photo", () => {
+test("v3-slides PDP appends 360 as the last gallery item after stills", () => {
   const page = readFileSync(
     join(process.cwd(), "src", "app", "products", "[slug]", "page.tsx"),
     "utf8",
   );
-  assert.match(page, /galleryMedia\.splice\(\s*1\s*,\s*0\s*,/);
+  assert.match(page, /galleryMedia\.push\(\s*\{\s*type:\s*"spin360"/);
+  assert.doesNotMatch(page, /galleryMedia\.splice\(\s*1\s*,\s*0\s*,/);
   assert.doesNotMatch(page, /galleryMedia\.unshift\(\s*\{\s*type:\s*"spin360"/);
 });
 
@@ -44,6 +49,26 @@ test("shipped V3 slides 360 frames exist on disk", () => {
   for (let i = 0; i < V3_SLIDES_360.frameCount; i++) {
     const name = `slide_${String(i).padStart(2, "0")}.webp`;
     assert.ok(existsSync(join(dir, name)), `missing ${name}`);
+  }
+});
+
+test("v3 slides colorway helpers resolve green/white to baked full-color sets", () => {
+  assert.equal(v3Slides360ForColor("black").basePath, "/360/v3-slides");
+  assert.equal(v3Slides360ForColor("green").basePath, "/360/v3-slides/green");
+  assert.equal(v3Slides360ForColor("#C0EA57").basePath, "/360/v3-slides/green");
+  assert.equal(v3Slides360ForColor("white").basePath, "/360/v3-slides/white");
+  assert.equal(spin360IsPrecolored(V3_SLIDES_360), false);
+  assert.equal(spin360IsPrecolored(V3_SLIDES_360_GREEN), true);
+  assert.equal(spin360IsPrecolored(V3_SLIDES_360_WHITE), true);
+});
+
+test("shipped green/white V3 slides 360 colorway frames exist on disk", () => {
+  for (const folder of ["green", "white"] as const) {
+    const dir = join(process.cwd(), "public", "360", "v3-slides", folder);
+    for (let i = 0; i < V3_SLIDES_360.frameCount; i++) {
+      const name = `slide_${String(i).padStart(2, "0")}.webp`;
+      assert.ok(existsSync(join(dir, name)), `missing ${folder}/${name}`);
+    }
   }
 });
 
