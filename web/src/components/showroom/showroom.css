@@ -11,8 +11,8 @@
   --sr-concrete-deep: #0e0f10;
   --sr-glass: rgba(180, 220, 210, 0.18);
   --sr-glass-edge: rgba(160, 230, 210, 0.55);
-  --sr-spot: rgba(255, 236, 200, 0.55);
-  --sr-spot-soft: rgba(255, 220, 170, 0.18);
+  --sr-spot: transparent;
+  --sr-spot-soft: transparent;
   --sr-panel: rgba(10, 11, 12, 0.72);
   --sr-apparel-bg: #ebe8e2;
   --sr-apparel-ink: #121212;
@@ -42,9 +42,8 @@
 
 
 .showroom-stage--footwear {
-  background:
-    radial-gradient(ellipse 70% 48% at 50% 0%, rgba(55, 57, 62, 0.5), transparent 62%),
-    linear-gradient(180deg, #141516 0%, #0a0a0b 42%, #070708 100%);
+  /* Even, diffused studio wash — no overhead orb / radial ball. */
+  background: linear-gradient(180deg, #121314 0%, #0b0c0d 48%, #080809 100%);
   color: #f4f4f2;
 }
 
@@ -113,10 +112,7 @@
 }
 
 /* Overhead circular "ball" spotlight removed — even studio light only. */
-.showroom-spot {
-  display: none;
-}
-
+.showroom-spot,
 .showroom-spot--on,
 .showroom-shelf:hover .showroom-spot,
 .showroom-shelf:focus-visible .showroom-spot,
@@ -791,15 +787,21 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Hook + garment rotate together as one rigid unit around the rail. */
+/*
+ * Hook + shoulders + garment rotate as one rigid unit.
+ * Transform origin = hook contact on the rail (top center of the visual).
+ */
 .showroom-hanger__visual {
   position: relative;
   display: block;
   width: 100%;
   transform-style: preserve-3d;
-  transform-origin: 50% 0;
+  transform-origin: 50% 0.55rem; /* rail contact — inside the hook eye */
   transition: transform 0.6s var(--sr-ease), filter 0.45s ease;
   will-change: transform;
+  /* Room above the garment for the chrome eye to wrap the rod. */
+  margin-top: -0.35rem;
+  padding-top: 1.55rem;
 }
 
 /* Resting on the rail — angled away until focused. */
@@ -817,14 +819,47 @@
   transform: perspective(1100px) rotateY(0deg) scale(1.06) translateZ(18px);
 }
 
-/* Hook loops over the steel rod; neck + shoulders tuck into the collar. */
-.showroom-hanger__hook {
-  position: relative;
+/*
+ * Matte charcoal shoulders — behind the garment cutout, seated under the
+ * collar/hood so they never peek through transparent hood silhouettes.
+ */
+.showroom-hanger__body {
+  position: absolute;
   z-index: 1;
+  left: 50%;
+  /*
+   * Deep under the opaque garment mass — colorways have uneven top
+   * padding in the cutouts (white tee especially), so stay clear of
+   * transparent canvas above the collar.
+   */
+  top: 5.1rem;
+  width: 58%;
+  height: 1.7rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.showroom-hanger__body-svg {
   display: block;
   width: 100%;
-  height: 3.35rem;
-  margin: -1.55rem auto -1.85rem;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.22));
+}
+
+/*
+ * Chrome hook in front — tip above the rod, eye wraps the bar,
+ * stem drops into the collar opening.
+ */
+.showroom-hanger__hook {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  /* Tip rests on the rod crown; eye wraps under the bar. */
+  top: -0.22rem;
+  width: 3.1rem;
+  height: 3.05rem;
+  transform: translateX(-50%);
   pointer-events: none;
   background: transparent;
 }
@@ -834,16 +869,24 @@
   content: none;
 }
 
+.showroom-hanger__hook-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+}
+
+/* Legacy single-svg class kept harmless if referenced elsewhere. */
 .showroom-hanger__svg {
   display: block;
   width: 9.25rem;
   height: 3.6rem;
   margin: 0 auto;
   overflow: visible;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.28));
 }
 
-/* Garment covers hanger shoulders; collar opening reveals the neck. */
+/* Garment sits over wooden shoulders; collar/hood read in front. */
 .showroom-hanger__img {
   position: relative;
   z-index: 2;

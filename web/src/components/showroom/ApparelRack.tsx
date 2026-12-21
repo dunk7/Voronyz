@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   SHOWROOM_APPAREL,
@@ -20,87 +20,131 @@ type Props = {
 const DEFAULT_FACING_ID = SHOWROOM_APPAREL[0]?.id ?? "";
 
 /**
- * Boutique coat hanger — matte-black / brushed-metal.
- * Hook loops over the steel rail; neck + shoulders tuck into the collar.
+ * Brushed-chrome hook — the only hanger piece that sits in front of the
+ * garment. Loops over the steel rail; stem drops into the collar opening.
  */
-function CoatHanger() {
+function HangerHook({ gradId }: { gradId: string }) {
   return (
     <svg
-      className="showroom-hanger__svg"
-      viewBox="0 0 200 78"
+      className="showroom-hanger__hook-svg"
+      viewBox="0 0 64 56"
       aria-hidden
       focusable="false"
     >
       <defs>
-        <linearGradient id="hangerMetal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#4a4a4a" />
-          <stop offset="45%" stopColor="#1c1c1c" />
-          <stop offset="100%" stopColor="#2e2e2e" />
+        <linearGradient id={`${gradId}-chrome`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f2f0ea" />
+          <stop offset="28%" stopColor="#c8c5bd" />
+          <stop offset="55%" stopColor="#8a8780" />
+          <stop offset="78%" stopColor="#d4d1ca" />
+          <stop offset="100%" stopColor="#6e6b65" />
         </linearGradient>
-        <linearGradient id="hangerEdge" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#5a5a5a" />
-          <stop offset="50%" stopColor="#222" />
-          <stop offset="100%" stopColor="#555" />
+        <linearGradient id={`${gradId}-chrome-hi`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
       </defs>
 
-      {/* Open hook that wraps the rail (rod sits through the eye). */}
+      {/*
+        Open eye wrapping the rail. Tip rests on top of the bar;
+        the curve drops under the bar so the rod seats in the eye.
+        Rail center ≈ y 12–14 in this viewBox when CSS top is tuned.
+      */}
       <path
-        d="M100 2.5
-           C88.5 2.5 80 11.2 80 22.5
-           C80 29.5 83.5 35.5 89 39
-           L93.5 42"
+        d="M32 2.4
+           C21.6 2.4 14.2 9.8 14.2 20
+           C14.2 27.4 18.2 33.6 24.8 36.8
+           L29.2 40"
         fill="none"
-        stroke="url(#hangerMetal)"
-        strokeWidth="3.4"
+        stroke={`url(#${gradId}-chrome)`}
+        strokeWidth="3.35"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Highlight on hook */}
       <path
-        d="M100 4.2
-           C90.5 4.2 84 12 84 22
-           C84 27.5 86.5 32.2 90.5 35"
+        d="M32 4.2
+           C23.4 4.2 18 11 18 19.4
+           C18 25.2 21 30.2 26 33.2"
         fill="none"
-        stroke="#6e6e6e"
-        strokeWidth="1.1"
+        stroke={`url(#${gradId}-chrome-hi)`}
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.9"
+      />
+      {/* Tip knob resting on the rail crown */}
+      <circle cx="32" cy="2.6" r="2.35" fill="#2a2926" />
+      <circle cx="31.3" cy="1.95" r="0.95" fill="#eceae4" opacity="0.8" />
+
+      {/* Short stem into the collar — stops before wooden shoulders. */}
+      <path
+        d="M29.2 40 L32 51"
+        fill="none"
+        stroke={`url(#${gradId}-chrome)`}
+        strokeWidth="2.85"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Matte charcoal contoured shoulders — rendered BEHIND the garment so the
+ * collar / hood sit in front. Rotates with the garment as one rigid unit.
+ */
+function HangerShoulders({ gradId }: { gradId: string }) {
+  return (
+    <svg
+      className="showroom-hanger__body-svg"
+      viewBox="0 0 220 56"
+      aria-hidden
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id={`${gradId}-wood`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3a3a3a" />
+          <stop offset="42%" stopColor="#1c1c1c" />
+          <stop offset="100%" stopColor="#0e0e0e" />
+        </linearGradient>
+        <linearGradient id={`${gradId}-wood-edge`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#4a4a4a" />
+          <stop offset="50%" stopColor="#181818" />
+          <stop offset="100%" stopColor="#4a4a4a" />
+        </linearGradient>
+      </defs>
+
+      {/* Contoured wooden body — follows garment shoulder slope. */}
+      <path
+        d="M18 42
+           C48 22 78 14 110 14
+           C142 14 172 22 202 42
+           C188 46 162 50 110 50
+           C58 50 32 46 18 42 Z"
+        fill={`url(#${gradId}-wood)`}
+      />
+      <path
+        d="M26 40
+           C52 24 78 18 110 18
+           C142 18 168 24 194 40"
+        fill="none"
+        stroke={`url(#${gradId}-wood-edge)`}
+        strokeWidth="1.4"
         strokeLinecap="round"
         opacity="0.55"
       />
-      {/* Hook tip knob */}
-      <circle cx="100" cy="3.2" r="2.4" fill="#1a1a1a" />
-      <circle cx="99.3" cy="2.5" r="0.9" fill="#6a6a6a" opacity="0.7" />
-
-      {/* Neck into the collar */}
+      {/* Soft top bevel */}
       <path
-        d="M93.5 42 L100 52 L106.5 42"
+        d="M34 36
+           C58 24 82 20 110 20
+           C138 20 162 24 186 36"
         fill="none"
-        stroke="url(#hangerMetal)"
-        strokeWidth="3"
+        stroke="#5a5a5a"
+        strokeWidth="1"
         strokeLinecap="round"
-        strokeLinejoin="round"
+        opacity="0.35"
       />
-
-      {/* Shoulder bar — mostly tucked under the garment shoulders */}
-      <path
-        d="M18 68
-           C42 54 68 50 100 50
-           C132 50 158 54 182 68"
-        fill="none"
-        stroke="url(#hangerEdge)"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M26 69.5
-           C48 58 72 55 100 55
-           C128 55 152 58 174 69.5"
-        fill="none"
-        stroke="#4a4a4a"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        opacity="0.45"
-      />
+      {/* Neck socket where the chrome stem seats */}
+      <circle cx="110" cy="18" r="3.2" fill="#0a0a0a" />
+      <circle cx="110" cy="18" r="1.5" fill="#2e2e2e" />
     </svg>
   );
 }
@@ -112,6 +156,7 @@ function CoatHanger() {
  */
 export default function ApparelRack({ active }: Props) {
   const router = useRouter();
+  const uid = useId().replace(/:/g, "");
   const scrollRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [facingId, setFacingId] = useState<string>(DEFAULT_FACING_ID);
@@ -169,7 +214,6 @@ export default function ApparelRack({ active }: Props) {
 
     root.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    // One pass after layout.
     onScroll();
 
     return () => {
@@ -221,9 +265,10 @@ export default function ApparelRack({ active }: Props) {
         <div className="showroom-rack-track">
           <div className="showroom-rod" aria-hidden />
           <div className="showroom-hangers" role="list" aria-label="Apparel rack">
-            {SHOWROOM_APPAREL.map((item) => {
+            {SHOWROOM_APPAREL.map((item, index) => {
               const color = colorFor(item);
               const facing = facingId === item.id;
+              const gid = `${uid}-${index}`;
               return (
                 <div
                   key={item.id}
@@ -245,11 +290,16 @@ export default function ApparelRack({ active }: Props) {
                     }
                     aria-pressed={facing}
                   >
-                    {/* Hook + garment rotate as one rigid unit around the rail. */}
+                    {/*
+                      One rigid visual unit: hook + shoulders + garment share
+                      transform-origin at the hook/rail contact point.
+                    */}
                     <span className="showroom-hanger__visual">
-                      <span className="showroom-hanger__hook" aria-hidden>
-                        <CoatHanger />
+                      {/* Shoulders behind the garment (collar sits in front). */}
+                      <span className="showroom-hanger__body" aria-hidden>
+                        <HangerShoulders gradId={gid} />
                       </span>
+
                       <span
                         className={`showroom-hanger__img relative block${
                           color === "white" || color === "grey" || color === "gray"
@@ -265,6 +315,11 @@ export default function ApparelRack({ active }: Props) {
                           className="absolute inset-0 h-full w-full object-contain object-top"
                           draggable={false}
                         />
+                      </span>
+
+                      {/* Chrome hook in front — seats on the rail, drops into collar. */}
+                      <span className="showroom-hanger__hook" aria-hidden>
+                        <HangerHook gradId={gid} />
                       </span>
                     </span>
                     <span className="showroom-hanger__meta">
