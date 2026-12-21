@@ -34,14 +34,42 @@ type Props = {
   active: boolean;
 };
 
-const PROFILE_ROTATE = 72;
+/** Sideways profile — gentle enough that garments stay readable, not slivers. */
+const PROFILE_ROTATE = 50;
+const PROFILE_SCALE = 0.94;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-/** Gentle catenary dip — t in [0,1] → px offset from the rail apex. */
-function railDipPx(t: number, amplitude = 42) {
-  const x = (t - 0.5) * 2.4;
-  const cosh = (v: number) => (Math.exp(v) + Math.exp(-v)) / 2;
-  return (cosh(x) - 1) * (amplitude / (cosh(1.2) - 1));
+/** Shared rail geometry (viewBox units) — SVG path + wire tips use this exact curve. */
+const RAIL_VIEW_H = 80;
+const RAIL_APEX_Y = 16;
+const RAIL_SAG = 44;
+const RAIL_K = 1.15;
+
+function cosh(v: number) {
+  return (Math.exp(v) + Math.exp(-v)) / 2;
+}
+
+/**
+ * Screen-space catenary: apex at the ends, sag in the middle.
+ * `t` is normalized horizontal position along the rail [0, 1].
+ */
+function railYAtT(t: number) {
+  const u = Math.min(1, Math.max(0, t)) * 2 - 1; // -1 … 1
+  const lift = (cosh(u * RAIL_K) - 1) / (cosh(RAIL_K) - 1); // 0 center → 1 edges
+  return RAIL_APEX_Y + RAIL_SAG * (1 - lift);
+}
+
+function buildRailPath(width: number) {
+  const w = Math.max(width, 800);
+  const steps = 64;
+  let d = "";
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = t * w;
+    const y = railYAtT(t);
+    d += i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  return { d, w, h: RAIL_VIEW_H };
 }
 
 function tagPrice(cents: number) {
@@ -68,38 +96,38 @@ function WoodenHanger({ uid }: { uid: string }) {
           <stop offset="100%" stopColor="#fff" stopOpacity="0.3" />
         </linearGradient>
       </defs>
-      {/* Slim wooden neck into the collar */}
+      {/* Short neck — only a tip peeks through the collar opening. */}
       <path
-        d="M56 2 L60 14 L64 2"
+        d="M57 8 L60 16 L63 8"
         fill="none"
         stroke={`url(#${uid}-wood)`}
-        strokeWidth="3.2"
+        strokeWidth="2.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M57.2 3.5 L60 12 L62.8 3.5"
+        d="M58 9.5 L60 14.5 L62 9.5"
         fill="none"
         stroke={`url(#${uid}-wood-hi)`}
         strokeWidth="1"
         strokeLinecap="round"
-        opacity="0.7"
+        opacity="0.65"
       />
-      {/* Shoulder tips tucked under the garment */}
+      {/* Shoulder bar — sits behind the garment shoulders. */}
       <path
-        d="M18 28 C36 16 48 14 60 14 C72 14 84 16 102 28"
+        d="M22 30 C38 18 48 16 60 16 C72 16 82 18 98 30"
         fill="none"
         stroke={`url(#${uid}-wood)`}
-        strokeWidth="3.6"
+        strokeWidth="3.4"
         strokeLinecap="round"
       />
       <path
-        d="M24 28.5 C40 18 50 16.5 60 16.5 C70 16.5 80 18 96 28.5"
+        d="M28 30 C42 20 50 18.5 60 18.5 C70 18.5 78 20 92 30"
         fill="none"
         stroke={`url(#${uid}-wood-hi)`}
-        strokeWidth="1.2"
+        strokeWidth="1.1"
         strokeLinecap="round"
-        opacity="0.55"
+        opacity="0.5"
       />
     </svg>
   );
@@ -107,10 +135,7 @@ function WoodenHanger({ uid }: { uid: string }) {
 
 function CurvedRail({ width }: { width: number }) {
   const uid = useId().replace(/:/g, "");
-  const w = Math.max(width, 800);
-  const h = 72;
-  // Smooth catenary-like cubic spanning the track
-  const d = `M 0 18 C ${w * 0.22} 18 ${w * 0.28} 58 ${w * 0.5} 58 C ${w * 0.72} 58 ${w * 0.78} 18 ${w} 18`;
+  const { d, w, h } = buildRailPath(width);
 
   return (
     <svg
@@ -171,6 +196,7 @@ export default function ApparelRack({ active }: Props) {
   const hangerUid = useId().replace(/:/g, "");
   const scrollRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const railWrapRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const dragRef = useRef<{
     pointerId: number;
@@ -185,6 +211,7 @@ export default function ApparelRack({ active }: Props) {
     SHOWROOM_APPAREL_RAIL[0]?.id ?? "",
   );
   const [trackWidth, setTrackWidth] = useState(1200);
+  const [railYs, setRailYs] = useState<Record<string, number>>({});
   const [progress, setProgress] = useState(0);
   const [inspect, setInspect] = useState<InspectState | null>(null);
   const [adding, setAdding] = useState(false);
@@ -206,6 +233,36 @@ export default function ApparelRack({ active }: Props) {
   const setItemRef = useCallback((id: string, node: HTMLDivElement | null) => {
     if (node) itemRefs.current.set(id, node);
     else itemRefs.current.delete(id);
+  }, []);
+
+  /** Map each hanger's mid-x onto the shared catenary so the wire tip kisses the rail. */
+  const syncRailAttachments = useCallback(() => {
+    const rail = railWrapRef.current;
+    if (!rail || itemRefs.current.size === 0) return;
+
+    const railRect = rail.getBoundingClientRect();
+    const railH = railRect.height || RAIL_VIEW_H;
+    const next: Record<string, number> = {};
+
+    for (const [id, node] of itemRefs.current) {
+      const rect = node.getBoundingClientRect();
+      const midX = rect.left + rect.width / 2 - railRect.left;
+      const t = railRect.width > 0 ? midX / railRect.width : 0.5;
+      const yView = railYAtT(t);
+      // Nudge up by ~½ stroke so the wire tip kisses the metal highlight.
+      next[id] = Math.max(0, (yView / RAIL_VIEW_H) * railH - 1.6);
+    }
+
+    setRailYs((prev) => {
+      const keys = Object.keys(next);
+      if (
+        keys.length === Object.keys(prev).length &&
+        keys.every((key) => Math.abs((prev[key] ?? 0) - next[key]) < 0.35)
+      ) {
+        return prev;
+      }
+      return next;
+    });
   }, []);
 
   const syncFromScroll = useCallback(() => {
@@ -230,7 +287,8 @@ export default function ApparelRack({ active }: Props) {
       }
     }
     if (bestId) setFocusId((prev) => (prev === bestId ? prev : bestId));
-  }, []);
+    syncRailAttachments();
+  }, [syncRailAttachments]);
 
   // One-shot center on mount / when the section becomes active.
   useEffect(() => {
@@ -240,6 +298,7 @@ export default function ApparelRack({ active }: Props) {
     const node = itemRefs.current.get(id);
     node?.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" });
     setFocusId(id);
+    requestAnimationFrame(syncRailAttachments);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount/active centering only
   }, [active]);
 
@@ -250,7 +309,9 @@ export default function ApparelRack({ active }: Props) {
     if (!root) return;
 
     const measure = () => {
-      if (track) setTrackWidth(Math.max(track.scrollWidth, root.clientWidth));
+      const rail = railWrapRef.current;
+      const railW = rail?.clientWidth ?? track?.clientWidth ?? root.clientWidth;
+      setTrackWidth(Math.max(railW, 800));
       syncFromScroll();
     };
 
@@ -273,6 +334,20 @@ export default function ApparelRack({ active }: Props) {
       ro?.disconnect();
     };
   }, [active, syncFromScroll]);
+
+  // Re-attach wires when hover focus changes width/spread mid-transition.
+  useEffect(() => {
+    if (!active) return;
+    let frame = 0;
+    let ticks = 0;
+    const tick = () => {
+      syncRailAttachments();
+      ticks += 1;
+      if (ticks < 18) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [active, hoverId, focusId, syncRailAttachments]);
 
   useEffect(() => {
     if (!inspect) return;
@@ -462,20 +537,27 @@ export default function ApparelRack({ active }: Props) {
           onPointerCancel={onPointerUp}
         >
           <div className="handrail-track" ref={trackRef}>
-            <div className="handrail-rail-wrap" aria-hidden>
+            <div className="handrail-rail-wrap" ref={railWrapRef} aria-hidden>
               <CurvedRail width={trackWidth} />
             </div>
 
             <div className="handrail-pieces" role="list" aria-label="Voronyz apparel rail">
               {pieces.map((piece, index) => {
-                const t = pieces.length <= 1 ? 0.5 : index / (pieces.length - 1);
-                const dip = railDipPx(t);
                 const isActive = activeId === piece.id;
                 const dist = Math.abs(index - activeIndex);
                 const spread =
-                  hoverId && dist === 1 ? 18 : hoverId && dist === 0 ? 8 : 0;
-                const rotateY = isActive ? 0 : PROFILE_ROTATE * (index < activeIndex ? -1 : 1);
-                const scale = isActive ? 1 : 0.92;
+                  hoverId && dist === 1 ? 22 : hoverId && dist === 0 ? 10 : 0;
+                const rotateY = isActive
+                  ? 0
+                  : PROFILE_ROTATE * (index < activeIndex ? -1 : 1);
+                const scale = isActive ? 1 : PROFILE_SCALE;
+                const railY =
+                  railYs[piece.id] ??
+                  (() => {
+                    const t =
+                      pieces.length <= 1 ? 0.5 : index / (pieces.length - 1);
+                    return (railYAtT(t) / RAIL_VIEW_H) * 80;
+                  })();
                 const light =
                   piece.color === "white" ||
                   piece.color === "grey" ||
@@ -488,9 +570,8 @@ export default function ApparelRack({ active }: Props) {
                     role="listitem"
                     className={`handrail-piece${isActive ? " handrail-piece--active" : ""}`}
                     style={{
-                      ["--handrail-dip" as string]: `${dip}px`,
+                      ["--handrail-rail-y" as string]: `${railY}px`,
                       ["--handrail-spread" as string]: `${spread}px`,
-                      marginLeft: index === 0 ? undefined : undefined,
                     }}
                     onMouseEnter={() => setHoverId(piece.id)}
                     onMouseLeave={() => setHoverId(null)}
@@ -503,31 +584,38 @@ export default function ApparelRack({ active }: Props) {
                       onClick={() => openInspect(piece)}
                       aria-label={`${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}. Click to look closer.`}
                     >
-                      <span
-                        className="handrail-piece__visual"
-                        style={{
-                          transform: `translateX(${index < activeIndex ? -spread : spread}px) perspective(1400px) rotateY(${rotateY}deg) scale(${scale})`,
-                          transition: `transform 0.65s ${EASE}, filter 0.45s ease`,
-                        }}
-                      >
-                        <span className="handrail-wire" aria-hidden />
-                        <span className="handrail-hanger" aria-hidden>
-                          <WoodenHanger uid={`${hangerUid}-${index}`} />
+                      <span className="handrail-piece__stack">
+                        <span
+                          className="handrail-piece__visual"
+                          style={{
+                            transform: `translateX(${index < activeIndex ? -spread : spread}px) perspective(1400px) rotateY(${rotateY}deg) scale(${scale})`,
+                            transition: `transform 0.65s ${EASE}`,
+                          }}
+                        >
+                          <span className="handrail-wire" aria-hidden />
+                          <span className="handrail-hanger" aria-hidden>
+                            <WoodenHanger uid={`${hangerUid}-${index}`} />
+                          </span>
+                          <span
+                            className={`handrail-garment${light ? " handrail-garment--light" : ""}`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={piece.frontImage}
+                              alt=""
+                              draggable={false}
+                            />
+                          </span>
                         </span>
+                        {/* Sibling of the rotated visual — stays flat-forward by the collar. */}
                         <span
                           className={`handrail-price-tag${isActive ? " handrail-price-tag--active" : ""}`}
+                          style={{
+                            transform: `translateX(${index < activeIndex ? -spread * 0.35 : spread * 0.35}px)`,
+                            transition: `transform 0.65s ${EASE}, opacity 0.35s ease`,
+                          }}
                         >
                           {tagPrice(piece.priceCents)}
-                        </span>
-                        <span
-                          className={`handrail-garment${light ? " handrail-garment--light" : ""}`}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={piece.frontImage}
-                            alt=""
-                            draggable={false}
-                          />
                         </span>
                       </span>
                     </button>
