@@ -7,28 +7,18 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type WheelEvent as ReactWheelEvent,
 } from "react";
 import Link from "next/link";
 import {
-  HAND_RAIL_SIZES,
   SHOWROOM_APPAREL_RAIL,
+  showroomApparelHref,
   showroomApparelRailById,
-  showroomApparelRailIndex,
-  showroomApparelRailSibling,
-  type ShowroomApparelRailPiece,
 } from "@/lib/showroom";
-import {
-  apparelPriceCentsForSelection,
-  getApparelItem,
-} from "@/lib/apparel";
 import { formatCentsAsCurrency } from "@/lib/money";
-import {
-  footwearColorLabel,
-  footwearColorSwatch,
-} from "@/lib/footwearColors";
-import { addShowroomLineToCart } from "@/lib/showroomCart";
+import { footwearColorLabel } from "@/lib/footwearColors";
 
 type Props = {
   active: boolean;
@@ -115,12 +105,6 @@ function StraightRail({ width }: { width: number }) {
   );
 }
 
-type InspectState = {
-  pieceId: string;
-  size: string;
-  face: "front" | "back";
-};
-
 export default function ApparelRack({ active }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -140,22 +124,12 @@ export default function ApparelRack({ active }: Props) {
   );
   const [trackWidth, setTrackWidth] = useState(1200);
   const [progress, setProgress] = useState(0);
-  const [inspect, setInspect] = useState<InspectState | null>(null);
-  const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState(false);
 
   const pieces = SHOWROOM_APPAREL_RAIL;
   const focused = useMemo(
     () => showroomApparelRailById(hoverId ?? focusId) ?? pieces[0] ?? null,
     [hoverId, focusId, pieces],
   );
-
-  const inspectPiece = inspect
-    ? showroomApparelRailById(inspect.pieceId)
-    : null;
-  const inspectIndex = inspect
-    ? showroomApparelRailIndex(inspect.pieceId)
-    : -1;
 
   const setItemRef = useCallback((id: string, node: HTMLDivElement | null) => {
     if (node) itemRefs.current.set(id, node);
@@ -186,23 +160,13 @@ export default function ApparelRack({ active }: Props) {
     if (bestId) setFocusId((prev) => (prev === bestId ? prev : bestId));
   }, []);
 
-  // Center the second piece horizontally inside the rail only.
-  // Never use scrollIntoView here — it can jump the whole page to the apparel rack on reload.
+  // Center the second piece on mount / when the section becomes active.
   useEffect(() => {
     if (!active) return;
     const id = pieces[Math.min(1, pieces.length - 1)]?.id;
     if (!id) return;
-    const root = scrollRef.current;
     const node = itemRefs.current.get(id);
-    if (root && node) {
-      const rootRect = root.getBoundingClientRect();
-      const nodeRect = node.getBoundingClientRect();
-      const delta =
-        nodeRect.left +
-        nodeRect.width / 2 -
-        (rootRect.left + rootRect.width / 2);
-      root.scrollLeft += delta;
-    }
+    node?.scrollIntoView({ inline: "center", block: "nearest", behavior: "auto" });
     setFocusId(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount/active centering only
   }, [active]);
@@ -240,20 +204,6 @@ export default function ApparelRack({ active }: Props) {
     };
   }, [active, syncFromScroll]);
 
-  useEffect(() => {
-    if (!inspect) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setInspect(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [inspect]);
-
   const scrollByDir = useCallback((dir: -1 | 1) => {
     const root = scrollRef.current;
     if (!root) return;
@@ -261,19 +211,11 @@ export default function ApparelRack({ active }: Props) {
     const current = Math.max(0, ids.indexOf(focusId));
     const nextIndex = Math.max(0, Math.min(ids.length - 1, current + dir));
     const node = itemRefs.current.get(ids[nextIndex]!);
-    if (!node) return;
-    // Horizontal-only centering — avoid scrollIntoView which can shift the page.
-    const rootRect = root.getBoundingClientRect();
-    const nodeRect = node.getBoundingClientRect();
-    const delta =
-      nodeRect.left +
-      nodeRect.width / 2 -
-      (rootRect.left + rootRect.width / 2);
-    root.scrollTo({ left: root.scrollLeft + delta, behavior: "smooth" });
+    node?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
   }, [focusId, pieces]);
 
   useEffect(() => {
-    if (!active || inspect) return;
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
@@ -285,7 +227,7 @@ export default function ApparelRack({ active }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, inspect, scrollByDir]);
+  }, [active, scrollByDir]);
 
   const onWheel = useCallback((e: ReactWheelEvent<HTMLDivElement>) => {
     const root = scrollRef.current;
@@ -299,7 +241,7 @@ export default function ApparelRack({ active }: Props) {
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest(".handrail-nav, .handrail-shop, .handrail-inspect")) return;
+    if (target?.closest(".handrail-nav, .handrail-shop")) return;
     const root = scrollRef.current;
     if (!root) return;
     dragRef.current = {
@@ -344,53 +286,9 @@ export default function ApparelRack({ active }: Props) {
     dragRef.current = null;
   };
 
-  function openInspect(piece: ShowroomApparelRailPiece) {
-    if (suppressClickRef.current || dragRef.current?.moved) return;
-    setAdded(false);
-    setInspect({
-      pieceId: piece.id,
-      size: piece.sizes.includes("M") ? "M" : piece.sizes[0] ?? "M",
-      face: "front",
-    });
-  }
-
-  function setInspectColor(color: string) {
-    if (!inspectPiece) return;
-    const next = showroomApparelRailSibling(inspectPiece, color);
-    setInspect((prev) =>
-      prev
-        ? {
-            ...prev,
-            pieceId: next.id,
-            face: "front",
-          }
-        : prev,
-    );
-    setAdded(false);
-  }
-
-  async function addToCart() {
-    if (!inspectPiece || !inspect || adding) return;
-    setAdding(true);
-    try {
-      const catalog = getApparelItem(inspectPiece.productSlug);
-      const priceCents = catalog
-        ? apparelPriceCentsForSelection(catalog, {
-            size: inspect.size,
-            color: inspectPiece.color,
-          })
-        : inspectPiece.priceCents;
-      const result = await addShowroomLineToCart({
-        productSlug: inspectPiece.productSlug,
-        productName: inspectPiece.name,
-        color: inspectPiece.color,
-        size: inspect.size,
-        image: inspectPiece.frontImage,
-        priceCents,
-      });
-      if (result.ok) setAdded(true);
-    } finally {
-      setAdding(false);
+  function onPieceNavigate(e: ReactMouseEvent<HTMLAnchorElement>) {
+    if (suppressClickRef.current || dragRef.current?.moved) {
+      e.preventDefault();
     }
   }
 
@@ -457,6 +355,7 @@ export default function ApparelRack({ active }: Props) {
                   piece.color === "white" ||
                   piece.color === "grey" ||
                   piece.color === "gray";
+                const href = showroomApparelHref(piece);
 
                 return (
                   <div
@@ -472,11 +371,11 @@ export default function ApparelRack({ active }: Props) {
                     onFocus={() => setHoverId(piece.id)}
                     onBlur={() => setHoverId(null)}
                   >
-                    <button
-                      type="button"
+                    <Link
+                      href={href}
                       className="handrail-piece__hit"
-                      onClick={() => openInspect(piece)}
-                      aria-label={`${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}. Click to look closer.`}
+                      onClick={onPieceNavigate}
+                      aria-label={`Shop ${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}`}
                     >
                       <span className="handrail-piece__stack">
                         <span
@@ -511,7 +410,7 @@ export default function ApparelRack({ active }: Props) {
                           {tagPrice(piece.priceCents)}
                         </span>
                       </span>
-                    </button>
+                    </Link>
                   </div>
                 );
               })}
@@ -532,7 +431,7 @@ export default function ApparelRack({ active }: Props) {
               </>
             ) : (
               <span className="handrail-status__hint">
-                Swipe the rack · click to look closer
+                Swipe the rack · click a piece to shop
               </span>
             )}
           </p>
@@ -559,192 +458,6 @@ export default function ApparelRack({ active }: Props) {
           </Link>
         </div>
       </footer>
-
-      {inspect && inspectPiece ? (
-        <div
-          className="handrail-inspect"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${inspectPiece.name} details`}
-        >
-          <button
-            type="button"
-            className="handrail-inspect__backdrop"
-            aria-label="Close product detail"
-            onClick={() => setInspect(null)}
-          />
-          <div className="handrail-inspect__panel">
-            <button
-              type="button"
-              className="handrail-inspect__close"
-              onClick={() => setInspect(null)}
-            >
-              Close ×
-            </button>
-
-            <div className="handrail-inspect__grid">
-              <div className="handrail-inspect__visual">
-                <div
-                  className={`handrail-flip${inspect.face === "back" ? " handrail-flip--back" : ""}`}
-                >
-                  <div className="handrail-flip__face handrail-flip__face--front">
-                    <span className="handrail-inspect-wire" aria-hidden />
-                    <span className="handrail-inspect-hanger" aria-hidden>
-                      <BoutiqueHanger />
-                    </span>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={inspectPiece.frontImage}
-                      alt={`${inspectPiece.alt} — front`}
-                      className={
-                        inspectPiece.color === "white" ||
-                        inspectPiece.color === "grey"
-                          ? "handrail-inspect-img handrail-inspect-img--light"
-                          : "handrail-inspect-img"
-                      }
-                    />
-                  </div>
-                  <div className="handrail-flip__face handrail-flip__face--back">
-                    <span className="handrail-inspect-wire" aria-hidden />
-                    <span className="handrail-inspect-hanger" aria-hidden>
-                      <BoutiqueHanger />
-                    </span>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={inspectPiece.backImage}
-                      alt={`${inspectPiece.alt} — back with VORONYZ print`}
-                      className="handrail-inspect-img handrail-inspect-img--back"
-                    />
-                  </div>
-                </div>
-
-                <div className="handrail-face-tabs" role="tablist" aria-label="Garment view">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={inspect.face === "front"}
-                    className={
-                      inspect.face === "front"
-                        ? "handrail-face-tab handrail-face-tab--active"
-                        : "handrail-face-tab"
-                    }
-                    onClick={() =>
-                      setInspect((prev) => (prev ? { ...prev, face: "front" } : prev))
-                    }
-                  >
-                    Front
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={inspect.face === "back"}
-                    className={
-                      inspect.face === "back"
-                        ? "handrail-face-tab handrail-face-tab--active"
-                        : "handrail-face-tab"
-                    }
-                    onClick={() =>
-                      setInspect((prev) => (prev ? { ...prev, face: "back" } : prev))
-                    }
-                  >
-                    Back
-                  </button>
-                </div>
-              </div>
-
-              <div className="handrail-inspect__details">
-                <p className="handrail-inspect__count">
-                  {String(inspectIndex + 1).padStart(2, "0")} /{" "}
-                  {String(pieces.length).padStart(2, "0")}
-                </p>
-                <h2 className="handrail-inspect__title">{inspectPiece.name}</h2>
-                <p className="handrail-inspect__price">
-                  {tagPrice(
-                    (() => {
-                      const catalog = getApparelItem(inspectPiece.productSlug);
-                      return catalog
-                        ? apparelPriceCentsForSelection(catalog, {
-                            size: inspect.size,
-                            color: inspectPiece.color,
-                          })
-                        : inspectPiece.priceCents;
-                    })(),
-                  )}
-                </p>
-
-                <div className="handrail-field">
-                  <span className="handrail-field__label">Color</span>
-                  <div className="handrail-swatches" role="group" aria-label="Color">
-                    {inspectPiece.colors.map((color) => {
-                      const selected = color === inspectPiece.color;
-                      return (
-                        <button
-                          key={color}
-                          type="button"
-                          className={`handrail-swatch${selected ? " handrail-swatch--active" : ""}`}
-                          aria-label={footwearColorLabel(color)}
-                          aria-pressed={selected}
-                          onClick={() => setInspectColor(color)}
-                        >
-                          <span
-                            className="handrail-swatch__dot"
-                            style={{ backgroundColor: footwearColorSwatch(color) }}
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="handrail-field">
-                  <span className="handrail-field__label">Size</span>
-                  <div className="handrail-sizes" role="group" aria-label="Size">
-                    {(inspectPiece.sizes.length
-                      ? inspectPiece.sizes
-                      : HAND_RAIL_SIZES
-                    ).map((size) => {
-                      const selected = inspect.size === size;
-                      return (
-                        <button
-                          key={size}
-                          type="button"
-                          className={`handrail-size${selected ? " handrail-size--active" : ""}`}
-                          aria-pressed={selected}
-                          onClick={() => {
-                            setInspect((prev) =>
-                              prev ? { ...prev, size } : prev,
-                            );
-                            setAdded(false);
-                          }}
-                        >
-                          {size}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {added ? (
-                  <Link href="/cart" className="handrail-add handrail-add--done">
-                    Added · View bag
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    className="handrail-add"
-                    disabled={adding}
-                    onClick={addToCart}
-                  >
-                    {adding ? "Adding…" : "Add to cart"}
-                  </button>
-                )}
-
-                <p className="handrail-inspect__whisper">{inspectPiece.name}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }
