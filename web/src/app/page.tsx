@@ -3,7 +3,7 @@ import ProductsContent from "@/app/products/ProductsContent";
 import LogoLoader from "@/components/ui/LogoLoader";
 import ShowroomExperience from "@/components/showroom/ShowroomExperience";
 import HomeEditorialHero from "@/components/HomeEditorialHero";
-import HomeEngineeringBand from "@/components/HomeEngineeringBand";
+import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
 import Image from "next/image";
 import Link from "next/link";
 import HeroParallax from "@/components/HeroParallax";
@@ -51,20 +51,32 @@ function HomeSlide() {
 export default function Home() {
   return (
     <div className="relative bg-[#0A0A0B]">
-      {/* 1) Dark Matte Obsidian — multi-model hero lineup. */}
+      {/* 1) Dark Matte Obsidian — SF runner hero. */}
       <HomeEditorialHero />
 
       {/* 2) ONE footwear universe — Zellerfeld spotlight showroom. */}
       <ShowroomExperience includeSeoHeading={false} sections="footwear" />
 
-      {/* 3) Warm Studio Lab Alabaster — Beyond Foam. architectural specs. */}
-      <HomeEngineeringBand />
+      {/* Shop Footwear CTA sits below the footwear rail (not in the hero). */}
+      <div className="flex justify-center bg-[#0A0A0B] px-4 pb-10 pt-1 sm:pb-12">
+        <Link href="/products" className="tech-cta-orange">
+          Shop Footwear
+        </Link>
+      </div>
+
+      {/* 3) Take the Quiz — prominent, right below footwear, before apparel & STLs. */}
+      <div className="home-lab-section !py-10 sm:!py-12">
+        <div className="tech-grid tech-grid--lab" aria-hidden />
+        <div className="home-lab-section__inner">
+          <TakeTheQuizPromo />
+        </div>
+      </div>
 
       {/* 4) Warm Studio Lab Alabaster — Apparel Rack (only apparel surface). */}
       <ShowroomExperience includeSeoHeading={false} sections="apparel" />
 
-      {/* 5) Celtic Mist + Engineering (image-led $1 STL lives inside Engineering). */}
-      <div className="bg-[#0A0A0B]">
+      {/* 5) STL → Celtic Mist → Engineering → scroll clip (no Reviews on home). */}
+      <div className="bg-[var(--tech-lab)]">
         <Suspense
           fallback={
             <div className="container flex min-h-[40vh] items-center justify-center py-16">

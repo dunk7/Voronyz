@@ -161,22 +161,28 @@ test("white color names match the White swatch", () => {
   assert.equal(isWhiteColor(undefined), false);
 });
 
-test("slip-ons black stays on the scrollable studio gallery", () => {
+test("slip-ons live colors use locked showroom heroes", () => {
   assert.equal(isBlackSlipOnColor(undefined), true);
   assert.equal(isBlackSlipOnColor("black"), true);
   assert.equal(isBlackSlipOnColor("Black"), true);
   assert.equal(isBlackSlipOnColor("grey"), false);
-  assert.deepEqual(slipOnsImagesForColor(studio, undefined), [...studio]);
-  assert.deepEqual(slipOnsImagesForColor(studio, "black"), [...studio]);
-  assert.deepEqual(slipOnsImagesForColor(studio, "Black"), [...studio]);
+  assert.deepEqual(slipOnsImagesForColor(studio, undefined), [
+    SLIP_ONS_COLOR_IMAGES.black,
+  ]);
+  assert.deepEqual(slipOnsImagesForColor(studio, "black"), [
+    SLIP_ONS_COLOR_IMAGES.black,
+  ]);
+  assert.deepEqual(slipOnsImagesForColor(studio, "Black"), [
+    SLIP_ONS_COLOR_IMAGES.black,
+  ]);
 });
 
 test("slip-ons non-black colors use one square hero image", () => {
   assert.deepEqual(slipOnsImagesForColor(studio, "white"), [
-    SLIP_ONS_WHITE_AD_IMAGE,
+    SLIP_ONS_COLOR_IMAGES.white,
   ]);
   assert.deepEqual(slipOnsImagesForColor(studio, "White"), [
-    SLIP_ONS_WHITE_AD_IMAGE,
+    SLIP_ONS_COLOR_IMAGES.white,
   ]);
   assert.deepEqual(slipOnsImagesForColor(studio, "grey"), [
     SLIP_ONS_COLOR_IMAGES.grey,
@@ -187,29 +193,33 @@ test("slip-ons non-black colors use one square hero image", () => {
   assert.deepEqual(slipOnsImagesForColor(studio, "pink"), [
     SLIP_ONS_COLOR_IMAGES.pink,
   ]);
-  // Bisque / green have no dedicated shoe hero — keep the original studio gallery.
   assert.deepEqual(slipOnsImagesForColor(studio, "bisque"), studio);
-  assert.deepEqual(slipOnsImagesForColor(studio, "green"), studio);
+  assert.deepEqual(slipOnsImagesForColor(studio, "green"), [
+    SLIP_ONS_COLOR_IMAGES.green,
+  ]);
 });
 
-test("slip-ons color heroes exist on disk; black maps to the studio set", () => {
+test("slip-ons color heroes exist on disk; live colors are locked showroom heroes", () => {
   const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../..", "public");
   const mapped = slipOnsColorImages();
-  assert.deepEqual(mapped.black, slipOnsStudioImages());
-  assert.ok(mapped.black!.length > 1);
+  assert.deepEqual(mapped.black, [SLIP_ONS_COLOR_IMAGES.black]);
+  assert.equal(mapped.black!.length, 1);
   for (const src of mapped.black!) {
     assert.ok(existsSync(join(publicDir, src)), src);
   }
-  for (const color of ["grey", "white", "orange", "pink"] as const) {
+  for (const color of ["grey", "white", "green", "orange", "pink"] as const) {
     assert.equal(mapped[color]?.length, 1);
     assert.equal(mapped[color]?.[0], SLIP_ONS_COLOR_IMAGES[color]);
     assert.ok(existsSync(join(publicDir, mapped[color]![0]!)), mapped[color]![0]);
   }
   assert.equal(mapped.bisque, undefined);
-  assert.equal(SLIP_ONS_COLOR_IMAGES.white, SLIP_ONS_WHITE_AD_IMAGE);
+  assert.equal(
+    SLIP_ONS_COLOR_IMAGES.white,
+    "/images/showroom/slip-ons/white/hero.webp",
+  );
 });
 
-test("slip-ons color heroes are square on disk", () => {
+test("slip-ons legacy JPEG color heroes are square on disk", () => {
   const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../..", "public");
   function jpegSize(path: string): { width: number; height: number } {
     const buf = readFileSync(path);
@@ -230,9 +240,7 @@ test("slip-ons color heroes are square on disk", () => {
     throw new Error(`No SOF in ${path}`);
   }
   for (const rel of [
-    SLIP_ONS_COLOR_IMAGES.black,
     SLIP_ONS_COLOR_IMAGES.grey,
-    SLIP_ONS_COLOR_IMAGES.white,
     SLIP_ONS_COLOR_IMAGES.orange,
     SLIP_ONS_COLOR_IMAGES.pink,
   ]) {
@@ -241,8 +249,15 @@ test("slip-ons color heroes are square on disk", () => {
   }
 });
 
-test("color heroes and white ad are stripped from the studio fallback list", () => {
+test("live slip-on colors resolve to locked showroom heroes", () => {
   const withAd = [studio[0], SLIP_ONS_WHITE_AD_IMAGE, studio[1], SLIP_ONS_COLOR_IMAGES.pink];
-  assert.deepEqual(slipOnsImagesForColor(withAd, undefined), [studio[0], studio[1]]);
-  assert.deepEqual(slipOnsImagesForColor(withAd, "black"), [studio[0], studio[1]]);
+  assert.deepEqual(slipOnsImagesForColor(withAd, undefined), [
+    SLIP_ONS_COLOR_IMAGES.black,
+  ]);
+  assert.deepEqual(slipOnsImagesForColor(withAd, "black"), [
+    SLIP_ONS_COLOR_IMAGES.black,
+  ]);
+  assert.deepEqual(slipOnsImagesForColor(withAd, "green"), [
+    SLIP_ONS_COLOR_IMAGES.green,
+  ]);
 });

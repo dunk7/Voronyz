@@ -347,7 +347,7 @@ video {
   justify-content: flex-start;
   background: var(--tech-obsidian);
   color: #fff;
-  padding-bottom: 2.75rem;
+  padding-bottom: 1.65rem;
 }
 
 .home-editorial-hero__glow {
@@ -368,13 +368,13 @@ video {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  padding: 1.35rem 0.55rem 0;
+  padding: 0.85rem 0.55rem 0;
   flex-shrink: 0;
 }
 
 .home-editorial-hero__photo-frame {
   width: min(1120px, 96vw);
-  padding: 0.55rem;
+  padding: 0.4rem;
   animation: hero-photo-rise 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -426,8 +426,8 @@ video {
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  /* ~20px mobile gap between photo frame and eyebrow */
-  padding: 1.25rem 1.25rem 0;
+  /* Tight gap between photo frame and eyebrow — no awkward void. */
+  padding: 0.7rem 1.25rem 0;
   text-align: left;
   animation: hero-copy-rise 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
@@ -445,29 +445,29 @@ video {
 
 @media (min-width: 640px) {
   .home-editorial-hero {
-    padding-bottom: 3.5rem;
+    padding-bottom: 2.15rem;
   }
 
   .home-editorial-hero__visual {
-    padding: 2.5rem 1rem 0;
+    padding: 1.35rem 1rem 0;
   }
 
   .home-editorial-hero__photo-frame {
-    padding: 1.15rem;
+    padding: 0.7rem;
   }
 
   .home-editorial-hero__inner {
-    /* ~28px desktop gap between photo frame and eyebrow */
-    padding: 1.75rem 1.75rem 0;
+    /* Balanced desktop gap between photo frame and eyebrow */
+    padding: 0.85rem 1.75rem 0;
   }
 
   .home-editorial-hero__fade {
-    height: 9rem;
+    height: 7.5rem;
   }
 }
 
 .home-editorial-hero__eyebrow {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.65rem;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.68rem;
   font-weight: 500;
@@ -501,7 +501,7 @@ video {
 }
 
 .home-editorial-hero__cta {
-  margin-top: 1.35rem;
+  display: none;
 }
 
 /* Feel the Difference / engineering band */
@@ -574,11 +574,11 @@ video {
   }
 }
 
-/* Image-led $1 STL listing inside the homepage Engineering section */
+/* Image-led $1 STL listing — homepage places this above Celtic Mist. */
 .home-stl-listing {
-  margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid rgba(18, 18, 20, 0.08);
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .home-stl-listing__header {

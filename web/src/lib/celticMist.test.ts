@@ -182,9 +182,12 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   // Homepage Apparel Rack lives above ProductsContent; Celtic Mist stays in this file.
   // Duplicate apparel teasers are omitted on home via omitHomeApparelTeaser.
   assert.match(homeSource, /omitHomeApparelTeaser/);
+  const stlIdx = homeSource.indexOf('id="stl-files"');
   const celticIdx = homeSource.indexOf('id="celtic-mist"');
   const engineeringIdx = homeSource.indexOf('id="engineering"');
-  assert.ok(celticIdx > -1 && engineeringIdx > -1 && celticIdx < engineeringIdx);
+  assert.ok(stlIdx > -1 && celticIdx > -1 && engineeringIdx > -1);
+  assert.ok(stlIdx < celticIdx, "$1 STL must come before Celtic Mist");
+  assert.ok(celticIdx < engineeringIdx);
 
   const pdpSource = readFileSync(
     new URL("../app/products/[slug]/page.tsx", import.meta.url),

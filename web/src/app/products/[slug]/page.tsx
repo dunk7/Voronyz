@@ -66,6 +66,7 @@ import {
 } from "@/lib/stlFiles";
 import { isAccessorySlug, isApparelSlug, isFootwearSlug, isHealthSlug } from "@/lib/productCategories";
 import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
+import { showroomColorImagesForProduct } from "@/lib/showroom";
 import {
   DRAGONFLY_DESCRIPTION,
   SLIP_ONS_DESCRIPTION,
@@ -536,11 +537,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           colorImages={
             isFilament
               ? filamentImagesByVariant()
-              : isSlipOns
-                ? slipOnsColorImages()
-                : isStlFiles
-                  ? stlFilesColorImages()
-                  : apparelColorImages
+              : isStlFiles
+                ? stlFilesColorImages()
+                : showroomColorImagesForProduct(slug) ??
+                  (isSlipOns ? slipOnsColorImages() : apparelColorImages)
           }
           colorMedia={
             isStlFiles

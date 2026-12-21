@@ -19,14 +19,16 @@ export const DRAGONFLY_PRICE_CENTS = 16000; // $160
 export const SLIP_ONS_WHITE_AD_IMAGE = "/products/slip-ons/white-ad.jpg";
 
 /**
- * One strong hero per Slip On body color. Grey / white / orange / pink swap to
- * a single square shot (no scroll). Black keeps the multi-angle studio gallery.
+ * One strong hero per Slip On body color. Live Black / White / Alien Green use
+ * locked-camera showroom heroes (no rotation jump). Legacy grey / orange / pink
+ * keep their studio square shots.
  */
 export const SLIP_ONS_COLOR_IMAGES: Record<string, string> = {
-  black: "/products/slip-ons/color-black.jpg",
+  black: "/images/showroom/slip-ons/black/hero.webp",
   grey: "/products/slip-ons/color-grey.jpg",
   gray: "/products/slip-ons/color-grey.jpg",
-  white: SLIP_ONS_WHITE_AD_IMAGE,
+  white: "/images/showroom/slip-ons/white/hero.webp",
+  green: "/images/showroom/slip-ons/green/hero.webp",
   orange: "/products/slip-ons/color-orange.jpg",
   pink: "/products/slip-ons/color-pink.jpg",
 };
@@ -57,13 +59,19 @@ export function slipOnsStudioImages(): string[] {
 
 /**
  * Gallery for a Slip On color swatch:
- * - Black (or no color) → scrollable studio shots
- * - Grey / white / orange / pink → one square hero
+ * - Live Black / White / Alien Green → locked showroom hero (no angle jump)
+ * - Legacy grey / orange / pink → one square hero
+ * - Unknown / missing → studio shots
  */
 export function slipOnsImagesForColor(baseImages: string[], color?: string | null): string[] {
   const withoutColorHeroes = baseImages.filter(
     (src) => !SLIP_ONS_COLOR_IMAGE_PATHS.has(src) && src !== SLIP_ONS_WHITE_AD_IMAGE,
   );
+  const key = (color || "black").trim().toLowerCase() || "black";
+  if (key === "black" || key === "white" || key === "green") {
+    const hero = slipOnsHeroForColor(key);
+    if (hero) return [hero];
+  }
   if (isBlackSlipOnColor(color)) return withoutColorHeroes;
   const hero = slipOnsHeroForColor(color);
   if (hero) return [hero];
@@ -71,14 +79,15 @@ export function slipOnsImagesForColor(baseImages: string[], color?: string | nul
 }
 
 /**
- * PDP `colorImages` map — black is the multi-shot studio gallery;
- * other swatches are a single square hero.
+ * PDP `colorImages` map — live colors use locked showroom heroes;
+ * legacy swatches keep a single square hero.
  */
 export function slipOnsColorImages(): Record<string, string[]> {
   return {
-    black: slipOnsStudioImages(),
-    grey: [SLIP_ONS_COLOR_IMAGES.grey],
+    black: [SLIP_ONS_COLOR_IMAGES.black],
     white: [SLIP_ONS_COLOR_IMAGES.white],
+    green: [SLIP_ONS_COLOR_IMAGES.green],
+    grey: [SLIP_ONS_COLOR_IMAGES.grey],
     orange: [SLIP_ONS_COLOR_IMAGES.orange],
     pink: [SLIP_ONS_COLOR_IMAGES.pink],
   };

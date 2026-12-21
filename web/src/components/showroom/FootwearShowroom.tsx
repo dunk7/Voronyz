@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   SHOWROOM_FOOTWEAR,
@@ -16,12 +16,10 @@ import {
 function ShelfVisual({
   item,
   color,
-  lit,
   onColorChange,
 }: {
   item: ShowroomFootwearItem;
   color: string;
-  lit?: boolean;
   onColorChange: (next: string) => void;
 }) {
   const hero = showroomHeroForColor(item, color);
@@ -34,7 +32,6 @@ function ShelfVisual({
         className="showroom-shelf__hit"
         aria-label={`Shop ${item.name}${color ? ` in ${footwearColorLabel(color)}` : ""}`}
         onClick={(e) => {
-          // Suppress navigation if the user was drag-scrolling the rail.
           if (
             (e.currentTarget.closest(".showroom-carousel__track") as HTMLElement | null)
               ?.dataset.dragging === "1"
@@ -62,12 +59,9 @@ function ShelfVisual({
 
       {switchable ? (
         <div
-          className={`showroom-inline-swatches ${
-            lit ? "showroom-inline-swatches--visible" : ""
-          }`}
+          className="showroom-inline-swatches showroom-inline-swatches--visible"
           role="group"
           aria-label={`${item.name} colorways`}
-          aria-hidden={!lit}
         >
           {item.colors.map((c) => {
             const selected = c === color;
@@ -80,7 +74,6 @@ function ShelfVisual({
                 }`}
                 aria-label={footwearColorLabel(c)}
                 aria-pressed={selected}
-                tabIndex={lit ? 0 : -1}
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -107,12 +100,11 @@ type Props = {
 };
 
 /**
- * Zellerfeld-style footwear rail — generous architectural slots, scroll-snap
- * through ~2–2.5 shoes on desktop / 1 + peeks on mobile, even diffused studio
- * lighting (no overhead orb), soft contact shadows, and inline colorway dots.
+ * Shared footwear showcase rail — used on the homepage and /showroom.
+ * Mobile: native scroll-snap only (no JS drag fighting touch).
+ * Desktop: optional mouse-drag assist + chevron / counter chrome.
  */
 export default function FootwearShowroom({ active }: Props) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [colorsById, setColorsById] = useState<Record<string, string>>(() =>
     Object.fromEntries(
@@ -126,6 +118,8 @@ export default function FootwearShowroom({ active }: Props) {
     scrollLeft: number;
     moved: boolean;
   } | null>(null);
+
+  const total = SHOWROOM_FOOTWEAR.length;
 
   const onCarouselScroll = useCallback(() => {
     const el = trackRef.current;
@@ -146,8 +140,50 @@ export default function FootwearShowroom({ active }: Props) {
     setCarouselIndex(best);
   }, []);
 
+  const scrollToIndex = useCallback((index: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const slides = Array.from(el.children) as HTMLElement[];
+    const clamped = Math.max(0, Math.min(slides.length - 1, index));
+    const target = slides[clamped];
+    if (!target) return;
+    // Prefer native snap scrollIntoView — avoids fighting scrollLeft math on iOS.
+    target.scrollIntoView({
+      inline: "center",
+      block: "nearest",
+      behavior: "smooth",
+    });
+  }, []);
+
+  const scrollByDir = useCallback(
+    (dir: -1 | 1) => {
+      scrollToIndex(carouselIndex + dir);
+    },
+    [carouselIndex, scrollToIndex]
+  );
+
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        scrollByDir(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        scrollByDir(1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, scrollByDir]);
+
+  /** Mouse-only drag. Touch uses native pan-x + mandatory snap (no JS scrollLeft). */
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest(".showroom-carousel__nav, .showroom-inline-swatch, .showroom-carousel__dot")) {
+      return;
+    }
     const el = trackRef.current;
     if (!el) return;
     dragRef.current = {
@@ -163,6 +199,7 @@ export default function FootwearShowroom({ active }: Props) {
     const drag = dragRef.current;
     const el = trackRef.current;
     if (!drag || drag.pointerId !== e.pointerId || !el) return;
+    if (e.pointerType !== "mouse") return;
     const dx = e.clientX - drag.startX;
     if (Math.abs(dx) > 6) {
       drag.moved = true;
@@ -176,11 +213,13 @@ export default function FootwearShowroom({ active }: Props) {
     const drag = dragRef.current;
     const el = trackRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
+    const wasDragging = drag.moved;
     dragRef.current = null;
-    // Keep the dragging flag briefly so the click handler can read it.
     window.setTimeout(() => {
       if (el) el.dataset.dragging = "0";
     }, 0);
+    // Snap to nearest after a mouse drag ends.
+    if (wasDragging) onCarouselScroll();
   }
 
   function setColor(item: ShowroomFootwearItem, next: string) {
@@ -191,6 +230,25 @@ export default function FootwearShowroom({ active }: Props) {
 
   return (
     <div className="showroom-carousel showroom-carousel--rail">
+      <button
+        type="button"
+        className="showroom-carousel__nav showroom-carousel__nav--prev"
+        aria-label="Previous footwear"
+        disabled={carouselIndex <= 0}
+        onClick={() => scrollByDir(-1)}
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        className="showroom-carousel__nav showroom-carousel__nav--next"
+        aria-label="Next footwear"
+        disabled={carouselIndex >= total - 1}
+        onClick={() => scrollByDir(1)}
+      >
+        ›
+      </button>
+
       <div
         ref={trackRef}
         className="showroom-carousel__track"
@@ -202,37 +260,44 @@ export default function FootwearShowroom({ active }: Props) {
         role="list"
         aria-label="Footwear showroom"
       >
-        {SHOWROOM_FOOTWEAR.map((item, index) => {
-          const lit =
-            hoveredId === item.id ||
-            (hoveredId === null && carouselIndex === index);
+        {SHOWROOM_FOOTWEAR.map((item) => {
           const color = colorsById[item.id] ?? item.colors[0] ?? "black";
           return (
             <div
               key={item.id}
               role="listitem"
               data-product={item.id}
-              className={`showroom-carousel__slide showroom-shelf ${
-                lit ? "showroom-shelf--lit" : ""
-              }`}
-              onMouseEnter={() => setHoveredId(item.id)}
-              onMouseLeave={() => setHoveredId(null)}
-              onFocusCapture={() => setHoveredId(item.id)}
-              onBlurCapture={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                  setHoveredId(null);
-                }
-              }}
+              className="showroom-carousel__slide showroom-shelf showroom-shelf--lit"
             >
               <ShelfVisual
                 item={item}
                 color={color}
-                lit={lit}
                 onColorChange={(next) => setColor(item, next)}
               />
             </div>
           );
         })}
+      </div>
+
+      <div className="showroom-carousel__chrome" aria-live="polite">
+        <div className="showroom-carousel__dots" role="tablist" aria-label="Footwear models">
+          {SHOWROOM_FOOTWEAR.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={carouselIndex === index}
+              aria-label={`${item.name} (${index + 1} of ${total})`}
+              className={`showroom-carousel__dot${
+                carouselIndex === index ? " showroom-carousel__dot--active" : ""
+              }`}
+              onClick={() => scrollToIndex(index)}
+            />
+          ))}
+        </div>
+        <p className="showroom-carousel__counter">
+          {carouselIndex + 1} / {total}
+        </p>
       </div>
     </div>
   );
