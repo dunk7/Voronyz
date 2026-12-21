@@ -687,12 +687,9 @@
   transition: transform 0.55s var(--sr-ease), filter 0.45s ease;
 }
 
-.showroom-hanger--angle-left .showroom-hanger__visual {
-  transform: perspective(900px) rotateY(-28deg) translateZ(0);
-}
-
-.showroom-hanger--angle-right .showroom-hanger__visual {
-  transform: perspective(900px) rotateY(28deg) translateZ(0);
+/* Uniform resting diagonal — every garment shares the same +26° rotateY. */
+.showroom-hanger--angled .showroom-hanger__visual {
+  transform: perspective(900px) rotateY(26deg) translateZ(0);
 }
 
 .showroom-hanger--facing {

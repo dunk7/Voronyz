@@ -103,19 +103,15 @@ export default function ApparelRack({ active }: Props) {
         <div className="showroom-rack-track">
           <div className="showroom-rod" aria-hidden />
           <div className="showroom-hangers" role="list" aria-label="Apparel rack">
-            {SHOWROOM_APPAREL.map((item, index) => {
+            {SHOWROOM_APPAREL.map((item) => {
               const color = colorFor(item);
               const facing = facingId === item.id;
-              const angleClass =
-                index % 2 === 0
-                  ? "showroom-hanger--angle-left"
-                  : "showroom-hanger--angle-right";
               return (
                 <button
                   key={item.id}
                   type="button"
                   role="listitem"
-                  className={`showroom-hanger ${angleClass} ${
+                  className={`showroom-hanger showroom-hanger--angled ${
                     facing ? "showroom-hanger--facing" : ""
                   }`}
                   onClick={() => onGarmentActivate(item)}
