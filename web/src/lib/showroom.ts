@@ -437,12 +437,20 @@ export function showroomFootwearHref(
   return `/products/${item.productSlug}?color=${encodeURIComponent(key)}`;
 }
 
-/** Apparel rack → PDP with the active garment colorway. */
+/** Apparel rack / catalog → PDP with the active garment colorway. */
 export function showroomApparelHref(
-  item: ShowroomApparelItem,
+  item:
+    | ShowroomApparelItem
+    | ShowroomApparelRailPiece
+    | { productSlug: string; color?: string; colors?: readonly string[] },
   color?: string | null
 ): string {
+  const fromPiece =
+    "color" in item && typeof item.color === "string" ? item.color : null;
+  const fromColors =
+    "colors" in item && item.colors?.length ? item.colors[0] : null;
   const key =
-    (color || item.colors[0] || "black").trim().toLowerCase() || "black";
+    (color || fromPiece || fromColors || "black").trim().toLowerCase() ||
+    "black";
   return `/products/${item.productSlug}?color=${encodeURIComponent(key)}`;
 }

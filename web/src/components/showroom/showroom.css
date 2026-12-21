@@ -876,6 +876,7 @@
   flex: 0 0 auto;
   /* Fixed boutique columns — never compress so hoodies become unreachable. */
   width: clamp(10.5rem, 14vw, 13.25rem);
+  --hr-hanger-w: 7.4rem;
   transition: width 0.55s var(--hr-ease);
   scroll-snap-align: center;
   scroll-snap-stop: always;
@@ -883,6 +884,7 @@
 
 .handrail-piece--active {
   width: clamp(15.5rem, 22vw, 20.5rem);
+  --hr-hanger-w: 10.25rem;
   z-index: 4;
 }
 
@@ -895,6 +897,7 @@
   padding: 0;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -916,42 +919,48 @@
 
 .handrail-wire {
   position: relative;
-  z-index: 3;
+  /* Wire stays in front of the hook tip where they meet. */
+  z-index: 4;
   display: block;
   width: 1px;
-  height: 1.2rem;
-  margin: 0 auto;
+  height: 0.85rem;
+  margin: 0 auto -0.12rem;
   background: linear-gradient(180deg, #9a9892 0%, #5c5a55 100%);
   box-shadow: 0 0 0 0.4px rgba(255, 255, 255, 0.35);
 }
 
 .handrail-hanger {
   position: relative;
+  /* Behind the garment so wood arms tuck under the shoulders. */
   z-index: 1;
   display: block;
   width: 100%;
-  /* Realistic walnut + steel hanger sits into the garment collar. */
-  margin: 0 auto -3.1rem;
-  transform: translateY(0.15rem);
+  /*
+   * Cropped hanger ≈ 1.77w:1h. Metal stem meets wood at ~40% down;
+   * wooden arms/arch sit from ~40–97%. Overlap ~74% of hanger height
+   * (≈ 0.42 × width) so the collar sits on the upper wood neck:
+   * the steel hook emerges from the neck opening, and wood arms
+   * stay tucked behind the shoulders with no background gap.
+   */
+  margin: 0 auto calc(var(--hr-hanger-w) * -0.42);
+  transform: translateZ(-2px);
   pointer-events: none;
 }
 
 .handrail-hanger-img {
   display: block;
-  width: 7.4rem;
+  width: var(--hr-hanger-w);
   height: auto;
   margin: 0 auto;
   object-fit: contain;
+  object-position: top center;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
-}
-
-.handrail-piece--active .handrail-hanger-img {
-  width: 10.25rem;
 }
 
 .handrail-price-tag {
   position: absolute;
-  top: 2.85rem;
+  /* Sit near the collar once the cropped hanger is tucked in. */
+  top: 1.35rem;
   right: 10%;
   z-index: 8;
   min-width: 2.45rem;
@@ -984,7 +993,8 @@
 
 .handrail-garment {
   position: relative;
-  z-index: 2;
+  /* Paint above the hanger so wood arms sit inside the shoulders. */
+  z-index: 3;
   display: block;
   width: 100%;
   /* Width-driven height so cutouts actually fill the box (~65–70% of stage). */
@@ -1131,10 +1141,12 @@
 
   .handrail-piece {
     width: clamp(8.25rem, 34vw, 10.25rem);
+    --hr-hanger-w: 6.1rem;
   }
 
   .handrail-piece--active {
     width: clamp(12.5rem, 54vw, 16rem);
+    --hr-hanger-w: 8.6rem;
   }
 
   .handrail-bar {
@@ -1278,14 +1290,14 @@
 
 .handrail-inspect-hanger {
   position: absolute;
-  top: 1.55rem;
+  top: 1.35rem;
   left: 0;
   right: 0;
   z-index: 1;
   display: block;
   width: 100%;
-  /* Mild tuck: short wooden neck tip visible in the collar opening. */
-  transform: translateY(0.45rem);
+  /* Cropped hanger: tuck arms behind the collar/shoulders. */
+  transform: translateY(calc(8.75rem * -0.08));
   pointer-events: none;
 }
 
