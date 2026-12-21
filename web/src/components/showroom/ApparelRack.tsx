@@ -250,11 +250,18 @@ export default function ApparelRack({ active }: Props) {
                       <span className="showroom-hanger__hook" aria-hidden>
                         <CoatHanger />
                       </span>
-                      <span className="showroom-hanger__img relative block">
+                      <span
+                        className={`showroom-hanger__img relative block${
+                          color === "white" || color === "grey" || color === "gray"
+                            ? " showroom-hanger__img--light"
+                            : ""
+                        }`}
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                          key={`${item.id}-${color}`}
                           src={item.imageForColor(color)}
-                          alt={item.alt}
+                          alt={`${item.alt} — ${footwearColorLabel(color)}`}
                           className="absolute inset-0 h-full w-full object-contain object-top"
                           draggable={false}
                         />

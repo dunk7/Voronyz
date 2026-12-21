@@ -256,7 +256,8 @@ export const SHOWROOM_APPAREL: ShowroomApparelItem[] = APPAREL_CATALOG.map((item
     colors: item.colors,
     sizes: item.sizes,
     imageForColor: (color: string) => {
-      const key = color.trim().toLowerCase();
+      const raw = color.trim().toLowerCase();
+      const key = raw === "gray" ? "grey" : raw;
       return cutouts[key] ?? cutouts.black ?? item.image;
     },
     alt: `Voronyz ${displayName}`,

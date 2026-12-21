@@ -82,7 +82,7 @@ test("tee listing back link returns to Apparel", () => {
   assert.equal(apparelProductShopLabel("voronyz-oversized-tee"), "Back to Apparel");
 });
 
-test("oversized tee leads with the chest-logo front shot, then the blank back photo", () => {
+test("oversized tee leads with the chest-logo front shot, then the VORONYZ back", () => {
   const tee = getApparelItem("voronyz-oversized-tee");
   assert.ok(tee);
   assert.equal(tee.image, "/products/apparel/shirt-front-v3.jpg");
@@ -92,7 +92,7 @@ test("oversized tee leads with the chest-logo front shot, then the blank back ph
   ]);
 });
 
-test("white oversized tee uses the black-logo mockup and a plain white back", () => {
+test("white oversized tee uses the black-logo front and VORONYZ back", () => {
   const tee = getApparelItem("voronyz-oversized-tee");
   assert.ok(tee);
   assert.deepEqual(getApparelImagesForColor(tee, "white"), [
@@ -105,7 +105,7 @@ test("white oversized tee uses the black-logo mockup and a plain white back", ()
   ]);
 });
 
-test("grey oversized tee has matching front and back shots with the same chest logo layout", () => {
+test("grey oversized tee uses matching front and VORONYZ back", () => {
   const tee = getApparelItem("voronyz-oversized-tee");
   assert.ok(tee);
   assert.deepEqual(getApparelImagesForColor(tee, "grey"), [
