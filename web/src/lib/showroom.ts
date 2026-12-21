@@ -17,8 +17,6 @@ import {
   apparelPriceCentsForSelection,
   getApparelImagesForColor,
 } from "@/lib/apparel";
-import { STL_FILES_SLUG, STL_FILES_PRICE_CENTS } from "@/lib/stlFiles";
-
 export type ShowroomMode = "footwear" | "apparel";
 
 export type ShowroomFootwearKind = "wearable" | "stl";
@@ -154,7 +152,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     productSlug: "v3-slides",
     name: RECOVERY_AIR_SLIDES_NAME,
     series: "01",
-    description: "One-piece lattice. Soft underfoot. Built as a single print.",
+    description: "Soft lattice underfoot. Everyday comfort with lasting structure.",
     priceCents: 7500,
     heroImage: SLIDES_BY_COLOR.black[0],
     angles: [...SLIDES_BY_COLOR.black],
@@ -195,35 +193,33 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
   },
   {
     id: "apocalypse-boots",
-    kind: "stl",
-    productSlug: STL_FILES_SLUG,
-    stlShoeId: "apocalypse-boots",
+    kind: "wearable",
+    productSlug: "apocalypse-boots",
     name: "Apocalypse Boots",
     series: "04",
-    description: "Scale-textured boot geometry. Printable STL — one dollar.",
-    priceCents: STL_FILES_PRICE_CENTS,
+    description: "Scale-textured boots. Bold stance. Built for hard miles.",
+    priceCents: 18000,
     heroImage: BOOTS_BY_COLOR.black[0],
     angles: [...BOOTS_BY_COLOR.black],
     anglesByColor: { ...BOOTS_BY_COLOR },
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
-    alt: "Voronyz Apocalypse Boots — printable 3D footwear STL",
+    alt: "Voronyz Apocalypse Boots — 3D-printed scale-texture boots",
   },
   {
     id: "alien-runners",
-    kind: "stl",
-    productSlug: STL_FILES_SLUG,
-    stlShoeId: "alien-runners",
+    kind: "wearable",
+    productSlug: "alien-runners",
     name: "Alien Runners",
     series: "05",
-    description: "Smooth clog form. Outer side profile. Printable STL — one dollar.",
-    priceCents: STL_FILES_PRICE_CENTS,
+    description: "Smooth clog form. Clean side profile. All-day glide.",
+    priceCents: 14000,
     heroImage: ALIEN_BY_COLOR.black[0],
     angles: [...ALIEN_BY_COLOR.black],
     anglesByColor: { ...ALIEN_BY_COLOR },
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
-    alt: "Voronyz Alien Runners — printable 3D footwear STL side profile",
+    alt: "Voronyz Alien Runners — 3D-printed clog runners side profile",
   },
 ];
 
@@ -249,20 +245,70 @@ export function showroomHeroForColor(
   return showroomAnglesForColor(item, color)[0] ?? item.heroImage;
 }
 
+/** Multi-angle PDP frames — Recovery Air Slides open on the clean side-view hero. */
+const SLIDES_PDP_FRAMES = [
+  "hero",
+  "side",
+  "front",
+  "back",
+  "top",
+  "top-threequarter",
+  "rear-threequarter",
+] as const;
+
+const MULTI_ANGLE_PDP_FRAMES = [
+  "hero",
+  "angle-01",
+  "angle-02",
+  "angle-03",
+  "angle-04",
+  "angle-05",
+] as const;
+
+function showroomPdpFrames(
+  folder: string,
+  color: string,
+  frames: readonly string[],
+): string[] {
+  return frames.map((frame) => `/images/showroom/${folder}/${color}/${frame}.webp`);
+}
+
 /**
- * PDP gallery map keyed by body color — locked-camera showroom heroes only.
- * Switching Black / White / Alien Green never changes angle or flips direction.
+ * PDP gallery map keyed by body color.
+ * Live colorways keep toe-RIGHT orientation; Recovery Air Slides lead with the
+ * pure side-view hero, then vibrant multi-angle renders (360 is appended on the PDP).
  */
 export function showroomColorImagesForProduct(
   productSlug: string
 ): Record<string, string[]> | null {
   const key = productSlug.trim().toLowerCase();
   const item = SHOWROOM_FOOTWEAR.find((entry) => entry.productSlug === key);
-  if (!item?.anglesByColor) return null;
+  if (!item) return null;
+
+  const folder =
+    key === "v3-slides"
+      ? "slides"
+      : key === "dragonfly"
+        ? "dragonflies"
+        : key === "apocalypse-boots"
+          ? "apocalypse-boots"
+          : key === "alien-runners"
+            ? "alien-runners"
+            : key === "slip-ons"
+              ? "slip-ons"
+              : null;
+  if (!folder) return null;
+
+  const frames =
+    folder === "slides"
+      ? SLIDES_PDP_FRAMES
+      : folder === "slip-ons" || folder === "dragonflies"
+        ? MULTI_ANGLE_PDP_FRAMES
+        : (["hero"] as const);
+
   const map: Record<string, string[]> = {};
   for (const color of item.colors) {
-    const frames = showroomAnglesForColor(item, color);
-    if (frames.length) map[color] = [...frames];
+    map[color] = showroomPdpFrames(folder, color, frames);
   }
   return Object.keys(map).length ? map : null;
 }

@@ -4,6 +4,7 @@ import LogoLoader from "@/components/ui/LogoLoader";
 import ShowroomExperience from "@/components/showroom/ShowroomExperience";
 import HomeEditorialHero from "@/components/HomeEditorialHero";
 import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
+import SustainabilitySection from "@/components/sustainability/SustainabilitySection";
 import Image from "next/image";
 import Link from "next/link";
 import HeroParallax from "@/components/HeroParallax";
@@ -19,14 +20,14 @@ function HomeSlide() {
         <Link
           href="/products/v3-slides"
           className="group block outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-          aria-label="Shop Voronyz Recovery Air Slides — 3D printed one-piece lattice footwear"
+          aria-label="Shop Voronyz Recovery Air Slides — 3D printed lattice footwear"
         >
           <div className="lg:ml-auto lg:w-2/3">
             <HeroParallax>
               <div className="relative aspect-[4/3] w-full cursor-pointer overflow-visible bg-black">
                 <Image
                   src={V3_SLIDES_HERO_IMAGE}
-                  alt="Voronyz Recovery Air Slides — 3D printed one-piece lattice footwear studio hero"
+                  alt="Voronyz Recovery Air Slides — 3D printed lattice footwear side view"
                   fill
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   className="object-contain object-center bg-black transition duration-300 group-hover:opacity-95"
@@ -39,7 +40,7 @@ function HomeSlide() {
               Recovery Air Slides
             </p>
             <p className="mt-2 text-base leading-relaxed text-neutral-200 sm:text-lg">
-              3D-printed as one piece.
+              Soft lattice underfoot. Built for everyday comfort.
             </p>
           </div>
         </Link>
@@ -95,6 +96,9 @@ export default function Home() {
           />
         </Suspense>
       </div>
+
+      {/* 6) Sustainability + customer-funded Ocean Cleanup. */}
+      <SustainabilitySection variant="home" />
     </div>
   );
 }

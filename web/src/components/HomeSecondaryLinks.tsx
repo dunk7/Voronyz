@@ -22,6 +22,10 @@ export default function HomeSecondaryLinks({ className = "" }: { className?: str
         About
       </Link>
       <span className={sepClass}>·</span>
+      <Link href="/sustainability" className={linkClass}>
+        Sustainability
+      </Link>
+      <span className={sepClass}>·</span>
       <Link href="/affiliates" className={linkClass}>
         Affiliates
       </Link>

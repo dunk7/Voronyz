@@ -72,13 +72,13 @@ const productMeta: Record<string, {
   altImage?: string;
 }> = {
   "v3-slides": {
-    altImage: "/products/v3-slides/studio-side.jpg",
+    altImage: "/images/showroom/slides/black/side.webp",
   },
   dragonfly: {
-    altImage: "/products/dragonfly/InShot_20260212_153516456.jpg",
+    altImage: "/images/showroom/dragonflies/black/angle-01.webp",
   },
   "slip-ons": {
-    altImage: "/products/slip-ons/InShot_20260405_203425292.jpg",
+    altImage: "/images/showroom/slip-ons/black/angle-01.webp",
   },
   "tpu-90a-filament": {},
   [STL_FILES_SLUG]: {
@@ -688,6 +688,21 @@ export default function ProductsContent({
                 >
                   Engineering
                 </h2>
+                <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
+                  We manufacture our own TPU AIR in-house — then print footwear on demand.
+                  No mystery third-party foam. Just Voronyz material science, end to end.
+                </p>
+              </div>
+              <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-2xl ring-1 ring-black/5 sm:mb-10 sm:rounded-3xl">
+                <div className="relative aspect-[16/9] w-full bg-neutral-100">
+                  <SoftImage
+                    src="/images/tpu-air-manufacturing.webp"
+                    alt="Voronyz in-house TPU AIR manufacturing — extruder, pellets, and filament spool"
+                    fill
+                    className="object-cover object-center"
+                    sizes="(max-width: 768px) 100vw, 48rem"
+                  />
+                </div>
               </div>
               {/* Filament first — STLs only appear here as the image-led listing below. */}
               <div className="mx-auto grid max-w-md grid-cols-1 gap-4 sm:gap-6">

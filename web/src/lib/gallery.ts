@@ -114,14 +114,14 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: "slip-ons-inshot",
-    src: "/products/slip-ons/InShot_20260405_202911983.jpg",
-    alt: "Three-quarter view of a black 3D-printed Voronyz lattice slip-on",
+    src: "/images/showroom/slip-ons/black/hero.webp",
+    alt: "Side view of a black 3D-printed Voronyz lattice slip-on, toe right",
     layout: "square",
   },
   {
     id: "dragonfly-studio",
-    src: "/products/dragonfly/InShot_20260212_153516456.jpg",
-    alt: "Black Voronyz Dragonfly 3D-printed sneaker with lattice upper and laces",
+    src: "/images/showroom/dragonflies/black/hero.webp",
+    alt: "Black Voronyz Dragonflies 3D-printed sneaker with lattice upper, toe right",
     layout: "square",
   },
 ];

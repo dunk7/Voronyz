@@ -91,17 +91,14 @@ test("Lattice Insoles are removed from the live footwear catalog", () => {
   assert.doesNotMatch(productPage, /latticeInsolesCatalogProduct/);
 });
 
-test("Dragonfly thumbnail is the side-profile photo", () => {
+test("Dragonfly thumbnail is the side-profile showroom hero", () => {
   const dragonfly = FOOTWEAR_CATALOG.find((item) => item.slug === "dragonfly");
-  const sideProfile = "/products/dragonfly/InShot_20260212_153903491.jpg";
-  const threeQuarter = "/products/dragonfly/InShot_20260212_153516456.jpg";
+  const sideProfile = "/images/showroom/dragonflies/black/hero.webp";
+  const threeQuarter = "/images/showroom/dragonflies/black/angle-01.webp";
   assert.equal(dragonfly?.images[0], sideProfile);
   assert.equal(dragonfly?.images[1], threeQuarter);
   assert.equal(getProductThumbnail({ slug: "dragonfly", images: dragonfly?.images }), sideProfile);
-  assert.match(
-    productPage,
-    /const dragonflyImages = \[\s*"\/products\/dragonfly\/InShot_20260212_153903491\.jpg",/,
-  );
+  assert.match(productPage, /DRAGONFLY_SHOWROOM_IMAGES/);
 });
 
 test("Gators catalog photos are a centered black clog on white, not the forest crop", () => {
@@ -119,12 +116,14 @@ test("Gators catalog photos are a centered black clog on white, not the forest c
     "utf8",
   );
   assert.match(browse, /aspect-square/);
-  assert.match(browse, /grid grid-cols-3/);
+  assert.match(browse, /flex flex-col/);
   assert.match(browse, /SHOWROOM_FOOTWEAR/);
+  assert.match(browse, /showroomFootwearHref/);
   assert.doesNotMatch(browse, /Sold Out/);
   assert.doesNotMatch(browse, /aspect-\[16\/9\]/);
   assert.doesNotMatch(browse, /LATTICE_INSOLES/);
   assert.doesNotMatch(browse, /animate-bounce/);
+  assert.doesNotMatch(browse, /super-high-tech-stl/);
   assert.doesNotMatch(GATORS_THUMBNAIL_URL, /forest/);
   const productPageSrc = readFileSync(
     join(dirname(fileURLToPath(import.meta.url)), "../app/products/[slug]/page.tsx"),
@@ -138,6 +137,8 @@ test("All Footwear lists Gators last while they are coming soon", () => {
     "v3-slides",
     "slip-ons",
     "dragonfly",
+    "apocalypse-boots",
+    "alien-runners",
     "gators",
   ]);
   assert.equal(FOOTWEAR_CATALOG.at(-1)?.slug, "gators");

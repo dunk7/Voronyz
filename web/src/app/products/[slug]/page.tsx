@@ -68,15 +68,21 @@ import { isAccessorySlug, isApparelSlug, isFootwearSlug, isHealthSlug } from "@/
 import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
 import { showroomColorImagesForProduct } from "@/lib/showroom";
 import {
+  ALIEN_RUNNERS_DESCRIPTION,
+  APOCALYPSE_BOOTS_DESCRIPTION,
   DRAGONFLY_DESCRIPTION,
+  DRAGONFLY_SHOWROOM_IMAGES,
   SLIP_ONS_DESCRIPTION,
   SLIP_ONS_PRICE_CENTS,
+  SLIP_ONS_SHOWROOM_IMAGES,
   V3_SLIDES_DESCRIPTION,
   V3_SLIDES_HERO_IMAGE,
   V3_SLIDES_HOW_ITS_MADE,
   V3_SLIDES_IMAGE_ALTS,
   V3_SLIDES_IMAGES,
   V3_SLIDES_META_DESCRIPTION,
+  alienRunnersCatalogProduct,
+  apocalypseBootsCatalogProduct,
   dragonflyCatalogProduct,
   slipOnsCatalogProduct,
   slipOnsColorImages,
@@ -238,6 +244,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       product = slipOnsCatalogProduct();
     } else if (slug === "dragonfly") {
       product = dragonflyCatalogProduct();
+    } else if (slug === "apocalypse-boots") {
+      product = apocalypseBootsCatalogProduct();
+    } else if (slug === "alien-runners") {
+      product = alienRunnersCatalogProduct();
     } else if (slug === STL_FILES_SLUG) {
       product = stlFilesCatalogProduct();
     } else if (slug === GATORS_SLUG) {
@@ -266,6 +276,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     else if (slug === "v3-slides") product = v3SlidesCatalogProduct();
     else if (slug === "slip-ons") product = slipOnsCatalogProduct();
     else if (slug === "dragonfly") product = dragonflyCatalogProduct();
+    else if (slug === "apocalypse-boots") product = apocalypseBootsCatalogProduct();
+    else if (slug === "alien-runners") product = alienRunnersCatalogProduct();
     else if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
     else if (slug === GATORS_SLUG) product = gatorsCatalogProduct();
     else if (slug === FILAMENT_SLUG) product = filamentCatalogProduct();
@@ -287,28 +299,19 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     }
   }
 
-  // V3 studio set: hero first; 360 viewer is appended at the end of the gallery.
+  // Recovery Air Slides: side-view hero first; 360 viewer is appended at the end.
   const defaultImages = [...V3_SLIDES_IMAGES];
-  const dragonflyImages = [
-    "/products/dragonfly/InShot_20260212_153903491.jpg",
-    "/products/dragonfly/InShot_20260212_153516456.jpg",
-    "/products/dragonfly/InShot_20260212_154319265.jpg",
-    "/products/dragonfly/InShot_20260212_154545771.jpg",
-    "/products/dragonfly/InShot_20260212_154719489.jpg",
-    "/products/dragonfly/InShot_20260212_154956597.jpg",
-    "/products/dragonfly/InShot_20260212_155434004.jpg",
-    "/products/dragonfly/InShot_20260212_155809942.jpg",
-    "/products/dragonfly/InShot_20260212_160512335.jpg",
+  const dragonflyImages = [...DRAGONFLY_SHOWROOM_IMAGES];
+  const slipOnsImages = [...SLIP_ONS_SHOWROOM_IMAGES];
+  const apocalypseBootsImages = [
+    "/images/showroom/apocalypse-boots/black/hero.webp",
+    "/images/showroom/apocalypse-boots/green/hero.webp",
+    "/images/showroom/apocalypse-boots/white/hero.webp",
   ];
-  const slipOnsImages = [
-    "/products/slip-ons/InShot_20260405_202911983.jpg",
-    "/products/slip-ons/InShot_20260405_203151152.jpg",
-    "/products/slip-ons/InShot_20260405_203425292.jpg",
-    "/products/slip-ons/InShot_20260405_203601045.jpg",
-    "/products/slip-ons/InShot_20260405_203736918.jpg",
-    "/products/slip-ons/InShot_20260405_203930832.jpg",
-    "/products/slip-ons/InShot_20260405_204113872.jpg",
-    "/products/slip-ons/InShot_20260405_204333303.jpg",
+  const alienRunnersImages = [
+    "/images/showroom/alien-runners/black/hero.webp",
+    "/images/showroom/alien-runners/green/hero.webp",
+    "/images/showroom/alien-runners/white/hero.webp",
   ];
   const images = slug === "v3-slides"
     ? defaultImages
@@ -316,6 +319,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? dragonflyImages
     : slug === "slip-ons"
     ? slipOnsImages
+    : slug === "apocalypse-boots"
+    ? apocalypseBootsImages
+    : slug === "alien-runners"
+    ? alienRunnersImages
     : slug === TRAIL_MIX_SLUG
     ? [...TRAIL_MIX_IMAGES]
     : isCelticMistSlug(slug)
@@ -340,15 +347,15 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     galleryMedia.push({
       type: "video",
       src: "/products/slip-ons/C1150.mp4",
-      poster: "/products/slip-ons/InShot_20260405_203151152.jpg",
+      poster: "/images/showroom/slip-ons/black/hero.webp",
     });
   }
   if (slug === "v3-slides") {
-    // Last gallery slot — hero studio photo leads; full-color 360 spin closes the set.
+    // Last gallery slot — side-view hero leads; full-color 360 spin closes the set.
     galleryMedia.push({
       type: "spin360",
       src: spin360FrameSrc(V3_SLIDES_360, 0),
-      alt: "Voronyz Recovery Air Slides 360° view — drag to spin 3D-printed one-piece lattice slides",
+      alt: "Voronyz Recovery Air Slides 360° view — drag to spin 3D-printed lattice slides",
       spin360: V3_SLIDES_360,
     });
   }
@@ -403,6 +410,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ? DRAGONFLY_DESCRIPTION
     : isSlipOns
     ? SLIP_ONS_DESCRIPTION
+    : slug === "apocalypse-boots"
+    ? APOCALYPSE_BOOTS_DESCRIPTION
+    : slug === "alien-runners"
+    ? ALIEN_RUNNERS_DESCRIPTION
     : isTrailMix
     ? TRAIL_MIX_DESCRIPTION
     : isCelticMist
@@ -710,7 +721,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             {(isDragonfly
               ? "3D-printed with our TPU lattice for a springy feel, a breathable upper, and your choice of lace color."
               : isSlipOns
-              ? "Printed in one piece per colorway, then finished for flex and daily wear."
+              ? "Printed in foamed TPU, then finished for flex, fit, and daily wear."
+              : slug === "apocalypse-boots"
+              ? "3D-printed in durable TPU with scale texture and a supportive boot silhouette — finished for hard miles."
+              : slug === "alien-runners"
+              ? "3D-printed in foamed TPU with a smooth clog profile and soft lattice underfoot — finished for all-day glide."
               : isTrailMix
               ? TRAIL_MIX_HOW_ITS_MADE
               : isCelticMist
@@ -798,7 +813,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : [
-              { q: "What are Recovery Air Slides?", a: "Voronyz Recovery Air Slides are one-piece 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight 3D-printed footwear made to order at voronyz.com." },
+              { q: "What are Recovery Air Slides?", a: "Voronyz Recovery Air Slides are 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight footwear made for comfort, durability, and everyday wear at voronyz.com." },
               { q: "What colors are available?", a: "Black, White, and Alien Green." },
               { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process." },
               { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
@@ -819,26 +834,44 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // Static metadata for known products — titles lead with Voronyz.
   if (slug === "dragonfly") {
     return pdpMetadata({
-      titleName: "The Dragonfly's",
+      titleName: "Dragonflies",
       description:
         "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $160.",
-      images: ["/products/dragonfly/InShot_20260212_153903491.jpg"],
+      images: ["/images/showroom/dragonflies/black/hero.webp"],
       slug,
     });
   }
 
   if (slug === "slip-ons") {
     return pdpMetadata({
-      titleName: "Slip Ons",
+      titleName: "Slip-Ons",
       description: `Minimal 3D-printed slip-ons with a flexible lattice sole. $${SLIP_ONS_PRICE_CENTS / 100}.`,
-      images: ["/products/slip-ons/InShot_20260405_203151152.jpg"],
+      images: ["/images/showroom/slip-ons/black/hero.webp"],
+      slug,
+    });
+  }
+
+  if (slug === "apocalypse-boots") {
+    return pdpMetadata({
+      titleName: "Apocalypse Boots",
+      description: APOCALYPSE_BOOTS_DESCRIPTION,
+      images: ["/images/showroom/apocalypse-boots/black/hero.webp"],
+      slug,
+    });
+  }
+
+  if (slug === "alien-runners") {
+    return pdpMetadata({
+      titleName: "Alien Runners",
+      description: ALIEN_RUNNERS_DESCRIPTION,
+      images: ["/images/showroom/alien-runners/black/hero.webp"],
       slug,
     });
   }
 
   if (slug === "v3-slides") {
     return pdpMetadata({
-      titleName: "Recovery Air Slides — 3D-Printed One-Piece Lattice Slides",
+      titleName: "Recovery Air Slides — 3D-Printed Lattice Slides",
       description: V3_SLIDES_META_DESCRIPTION,
       images: [...V3_SLIDES_IMAGES],
       slug,
