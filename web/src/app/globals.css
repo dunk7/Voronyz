@@ -342,10 +342,9 @@ video {
   margin-right: -50vw;
   isolation: isolate;
   overflow: hidden;
-  min-height: min(88svh, 52rem);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   background: var(--tech-obsidian);
   color: #fff;
 }
@@ -360,21 +359,21 @@ video {
     radial-gradient(ellipse 50% 40% at 30% 20%, rgba(255, 255, 255, 0.05), transparent 58%);
 }
 
-/* Photo sits where the shoe lineup used to — dark grid remains the outer frame */
+/* Photo in document flow so copy can sit tightly beneath the frame */
 .home-editorial-hero__visual {
-  position: absolute;
-  inset: 0 0 22% 0;
+  position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  padding: 3.25rem 1rem 0;
+  padding: 1.75rem 1rem 0;
 }
 
 .home-editorial-hero__photo-frame {
   width: min(1120px, 96vw);
-  padding: 0.85rem;
+  /* Keep side/top chrome; trim bottom so copy sits closer to the photo */
+  padding: 0.85rem 0.85rem 0.2rem;
   animation: hero-photo-rise 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -408,15 +407,14 @@ video {
 .home-editorial-hero__fade {
   position: absolute;
   inset: auto 0 0 0;
-  /* Keep the fade in the copy band only — do not wash out the framed photo */
-  height: 36%;
+  /* Soften only the copy band — keep the framed photo crisp */
+  height: 7.5rem;
   z-index: 3;
   pointer-events: none;
   background: linear-gradient(
     to top,
     var(--tech-obsidian) 0%,
-    rgba(10, 10, 11, 0.88) 42%,
-    rgba(10, 10, 11, 0.35) 72%,
+    rgba(10, 10, 11, 0.72) 48%,
     transparent 100%
   );
 }
@@ -427,7 +425,8 @@ video {
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 0 1.25rem 2.75rem;
+  /* ~20px from photo edge to eyebrow on mobile (frame bottom pad + this) */
+  padding: 1.15rem 1.25rem 2.75rem;
   text-align: left;
   animation: hero-copy-rise 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
@@ -444,21 +443,21 @@ video {
 }
 
 @media (min-width: 640px) {
-  .home-editorial-hero {
-    min-height: min(92svh, 56rem);
-  }
-
   .home-editorial-hero__inner {
-    padding: 0 1.75rem 3.5rem;
+    /* ~28px from photo edge to eyebrow on desktop */
+    padding: 1.5rem 1.75rem 3.5rem;
   }
 
   .home-editorial-hero__visual {
-    inset: 0 0 18% 0;
-    padding-top: 4rem;
+    padding-top: 2.25rem;
   }
 
   .home-editorial-hero__photo-frame {
-    padding: 1.15rem;
+    padding: 1.15rem 1.15rem 0.3rem;
+  }
+
+  .home-editorial-hero__fade {
+    height: 8.5rem;
   }
 }
 
@@ -501,22 +500,21 @@ video {
 }
 
 @media (max-width: 639px) {
-  .home-editorial-hero {
-    min-height: min(92svh, 48rem);
-  }
-
   .home-editorial-hero__visual {
-    inset: 0 0 34% 0;
-    padding: 1.35rem 0.55rem 0;
-    align-items: flex-start;
+    padding: 0.85rem 0.55rem 0;
   }
 
   .home-editorial-hero__photo-frame {
-    padding: 0.55rem;
+    padding: 0.55rem 0.55rem 0.15rem;
+  }
+
+  .home-editorial-hero__inner {
+    /* ~16–20px from photo edge to eyebrow on small phones */
+    padding: 0.95rem 1.25rem 2.5rem;
   }
 
   .home-editorial-hero__fade {
-    height: 40%;
+    height: 6.5rem;
   }
 }
 
