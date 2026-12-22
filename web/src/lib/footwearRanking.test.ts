@@ -50,6 +50,8 @@ test("swatches map named colors including Alien Green", () => {
   assert.deepEqual([...footwearSwatches("dragonfly")], [...FOOTWEAR_PRIMARY_COLORS]);
   assert.deepEqual([...footwearSwatches("v3-slides")], [...FOOTWEAR_PRIMARY_COLORS]);
   assert.deepEqual([...footwearSwatches("slip-ons")], [...FOOTWEAR_PRIMARY_COLORS]);
+  assert.deepEqual([...footwearSwatches("apocalypse-boots")], [...FOOTWEAR_PRIMARY_COLORS]);
+  assert.deepEqual([...footwearSwatches("alien-runners")], [...FOOTWEAR_PRIMARY_COLORS]);
   assert.equal(colorToCss("pink"), "#d67aa0");
   assert.equal(colorToCss("black"), "#1a1a1c");
   assert.equal(colorToCss("bisque"), "#d6b698");
@@ -89,7 +91,7 @@ test("footwear image CSS tint is disabled; live recolor targets non-black swatch
 });
 
 test("live footwear selectors only expose Black, White, and Alien Green", () => {
-  assert.deepEqual([...FOOTWEAR_PRIMARY_COLORS], ["black", "white", "green"]);
+  assert.deepEqual([...FOOTWEAR_PRIMARY_COLORS], ["black", "green", "white"]);
   assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("pink" as never), false);
   assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("bisque" as never), false);
   assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("tan" as never), false);

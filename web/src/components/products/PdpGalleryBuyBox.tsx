@@ -4,7 +4,10 @@ import { Suspense, useMemo, useState, type ReactNode } from "react";
 import AddToCart, { type AddToCartProps } from "@/components/cart/AddToCart";
 import V3Gallery from "@/components/V3Gallery";
 import LogoLoader from "@/components/ui/LogoLoader";
-import { slipOnsImagesForColor } from "@/lib/footwear";
+import {
+  footwearShowroomImageAlt,
+  slipOnsImagesForColor,
+} from "@/lib/footwear";
 import { footwearImageRecolor } from "@/lib/footwearRanking";
 import {
   spin360FrameSrc,
@@ -90,12 +93,17 @@ export default function PdpGalleryBuyBox({
       if (key && colorImages) {
         const shots = colorImages[key];
         if (shots && shots.length > 0) {
-          const alt = media[0]?.alt;
-          const imageMedia = shots.map((src) => ({
-            type: "image" as const,
-            src,
-            alt,
-          }));
+          const productName =
+            media[0]?.alt?.replace(/^Voronyz\s+/i, "").split("—")[0]?.trim() ||
+            "footwear";
+          const imageMedia = shots.map((src) => {
+            const matched = media.find((item) => item.src === src)?.alt;
+            return {
+              type: "image" as const,
+              src,
+              alt: matched || footwearShowroomImageAlt(src, productName),
+            };
+          });
           // Sport Clogs black multi-shot gallery keeps the motion clip near the end.
           // Single-frame color heroes stay image-only so they don't scroll.
           if (leadWhiteSlipOns && imageMedia.length > 1 && videos.length > 0) {

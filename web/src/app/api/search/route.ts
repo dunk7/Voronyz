@@ -57,8 +57,21 @@ function applyCategoryFilter<T extends { slug: string }>(
   return products;
 }
 
+type SearchableProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  priceCents: number;
+  currency: string;
+  images?: unknown;
+  thumbnail?: string;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+};
+
 /** Last-resort catalog when the database is unreachable so the shop never goes blank. */
-function getStaticCatalogFallback() {
+function getStaticCatalogFallback(): SearchableProduct[] {
   const now = new Date().toISOString();
   const footwear = getFootwearCatalogSeed();
   const accessories = getAccessoryCatalogSeed();
@@ -79,6 +92,76 @@ function getStaticCatalogFallback() {
     };
   });
   return [...footwear, ...accessories, ...health, ...apparel];
+}
+
+function productMatchesQuery(
+  product: { name: string; slug: string; description?: string | null },
+  query: string,
+): boolean {
+  const normalizedQuery = normalizeText(query);
+  const normalizedName = normalizeText(product.name);
+  const normalizedSlug = normalizeText(product.slug);
+  const normalizedDescription = normalizeText(product.description || "");
+  const q = query.toLowerCase();
+
+  if (
+    normalizedName.includes(normalizedQuery) ||
+    normalizedSlug.includes(normalizedQuery) ||
+    normalizedDescription.includes(normalizedQuery)
+  ) {
+    return true;
+  }
+  if (
+    product.name.toLowerCase().includes(q) ||
+    product.slug.toLowerCase().includes(q) ||
+    (product.description || "").toLowerCase().includes(q)
+  ) {
+    return true;
+  }
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .some((word) => {
+      const normalizedWord = normalizeText(word);
+      return (
+        normalizedName.includes(normalizedWord) ||
+        normalizedSlug.includes(normalizedWord) ||
+        normalizedDescription.includes(normalizedWord) ||
+        product.name.toLowerCase().includes(word) ||
+        product.slug.toLowerCase().includes(word) ||
+        (product.description || "").toLowerCase().includes(word)
+      );
+    });
+}
+
+function sortProductsByQueryRelevance<
+  T extends { name: string; slug: string; createdAt: string | Date },
+>(products: T[], query: string): T[] {
+  const normalizedQuery = normalizeText(query);
+  return [...products].sort((a, b) => {
+    const aName = normalizeText(a.name);
+    const aSlug = normalizeText(a.slug);
+    const bName = normalizeText(b.name);
+    const bSlug = normalizeText(b.slug);
+
+    const aExact = aName === normalizedQuery || aSlug === normalizedQuery;
+    const bExact = bName === normalizedQuery || bSlug === normalizedQuery;
+    if (aExact && !bExact) return -1;
+    if (!aExact && bExact) return 1;
+
+    const aStarts = aName.startsWith(normalizedQuery) || aSlug.startsWith(normalizedQuery);
+    const bStarts = bName.startsWith(normalizedQuery) || bSlug.startsWith(normalizedQuery);
+    if (aStarts && !bStarts) return -1;
+    if (!aStarts && bStarts) return 1;
+
+    const aNameHit = aName.includes(normalizedQuery);
+    const bNameHit = bName.includes(normalizedQuery);
+    if (aNameHit && !bNameHit) return -1;
+    if (!aNameHit && bNameHit) return 1;
+
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
 }
 
 export async function GET(request: NextRequest) {
@@ -102,74 +185,16 @@ export async function GET(request: NextRequest) {
     let products;
 
     if (query && query.trim().length > 0) {
-      const normalizedQuery = normalizeText(query);
-
-      // Search mode - use multiple strategies for better matching
-      // First, get all products and filter in memory for normalized matching
-      // This allows us to search normalized versions of name, slug, and description
+      // Search mode — normalize name/slug/description for hyphen-tolerant matching.
       const allProducts = await prisma.product.findMany({
         select: PRODUCT_SELECT,
       });
 
-      // Filter products using multiple matching strategies
-      products = allProducts.filter((product) => {
-        const normalizedName = normalizeText(product.name);
-        const normalizedSlug = normalizeText(product.slug);
-        const normalizedDescription = normalizeText(product.description || "");
+      products = sortProductsByQueryRelevance(
+        allProducts.filter((product) => productMatchesQuery(product, query)),
+        query,
+      );
 
-        // Check if query matches in any normalized field
-        const matchesNormalized =
-          normalizedName.includes(normalizedQuery) ||
-          normalizedSlug.includes(normalizedQuery) ||
-          normalizedDescription.includes(normalizedQuery);
-
-        // Also check original fields with case-insensitive matching
-        const matchesOriginal =
-          product.name.toLowerCase().includes(query.toLowerCase()) ||
-          product.slug.toLowerCase().includes(query.toLowerCase()) ||
-          (product.description || "").toLowerCase().includes(query.toLowerCase());
-
-        // Check if any word in the query matches (for multi-word queries)
-        const queryWords = query.toLowerCase().split(/\s+/);
-        const matchesWords = queryWords.some((word) => {
-          const normalizedWord = normalizeText(word);
-          return (
-            normalizedName.includes(normalizedWord) ||
-            normalizedSlug.includes(normalizedWord) ||
-            normalizedDescription.includes(normalizedWord) ||
-            product.name.toLowerCase().includes(word) ||
-            product.slug.toLowerCase().includes(word) ||
-            (product.description || "").toLowerCase().includes(word)
-          );
-        });
-
-        return matchesNormalized || matchesOriginal || matchesWords;
-      });
-
-      // Sort by relevance (exact matches first, then partial matches)
-      products.sort((a, b) => {
-        const aName = normalizeText(a.name);
-        const aSlug = normalizeText(a.slug);
-        const bName = normalizeText(b.name);
-        const bSlug = normalizeText(b.slug);
-
-        // Exact match in name or slug gets highest priority
-        const aExactMatch = aName === normalizedQuery || aSlug === normalizedQuery;
-        const bExactMatch = bName === normalizedQuery || bSlug === normalizedQuery;
-        if (aExactMatch && !bExactMatch) return -1;
-        if (!aExactMatch && bExactMatch) return 1;
-
-        // Starts with query gets second priority
-        const aStartsWith = aName.startsWith(normalizedQuery) || aSlug.startsWith(normalizedQuery);
-        const bStartsWith = bName.startsWith(normalizedQuery) || bSlug.startsWith(normalizedQuery);
-        if (aStartsWith && !bStartsWith) return -1;
-        if (!aStartsWith && bStartsWith) return 1;
-
-        // Otherwise sort by creation date
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      });
-
-      // Apply limit if specified
       if (limit) {
         products = products.slice(0, parseInt(limit));
       }
@@ -230,9 +255,24 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Search API error:", error);
     // Prefer a static catalog over an empty shop while DB/schema recovers.
-    const fallback = applyCategoryFilter(getStaticCatalogFallback(), category);
+    // When the shopper typed a query, still filter + rank — never dump the
+    // whole catalog into the typeahead.
+    let fallback = applyCategoryFilter(getStaticCatalogFallback(), category);
+    if (query && query.trim().length > 0) {
+      fallback = sortProductsByQueryRelevance(
+        fallback.filter((product) => productMatchesQuery(product, query)),
+        query,
+      );
+      if (limit) {
+        fallback = fallback.slice(0, parseInt(limit));
+      }
+    }
+    const productsWithThumbnail = fallback.map((p) => ({
+      ...p,
+      thumbnail: getProductThumbnail({ slug: p.slug, images: p.images }),
+    }));
     return NextResponse.json(
-      { error: "Failed to fetch products", products: fallback },
+      { error: "Failed to fetch products", products: productsWithThumbnail },
       { status: 200 },
     );
   }

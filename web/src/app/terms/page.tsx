@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms of Service | Voronyz",
+  description:
+    "Terms governing your use of Voronyz Engineering’s website, 3D-printed footwear, apparel, and related services.",
+  alternates: { canonical: "/terms" },
+};
+
 export default function TermsPage() {
   return (
     <div className="bg-texture-white">

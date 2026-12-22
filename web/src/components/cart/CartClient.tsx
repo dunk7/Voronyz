@@ -460,8 +460,8 @@ export default function CartClient() {
     setInputValue("");
     setMessage(
       depositOff > 0
-        ? `Creator code applied — one pair of slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)} (save ${formatCentsAsCurrency(depositOff)}). Cannot combine with other codes.`
-        : `Creator code applied — one pair of slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)}.`
+        ? `Creator code applied — one pair of Recovery Air Slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)} (save ${formatCentsAsCurrency(depositOff)}). Cannot combine with other codes.`
+        : `Creator code applied — one pair of Recovery Air Slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)}.`
     );
     setTimeout(clearMessage, 4000);
   };
@@ -543,7 +543,7 @@ export default function CartClient() {
         savings > 0
           ? `Discount applied — you save ${formatCentsAsCurrency(savings)}!`
           : isPink2GroupDealCode(normalized)
-            ? "PINK2: slides $60 each"
+            ? "PINK2: Recovery Air Slides $60 each"
             : "Discount applied successfully!"
       );
       setTimeout(clearMessage, 3000);

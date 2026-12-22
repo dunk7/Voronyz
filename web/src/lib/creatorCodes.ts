@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { isSlidesProduct } from "@/lib/discountPricing";
 
-/** $10 refundable deposit for exactly one pair of slides. */
+/** $10 refundable deposit for exactly one pair of Recovery Air Slides. */
 export const CREATOR_DEPOSIT_CENTS = 1000;
 
 export const CREATOR_CODE_PREFIX = "CREATOR-";

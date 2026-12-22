@@ -62,7 +62,7 @@ async function main() {
           slug: "v3-slides",
           name: "Recovery Air Slides",
           description:
-            "One-piece 3D-printed slides with a foamed TPU lattice underfoot and a breathable upper. Engineered for comfort, built to last — Voronyz footwear from voronyz.com.",
+            "Soft lattice underfoot. Breathable upper. Dialed for everyday comfort, durability, and fit.",
           priceCents: 7500,
           currency: "usd",
           images: [
@@ -77,7 +77,7 @@ async function main() {
             "/products/v3-slides/studio-rear-threequarter.jpg",
             "/products/v3-slides/studio-top-threequarter.jpg",
           ],
-          primaryColors: ["black", "white", "green"],
+          primaryColors: ["black", "green", "white"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
@@ -101,7 +101,7 @@ async function main() {
         data: {
           priceCents: 7500,
           description:
-            "One-piece 3D-printed slides with a foamed TPU lattice underfoot and a breathable upper. Engineered for comfort, built to last — Voronyz footwear from voronyz.com.",
+            "Soft lattice underfoot. Breathable upper. Dialed for everyday comfort, durability, and fit.",
           images: [
             "/products/v3-slides/studio-hero.jpg",
             "/products/v3-slides/studio-side.jpg",
@@ -114,22 +114,22 @@ async function main() {
             "/products/v3-slides/studio-rear-threequarter.jpg",
             "/products/v3-slides/studio-top-threequarter.jpg",
           ],
-          primaryColors: ["black", "white", "green"],
+          primaryColors: ["black", "green", "white"],
           secondaryColors: [],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
         },
       });
       console.log('Product arrays updated.');
 
-      // Upsert variants — black/pink unlimited; tan shared sitewide pool (synced later)
-      const primaryColors = ["black", "white", "grey", "green"];
+      // Upsert variants — live Black / Alien Green / White; Pink & Tan stay hidden (0 stock).
+      const primaryColors = ["black", "green", "white", "grey"];
       const stockMap = {
         black: 999,
-        white: 0,
+        white: 999,
         grey: 0,
-        green: 0,
-        pink: 999,
-        bisque: 3,
+        green: 999,
+        pink: 0,
+        bisque: 0,
       };
 
       const skuMap: Record<string, string> = {
@@ -167,7 +167,7 @@ async function main() {
       const dfProduct = await prisma.product.create({
         data: {
           slug: "dragonfly",
-          name: "The Dragonfly's",
+          name: "Dragonflies",
           description: DRAGONFLY_DESCRIPTION,
           priceCents: 16000,
           currency: "usd",
@@ -182,7 +182,7 @@ async function main() {
             "/products/dragonfly/InShot_20260212_155809942.jpg",
             "/products/dragonfly/InShot_20260212_160512335.jpg",
           ],
-          primaryColors: ["black", "white", "green"],
+          primaryColors: ["black", "green", "white"],
           secondaryColors: ["black", "white", "grey", "red", "#007FFF", "green", "blue", "maroon", "pink", "purple", "orange", "yellow", "navy", "teal"],
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
@@ -205,7 +205,7 @@ async function main() {
       await prisma.product.update({
         where: { id: existingDf.id },
         data: {
-          name: "The Dragonfly's",
+          name: "Dragonflies",
           description: DRAGONFLY_DESCRIPTION,
           priceCents: 16000,
           images: [

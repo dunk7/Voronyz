@@ -81,7 +81,7 @@ const appleStartupImages = [
 ];
 
 /**
- * Allow marketing pages (/, /showroom, /apparel, …) to use ISR instead of
+ * Allow marketing pages (/, /apparel, /products, …) to use ISR instead of
  * forcing a fresh serverless invoke + DB round-trip on every request.
  * Admin / API routes that need live data still set `force-dynamic` themselves.
  */
@@ -138,9 +138,8 @@ export const metadata: Metadata = {
   description: BRAND_DESCRIPTION,
   keywords: [...BRAND_KEYWORDS],
   metadataBase: new URL(siteUrl),
-  alternates: {
-    canonical: "/",
-  },
+  // Do not set a root canonical here — child routes inherit it and would
+  // incorrectly claim the homepage URL. Each page sets its own canonical.
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

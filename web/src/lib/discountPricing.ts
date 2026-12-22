@@ -82,7 +82,7 @@ export function getDiscountCodeDescription(
     case "emptyaus":
       return "$20 on Dragonfly";
     case "aryan10":
-      return "$10 on V3 slides";
+      return "$10 on Recovery Air Slides";
     case "aryan50":
     case "arabella50":
       return "$5 off any item";
@@ -101,9 +101,9 @@ export function getDiscountCodeDescription(
     case "winter25":
       return "$25 fixed unit price";
     case "pink2":
-      return "PINK2: slides $60 each";
+      return "PINK2: Recovery Air Slides $60 each";
     case "tonight10":
-      return "$10 off one pair of slides";
+      return "$10 off one pair of Recovery Air Slides";
     default:
       return "$5 off the whole order";
   }
@@ -145,9 +145,9 @@ export function getDiscountCodeShopperDescription(
     case "young":
       return "TPU-90A filament $20/spool";
     case "pink2":
-      return "PINK2: slides $60 each";
+      return "PINK2: Recovery Air Slides $60 each";
     case "tonight10":
-      return "$10 off one pair of slides";
+      return "$10 off one pair of Recovery Air Slides";
     default:
       return "$5 off your whole order";
   }

@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Become a Voronyz Affiliate",
   description:
     "Apply to the Voronyz affiliate program. Get a personal short link and discount code for your audience — step-by-step guide and on-site application.",
+  alternates: { canonical: "/affiliates" },
 };
 
 export default function AffiliatesPage() {

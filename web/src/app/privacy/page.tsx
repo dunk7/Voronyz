@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | Voronyz",
+  description:
+    "How Voronyz Engineering collects, uses, and protects your personal information when you shop 3D-printed footwear and apparel.",
+  alternates: { canonical: "/privacy" },
+};
+
 export default function PrivacyPage() {
   return (
     <div className="bg-texture-white">

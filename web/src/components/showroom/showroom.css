@@ -263,8 +263,11 @@
   color: rgba(18, 18, 18, 0.88);
 }
 
-/* Inline colorway dots under the model name / apparel label. */
+/* Inline colorway dots under the model name / apparel label.
+   z-index above .showroom-shelf__hit so color clicks never fall through to PDP. */
 .showroom-inline-swatches {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;

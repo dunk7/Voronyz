@@ -533,6 +533,117 @@ export default function Header() {
           </div>
 
           <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 no-scrollbar">
+            <div className="mb-4">
+              <form
+                onSubmit={(e) => {
+                  handleSearchSubmit(e);
+                  setOpen(false);
+                }}
+                className="relative"
+                role="search"
+              >
+                <span
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/60"
+                  aria-hidden
+                >
+                  {searchLoading ? (
+                    <LogoMark size={16} tone="light" />
+                  ) : (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <circle
+                        cx="11"
+                        cy="11"
+                        r="7"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                      />
+                      <path
+                        d="M20 20l-3.2-3.2"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  )}
+                </span>
+                <input
+                  type="search"
+                  placeholder="Search products..."
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  onKeyDown={handleSearchKeyDown}
+                  onFocus={handleSearchFocus}
+                  className="w-full rounded-full bg-white/[.06] ring-1 ring-white/10 focus:ring-2 focus:ring-white/25 focus:bg-white/[.12] pl-10 pr-5 py-3 text-sm text-white placeholder:text-white/50"
+                  aria-label="Search products"
+                  autoComplete="off"
+                />
+              </form>
+              {searchFocused && (searchQuery.trim() || searchResults.length > 0) ? (
+                <div className="mt-2 max-h-64 overflow-y-auto rounded-2xl border border-white/10 bg-neutral-900/95">
+                  {searchResults.length > 0 ? (
+                    <div className="py-1">
+                      {searchResults.map((product, index) => {
+                        const cover = getProductThumbnail({
+                          slug: product.slug,
+                          images: product.images,
+                        });
+                        const thumbFit = isAccessorySlug(product.slug)
+                          ? "object-contain bg-neutral-100"
+                          : `object-cover ${apparelCoverObjectPositionClass(cover)}`;
+                        return (
+                          <button
+                            key={`mobile-${product.id}`}
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              handleResultClick(product.slug, e);
+                              setOpen(false);
+                            }}
+                            className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition ${
+                              index === selectedResultIndex
+                                ? "bg-white/10"
+                                : "hover:bg-white/5"
+                            }`}
+                          >
+                            <div className="h-11 w-11 flex-shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-white/10">
+                              <Image
+                                src={cover}
+                                alt={product.name}
+                                width={44}
+                                height={44}
+                                className={`h-full w-full ${thumbFit}`}
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-sm font-medium text-white">
+                                {product.name}
+                              </div>
+                              <div className="truncate text-xs text-white/60">
+                                {product.description}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : searchQuery.trim() && !searchLoading ? (
+                    <div className="px-4 py-6 text-center text-sm text-white/60">
+                      No products found for &quot;{searchQuery}&quot;
+                    </div>
+                  ) : searchLoading ? (
+                    <div className="flex items-center justify-center px-4 py-8">
+                      <LogoLoader size="sm" tone="light" label="Searching" />
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
             <div className="flex flex-col gap-1">
               <Link
                 href="/cart"

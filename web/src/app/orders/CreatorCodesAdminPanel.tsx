@@ -163,7 +163,7 @@ export default function CreatorCodesAdminPanel({
             <h2 className="text-base font-semibold">Creator codes</h2>
             <p className="mt-1 text-sm text-neutral-600">
               Generate a one-time code for a Trybe / UGC creator. The code makes{" "}
-              <strong>exactly one pair of slides</strong> cost{" "}
+              <strong>exactly one pair of Recovery Air Slides</strong> cost{" "}
               {formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)} (refundable deposit).
               Other cart items stay full price. Cannot combine with FAMZERO, PINK2,
               or other discount codes. Domestic shipping stays free; international

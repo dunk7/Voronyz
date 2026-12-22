@@ -73,6 +73,7 @@ import {
   APOCALYPSE_BOOTS_DESCRIPTION,
   DRAGONFLY_DESCRIPTION,
   DRAGONFLY_SHOWROOM_IMAGES,
+  RECOVERY_AIR_SLIDES_NAME,
   SLIP_ONS_DESCRIPTION,
   SLIP_ONS_PRICE_CENTS,
   SLIP_ONS_SHOWROOM_IMAGES,
@@ -83,6 +84,7 @@ import {
   V3_SLIDES_IMAGE_ALTS,
   V3_SLIDES_IMAGES,
   V3_SLIDES_META_DESCRIPTION,
+  footwearShowroomImageAlt,
   alienRunnersCatalogProduct,
   apocalypseBootsCatalogProduct,
   dragonflyCatalogProduct,
@@ -130,9 +132,7 @@ function pdpMetadata(args: {
   const images = args.images.length > 0 ? args.images : [V3_SLIDES_HERO_IMAGE];
   const ogImages = images.map((src) => ({
     url: src,
-    alt:
-      (args.slug === "v3-slides" && V3_SLIDES_IMAGE_ALTS[src]) ||
-      `${args.titleName} from Voronyz`,
+    alt: footwearShowroomImageAlt(src, args.titleName),
   }));
   return {
     title,
@@ -393,11 +393,14 @@ export default async function ProductDetailPage({
   const galleryMedia: Media[] = images.map((src) => ({
     type: "image" as const,
     src,
-    alt:
-      (slug === "v3-slides" && V3_SLIDES_IMAGE_ALTS[src]) ||
-      (slug === "slip-ons"
-        ? `Voronyz ${SPORT_CLOGS_NAME} — 3D-printed lattice footwear`
-        : `${product.name} — Voronyz 3D-printed footwear`),
+    alt: footwearShowroomImageAlt(
+      src,
+      slug === "v3-slides"
+        ? RECOVERY_AIR_SLIDES_NAME
+        : slug === "slip-ons"
+          ? SPORT_CLOGS_NAME
+          : product.name.replace(/^Voronyz\s+/i, ""),
+    ),
   }));
   if (slug === "slip-ons") {
     galleryMedia.push({
@@ -1009,7 +1012,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
   } catch {}
   return pdpMetadata({
-    titleName: "Recovery Air Slides — 3D-Printed One-Piece Lattice Slides",
+    titleName: RECOVERY_AIR_SLIDES_NAME,
     description: V3_SLIDES_META_DESCRIPTION,
     images: [...V3_SLIDES_IMAGES],
     slug: "v3-slides",

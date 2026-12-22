@@ -18,6 +18,7 @@ import {
   SLIP_ONS_PRIMARY_COLORS,
   SLIP_ONS_VARIANTS,
   SLIP_ONS_WHITE_AD_IMAGE,
+  footwearShowroomImageAlt,
   isBlackSlipOnColor,
   isWhiteColor,
   slipOnsColorImages,
@@ -47,16 +48,38 @@ test("v3-slides visible name is Recovery Air Slides (Nike-style, no Voronyz pref
   assert.doesNotMatch(RECOVERY_AIR_SLIDES_NAME, /voronyz/i);
   assert.match(productPage, /Recovery Air Slides/);
   assert.doesNotMatch(productPage, /titleName: "V3 Slides/);
+  assert.doesNotMatch(productPage, /One-Piece Lattice/);
 });
 
-test("footwear body colors: Black, White, Alien Green live; Pink and Tan hidden", () => {
-  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "white", "green"]);
+test("showroom gallery alts stay frame-specific across colorways", () => {
+  const side = footwearShowroomImageAlt(
+    "/images/showroom/slides/green/hero.webp",
+    RECOVERY_AIR_SLIDES_NAME,
+  );
+  const front = footwearShowroomImageAlt(
+    "/images/showroom/slides/white/front.webp",
+    RECOVERY_AIR_SLIDES_NAME,
+  );
+  assert.match(side, /side view/i);
+  assert.match(front, /front view/i);
+  assert.notEqual(side, front);
+  assert.match(
+    footwearShowroomImageAlt(
+      "/images/showroom/slip-ons/black/angle-01.webp",
+      "Sport Clogs",
+    ),
+    /Sport Clogs/,
+  );
+});
+
+test("footwear body colors: Black, Alien Green, White live; Pink and Tan hidden", () => {
+  assert.deepEqual([...SLIP_ONS_PRIMARY_COLORS], ["black", "green", "white"]);
   assert.deepEqual([...GATORS_PRIMARY_COLORS], [...FOOTWEAR_PRIMARY_COLORS]);
   assert.equal(SLIP_ONS_PRIMARY_COLORS.includes("pink" as never), false);
   assert.equal(SLIP_ONS_PRIMARY_COLORS.includes("bisque" as never), false);
   assert.equal(SLIP_ONS_PRIMARY_COLORS.includes("tan" as never), false);
 
-  for (const color of ["black", "white", "green"] as const) {
+  for (const color of ["black", "green", "white"] as const) {
     assert.equal(footwearCatalogStock(color) > 0, true, `${color} should be active`);
     assert.equal(isFootwearColorSoldOut(color), false);
   }
@@ -66,7 +89,7 @@ test("footwear body colors: Black, White, Alien Green live; Pink and Tan hidden"
   }
 
   for (const variant of SLIP_ONS_VARIANTS) {
-    if (variant.color === "black" || variant.color === "white" || variant.color === "green") {
+    if (variant.color === "black" || variant.color === "green" || variant.color === "white") {
       assert.ok(variant.stock > 0, `${variant.color} should be in stock`);
     } else if (variant.color === "pink" || variant.color === "bisque") {
       assert.equal(variant.stock, 0, `${variant.color} should stay unavailable`);
@@ -74,7 +97,7 @@ test("footwear body colors: Black, White, Alien Green live; Pink and Tan hidden"
   }
 
   for (const variant of GATORS_VARIANTS) {
-    if (variant.color === "black" || variant.color === "white" || variant.color === "green") {
+    if (variant.color === "black" || variant.color === "green" || variant.color === "white") {
       assert.ok(variant.stock > 0, `gators ${variant.color} should be in stock`);
     } else if (variant.color === "pink" || variant.color === "bisque") {
       assert.equal(variant.stock, 0, `gators ${variant.color} should stay unavailable`);
