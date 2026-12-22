@@ -107,9 +107,9 @@ export default function MarketplaceOrderForm({ onCreated, onAuthLost }: Props) {
             setError(null);
             setSuccess(null);
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800"
+          className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium text-neutral-700 ring-1 ring-black/10 hover:bg-white"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
           Add marketplace order
         </button>
         {success ? (
