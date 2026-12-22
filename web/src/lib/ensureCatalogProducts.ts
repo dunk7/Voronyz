@@ -133,23 +133,9 @@ const FOOTWEAR_COLORS: Record<string, string[]> = {
   "alien-runners": ["black", "white", "green"],
 };
 
+/** Dragonfly lace colors — Black / White / Alien Green only (no Pink). */
 const FOOTWEAR_SECONDARY: Record<string, string[]> = {
-  dragonfly: [
-    "black",
-    "white",
-    "grey",
-    "red",
-    "#007FFF",
-    "green",
-    "blue",
-    "maroon",
-    "pink",
-    "purple",
-    "orange",
-    "yellow",
-    "navy",
-    "teal",
-  ],
+  dragonfly: ["black", "white", "green"],
 };
 
 const FOOTWEAR_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"];

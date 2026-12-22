@@ -11,10 +11,10 @@ export const GATORS_THUMBNAIL_URL = "/products/gators/gators-studio.jpg";
 export const GATORS_LISTING_COVER_URL = "/products/gators/gators-listing-cover.jpg";
 
 export const GATORS_DESCRIPTION_SHORT =
-  "Engineered for all-day clog comfort, built to last. Inspired by the alligator — chunky cushion, easy slip-on.";
+  "Engineered for all-day clog comfort, built to last. Inspired by the alligator — chunky cushion, easy-on wear.";
 
 export const GATORS_DESCRIPTION =
-  "Engineered for all-day clog comfort, built to last. Meet The Gators 🐊 — a comfort-first clog with serious bite. Named for the alligator, these easy slip-ons blend a rounded closed toe, open back, and a thick cushioned platform so every step feels soft and supported. Clogs are built for all-day wear: slide them on, stay comfortable, and go. The Gators take that classic clog comfort and give it a gator attitude — grippy sole energy, a breathable mesh upper, and a silhouette that looks as bold as it feels. Limited run — low stock.";
+  "Engineered for all-day clog comfort, built to last. Meet The Gators 🐊 — a comfort-first clog with serious bite. Named for the alligator, these easy-on clogs blend a rounded closed toe, open back, and a thick cushioned platform so every step feels soft and supported. Clogs are built for all-day wear: slide them on, stay comfortable, and go. The Gators take that classic clog comfort and give it a gator attitude — grippy sole energy, a breathable mesh upper, and a silhouette that looks as bold as it feels. Limited run — low stock.";
 
 export const GATORS_HOW_ITS_MADE =
   "3D-printed as a clog with a breathable mesh upper and a thick, ribbed midsole. Printed to order in your color for comfort and durability.";

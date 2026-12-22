@@ -13,6 +13,7 @@ import {
 
 test("brandTitle leads with Voronyz", () => {
   assert.equal(brandTitle("Recovery Air Slides"), "Voronyz — Recovery Air Slides");
+  assert.equal(brandTitle("Heavyweight Tee"), "Voronyz — Heavyweight Tee");
   assert.equal(brandTitle("Voronyz Tee"), "Voronyz Tee");
 });
 
@@ -28,7 +29,7 @@ test("brand SEO copy targets 3D-printed footwear without stuffing", () => {
   assert.match(BRAND_TAGLINE, /3D-Printed Footwear/i);
   assert.match(BRAND_DESCRIPTION, /3D-printed footwear/i);
   assert.match(BRAND_DESCRIPTION, /voronyz\.com/i);
-  assert.match(DEFAULT_OG_IMAGE_PATH, /studio-hero\.jpg$/);
+  assert.match(DEFAULT_OG_IMAGE_PATH, /showroom\/slides\/black\/hero\.webp$/);
   assert.doesNotMatch(DEFAULT_OG_IMAGE_PATH, /detail-lattice/);
 });
 

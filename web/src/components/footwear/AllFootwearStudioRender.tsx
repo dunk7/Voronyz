@@ -21,7 +21,7 @@ export default function AllFootwearStudioRender() {
             TPU AIR, made in-house
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
-            Voronyz manufactures its own foamed TPU AIR on a real stainless-steel
+            We manufacture our own foamed TPU AIR on a real stainless-steel
             pellet-to-filament extruder — material science we own end to end for the
             lattice footwear we print on demand.
           </p>
@@ -31,7 +31,7 @@ export default function AllFootwearStudioRender() {
             src={TPU_AIR_SRC}
             alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
             fill
-            className="object-cover object-center"
+            className="object-contain object-center"
             sizes="(max-width: 1024px) 100vw, 64rem"
           />
         </div>

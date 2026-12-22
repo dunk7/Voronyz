@@ -28,8 +28,8 @@ test("core hoodie listing is named The Atelier Hoodie", () => {
   assert.equal(getApparelItem("voronyz-core-hoodie")?.name, "The Atelier Hoodie");
 });
 
-test("shirt listing is named Voronyz Tee", () => {
-  assert.equal(getApparelItem("voronyz-oversized-tee")?.name, "Voronyz Tee");
+test("shirt listing is named Heavyweight Tee (Nike-style, no Voronyz prefix)", () => {
+  assert.equal(getApparelItem("voronyz-oversized-tee")?.name, "Heavyweight Tee");
 });
 
 test("The Atelier Hoodie is a live listing, not a pre-order", () => {

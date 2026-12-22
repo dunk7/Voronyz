@@ -6,7 +6,6 @@ import HomeEditorialHero from "@/components/HomeEditorialHero";
 import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
 import Image from "next/image";
 import Link from "next/link";
-import HeroParallax from "@/components/HeroParallax";
 import { V3_SLIDES_HERO_IMAGE } from "@/lib/footwear";
 
 /** ISR — homepage must not die on Netlify cold starts / slow DB. */
@@ -22,17 +21,15 @@ function HomeSlide() {
           aria-label="Shop Voronyz Recovery Air Slides — 3D printed lattice footwear"
         >
           <div className="lg:ml-auto lg:w-2/3">
-            <HeroParallax>
-              <div className="relative aspect-[4/3] w-full cursor-pointer overflow-visible bg-white">
-                <Image
-                  src={V3_SLIDES_HERO_IMAGE}
-                  alt="Voronyz Recovery Air Slides — 3D printed lattice footwear side view"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 66vw"
-                  className="object-contain object-center bg-white transition duration-300 group-hover:opacity-95"
-                />
-              </div>
-            </HeroParallax>
+            <div className="relative aspect-[4/3] w-full cursor-pointer overflow-visible bg-white">
+              <Image
+                src={V3_SLIDES_HERO_IMAGE}
+                alt="Voronyz Recovery Air Slides — 3D printed lattice footwear side view"
+                fill
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                className="object-contain object-center bg-white transition duration-300 group-hover:opacity-95"
+              />
+            </div>
           </div>
           <div className="mt-4 max-w-xl text-left">
             <p className="text-sm font-medium uppercase tracking-[0.18em] text-neutral-500 transition-colors group-hover:text-neutral-800">

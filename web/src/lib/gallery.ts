@@ -67,13 +67,13 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: "v3-studio-hero",
     src: "/products/v3-slides/studio-hero.jpg",
-    alt: "Black Voronyz V3 Slide, one-piece 3D-printed lattice footwear, studio three-quarter view",
+    alt: "Black Voronyz Recovery Air Slides, 3D-printed lattice footwear, studio three-quarter view",
     layout: "square",
   },
   {
     id: "v3-studio-pair",
     src: "/products/v3-slides/studio-pair.jpg",
-    alt: "Pair of black Voronyz Recovery Air Slides with one-piece 3D-printed lattice uppers",
+    alt: "Pair of black Voronyz Recovery Air Slides with 3D-printed lattice uppers",
     layout: "wide",
   },
   {
@@ -97,7 +97,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: "v3-inshot-side",
     src: "/products/v3-slides/InShot_20260212_195217163.jpg",
-    alt: "Side profile of a black 3D-printed Voronyz V3 Slide on a white surface",
+    alt: "Side profile of black Voronyz Recovery Air Slides on a white surface",
     layout: "square",
   },
   {

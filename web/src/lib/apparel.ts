@@ -192,7 +192,7 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
   {
     slug: "voronyz-oversized-tee",
     subcategory: "shirts",
-    name: "Voronyz Tee",
+    name: "Heavyweight Tee",
     description: "Built big on purpose — soft, roomy, and easy to wear.",
     priceCents: 4800,
     colors: ["black", "white", "grey"],
