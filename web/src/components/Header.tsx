@@ -402,7 +402,7 @@ export default function Header() {
                               index === selectedResultIndex ? "bg-white/10" : ""
                             }`}
                           >
-                            <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 ring-1 ring-white/10 group-hover:ring-white/20 transition-colors bg-neutral-700">
+                            <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 ring-1 ring-white/10 group-hover:ring-white/20 transition-colors bg-white">
                               <Image
                                 src={cover}
                                 alt={product.name}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import CustomerReviewsSection from "@/components/reviews/CustomerReviewsSection";
-import ReviewsAdminPanel from "@/components/reviews/ReviewsAdminPanel";
 
 export const metadata: Metadata = {
   title: "Voronyz — Reviews",
@@ -27,7 +26,6 @@ export default function ReviewsPage() {
         </div>
 
         <CustomerReviewsSection tone="light" />
-        <ReviewsAdminPanel />
       </div>
     </div>
   );

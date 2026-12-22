@@ -27,7 +27,7 @@ export default function HomeStlListing() {
         <p className="stl-portal__eyebrow">
           <span aria-hidden>— </span>Printable files
         </p>
-        <h3 className="stl-portal__title">Print your own Voronyz</h3>
+        <h3 className="stl-portal__title">Print your own</h3>
         <p className="stl-portal__lede">
           Maker-ready STL + 3MF footwear files. Real lattice textures. $1 each.
         </p>

@@ -1483,6 +1483,17 @@ html.site-dark footer .disabled\:hover\:bg-white:hover:disabled {
   background-color: #0c0c0c;
 }
 
+/* Footwear stages stay clean white even in site-dark — never charcoal cards. */
+html.site-dark main .showroom-stage--footwear,
+html.site-dark main .showroom-stage--footwear .bg-white,
+html.site-dark main .footwear-browse-swipe__slide,
+html.site-dark main .v3-gallery-white-stage,
+html.site-dark main .v3-gallery-white-stage.bg-white,
+html.site-dark main [data-footwear-white-stage],
+html.site-dark main .shop-footwear-cta {
+  background-color: #ffffff !important;
+}
+
 /*
   Hex panels follow regular dark mode: mostly black.
   Only the tiny hex traces stay light so the honeycomb is still visible.

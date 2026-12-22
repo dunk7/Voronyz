@@ -5,7 +5,6 @@ import {
 } from "@/lib/galleryHidden";
 import { listApprovedGalleryPhotosSafe } from "@/lib/listApprovedGalleryPhotosSafe";
 import CustomerReviewsSection from "@/components/reviews/CustomerReviewsSection";
-import ReviewsAdminPanel from "@/components/reviews/ReviewsAdminPanel";
 import GalleryGrid from "./GalleryGrid";
 
 export const metadata: Metadata = {
@@ -68,8 +67,6 @@ export default async function GalleryPage() {
         <div className="mt-16 lg:mt-20">
           <CustomerReviewsSection tone="light" />
         </div>
-
-        <ReviewsAdminPanel />
       </div>
     </div>
   );

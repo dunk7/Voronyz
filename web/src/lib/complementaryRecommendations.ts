@@ -43,7 +43,7 @@ const NAME_SLUG_HINTS: Array<[RegExp, string]> = [
   [/v3 slide/i, "v3-slides"],
   [/dragonfly/i, "dragonfly"],
   [/\bgators?\b/i, "gators"],
-  [/voronyz tee|oversized tee|\bnice shirt\b/i, OVERSIZED_TEE_SLUG],
+  [/voronyz tee|heavyweight tee|oversized tee|\bnice shirt\b/i, OVERSIZED_TEE_SLUG],
   [/atelier hoodie|core hoodie/i, ATELIER_HOODIE_SLUG],
 ];
 
@@ -169,7 +169,7 @@ export function getComplementaryRecommendations(
   if (hasFilament && !hasStl) {
     ranked.push({
       slug: STL_FILES_SLUG,
-      reason: "Voronyz STL — pick a shoe file to print with that filament.",
+      reason: "Printable files — pick a shoe file to print with that filament.",
     });
   }
 
@@ -181,19 +181,19 @@ export function getComplementaryRecommendations(
   } else if (hasHoodie && !hasTee) {
     ranked.push({
       slug: OVERSIZED_TEE_SLUG,
-      reason: "Layer a Voronyz Tee under the hoodie.",
+      reason: "Layer a Heavyweight Tee under the hoodie.",
     });
   } else if (hasFootwear && !hasTee) {
     ranked.push({
       slug: OVERSIZED_TEE_SLUG,
-      reason: "Throw on a Voronyz Tee to finish the look.",
+      reason: "Throw on a Heavyweight Tee to finish the look.",
     });
   }
 
   if (!hasFootwear && !hasTee && !hasHoodie) {
     ranked.push({
       slug: OVERSIZED_TEE_SLUG,
-      reason: "A Voronyz Tee is an easy add.",
+      reason: "A Heavyweight Tee is an easy add.",
     });
   }
 

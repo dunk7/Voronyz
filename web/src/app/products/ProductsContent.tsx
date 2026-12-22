@@ -690,7 +690,7 @@ export default function ProductsContent({
                 </h2>
                 <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
                   We manufacture our own TPU AIR in-house — then print footwear on demand.
-                  No mystery third-party foam. Just Voronyz material science, end to end.
+                  No mystery third-party foam. Material science, end to end.
                 </p>
               </div>
               <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-2xl ring-1 ring-black/5 sm:mb-10 sm:rounded-3xl">
@@ -699,7 +699,7 @@ export default function ProductsContent({
                     src="/images/extruder-real.jpg"
                     alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
                     fill
-                    className="object-cover object-center"
+                    className="object-contain object-center"
                     sizes="(max-width: 768px) 100vw, 48rem"
                   />
                 </div>

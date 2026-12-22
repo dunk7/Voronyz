@@ -9,43 +9,54 @@ export default function Footer() {
     return null;
   }
 
-  // Homepage stays solid black; shop/product pages keep the hex copyright strip.
+  // Homepage stays solid black with light ink; shop pages keep white + hex strip.
   const isHome = pathname === "/";
   const copyrightClass = isHome
-    ? "border-t border-black/5 py-4 text-center text-xs text-neutral-500 bg-black"
+    ? "border-t border-white/10 py-4 text-center text-xs text-white/55 bg-black"
     : "border-t border-black/5 py-4 text-center text-xs text-neutral-500 bg-texture-white";
+  const sectionLabel = isHome
+    ? "text-white font-medium"
+    : "text-neutral-900 font-medium";
+  const linkClass = isHome
+    ? "hover:text-white text-white/70"
+    : "hover:text-black";
+  const bodyClass = isHome
+    ? "text-sm text-white/70"
+    : "text-sm text-neutral-600";
 
   return (
-    <footer className={`border-t border-black/5 ${isHome ? "bg-black" : "bg-white"}`}>
-      <div className="container py-10 grid gap-8 md:grid-cols-4 text-sm text-neutral-600">
+    <footer className={`border-t ${isHome ? "border-white/10 bg-black" : "border-black/5 bg-white"}`}>
+      <div className={`container py-10 grid gap-8 md:grid-cols-4 ${bodyClass}`}>
         <div className="space-y-3">
-          <div className="font-logo text-black font-semibold">Voronyz</div>
-          <p>Nothing compares to Voronyz—built for unmatched comfort, durability, and fit.</p>
+          <div className={`font-logo font-semibold ${isHome ? "text-white" : "text-black"}`}>
+            Voronyz
+          </div>
+          <p>Built for unmatched comfort, durability, and fit.</p>
         </div>
         <div className="grid gap-2">
-          <div className="text-neutral-900 font-medium">Shop</div>
-          <Link className="hover:text-black" href="/products">All Footwear</Link>
-          <Link className="hover:text-black" href="/apparel">Apparel</Link>
-          <Link className="hover:text-black" href="/quiz">Take the Quiz</Link>
+          <div className={sectionLabel}>Shop</div>
+          <Link className={linkClass} href="/products">All Footwear</Link>
+          <Link className={linkClass} href="/apparel">Apparel</Link>
+          <Link className={linkClass} href="/quiz">Take the Quiz</Link>
         </div>
         <div className="grid gap-2">
-          <div className="text-neutral-900 font-medium">Company</div>
-          <Link className="hover:text-black" href="/about">About</Link>
-          <Link className="hover:text-black" href="/sustainability">Sustainability</Link>
-          <Link className="hover:text-black" href="/gallery">Gallery</Link>
-          <Link className="hover:text-black" href="/reviews">Reviews</Link>
-          <Link className="hover:text-black" href="/careers">Careers</Link>
-          <Link className="hover:text-black" href="/affiliates">Affiliates</Link>
-          <Link className="hover:text-black" href="/contact">Contact</Link>
+          <div className={sectionLabel}>Company</div>
+          <Link className={linkClass} href="/about">About</Link>
+          <Link className={linkClass} href="/sustainability">Sustainability</Link>
+          <Link className={linkClass} href="/gallery">Gallery</Link>
+          <Link className={linkClass} href="/reviews">Reviews</Link>
+          <Link className={linkClass} href="/careers">Careers</Link>
+          <Link className={linkClass} href="/affiliates">Affiliates</Link>
+          <Link className={linkClass} href="/contact">Contact</Link>
         </div>
         <div className="grid gap-2">
-          <div className="text-neutral-900 font-medium">Follow</div>
-          <a className="hover:text-black" href="https://instagram.com/voronyz" target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a className="hover:text-black" href="https://x.com/voronyz" target="_blank" rel="noopener noreferrer">X</a>
-          <a className="hover:text-black" href="https://www.tiktok.com/@voronyz" target="_blank" rel="noopener noreferrer">TikTok</a>
-          <div className="pt-3 text-neutral-900 font-medium">Legal</div>
-          <Link className="hover:text-black" href="/terms">Terms</Link>
-          <Link className="hover:text-black" href="/privacy">Privacy</Link>
+          <div className={sectionLabel}>Follow</div>
+          <a className={linkClass} href="https://instagram.com/voronyz" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a className={linkClass} href="https://x.com/voronyz" target="_blank" rel="noopener noreferrer">X</a>
+          <a className={linkClass} href="https://www.tiktok.com/@voronyz" target="_blank" rel="noopener noreferrer">TikTok</a>
+          <div className={`pt-3 ${sectionLabel}`}>Legal</div>
+          <Link className={linkClass} href="/terms">Terms</Link>
+          <Link className={linkClass} href="/privacy">Privacy</Link>
         </div>
       </div>
       <div className={copyrightClass}>© {new Date().getFullYear()} Voronyz. All rights reserved.</div>

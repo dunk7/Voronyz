@@ -434,7 +434,7 @@ export default function ApparelRack({ active }: Props) {
         </div>
       </div>
 
-      <footer className="handrail-bar">
+      <div className="handrail-bar">
         <div className="handrail-bar__left">
           <p className="handrail-status">
             {hoverId && focused ? (
@@ -472,7 +472,7 @@ export default function ApparelRack({ active }: Props) {
             Shop the Collection →
           </Link>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

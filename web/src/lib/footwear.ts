@@ -180,13 +180,13 @@ export const V3_SLIDES_IMAGE_ALTS: Record<string, string> = {
 };
 
 export const V3_SLIDES_DESCRIPTION =
-  "Recovery Air Slides with a foamed TPU lattice underfoot and a breathable upper. Soft, durable, and dialed for everyday comfort — Voronyz footwear from voronyz.com.";
+  "Soft lattice underfoot. Breathable upper. Dialed for everyday comfort, durability, and fit.";
 
 export const V3_SLIDES_META_DESCRIPTION =
   "Voronyz Recovery Air Slides — 3D-printed lattice slides with foamed TPU cushioning. Shop 3D-printed footwear at voronyz.com. $75.";
 
 export const V3_SLIDES_HOW_ITS_MADE =
-  "Each pair is 3D-printed in foamed TPU AIR with a continuous lattice from sole to strap — finished light, cushioned, and ready to wear.";
+  "Each pair is 3D-printed in foamed TPU AIR — soft underfoot, light on the foot, and ready for everyday wear.";
 
 /** Core footwear catalog — used as an immediate client seed when /api/search is slow or down. */
 export type FootwearCatalogItem = {

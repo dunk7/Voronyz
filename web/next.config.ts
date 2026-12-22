@@ -151,10 +151,16 @@ const nextConfig: NextConfig = {
         destination: "/products/emerald-rain-freshening-mist",
         permanent: true,
       },
-      // Removed Nice Shirt — keep Voronyz Tee as the shirts listing.
+      // Removed Nice Shirt — keep the Heavyweight Tee as the shirts listing.
       {
         source: "/products/voronyz-nice-shirt",
         destination: "/products/voronyz-oversized-tee",
+        permanent: true,
+      },
+      // Legacy showroom URL — homepage is the footwear + apparel experience.
+      {
+        source: "/showroom",
+        destination: "/",
         permanent: true,
       },
       // Removed Socks listing.

@@ -179,8 +179,6 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     anglesByColor: { ...BOOTS_BY_COLOR },
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
-    /** Hero faces toe-left in the source render — flip so the rail is heel-left / toe-right. */
-    mirrorX: true,
     alt: "Voronyz Apocalypse Boots — 3D-printed scale-texture boots",
   },
   {

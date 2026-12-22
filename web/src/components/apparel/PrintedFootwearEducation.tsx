@@ -4,8 +4,8 @@ type PrintedFootwearEducationProps = {
 
 const TOPICS = [
   {
-    title: "Printed as one piece",
-    body: "No glue lines. No stitched seams. No foam slab waiting to flatten and peel. Sole and upper print as one continuous structure, so the shoe stays whole.",
+    title: "Comfort that holds",
+    body: "No glue lines. No stitched seams. No foam slab waiting to flatten and peel. Soft underfoot with structure that stays put.",
   },
   {
     title: "Open Voronoi lattice",
@@ -39,8 +39,8 @@ export default function PrintedFootwearEducation({
         Lattice, not foam
       </h2>
       <p className="mt-3 mx-auto max-w-2xl text-sm leading-6 text-neutral-600 text-center">
-        Printed in one continuous piece. Open cells that rebound. Density tuned
-        to the foot. Built to wear hard and rinse clean.
+        Soft underfoot. Open cells that rebound. Density tuned to the foot.
+        Built for comfort, durability, fit, and style.
       </p>
 
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">

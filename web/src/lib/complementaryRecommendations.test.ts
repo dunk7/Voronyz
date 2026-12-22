@@ -16,6 +16,7 @@ test("infers catalog slugs from Stripe line names when metadata is missing", () 
   assert.equal(inferProductSlug({ name: "Slip Ons × 1" }), SLIP_ONS_SLUG);
   assert.equal(inferProductSlug({ productName: "Lattice Insoles" }), null);
   assert.equal(inferProductSlug({ name: "Voronyz Tee" }), OVERSIZED_TEE_SLUG);
+  assert.equal(inferProductSlug({ name: "Heavyweight Tee" }), OVERSIZED_TEE_SLUG);
   assert.equal(inferProductSlug({ name: "Oversized Tee" }), OVERSIZED_TEE_SLUG);
   assert.equal(inferProductSlug({ productSlug: "dragonfly", name: "ignored" }), "dragonfly");
 });

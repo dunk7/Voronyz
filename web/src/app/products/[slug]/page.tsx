@@ -654,7 +654,8 @@ export default async function ProductDetailPage({
                   : (product.primaryColors as string[]),
             productPriceCents: product.priceCents,
             ...(isDragonfly && {
-              secondaryColors: (product.secondaryColors as string[]).filter(c => c.toLowerCase() !== "#007fff"),
+              // Lace chips match body colors — Black / White / Alien Green only.
+              secondaryColors: [...FOOTWEAR_PRIMARY_COLORS],
               secondaryLabel: "Lace Color",
             }),
             ...(isTrailMix && {
@@ -799,13 +800,13 @@ export default async function ProductDetailPage({
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">FAQs</h2>
           <FAQ
             items={isStlFiles ? [
-              { q: "What do I get?", a: "The print file for the shoe you select. Right now only Sport Clogs is in stock — it includes the left, right, and two-piece files. Other shoes show as out of stock until their files are ready." },
+              { q: "What do I get?", a: "The print file for the shoe you select — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, or Alien Runners. Each $1 download includes the files you need to slice and print." },
               { q: "How do I download it?", a: "After checkout, the confirmation page has a download button for the shoe you bought." },
               { q: "What filament should I use?", a: "TPU-90A, the same material we print footwear with. We sell it on Engineering." },
               { q: "How much is it?", a: "$1 per printable footwear STL file. Another shoe is another dollar. No shipping — it's a digital download for 3D printed shoes." },
               { q: "Why $1?", a: "Most footwear brands lock their engineering away. We'd rather open the files and let anyone with a printer test real TPU lattice shoes — more builders printing means better 3D printed footwear for everyone." },
             ] : isDragonfly ? [
-              { q: "What colors are available?", a: "Black, White, and Alien Green. Laces can be any color you want." },
+              { q: "What colors are available?", a: "Black, White, and Alien Green for the body and laces." },
               { q: "Are they true to size?", a: "Yes — we offer Men's, Women's, and Kids' sizing. They're designed for a comfortable, snug fit right out of the box." },
               { q: "How long does production take?", a: "Each pair is 3D-printed to order. Production takes about 1-2 days, then ships out next business day." },
               { q: "Is shipping really free?", a: "Yes! We offer free shipping on all domestic US orders. No minimum purchase required. We currently only ship within the US." },
@@ -828,7 +829,7 @@ export default async function ProductDetailPage({
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : isApparel && !apparelItem?.comingSoon ? [
               { q: "What sizes are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
-                ? "The Voronyz Tee ships in XS, S, M, L, XL, and XXL. Smaller sizes cost less than Medium; larger sizes cost more."
+                ? "The Heavyweight Tee ships in XS, S, M, L, XL, and XXL. Smaller sizes cost less than Medium; larger sizes cost more."
                 : apparelItem?.slug === "voronyz-core-hoodie"
                   ? "XS–XXL. Large is priced under Medium — the deal size on this hoodie."
                 : "This piece runs XS–XXL." },
@@ -853,7 +854,7 @@ export default async function ProductDetailPage({
               { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more. Engineering is separate." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders once your pre-order ships." },
             ] : isGators ? [
-              { q: "What is The Gators?", a: "A comfort clog named for the alligator 🐊 — closed toe, open back, thick cushioned platform, and easy slip-on wear for all-day comfort." },
+              { q: "What is The Gators?", a: "A comfort clog named for the alligator 🐊 — closed toe, open back, thick cushioned platform, and easy-on wear for all-day comfort." },
               { q: "What colors are available?", a: "Black, White, and Alien Green. Grab your size while pairs last." },
               { q: "How much do they cost?", a: "$100 per pair." },
               { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog fit." },

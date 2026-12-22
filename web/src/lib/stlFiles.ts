@@ -3,7 +3,8 @@ import type { AccessoryListProduct } from "@/lib/filament";
 import type { Spin360Config } from "@/lib/spin360";
 
 export const STL_FILES_SLUG = "super-high-tech-stl";
-export const STL_FILES_NAME = "Voronyz STL";
+/** Visible Nike-style name — keep "Voronyz" in SEO titles/alts only. */
+export const STL_FILES_NAME = "Printable Files";
 /** Each shoe file is $1. Buying another shoe is another dollar. */
 export const STL_FILES_PRICE_CENTS = 100;
 

@@ -34,7 +34,7 @@ test("merchant feed XML is valid RSS with g: namespace and required tags", () =>
   assert.match(xml, /<g:condition>new<\/g:condition>/);
   assert.match(xml, /<g:availability>in_stock<\/g:availability>/);
   assert.match(xml, /<g:google_product_category>187<\/g:google_product_category>/);
-  assert.match(xml, /<g:image_link>https?:\/\/.+\/products\/v3-slides\//);
+  assert.match(xml, /<g:image_link>https?:\/\/.+\/images\/showroom\/slides\//);
 });
 
 test("merchant feed includes apparel and footwear item groups", () => {
