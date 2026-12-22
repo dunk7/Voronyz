@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -15,11 +15,14 @@ import {
   LogOut,
   MessageSquare,
   Moon,
+  MoreHorizontal,
   ImageIcon,
   Package,
+  RefreshCw,
   Search,
   Sparkles,
   StickyNote,
+  Sun,
   Tag,
   TrendingUp,
   Upload,
@@ -90,12 +93,12 @@ const ADMIN_SECTIONS = [
 const MAX_ADMIN_NOTES_LENGTH = 4000;
 
 const STATUS_STYLES: Record<string, string> = {
-  paid: "bg-emerald-100 text-emerald-800",
-  completed: "bg-blue-100 text-blue-800",
-  preorder: "bg-violet-100 text-violet-900",
-  pending: "bg-amber-100 text-amber-800",
-  pending_nano: "bg-sky-100 text-sky-800",
-  expired: "bg-neutral-200 text-neutral-700",
+  paid: "bg-emerald-50 text-emerald-700",
+  completed: "bg-blue-50 text-blue-700",
+  preorder: "bg-violet-50 text-violet-800",
+  pending: "bg-amber-50 text-amber-800",
+  pending_nano: "bg-sky-50 text-sky-800",
+  expired: "bg-neutral-100 text-neutral-600",
 };
 
 function statusClass(status: string) {
@@ -134,13 +137,6 @@ function itemDetails(item: OrderLineItem) {
   return parts.join(" · ");
 }
 
-function sourceBadgeClass(source: string) {
-  if (source === SITE_ORDER_SOURCE) {
-    return "bg-sky-50 text-sky-900 ring-1 ring-sky-200/80";
-  }
-  return "bg-orange-50 text-orange-900 ring-1 ring-orange-200/80";
-}
-
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -160,7 +156,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       onClick={copy}
       disabled={!text}
-      className="inline-flex items-center gap-1 rounded-md border border-black/10 px-2 py-1 text-xs text-neutral-700 hover:bg-neutral-50 disabled:opacity-40"
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 disabled:opacity-40"
       title={`Copy ${label}`}
     >
       {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -185,12 +181,12 @@ function SortButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-        active ? "bg-black text-white" : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+        active ? "bg-neutral-900 text-white" : "bg-white text-neutral-600 ring-1 ring-black/8 hover:bg-neutral-50"
       }`}
     >
       {label}
-      <Icon className="h-3.5 w-3.5" />
+      <Icon className="h-3 w-3" />
     </button>
   );
 }
@@ -253,10 +249,10 @@ function OrderNotesEditor({
   }
 
   return (
-    <div className="space-y-3 print:hidden">
+    <div className="space-y-2 print:hidden">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-neutral-500">
-          <StickyNote className="h-3.5 w-3.5" />
+        <h3 className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+          <StickyNote className="h-3 w-3" />
           Notes
         </h3>
         <span className="text-[11px] text-neutral-400">
@@ -266,18 +262,18 @@ function OrderNotesEditor({
       <textarea
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        rows={4}
-        placeholder="Internal notes for this order…"
-        className="w-full resize-y rounded-xl border border-black/10 bg-neutral-50 px-3 py-2.5 text-sm leading-relaxed text-neutral-900 focus:outline-none focus:ring-2 focus:ring-black/10"
+        rows={3}
+        placeholder="Internal notes…"
+        className="w-full resize-y rounded-md border border-black/10 bg-white px-3 py-2 text-[13px] leading-relaxed text-neutral-900 focus:outline-none focus:ring-2 focus:ring-black/10"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={saveNotes}
           disabled={saving || !dirty}
-          className="inline-flex items-center gap-2 rounded-full bg-black px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-neutral-800 disabled:opacity-40"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
           {saving ? "Saving…" : savedFlash ? "Saved" : "Save notes"}
         </button>
         {dirty ? (
@@ -314,8 +310,8 @@ export default function OrdersAdminClient({
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
   const [statusUpdateError, setStatusUpdateError] = useState<string | null>(null);
   const [tab, setTab] = useState<AdminTab>(initialTab);
-  const [ordersOpen, setOrdersOpen] = useState(initialTab === "orders");
-  const [sectionsOpen, setSectionsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [uploadsRefresh, setUploadsRefresh] = useState(0);
   const [galleryRefresh, setGalleryRefresh] = useState(0);
   const [quizRefresh, setQuizRefresh] = useState(0);
@@ -323,9 +319,6 @@ export default function OrdersAdminClient({
   const [discountsRefresh, setDiscountsRefresh] = useState(0);
   const [creatorsRefresh, setCreatorsRefresh] = useState(0);
   const [analyticsRefresh, setAnalyticsRefresh] = useState(0);
-  const [messageEnabled, setMessageEnabled] = useState<boolean | null>(null);
-  const [messageToggleSaving, setMessageToggleSaving] = useState(false);
-  const [messageToggleError, setMessageToggleError] = useState<string | null>(null);
   const [darkMode, setDarkMode] = useState<boolean | null>(null);
   const [darkModeSaving, setDarkModeSaving] = useState(false);
   const [darkModeError, setDarkModeError] = useState<string | null>(null);
@@ -359,27 +352,6 @@ export default function OrdersAdminClient({
     }
   }, []);
 
-  const loadMessageSetting = useCallback(async () => {
-    try {
-      const res = await fetch("/api/orders/admin/message");
-      if (res.status === 401) {
-        setAuthenticated(false);
-        return;
-      }
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Failed to load message app setting");
-      }
-      const data = await res.json();
-      setMessageEnabled(Boolean(data.enabled));
-      setMessageToggleError(null);
-    } catch (err) {
-      setMessageToggleError(
-        err instanceof Error ? err.message : "Failed to load message app setting"
-      );
-    }
-  }, []);
-
   const loadThemeSetting = useCallback(async () => {
     try {
       const res = await fetch("/api/orders/admin/theme");
@@ -408,10 +380,27 @@ export default function OrdersAdminClient({
   useEffect(() => {
     if (authenticated) {
       loadOrders();
-      loadMessageSetting();
       loadThemeSetting();
     }
-  }, [authenticated, loadOrders, loadMessageSetting, loadThemeSetting]);
+  }, [authenticated, loadOrders, loadThemeSetting]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onPointerDown(event: MouseEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -438,24 +427,16 @@ export default function OrdersAdminClient({
   }
 
   async function handleLogout() {
+    setMenuOpen(false);
     await fetch("/api/orders/auth", { method: "DELETE" });
     setAuthenticated(false);
     setOrders([]);
     setExpandedId(null);
     setTab("orders");
-    setOrdersOpen(false);
-    setSectionsOpen(false);
   }
 
   function selectTab(next: AdminTab) {
-    setSectionsOpen(false);
-    if (next === "orders") {
-      setTab("orders");
-      setOrdersOpen(true);
-      return;
-    }
     setTab(next);
-    setOrdersOpen(false);
   }
 
   function handleRefresh() {
@@ -470,7 +451,6 @@ export default function OrdersAdminClient({
     else if (tab === "quiz") setQuizRefresh((n) => n + 1);
     else if (tab === "affiliates") setAffiliatesRefresh((n) => n + 1);
     else setUploadsRefresh((n) => n + 1);
-    loadMessageSetting();
     loadThemeSetting();
   }
 
@@ -487,34 +467,6 @@ export default function OrdersAdminClient({
     return () =>
       window.removeEventListener("orders-admin-open-order", onOpenOrder);
   }, []);
-
-  async function toggleMessageApp() {
-    if (messageEnabled === null || messageToggleSaving) return;
-
-    const nextEnabled = !messageEnabled;
-    setMessageToggleSaving(true);
-    setMessageToggleError(null);
-    try {
-      const res = await fetch("/api/orders/admin/message", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ enabled: nextEnabled }),
-      });
-      if (res.status === 401) {
-        setAuthenticated(false);
-        return;
-      }
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to update message app");
-      }
-      setMessageEnabled(Boolean(data.enabled));
-    } catch (err) {
-      setMessageToggleError(err instanceof Error ? err.message : "Failed to update message app");
-    } finally {
-      setMessageToggleSaving(false);
-    }
-  }
 
   async function toggleDarkMode() {
     if (darkMode === null || darkModeSaving) return;
@@ -614,13 +566,27 @@ export default function OrdersAdminClient({
   );
   const currentSection =
     ADMIN_SECTIONS.find((section) => section.id === tab) ?? ADMIN_SECTIONS[0];
-  const CurrentSectionIcon = currentSection.icon;
-  const currentSectionBadge =
-    tab === "orders" && orders.length > 0
-      ? openOrdersCount
-      : tab === "discounts" && discountOrdersCount > 0
-        ? discountOrdersCount
-        : undefined;
+  const refreshing =
+    (tab === "orders" || tab === "stats" || tab === "discounts") && loadingOrders;
+
+  const statusSummary =
+    tab === "orders"
+      ? `${openOrdersCount} open · ${completedOrdersCount} done`
+      : tab === "stats"
+        ? "Revenue"
+        : tab === "analytics"
+          ? "Traffic"
+          : tab === "discounts"
+            ? `${discountOrdersCount} used`
+            : tab === "creators"
+              ? "Creator codes"
+              : tab === "gallery"
+                ? "Photos & reviews"
+                : tab === "quiz"
+                  ? "Quiz"
+                  : tab === "affiliates"
+                    ? "Applications"
+                    : "Uploads";
 
   const filteredOrders = useMemo(
     () =>
@@ -712,190 +678,142 @@ export default function OrdersAdminClient({
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 print:bg-white">
-      <header className="sticky top-0 z-20 border-b border-black/5 bg-white print:hidden">
-        <div className="container py-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight">Admin</h1>
-            <p className="text-sm text-neutral-500">
-              {tab === "orders"
-                ? ordersOpen
-                  ? `${filteredOrders.length} shown · ${openOrdersCount} uncompleted · ${completedOrdersCount} completed · ${expiredOrdersCount} expired`
-                  : `${openOrdersCount} uncompleted · ${completedOrdersCount} completed · ${expiredOrdersCount} expired — click to expand`
-                : tab === "stats"
-                  ? "Revenue and order performance"
-                  : tab === "discounts"
-                  ? `${discountOrdersCount} used on orders`
-                  : tab === "gallery"
-                    ? "Approve customer review photos before they go live"
-                    : tab === "quiz"
-                      ? "Take the Quiz poll results"
-                      : tab === "affiliates"
-                        ? "Affiliate applications"
-                        : "Customer file uploads"}
-            </p>
+    <div className="min-h-screen bg-[#f7f7f8] print:bg-white">
+      <header className="border-b border-black/[0.06] bg-white print:hidden">
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-2.5 sm:px-6">
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[15px] font-semibold tracking-tight text-neutral-900">
+              {currentSection.label}
+            </h1>
+            <p className="truncate text-xs text-neutral-500">{statusSummary}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-3 rounded-full border border-black/10 bg-neutral-50 px-4 py-2">
-              <Moon className="h-4 w-4 text-neutral-600" />
-              <div className="text-left">
-                <p className="text-xs font-medium text-neutral-800">Dark mode</p>
-                <p className="text-[11px] text-neutral-500">
-                  {darkMode === null
-                    ? "Loading…"
-                    : darkMode
-                      ? "Site is dark"
-                      : "Site is regular"}
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={darkMode ?? false}
-                aria-label="Choose dark or regular colors for the site"
-                disabled={darkMode === null || darkModeSaving}
-                onClick={toggleDarkMode}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-                  darkMode ? "bg-emerald-500" : "bg-neutral-300"
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
-                    darkMode ? "translate-x-5" : "translate-x-0"
-                  }`}
-                />
-              </button>
-            </div>
-            <div className="flex items-center gap-3 rounded-full border border-black/10 bg-neutral-50 px-4 py-2">
-              <MessageSquare className="h-4 w-4 text-neutral-600" />
-              <div className="text-left">
-                <p className="text-xs font-medium text-neutral-800">Message app</p>
-                <p className="text-[11px] text-neutral-500">
-                  {messageEnabled === null
-                    ? "Loading…"
-                    : messageEnabled
-                      ? "Live at /message"
-                      : "Offline"}
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={messageEnabled ?? false}
-                aria-label="Toggle message app"
-                disabled={messageEnabled === null || messageToggleSaving}
-                onClick={toggleMessageApp}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-                  messageEnabled ? "bg-emerald-500" : "bg-neutral-300"
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
-                    messageEnabled ? "translate-x-5" : "translate-x-0"
-                  }`}
-                />
-              </button>
-            </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            aria-label={refreshing ? "Refreshing" : "Refresh"}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+          </button>
+          <div className="relative shrink-0" ref={menuRef}>
             <button
               type="button"
-              onClick={handleRefresh}
-              disabled={
-                (tab === "orders" || tab === "stats" || tab === "discounts") &&
-                loadingOrders
-              }
-              className="rounded-full border border-black/10 px-4 py-2 text-sm hover:bg-neutral-50 disabled:opacity-50"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              aria-label="Settings"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
             >
-              {(tab === "orders" || tab === "stats" || tab === "discounts") &&
-              loadingOrders
-                ? "Refreshing…"
-                : "Refresh"}
+              <MoreHorizontal className="h-4 w-4" />
             </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-full border border-black/10 px-4 py-2 text-sm hover:bg-neutral-50"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </button>
+            {menuOpen ? (
+              <div
+                role="menu"
+                className="absolute right-0 top-full z-30 mt-1.5 w-52 overflow-hidden rounded-lg border border-black/10 bg-white py-1 shadow-lg"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={darkMode === null || darkModeSaving}
+                  onClick={() => {
+                    void toggleDarkMode();
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"
+                >
+                  {darkMode ? (
+                    <Sun className="h-4 w-4 text-neutral-500" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-neutral-500" />
+                  )}
+                  <span className="flex-1">
+                    {darkMode === null
+                      ? "Theme…"
+                      : darkMode
+                        ? "Dark mode on"
+                        : "Dark mode off"}
+                  </span>
+                  <span
+                    aria-hidden
+                    className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+                      darkMode ? "bg-neutral-900" : "bg-neutral-300"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+                        darkMode ? "translate-x-4" : "translate-x-0"
+                      }`}
+                    />
+                  </span>
+                </button>
+                <div className="my-1 border-t border-black/5" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    void handleLogout();
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-neutral-800 hover:bg-neutral-50"
+                >
+                  <LogOut className="h-4 w-4 text-neutral-500" />
+                  Sign out
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
         <nav
-          className="min-w-0 border-t border-black/5 bg-neutral-50 print:hidden"
+          className="overflow-x-auto overscroll-x-contain border-t border-black/[0.04] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-label="Admin sections"
         >
-          <div className="container py-2 space-y-2">
-            <button
-              type="button"
-              onClick={() => setSectionsOpen((open) => !open)}
-              aria-expanded={sectionsOpen}
-              className="inline-flex max-w-full items-center gap-2 rounded-xl bg-black px-3 py-2 text-sm font-semibold text-white"
-            >
-              <CurrentSectionIcon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{currentSection.label}</span>
-              {currentSectionBadge != null ? (
-                <span className="shrink-0 rounded-md bg-white/20 px-1.5 py-0.5 text-xs font-medium">
-                  {currentSectionBadge}
-                </span>
-              ) : null}
-              {sectionsOpen ? (
-                <ChevronUp className="h-3.5 w-3.5 shrink-0 opacity-80" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-80" />
-              )}
-            </button>
-            {sectionsOpen ? (
-              <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-8">
-                {ADMIN_SECTIONS.map(({ id, label, icon: Icon }) => {
-                  const active = tab === id;
-                  const badge =
-                    id === "orders" && orders.length > 0
-                      ? openOrdersCount
-                      : id === "discounts" && discountOrdersCount > 0
-                        ? discountOrdersCount
-                        : undefined;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => selectTab(id)}
-                      aria-pressed={active}
-                      className={`inline-flex w-full min-w-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                        active
-                          ? "bg-black text-white"
-                          : "bg-white text-neutral-700 ring-1 ring-black/10 hover:bg-neutral-100"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{label}</span>
-                      {badge != null ? (
-                        <span
-                          className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium ${
-                            active
-                              ? "bg-white/20 text-white"
-                              : "bg-neutral-100 text-neutral-600"
-                          }`}
-                        >
-                          {badge}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
+          <div className="mx-auto flex max-w-5xl gap-0.5 px-3 sm:px-5">
+            {ADMIN_SECTIONS.map(({ id, label }) => {
+              const active = tab === id;
+              const badge =
+                id === "orders" && openOrdersCount > 0
+                  ? openOrdersCount
+                  : id === "discounts" && discountOrdersCount > 0
+                    ? discountOrdersCount
+                    : undefined;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => selectTab(id)}
+                  aria-pressed={active}
+                  className={`relative shrink-0 px-2.5 py-2 text-[13px] font-medium transition-colors ${
+                    active
+                      ? "text-neutral-900"
+                      : "text-neutral-500 hover:text-neutral-800"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    {label}
+                    {badge != null ? (
+                      <span
+                        className={`rounded px-1 py-px text-[10px] font-semibold tabular-nums ${
+                          active
+                            ? "bg-neutral-900 text-white"
+                            : "bg-neutral-200 text-neutral-600"
+                        }`}
+                      >
+                        {badge}
+                      </span>
+                    ) : null}
+                  </span>
+                  {active ? (
+                    <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-neutral-900" />
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </nav>
       </header>
 
-      <div className="container py-6 space-y-4 print:py-2">
-        {messageToggleError ? (
-          <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200 print:hidden">
-            {messageToggleError}
-          </p>
-        ) : null}
+      <div className="mx-auto max-w-5xl space-y-4 px-4 py-4 sm:px-6 sm:py-5 print:py-2">
         {darkModeError ? (
-          <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200 print:hidden">
+          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 print:hidden">
             {darkModeError}
           </p>
         ) : null}
@@ -960,42 +878,7 @@ export default function OrdersAdminClient({
         ) : null}
 
         {tab === "orders" ? (
-        <div className="rounded-2xl bg-white ring-1 ring-black/5 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setOrdersOpen((prev) => !prev)}
-            aria-expanded={ordersOpen}
-            className="w-full flex items-start justify-between gap-3 px-4 sm:px-5 py-4 text-left hover:bg-neutral-50 transition-colors print:hidden"
-          >
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
-                <Package className="h-3.5 w-3.5" />
-                Orders
-              </div>
-              <h2 className="mt-1 text-base font-semibold text-neutral-900">
-                Uncompleted, completed, and expired orders
-              </h2>
-              <p className="mt-1 text-sm text-neutral-500 max-w-2xl">
-                {openOrdersCount} uncompleted · {completedOrdersCount} completed · {expiredOrdersCount} expired.{" "}
-                {ordersOpen
-                  ? "Rows stay collapsed so you can scan the full list; click one to expand details."
-                  : "Click to open the compact order list."}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0 text-neutral-500 pt-1">
-              <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600">
-                {orders.length}
-              </span>
-              {ordersOpen ? (
-                <ChevronUp className="h-4 w-4" />
-              ) : (
-                <ChevronDown className="h-4 w-4" />
-              )}
-            </div>
-          </button>
-
-          {ordersOpen ? (
-            <div className="border-t border-black/5 px-4 sm:px-5 pb-4 sm:pb-5 pt-4 space-y-4 print:border-0">
+        <div className="space-y-3">
         <MarketplaceOrderForm
           onAuthLost={() => setAuthenticated(false)}
           onCreated={(order) => {
@@ -1009,82 +892,75 @@ export default function OrdersAdminClient({
           }}
         />
 
-        <div className="space-y-2 print:hidden">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
-            Filter
-          </p>
-          <div
-            className="flex flex-wrap gap-2"
-            role="tablist"
-            aria-label="Order filters"
-          >
-            {(
-              [
-                {
-                  id: "open" as const,
-                  label: "Uncompleted",
-                  count: openOrdersCount,
-                },
-                {
-                  id: "completed" as const,
-                  label: "Completed",
-                  count: completedOrdersCount,
-                },
-                {
-                  id: "expired" as const,
-                  label: "Expired",
-                  count: expiredOrdersCount,
-                },
-                { id: "all" as const, label: "All", count: activeOrdersCount },
-              ] as const
-            ).map((view) => (
-              <button
-                key={view.id}
-                type="button"
-                role="tab"
-                aria-selected={ordersView === view.id}
-                onClick={() => {
-                  setOrdersView(view.id);
-                  setStatusFilter("all");
-                  setExpandedId(null);
-                }}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
-                  ordersView === view.id
-                    ? "bg-black text-white"
-                    : "bg-white text-neutral-700 ring-1 ring-black/10 hover:bg-neutral-100"
+        <div
+          className="flex gap-1 overflow-x-auto overscroll-x-contain pb-0.5 print:hidden [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="tablist"
+          aria-label="Order filters"
+        >
+          {(
+            [
+              {
+                id: "open" as const,
+                label: "Open",
+                count: openOrdersCount,
+              },
+              {
+                id: "completed" as const,
+                label: "Done",
+                count: completedOrdersCount,
+              },
+              {
+                id: "expired" as const,
+                label: "Expired",
+                count: expiredOrdersCount,
+              },
+              { id: "all" as const, label: "All", count: activeOrdersCount },
+            ] as const
+          ).map((view) => (
+            <button
+              key={view.id}
+              type="button"
+              role="tab"
+              aria-selected={ordersView === view.id}
+              onClick={() => {
+                setOrdersView(view.id);
+                setStatusFilter("all");
+                setExpandedId(null);
+              }}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                ordersView === view.id
+                  ? "bg-neutral-900 text-white"
+                  : "bg-white text-neutral-600 ring-1 ring-black/8 hover:bg-neutral-50"
+              }`}
+            >
+              {view.label}
+              <span
+                className={`tabular-nums text-[11px] ${
+                  ordersView === view.id ? "text-white/70" : "text-neutral-400"
                 }`}
               >
-                {view.label}
-                <span
-                  className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${
-                    ordersView === view.id
-                      ? "bg-white/20 text-white"
-                      : "bg-neutral-100 text-neutral-600"
-                  }`}
-                >
-                  {view.count}
-                </span>
-              </button>
-            ))}
-          </div>
+                {view.count}
+              </span>
+            </button>
+          ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 print:hidden">
-          <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <div className="relative min-w-[180px] flex-1">
+            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, email, order #, address…"
-              className="w-full rounded-xl border border-black/10 bg-white pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-black/10"
+              placeholder="Search orders…"
+              className="w-full rounded-md border border-black/10 bg-white py-2 pl-8 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-black/10"
             />
           </div>
           {ordersView !== "completed" && ordersView !== "expired" ? (
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm"
+              className="rounded-md border border-black/10 bg-white px-2.5 py-2 text-sm"
             >
               {statusOptions.map((s) => (
                 <option key={s} value={s}>
@@ -1096,7 +972,7 @@ export default function OrdersAdminClient({
           <select
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
-            className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm"
+            className="rounded-md border border-black/10 bg-white px-2.5 py-2 text-sm"
             aria-label="Filter by source"
           >
             {sourceOptions.map((s) => (
@@ -1106,7 +982,7 @@ export default function OrdersAdminClient({
             ))}
           </select>
           {ordersView === "all" ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <SortButton
                 label="Date"
                 active={sortKey === "date"}
@@ -1131,39 +1007,30 @@ export default function OrdersAdminClient({
                 direction={sortDir}
                 onClick={() => toggleSort("status")}
               />
-              <p className="text-xs text-neutral-500">Uncompleted first</p>
             </div>
-          ) : (
-            <p className="text-xs text-neutral-500">
-              {ordersView === "open"
-                ? "Uncompleted · oldest first"
-                : ordersView === "expired"
-                  ? "Expired unpaid · newest first"
-                  : "Newest first"}
-            </p>
-          )}
+          ) : null}
         </div>
 
         {ordersError && (
-          <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+          <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
             {ordersError}
           </div>
         )}
 
         {statusUpdateError && (
-          <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
+          <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
             {statusUpdateError}
           </div>
         )}
 
         {loadingOrders && orders.length === 0 ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="h-8 w-8 animate-spin text-neutral-400" />
+          <div className="flex justify-center py-16">
+            <Loader2 className="h-6 w-6 animate-spin text-neutral-400" />
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="rounded-2xl bg-white p-12 text-center text-neutral-500 ring-1 ring-black/5">
+          <div className="rounded-lg bg-white px-4 py-10 text-center text-sm text-neutral-500 ring-1 ring-black/5">
             {ordersView === "open"
-              ? "No uncompleted orders."
+              ? "No open orders."
               : ordersView === "completed"
                 ? "No completed orders yet."
                 : ordersView === "expired"
@@ -1171,7 +1038,7 @@ export default function OrdersAdminClient({
                   : "No orders match your filters."}
           </div>
         ) : (
-          <div className="space-y-1.5">
+          <div className="divide-y divide-black/[0.06] overflow-hidden rounded-lg bg-white ring-1 ring-black/5">
             {filteredOrders.map((order, index) => {
               const expanded = expandedId === order.id;
               const shipName = order.shipping?.name || order.customer?.name || "—";
@@ -1184,88 +1051,82 @@ export default function OrdersAdminClient({
                 ordersView === "all" &&
                 order.status === "completed" &&
                 (index === 0 || isUncompletedOrder(filteredOrders[index - 1]));
+              const metaBits = [
+                order.source || SITE_ORDER_SOURCE,
+                order.discountCode ? `Code ${order.discountCode}` : null,
+                order.creatorCode ? `Creator ${order.creatorCode}` : null,
+              ].filter(Boolean) as string[];
 
               return (
-                <div key={order.id} className="space-y-1.5">
+                <div key={order.id}>
                   {showUncompletedSection ? (
-                    <p className="pt-1 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
-                      Uncompleted
+                    <p className="bg-neutral-50 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                      Open
                     </p>
                   ) : null}
                   {showCompletedSection ? (
-                    <p className="pt-2 text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
+                    <p className="bg-neutral-50 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                       Completed
                     </p>
                   ) : null}
-                <article
-                  className="rounded-xl bg-white ring-1 ring-black/5 overflow-hidden print:break-inside-avoid print:ring-black/20"
-                >
+                <article className="print:break-inside-avoid">
                   <button
                     type="button"
                     onClick={() => setExpandedId(expanded ? null : order.id)}
                     aria-expanded={expanded}
-                    className="w-full text-left px-3 sm:px-4 py-2.5 flex items-center gap-3 hover:bg-neutral-50/80 print:hover:bg-transparent"
+                    className="flex w-full items-start gap-2.5 px-3.5 py-3 text-left hover:bg-neutral-50/80 print:hover:bg-transparent"
                   >
                     {expanded ? (
-                      <ChevronUp className="h-4 w-4 shrink-0 text-neutral-400" />
+                      <ChevronUp className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
                     ) : (
-                      <ChevronDown className="h-4 w-4 shrink-0 text-neutral-400" />
+                      <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400" />
                     )}
-                    <div className="min-w-0 flex-1 grid gap-x-4 gap-y-0.5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto] sm:items-center">
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                        <span className="font-semibold text-sm truncate">
-                          {order.orderNumber || order.id.slice(-8).toUpperCase()}
-                        </span>
-                        <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${statusClass(order.status)}`}
-                        >
-                          {order.status.replace(/_/g, " ")}
-                        </span>
-                        <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${sourceBadgeClass(order.source || SITE_ORDER_SOURCE)}`}
-                          title={
-                            order.externalOrderId
-                              ? `External id: ${order.externalOrderId}`
-                              : undefined
-                          }
-                        >
-                          {order.source || SITE_ORDER_SOURCE}
-                        </span>
-                        {order.adminNotes ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">
-                            <StickyNote className="h-3 w-3" />
-                            Note
-                          </span>
-                        ) : null}
-                        {order.creatorCode ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-fuchsia-50 px-1.5 py-0.5 text-[11px] font-medium text-fuchsia-900">
-                            <Sparkles className="h-3 w-3" />
-                            Creator
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-neutral-800 truncate">{shipName}</p>
-                        <p className="text-xs text-neutral-500 truncate">
-                          {lineItemSummary(order.lineItems)}
-                        </p>
-                      </div>
-                      <div className="flex items-baseline justify-between gap-4 sm:justify-end sm:text-right">
-                        <p className="text-xs text-neutral-500 whitespace-nowrap">
-                          {formatDate(order.createdAt)}
-                        </p>
-                        <p className="text-sm font-semibold tabular-nums">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-[15px] font-semibold text-neutral-900">
+                            {shipName}
+                          </p>
+                          <p className="truncate text-[13px] text-neutral-600">
+                            {lineItemSummary(order.lineItems)}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-[15px] font-semibold tabular-nums text-neutral-900">
                           {formatCentsAsCurrency(
                             order.amountPaidCents ?? order.totalCents,
                             order.currency
                           )}
                         </p>
                       </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-neutral-500">
+                        <span className="tabular-nums">
+                          {order.orderNumber || order.id.slice(-8).toUpperCase()}
+                        </span>
+                        <span aria-hidden>·</span>
+                        <span
+                          className={`inline-flex rounded px-1.5 py-px text-[11px] font-medium capitalize ${statusClass(order.status)}`}
+                        >
+                          {order.status.replace(/_/g, " ")}
+                        </span>
+                        <span aria-hidden>·</span>
+                        <span className="whitespace-nowrap">
+                          {formatDate(order.createdAt)}
+                        </span>
+                        {order.adminNotes ? (
+                          <>
+                            <span aria-hidden>·</span>
+                            <span className="inline-flex items-center gap-0.5 text-amber-700">
+                              <StickyNote className="h-3 w-3" />
+                              Note
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
                     </div>
                   </button>
 
                   {expanded && (
-                    <div className="border-t border-black/5 px-5 py-5 space-y-5">
+                    <div className="space-y-4 border-t border-black/[0.05] px-3.5 pb-4 pt-3 sm:px-4">
                       {(canMarkOrderComplete(order) ||
                         order.status === "completed") && (
                         <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -1274,15 +1135,15 @@ export default function OrdersAdminClient({
                               type="button"
                               onClick={() => updateOrderStatus(order.id, "completed")}
                               disabled={statusUpdatingId === order.id}
-                              className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-3 py-1.5 text-[13px] font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
                             >
                               {statusUpdatingId === order.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                               ) : (
-                                <Check className="h-4 w-4" />
+                                <Check className="h-3.5 w-3.5" />
                               )}
                               {order.status === "preorder"
-                                ? "Mark shipped / complete"
+                                ? "Mark shipped"
                                 : "Mark complete"}
                             </button>
                           ) : (
@@ -1295,64 +1156,47 @@ export default function OrdersAdminClient({
                                 )
                               }
                               disabled={statusUpdatingId === order.id}
-                              className="inline-flex items-center gap-2 rounded-full border border-black/10 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium text-neutral-700 ring-1 ring-black/10 hover:bg-neutral-50 disabled:opacity-50"
                             >
                               {statusUpdatingId === order.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
                               ) : null}
                               Mark incomplete
                             </button>
                           )}
                         </div>
                       )}
-                      <div className="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-800 ring-1 ring-black/5">
-                        <p>
-                          Source:{" "}
-                          <span className="font-semibold">
-                            {order.source || SITE_ORDER_SOURCE}
-                          </span>
+
+                      {metaBits.length > 0 ? (
+                        <p className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-neutral-500">
+                          {metaBits.map((bit) => (
+                            <span key={bit}>{bit}</span>
+                          ))}
                           {order.externalOrderId ? (
-                            <>
-                              {" "}
-                              · External id:{" "}
-                              <span className="font-mono text-xs">
-                                {order.externalOrderId}
-                              </span>
-                            </>
+                            <span className="font-mono text-[11px]">
+                              {order.externalOrderId}
+                            </span>
+                          ) : null}
+                          {order.creatorName ? (
+                            <span>{order.creatorName}</span>
                           ) : null}
                         </p>
-                      </div>
-
-                      {order.creatorCode ? (
-                        <div className="rounded-xl bg-fuchsia-50 px-4 py-3 text-sm text-fuchsia-950 ring-1 ring-fuchsia-200">
-                          <p className="font-semibold">
-                            Creator code {order.creatorCode}
-                          </p>
-                          {order.creatorName ? (
-                            <p className="mt-0.5 text-fuchsia-900">
-                              Creator: {order.creatorName}
-                            </p>
-                          ) : null}
-                          <p className="mt-1 text-xs text-fuchsia-800">
-                            $10 refundable deposit program — one pair of Recovery Air Slides.
-                          </p>
-                        </div>
-                      ) : order.discountCode ? (
-                        <div className="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-800 ring-1 ring-black/5">
-                          Discount code:{" "}
-                          <span className="font-semibold">{order.discountCode}</span>
-                        </div>
                       ) : null}
 
-                      <div className="grid gap-6 lg:grid-cols-2 print:grid-cols-2">
-                      <div className="space-y-3">
-                        <h3 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+                      <div className="grid gap-5 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                           Ship to
                         </h3>
-                        <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-neutral-900">
+                        <pre className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-neutral-900">
                           {addressText || "No shipping address on file"}
                         </pre>
-                        <div className="flex flex-wrap gap-2 print:hidden">
+                        {order.customer?.phone ? (
+                          <p className="text-[13px] text-neutral-600">
+                            {order.customer.phone}
+                          </p>
+                        ) : null}
+                        <div className="flex flex-wrap gap-3 print:hidden">
                           <CopyButton text={addressText} label="Address" />
                           {order.customer?.email && (
                             <CopyButton text={order.customer.email} label="Email" />
@@ -1361,48 +1205,47 @@ export default function OrdersAdminClient({
                             <CopyButton text={order.customer.phone} label="Phone" />
                           )}
                         </div>
-                        {order.customer?.phone && (
-                          <p className="text-sm text-neutral-600">Phone: {order.customer.phone}</p>
-                        )}
                       </div>
 
-                      <div className="space-y-3">
-                        <h3 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+                      <div className="space-y-2">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                           Items
                         </h3>
-                        <ul className="space-y-4">
+                        <ul className="space-y-3">
                           {order.lineItems.map((item, idx) => {
                             const details = itemDetails(item);
                             return (
-                              <li key={idx} className="flex gap-3">
-                                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-black/5">
+                              <li key={idx} className="flex gap-2.5">
+                                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded bg-neutral-100">
                                   {item.image ? (
                                     <Image
                                       src={item.image}
                                       alt={item.name}
                                       fill
                                       className="object-cover"
-                                      sizes="64px"
+                                      sizes="48px"
                                     />
                                   ) : (
                                     <div className="flex h-full items-center justify-center text-neutral-400">
-                                      <Package className="h-6 w-6" />
+                                      <Package className="h-4 w-4" />
                                     </div>
                                   )}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <p className="font-medium text-sm">
-                                    {item.isPreOrder && (
-                                      <span className="mr-1.5 inline-flex rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-900">
+                                  <p className="text-[13px] font-medium text-neutral-900">
+                                    {item.isPreOrder ? (
+                                      <span className="mr-1.5 text-[11px] font-semibold text-violet-700">
                                         Pre-order
                                       </span>
-                                    )}
+                                    ) : null}
                                     {item.name}
                                   </p>
-                                  {details && (
-                                    <p className="text-xs text-neutral-600 mt-0.5">{details}</p>
-                                  )}
-                                  <p className="text-xs text-neutral-500 mt-1">
+                                  {details ? (
+                                    <p className="mt-0.5 text-[12px] text-neutral-500">
+                                      {details}
+                                    </p>
+                                  ) : null}
+                                  <p className="mt-0.5 text-[12px] text-neutral-500">
                                     Qty {item.quantity} ·{" "}
                                     {formatCentsAsCurrency(
                                       item.amount * item.quantity,
@@ -1414,14 +1257,16 @@ export default function OrdersAdminClient({
                             );
                           })}
                         </ul>
-                        <div className="pt-2 border-t border-black/5 text-sm space-y-1">
-                          <div className="flex justify-between text-neutral-600">
+                        <div className="space-y-1 border-t border-black/[0.06] pt-2 text-[13px]">
+                          <div className="flex justify-between text-neutral-500">
                             <span>Subtotal</span>
-                            <span>{formatCentsAsCurrency(order.subtotalCents, order.currency)}</span>
+                            <span className="tabular-nums">
+                              {formatCentsAsCurrency(order.subtotalCents, order.currency)}
+                            </span>
                           </div>
-                          <div className="flex justify-between font-semibold">
-                            <span>Amount paid</span>
-                            <span>
+                          <div className="flex justify-between font-semibold text-neutral-900">
+                            <span>Paid</span>
+                            <span className="tabular-nums">
                               {formatCentsAsCurrency(
                                 order.amountPaidCents ?? order.totalCents,
                                 order.currency
@@ -1429,9 +1274,9 @@ export default function OrdersAdminClient({
                             </span>
                           </div>
                           {order.marketplaceFeeCents != null ? (
-                            <div className="flex justify-between text-neutral-600">
+                            <div className="flex justify-between text-neutral-500">
                               <span>Marketplace fee</span>
-                              <span>
+                              <span className="tabular-nums">
                                 {formatCentsAsCurrency(
                                   order.marketplaceFeeCents,
                                   order.currency
@@ -1440,9 +1285,9 @@ export default function OrdersAdminClient({
                             </div>
                           ) : null}
                           {order.netCents != null ? (
-                            <div className="flex justify-between text-neutral-600">
+                            <div className="flex justify-between text-neutral-500">
                               <span>Net</span>
-                              <span>
+                              <span className="tabular-nums">
                                 {formatCentsAsCurrency(order.netCents, order.currency)}
                               </span>
                             </div>
@@ -1468,8 +1313,6 @@ export default function OrdersAdminClient({
             })}
           </div>
         )}
-          </div>
-          ) : null}
         </div>
         ) : null}
       </div>
