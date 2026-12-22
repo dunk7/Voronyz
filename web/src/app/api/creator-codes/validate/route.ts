@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
       creatorName: row.creatorName,
       depositCents: CREATOR_DEPOSIT_CENTS,
       message:
-        "Creator code: $10 refundable deposit on one pair of slides. Cannot combine with other codes.",
+        "Creator code: $10 refundable deposit on one pair of Recovery Air Slides. Cannot combine with other codes.",
     });
   } catch (err) {
     console.error("Creator code validate failed:", err);

@@ -115,8 +115,8 @@ type Props = {
 };
 
 /**
- * Shared footwear showcase rail — used on the homepage and /showroom.
- * Infinite horizontal loop; active/centered shoe gets a soft studio lift.
+ * Shared footwear showcase rail — used on the homepage (and legacy /showroom redirect).
+ * Infinite horizontal loop; only the centered middle-copy slide is lit/active.
  * Mobile: native scroll-snap. Desktop: mouse-drag assist + chevrons.
  */
 export default function FootwearShowroom({ active }: Props) {
@@ -331,12 +331,14 @@ export default function FootwearShowroom({ active }: Props) {
         onPointerUp={endPointer}
         onPointerCancel={endPointer}
         role="list"
-        aria-label="Footwear showroom"
+        aria-label="Footwear collection"
       >
-        {loopSlides.map(({ item, key }, slideIndex) => {
+        {loopSlides.map(({ item, key, copy }, slideIndex) => {
           const color = colorsById[item.id] ?? item.colors[0] ?? "black";
           const logical = slideIndex % total;
-          const isActive = logical === carouselIndex;
+          // Only the middle loop copy is "active" so off-screen clones don't
+          // steal focus, swatch clicks, or duplicate aria-pressed state.
+          const isActive = logical === carouselIndex && copy === 1;
           return (
             <div
               key={key}

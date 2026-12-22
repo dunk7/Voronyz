@@ -13,7 +13,7 @@ type Props = {
 };
 
 /**
- * Single shared showcase used by the homepage, /showroom, and /apparel.
+ * Single shared showcase used by the homepage and /apparel.
  * Dark footwear rail + straight-bar apparel rack — one polished implementation,
  * not two divergent surfaces. No mode toggle chrome.
  */
@@ -36,13 +36,13 @@ export default function ShowroomExperience({
   return (
     <div className="showroom-stack" id={stackId}>
       {includeSeoHeading ? (
-        <h1 className="showroom-sr-only">3D-printed footwear showroom</h1>
+        <h1 className="showroom-sr-only">Voronyz 3D-printed footwear</h1>
       ) : null}
 
       {showFootwear ? (
         <section
           className="showroom-root showroom-root--footwear"
-          aria-label="Footwear showroom"
+          aria-label="Footwear collection"
         >
           <div className="showroom-stage showroom-stage--footwear" data-mode="footwear">
             <FootwearShowroom active />

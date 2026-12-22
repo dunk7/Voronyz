@@ -5,8 +5,8 @@
 
 export const FOOTWEAR_ACTIVE_COLORS = ["black", "green", "white"] as const;
 
-/** Shown in selectors — live colorways only. */
-export const FOOTWEAR_PRIMARY_COLORS = ["black", "white", "green"] as const;
+/** Shown in selectors — live colorways only, in brand order. */
+export const FOOTWEAR_PRIMARY_COLORS = ["black", "green", "white"] as const;
 
 export type FootwearPrimaryColor = (typeof FOOTWEAR_PRIMARY_COLORS)[number];
 

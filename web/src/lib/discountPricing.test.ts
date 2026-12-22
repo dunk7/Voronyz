@@ -62,10 +62,13 @@ test("pink2 prices any quantity of slides at $60 each", () => {
   assert.equal(isPink2GroupDealCode("pink2"), true);
   assert.equal(PINK2_MIN_SLIDES_PAIRS, 1);
   assert.equal(PINK2_SLIDES_UNIT_CENTS, 6000);
-  assert.equal(getDiscountCodeDescription("pink2"), "PINK2: slides $60 each");
+  assert.equal(
+    getDiscountCodeDescription("pink2"),
+    "PINK2: Recovery Air Slides $60 each"
+  );
   assert.equal(
     getDiscountCodeShopperDescription("pink2"),
-    "PINK2: slides $60 each"
+    "PINK2: Recovery Air Slides $60 each"
   );
 
   // One pair unlocks $60.
@@ -215,11 +218,11 @@ test("tonight10 is a live catalog code with $10-off-one-pair copy", () => {
   assert.equal(isTonight10DiscountCode("famzero"), false);
   assert.equal(
     getDiscountCodeDescription("tonight10"),
-    "$10 off one pair of slides"
+    "$10 off one pair of Recovery Air Slides"
   );
   assert.equal(
     getDiscountCodeShopperDescription("tonight10"),
-    "$10 off one pair of slides"
+    "$10 off one pair of Recovery Air Slides"
   );
 });
 

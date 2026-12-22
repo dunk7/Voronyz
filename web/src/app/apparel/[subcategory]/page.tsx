@@ -45,6 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${sub.label} – Apparel – Voronyz`,
     description: `${sub.description.replace(/\.$/, "")}. ${count} design${count === 1 ? "" : "s"} in this Voronyz Apparel section.`,
+    alternates: { canonical: `/apparel/${sub.id}` },
   };
 }
 

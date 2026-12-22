@@ -31,6 +31,8 @@ const GPC_SHOES = "187";
 const GPC_SHIRTS = "212";
 const GPC_HOODIES = "212";
 
+const STANDARD_FOOTWEAR_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
+
 const FOOTWEAR_VARIANTS: Record<
   string,
   ReadonlyArray<{ color: string; sku: string; stock: number }>
@@ -51,6 +53,16 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "bisque", sku: "DF-TAN", stock: 0 },
   ],
   "slip-ons": [...SLIP_ONS_VARIANTS],
+  "apocalypse-boots": [
+    { color: "black", sku: "AB-BLK", stock: 999 },
+    { color: "white", sku: "AB-WHT", stock: 999 },
+    { color: "green", sku: "AB-GRN", stock: 999 },
+  ],
+  "alien-runners": [
+    { color: "black", sku: "AR-BLK", stock: 999 },
+    { color: "white", sku: "AR-WHT", stock: 999 },
+    { color: "green", sku: "AR-GRN", stock: 999 },
+  ],
   [GATORS_SLUG]: [...GATORS_VARIANTS],
 };
 
@@ -58,13 +70,17 @@ const FOOTWEAR_PRIMARY: Record<string, readonly string[]> = {
   "v3-slides": FOOTWEAR_PRIMARY_COLORS,
   dragonfly: FOOTWEAR_PRIMARY_COLORS,
   "slip-ons": FOOTWEAR_PRIMARY_COLORS,
+  "apocalypse-boots": FOOTWEAR_PRIMARY_COLORS,
+  "alien-runners": FOOTWEAR_PRIMARY_COLORS,
   [GATORS_SLUG]: [...GATORS_PRIMARY_COLORS],
 };
 
 const FOOTWEAR_SIZES: Record<string, readonly string[]> = {
-  "v3-slides": ["5", "6", "7", "8", "9", "10", "11", "12"],
-  dragonfly: ["5", "6", "7", "8", "9", "10", "11", "12"],
+  "v3-slides": [...STANDARD_FOOTWEAR_SIZES],
+  dragonfly: [...STANDARD_FOOTWEAR_SIZES],
   "slip-ons": [...SLIP_ONS_SIZES],
+  "apocalypse-boots": [...STANDARD_FOOTWEAR_SIZES],
+  "alien-runners": [...STANDARD_FOOTWEAR_SIZES],
   [GATORS_SLUG]: [...GATORS_SIZES],
 };
 
@@ -115,7 +131,13 @@ function footwearCategory(_slug: string): string {
 
 function footwearProductType(slug: string): string {
   if (slug === "v3-slides") return "Apparel & Accessories > Shoes > Sandals";
-  if (slug === GATORS_SLUG) return "Apparel & Accessories > Shoes > Clogs";
+  if (slug === "apocalypse-boots") return "Apparel & Accessories > Shoes > Boots";
+  if (slug === "alien-runners" || slug === "dragonfly") {
+    return "Apparel & Accessories > Shoes > Sneakers";
+  }
+  if (slug === "slip-ons" || slug === GATORS_SLUG) {
+    return "Apparel & Accessories > Shoes > Clogs";
+  }
   return "Apparel & Accessories > Shoes";
 }
 

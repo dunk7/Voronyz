@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Take the Quiz | Voronyz",
   description:
     "Answer a few easy questions so we can match you with the footwear you actually need — from active sneakers to sport clogs.",
+  alternates: { canonical: "/quiz" },
 };
 
 export default function QuizPage() {

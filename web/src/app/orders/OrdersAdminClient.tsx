@@ -1334,7 +1334,7 @@ export default function OrdersAdminClient({
                             </p>
                           ) : null}
                           <p className="mt-1 text-xs text-fuchsia-800">
-                            $10 refundable deposit program — one pair of slides.
+                            $10 refundable deposit program — one pair of Recovery Air Slides.
                           </p>
                         </div>
                       ) : order.discountCode ? (

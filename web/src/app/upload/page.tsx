@@ -5,6 +5,8 @@ export const metadata: Metadata = {
   title: "Upload a file | Voronyz",
   description:
     "Send us your model or scan file with your name and optional customization notes for custom Voronyz footwear.",
+  alternates: { canonical: "/upload" },
+  robots: { index: false, follow: false },
 };
 
 export default function UploadsPage() {

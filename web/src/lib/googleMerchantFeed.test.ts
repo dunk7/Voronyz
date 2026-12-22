@@ -42,6 +42,21 @@ test("merchant feed includes apparel and footwear item groups", () => {
   assert.ok(groups.has("v3-slides"));
   assert.ok(groups.has("slip-ons"));
   assert.ok(groups.has("dragonfly"));
+  assert.ok(groups.has("apocalypse-boots"));
+  assert.ok(groups.has("alien-runners"));
   assert.ok(groups.has("voronyz-oversized-tee"));
   assert.ok(groups.has("voronyz-core-hoodie"));
+});
+
+test("merchant feed lists Apocalypse Boots and Alien Runners with live colors", () => {
+  const items = buildGoogleMerchantItems();
+  const boots = items.filter((item) => item.item_group_id === "apocalypse-boots");
+  const runners = items.filter((item) => item.item_group_id === "alien-runners");
+  assert.ok(boots.length > 0, "expected apocalypse-boots variants");
+  assert.ok(runners.length > 0, "expected alien-runners variants");
+  assert.ok(boots.some((item) => item.color === "Green" || item.color === "Black"));
+  assert.match(boots[0]!.link, /\/products\/apocalypse-boots$/);
+  assert.match(runners[0]!.link, /\/products\/alien-runners$/);
+  assert.match(boots[0]!.image_link, /apocalypse-boots/);
+  assert.match(runners[0]!.image_link, /alien-runners/);
 });

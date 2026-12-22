@@ -11,11 +11,13 @@ export type FootwearRankTab = (typeof FOOTWEAR_RANK_TABS)[number];
 
 export const FOOTWEAR_TOP_COUNT = 5;
 
-/** Body colors shown as ranking-card dots — live Black / White / Alien Green only. */
+/** Body colors shown as ranking-card dots — live Black / Alien Green / White only. */
 export const FOOTWEAR_SWATCH_COLORS: Record<string, readonly string[]> = {
   "v3-slides": FOOTWEAR_PRIMARY_COLORS,
   dragonfly: FOOTWEAR_PRIMARY_COLORS,
   "slip-ons": FOOTWEAR_PRIMARY_COLORS,
+  "apocalypse-boots": FOOTWEAR_PRIMARY_COLORS,
+  "alien-runners": FOOTWEAR_PRIMARY_COLORS,
   [GATORS_SLUG]: GATORS_PRIMARY_COLORS,
 };
 

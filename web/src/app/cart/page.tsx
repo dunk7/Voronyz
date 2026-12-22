@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import CartClient from "@/components/cart/CartClient";
+
+export const metadata: Metadata = {
+  title: "Your Cart | Voronyz",
+  description: "Review your Voronyz cart and check out securely.",
+  alternates: { canonical: "/cart" },
+  robots: { index: false, follow: false },
+};
 
 export default function CartPage() {
   return (

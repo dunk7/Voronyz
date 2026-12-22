@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import ProductsContent from "@/app/products/ProductsContent";
 import LogoLoader from "@/components/ui/LogoLoader";
 import ShowroomExperience from "@/components/showroom/ShowroomExperience";
@@ -7,9 +8,32 @@ import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
 import Image from "next/image";
 import Link from "next/link";
 import { V3_SLIDES_HERO_IMAGE } from "@/lib/footwear";
+import {
+  BRAND_DESCRIPTION,
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  DEFAULT_OG_IMAGE_PATH,
+} from "@/lib/seo";
 
 /** ISR — homepage must not die on Netlify cold starts / slow DB. */
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
+    description: BRAND_DESCRIPTION,
+    url: "/",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE_PATH,
+        width: 2000,
+        height: 2000,
+        alt: "Voronyz Recovery Air Slides — 3D-printed lattice footwear",
+      },
+    ],
+  },
+};
 
 function HomeSlide() {
   return (

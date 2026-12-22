@@ -179,6 +179,48 @@ export const V3_SLIDES_IMAGE_ALTS: Record<string, string> = {
     "Close-up of the Voronyz Recovery Air Slides lattice strap — 3D-printed footwear texture",
 };
 
+const SHOWROOM_FRAME_ALT: Record<string, string> = {
+  hero: "side view, toe right",
+  front: "front view",
+  back: "heel view",
+  top: "top view",
+  "top-threequarter": "high three-quarter view",
+  "rear-threequarter": "rear three-quarter view",
+  "angle-01": "three-quarter view",
+  "angle-02": "alternate angle",
+  "angle-03": "detail angle",
+  "angle-04": "rear angle",
+  "angle-05": "sole angle",
+  side: "side view, toe right",
+};
+
+/** Normalize showroom colorway folder so black-keyed alt maps still resolve. */
+export function normalizeShowroomColorPath(src: string): string {
+  return src.replace(/\/(black|white|green)\//i, "/black/");
+}
+
+/**
+ * Per-frame gallery alt for showroom footwear shots.
+ * Looks up Recovery Air Slides keyed alts (any live colorway), else builds a
+ * frame-aware label so color swaps never reuse the hero “side view” alt.
+ */
+export function footwearShowroomImageAlt(
+  src: string,
+  productName: string,
+): string {
+  const normalized = normalizeShowroomColorPath(src);
+  if (V3_SLIDES_IMAGE_ALTS[normalized]) return V3_SLIDES_IMAGE_ALTS[normalized];
+  if (V3_SLIDES_IMAGE_ALTS[src]) return V3_SLIDES_IMAGE_ALTS[src];
+  const frame =
+    src
+      .split("/")
+      .pop()
+      ?.replace(/\.(webp|jpe?g|png|gif|avif)$/i, "")
+      ?.toLowerCase() || "hero";
+  const angle = SHOWROOM_FRAME_ALT[frame] || "studio view";
+  return `Voronyz ${productName} — ${angle}`;
+}
+
 export const V3_SLIDES_DESCRIPTION =
   "Soft lattice underfoot. Breathable upper. Dialed for everyday comfort, durability, and fit.";
 
@@ -200,7 +242,7 @@ export type FootwearCatalogItem = {
 /**
  * Display order for All Footwear catalog seed:
  * Recovery Air Slides → Sport Clogs → Dragonflies → Apocalypse Boots → Alien Runners → Gators.
- * Gators stay last while they still use a coming-soon placeholder image.
+ * Gators stay last in the full catalog (homepage rail omits them).
  * Lattice Insoles were removed from the live catalog.
  */
 export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
@@ -381,7 +423,7 @@ export function dragonflyCatalogProduct() {
     currency: "usd",
     images: item.images,
     primaryColors: [...FOOTWEAR_PRIMARY_COLORS],
-    secondaryColors: ["black", "white", "green"] as string[],
+    secondaryColors: ["black", "green", "white"] as string[],
     sizes: [...FOOTWEAR_LIVE_SIZES],
     variants: FOOTWEAR_LIVE_VARIANTS.map((v) => ({
       id: `DF-${v.skuSuffix}`,

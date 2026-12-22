@@ -320,7 +320,8 @@ export function showroomColorImagesForProduct(
 
 function apparelDisplayName(slug: string, fallback: string) {
   if (slug === "voronyz-oversized-tee") return "Heavyweight Tee";
-  if (slug === "voronyz-core-hoodie") return "Heavyweight Hoodie";
+  // Keep PDP / catalog naming — do not invent a parallel “Heavyweight Hoodie” label.
+  if (slug === "voronyz-core-hoodie") return "The Atelier Hoodie";
   return fallback.replace(/^Voronyz\s+/i, "");
 }
 

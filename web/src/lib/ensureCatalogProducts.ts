@@ -126,16 +126,16 @@ const FOOTWEAR_VARIANTS: Record<
 
 /** Colors shown on PDPs / listings — Black, White, Alien Green only (Pink/Tan hidden). */
 const FOOTWEAR_COLORS: Record<string, string[]> = {
-  "v3-slides": ["black", "white", "green"],
-  dragonfly: ["black", "white", "green"],
-  "slip-ons": ["black", "white", "green"],
-  "apocalypse-boots": ["black", "white", "green"],
-  "alien-runners": ["black", "white", "green"],
+  "v3-slides": ["black", "green", "white"],
+  dragonfly: ["black", "green", "white"],
+  "slip-ons": ["black", "green", "white"],
+  "apocalypse-boots": ["black", "green", "white"],
+  "alien-runners": ["black", "green", "white"],
 };
 
-/** Dragonfly lace colors — Black / White / Alien Green only (no Pink). */
+/** Dragonfly lace colors — Black / Alien Green / White only (no Pink). */
 const FOOTWEAR_SECONDARY: Record<string, string[]> = {
-  dragonfly: ["black", "white", "green"],
+  dragonfly: ["black", "green", "white"],
 };
 
 const FOOTWEAR_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"];
