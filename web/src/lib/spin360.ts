@@ -33,7 +33,7 @@ export function spin360FrameSrc(config: Spin360Config, index: number): string {
   return `${config.basePath}/${prefix}${String(i).padStart(pad, "0")}${ext}`;
 }
 
-/** Current V3 Slides lattice turn — 60 Blender renders, 6° apart. */
+/** Current Recovery Air Slides lattice turn — 60 Blender renders, 6° apart. */
 export const V3_SLIDES_360: Spin360Config = {
   basePath: "/360/v3-slides",
   frameCount: 60,
@@ -54,7 +54,7 @@ export const V3_SLIDES_360_WHITE: Spin360Config = {
 };
 
 /**
- * Resolve the V3 Slides 360 set for a body colorway.
+ * Resolve the Recovery Air Slides 360 set for a body colorway.
  * Black uses the graded master sequence; green/white use baked full-color frames.
  */
 export function v3Slides360ForColor(color?: string | null): Spin360Config {

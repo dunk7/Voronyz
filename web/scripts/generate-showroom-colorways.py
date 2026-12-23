@@ -5,7 +5,7 @@ Black masters already live under web/public/images/showroom/{slides,slip-ons,dra
 This writes colorway folders:
   …/black/*.png  (canonical copies of the masters)
   …/white/*.png
-  …/green/*.png  (Alien Green #C0EA57)
+  …/green/*.png  (Alien Green #26a83e — true rich green, zero yellow tint)
 
 Never generates Pink or Tan.
 
@@ -50,9 +50,9 @@ FOLDERS: dict[str, list[str]] = {
     ],
 }
 
-# Alien Green #C0EA57 and a darker cavity tone (same hue)
-GREEN_TARGET = (192, 234, 87)
-GREEN_DARK = (72, 98, 28)
+# Alien Green #26a83e — true rich green (no yellow/lime tint)
+GREEN_TARGET = (0x26, 0xA8, 0x3E)
+GREEN_DARK = (0x0E, 0x3D, 0x18)
 
 
 def srgb_to_lin(c: float) -> float:
@@ -115,9 +115,10 @@ def recolor_green(im: Image.Image) -> Image.Image:
             nb = int(db + (tb - db) * t)
             if lum > 0.55:
                 s = min(1.0, (lum - 0.55) / 0.45)
-                nr = int(nr + (245 - nr) * s * 0.55)
-                ng = int(ng + (250 - ng) * s * 0.55)
-                nb = int(nb + (200 - nb) * s * 0.35)
+                # Soft specular toward green-white — never yellow.
+                nr = int(nr + (220 - nr) * s * 0.35)
+                ng = int(ng + (245 - ng) * s * 0.40)
+                nb = int(nb + (210 - nb) * s * 0.28)
             px[x, y] = (max(0, min(255, nr)), max(0, min(255, ng)), max(0, min(255, nb)), a)
     return im
 

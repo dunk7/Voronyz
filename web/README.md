@@ -103,7 +103,7 @@ External marketplaces (Etsy, eBay, Amazon, TikTok Shop, Depop, Poshmark, Grailed
   },
   "items": [
     {
-      "product": "V3 Slides",
+      "product": "Recovery Air Slides",
       "sizeLabel": "M11",
       "color": "black",
       "quantity": 1,

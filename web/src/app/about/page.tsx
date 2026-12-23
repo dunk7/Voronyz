@@ -7,7 +7,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Voronyz — About",
   description:
-    "Voronyz is 3D-printed footwear from voronyz.com — lattice slides and shoes engineered with foamed TPU for comfort and durability. Learn our story.",
+    "Voronyz is a next-generation 3D-printed footwear brand engineering precision Voronoi lattice Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, and Apocalypse Boots. Learn our story at voronyz.com.",
   alternates: { canonical: "/about" },
 };
 

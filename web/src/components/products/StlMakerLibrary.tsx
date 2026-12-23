@@ -39,7 +39,7 @@ export default function StlMakerLibrary({
       <div className="stl-library__grid" role="list">
         {STL_SHOE_FILES.map((shoe, index) => {
           const inStock = stlShoeHasFile(shoe);
-          const href = `${libraryBase}?primary=${encodeURIComponent(shoe.id)}`;
+          const href = `${libraryBase}?primary=${encodeURIComponent(shoe.id)}#stl-detail`;
           const active = shoe.id === (activeShoeId as StlShoeId);
           return (
             <Link

@@ -104,6 +104,8 @@ export type AddToCartProps = {
   filamentMaterials?: FilamentMaterialOption[];
   /** Use the product `sizes` list directly (apparel XS–XXL) instead of footwear gender sizes. */
   useCatalogSizes?: boolean;
+  /** Zellerfeld-style square size buttons (apparel PDPs) without flipping footwear buy-box logic. */
+  useSquareSizeButtons?: boolean;
   /** Replace size UI with carry-style options (OWB / IWB). */
   carryStyles?: CarryStyleOption[];
   selectedCarryStyleId?: string;
@@ -284,6 +286,7 @@ export default function AddToCart({
   compareAtCents,
   filamentMaterials = [],
   useCatalogSizes = false,
+  useSquareSizeButtons = false,
   carryStyles = [],
   selectedCarryStyleId,
   onCarryStyleChange,
@@ -308,6 +311,7 @@ export default function AddToCart({
     !hasCarryStyles &&
     !hasFlavorOptions &&
     !hasFilamentMaterials;
+  const useSquareSizes = isFootwearBuyBox || useSquareSizeButtons;
   const oneSizeLabel = sizes[0] || "One Size";
   const catalogSizes = useMemo(
     () => (sizes.length > 0 ? sizes : ["S", "M", "L", "XL"]),
@@ -1104,7 +1108,7 @@ export default function AddToCart({
             </label>
             <div
               className={
-                isFootwearBuyBox ? "pdp-size-grid" : "flex flex-wrap gap-2"
+                useSquareSizes ? "pdp-size-grid" : "flex flex-wrap gap-2"
               }
             >
               {displaySizes.map((displaySize) => {
@@ -1149,7 +1153,7 @@ export default function AddToCart({
                     }
                     aria-pressed={isSelected}
                     className={
-                      isFootwearBuyBox
+                      useSquareSizes
                         ? "pdp-size-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                         : `rounded-full ${
                             sizePriceLabel ? "h-12 min-w-12 px-2.5 py-1" : "h-10 min-w-10 px-2"
@@ -1166,7 +1170,7 @@ export default function AddToCart({
                     {sizePriceLabel ? (
                       <span
                         className={
-                          isFootwearBuyBox
+                          useSquareSizes
                             ? "pdp-size-btn__price"
                             : `text-[10px] tabular-nums ${isSelected ? "text-white/80" : "text-neutral-500"}`
                         }

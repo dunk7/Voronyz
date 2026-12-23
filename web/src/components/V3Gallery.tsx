@@ -15,6 +15,7 @@ import { apparelCoverObjectPositionClass } from "@/lib/apparel";
 import type { FootwearImageRecolor } from "@/lib/footwearRanking";
 import { SLIP_ONS_WHITE_AD_IMAGE } from "@/lib/footwear";
 import type { Spin360Config } from "@/lib/spin360";
+import CarouselChevron from "@/components/icons/CarouselChevron";
 
 type Media = {
   type: "image" | "video" | "spin360";
@@ -33,7 +34,7 @@ export default function V3Gallery({
   /**
    * Cover crops to fill the frame (apparel / default).
    * Contain shows the full photo — footwear listings use this so tightly
-   * framed shots (e.g. the first V3 Slides image) aren't clipped on the sides.
+   * framed shots (e.g. the first Recovery Air Slides image) aren't clipped on the sides.
    * Contain slides also get a modest inner inset so the photo corners clear the
    * rounded frame without looking zoomed out. Padding lives on the inner box —
    * percentage padding on the 300%-wide track would triple the inset.
@@ -536,7 +537,7 @@ export default function V3Gallery({
             <button
               type="button"
               onClick={goPrev}
-              className={`absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-10 h-10 bg-white/90 hover:bg-white active:scale-90 rounded-full shadow-md backdrop-blur-sm transition-all duration-150 ${
+              className={`absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-10 h-10 rounded-[2px] border border-[#e5e5e5] bg-white text-neutral-900 shadow-none transition-all duration-150 hover:bg-[#0b0b0d] hover:border-[#0b0b0d] hover:text-white active:scale-95 ${
                 activeIndex === 0
                   ? "opacity-0 pointer-events-none"
                   : active?.type === "spin360"
@@ -545,24 +546,12 @@ export default function V3Gallery({
               }`}
               aria-label="Previous image"
             >
-              <svg
-                className="h-4 w-4 text-neutral-800"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
+              <CarouselChevron direction="prev" />
             </button>
             <button
               type="button"
               onClick={goNext}
-              className={`absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-10 h-10 bg-white/90 hover:bg-white active:scale-90 rounded-full shadow-md backdrop-blur-sm transition-all duration-150 ${
+              className={`absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-10 h-10 rounded-[2px] border border-[#e5e5e5] bg-white text-neutral-900 shadow-none transition-all duration-150 hover:bg-[#0b0b0d] hover:border-[#0b0b0d] hover:text-white active:scale-95 ${
                 activeIndex === media.length - 1
                   ? "opacity-0 pointer-events-none"
                   : active?.type === "spin360"
@@ -571,19 +560,7 @@ export default function V3Gallery({
               }`}
               aria-label="Next image"
             >
-              <svg
-                className="h-4 w-4 text-neutral-800"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
+              <CarouselChevron direction="next" />
             </button>
           </>
         )}

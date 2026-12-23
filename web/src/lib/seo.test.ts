@@ -25,11 +25,15 @@ test("brandDescription leads with Voronyz when missing", () => {
   );
 });
 
-test("brand SEO copy targets 3D-printed footwear without stuffing", () => {
+test("brand SEO copy targets next-gen 3D-printed footwear without stuffing", () => {
   assert.match(BRAND_TAGLINE, /3D-Printed Footwear/i);
-  assert.match(BRAND_DESCRIPTION, /3D-printed footwear/i);
+  assert.match(BRAND_DESCRIPTION, /next-generation 3D-printed footwear/i);
+  assert.match(BRAND_DESCRIPTION, /Recovery Air Slides/i);
+  assert.match(BRAND_DESCRIPTION, /Sport Clogs/i);
+  assert.match(BRAND_DESCRIPTION, /Dragonflies/i);
   assert.match(BRAND_DESCRIPTION, /voronyz\.com/i);
-  assert.match(DEFAULT_OG_IMAGE_PATH, /showroom\/slides\/black\/hero\.webp$/);
+  assert.doesNotMatch(BRAND_DESCRIPTION, /small[- ]batch|boutique|prototype|experimental/i);
+  assert.match(DEFAULT_OG_IMAGE_PATH, /showroom\/slides\/black\/side\.webp$/);
   assert.doesNotMatch(DEFAULT_OG_IMAGE_PATH, /detail-lattice/);
 });
 

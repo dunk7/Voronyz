@@ -24,7 +24,7 @@ type Media = {
   spin360?: Spin360Config;
 };
 
-/** Swap V3 Slides 360 masters to the matching full-color colorway set. */
+/** Swap Recovery Air Slides 360 masters to the matching full-color colorway set. */
 function applyV3SpinColorway(items: Media[], color?: string | null): Media[] {
   const config = v3Slides360ForColor(color);
   return items.map((item) => {

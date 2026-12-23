@@ -578,13 +578,13 @@ export default async function ProductDetailPage({
     <FilamentPageFrame enabled={isFilament} initialKey={FILAMENT_DEFAULT_COLOR}>
     <div
       className={`bg-texture-white relative${
-        isFootwearSlug(slug) || isStlFiles ? " footwear-pdp-surface" : ""
+        isFootwearSlug(slug) || isStlFiles || isApparel ? " footwear-pdp-surface" : ""
       }`}
-      {...(isFootwearSlug(slug) || isStlFiles
+      {...(isFootwearSlug(slug) || isStlFiles || isApparel
         ? { "data-footwear-white-stage": "" }
         : {})}
     >
-      {(isFootwearSlug(slug) || isStlFiles) ? (
+      {(isFootwearSlug(slug) || isStlFiles || isApparel) ? (
         <div className="tech-grid tech-grid--arch pointer-events-none absolute inset-0" aria-hidden />
       ) : null}
       <JsonLd data={productSchema} />
@@ -605,14 +605,11 @@ export default async function ProductDetailPage({
 
         {isFilament ? <FilamentMaterialFilters /> : null}
 
-        {isStlFiles ? (
-          <div className="mb-8 px-4 sm:px-6 lg:mb-10 lg:px-0">
-            <StlMakerLibrary activeShoeId={initialColor} />
-          </div>
-        ) : null}
-
-        {/* Gallery-first retail layout: large photos lead, buy box sits beside */}
+        {/* Gallery-first retail layout: large photos lead, buy box sits beside.
+            STL: detail mounts first so card deep-links (#stl-detail) land in view. */}
+        <div id={isStlFiles ? "stl-detail" : undefined}>
         <PdpGalleryBuyBox
+          key={isStlFiles ? `stl-${initialColor || "default"}` : undefined}
           media={galleryMedia}
           initialColor={initialColor}
           colorImages={pdpColorImages}
@@ -656,7 +653,11 @@ export default async function ProductDetailPage({
               : undefined
           }
           leadWhiteSlipOns={isSlipOns}
-          fit={isFootwearSlug(slug) || isCelticMist || isStlFiles || isFilament ? "contain" : "cover"}
+          fit={
+            isFootwearSlug(slug) || isCelticMist || isStlFiles || isFilament || isApparel
+              ? "contain"
+              : "cover"
+          }
           galleryClassName="[&>div:first-of-type]:rounded-none sm:[&>div:first-of-type]:rounded-2xl lg:[&>div:first-of-type]:rounded-3xl [&>div:first-of-type]:ring-0 sm:[&>div:first-of-type]:ring-1"
           addToCartProps={{
             variants: product.variants,
@@ -711,6 +712,7 @@ export default async function ProductDetailPage({
             }),
             ...(isApparel && {
               useCatalogSizes: true,
+              useSquareSizeButtons: true,
               preOrder: Boolean(apparelItem?.comingSoon),
               hideSizeSelector: apparelItem?.sizes.length === 1,
               unavailableColors: apparelItem?.outOfStockColors ?? [],
@@ -756,6 +758,13 @@ export default async function ProductDetailPage({
             ) : null}
           </div>
         </PdpGalleryBuyBox>
+        </div>
+
+        {isStlFiles ? (
+          <div className="mt-10 px-4 sm:px-6 lg:mt-12 lg:px-0">
+            <StlMakerLibrary activeShoeId={initialColor} />
+          </div>
+        ) : null}
       </div>
 
       <div className="container pb-12">

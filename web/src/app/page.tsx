@@ -52,15 +52,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3) Take the Quiz */}
-      <div className="home-arch-section !py-10 sm:!py-12">
-        <div className="tech-grid tech-grid--arch" aria-hidden />
-        <div className="home-arch-section__inner">
-          <TakeTheQuizPromo />
-        </div>
-      </div>
-
-      {/* 4) Apparel Rack — overflow visible so 3D coverflow isn't clipped. */}
+      {/* 3) Apparel Rack — overflow visible so 3D coverflow isn't clipped. */}
       <section
         className="home-arch-section home-arch-section--apparel"
         aria-label="Apparel"
@@ -71,7 +63,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5) STL → Celtic Mist → Engineering */}
+      {/* 4) STL → Celtic Mist → Engineering */}
       <div className="bg-white">
         <Suspense
           fallback={
@@ -89,6 +81,14 @@ export default function Home() {
             omitHomeApparelTeaser
           />
         </Suspense>
+      </div>
+
+      {/* 5) Take the Quiz — last content block before the site footer. */}
+      <div className="home-arch-section !py-10 sm:!py-12">
+        <div className="tech-grid tech-grid--arch" aria-hidden />
+        <div className="home-arch-section__inner">
+          <TakeTheQuizPromo />
+        </div>
       </div>
     </div>
   );

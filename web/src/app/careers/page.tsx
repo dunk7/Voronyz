@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Voronyz — Careers",
   description:
-    "Careers at Voronyz — help build the future of 3D-printed footwear.",
+    "Careers at Voronyz — help engineer the future of next-generation 3D-printed footwear.",
   alternates: { canonical: "/careers" },
 };
 

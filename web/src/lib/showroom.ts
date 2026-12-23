@@ -92,7 +92,7 @@ export const HAND_RAIL_SIZES = ["S", "M", "L", "XL"] as const;
  * (Recovery Air Slides live under the `slides/` folder; Alien Runners use side-locked heroes).
  */
 const LOCKED_CUTOUTS = {
-  /** Pure eye-level side view (heel-LEFT / toe-RIGHT) — never diagonal/3-quarter `hero`. */
+  /** Pure eye-level side view — assets are heel-LEFT / toe-RIGHT (never mirrorX). */
   "recovery-air-slides": {
     black: "/images/showroom/slides/black/side.webp",
     green: "/images/showroom/slides/green/side.webp",
@@ -158,7 +158,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     productSlug: "v3-slides",
     name: RECOVERY_AIR_SLIDES_NAME,
     series: "01",
-    description: "Soft lattice underfoot. Everyday comfort with lasting structure.",
+    description: "Precision Voronoi lattice underfoot. Everyday comfort with lasting structure.",
     priceCents: 7500,
     heroImage: SLIDES_BY_COLOR.black[0],
     angles: [...SLIDES_BY_COLOR.black],

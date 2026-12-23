@@ -39,8 +39,9 @@ export default function HomeEditorialHero() {
         </p>
         <h1 className="home-editorial-hero__title">3D-printed footwear</h1>
         <p className="home-editorial-hero__sub">
-          Lattice-engineered slides, sport clogs, sneakers, and boots — dialed for
-          comfort, durability, fit, and style.
+          Next-generation Voronoi lattice footwear — Recovery Air Slides, Sport
+          Clogs, Dragonflies, Alien Runners, and Apocalypse Boots engineered for
+          unmatched comfort, durability, and futuristic design.
         </p>
       </div>
     </section>

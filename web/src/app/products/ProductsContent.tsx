@@ -117,7 +117,7 @@ type ProductsContentProps = {
   /** Skip the hex wrapper — homepage uses solid black; shop pages keep the honeycomb. */
   embedded?: boolean;
   /**
-   * Homepage V3 Slides clip — after About links and the blocks under them.
+   * Homepage Recovery Air Slides clip — after About links and the blocks under them.
    */
   afterAboutBlock?: ReactNode;
   /**

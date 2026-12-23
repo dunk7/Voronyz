@@ -114,7 +114,7 @@ const geistMono = localFont({
   display: "swap",
 });
 
-/** Site-wide type: Space Grotesk — the geometric face used on footwear descriptions. */
+/** Site-wide type: Space Grotesk — bold geometric face on "3D-PRINTED FOOTWEAR". */
 const spaceGrotesk = localFont({
   src: [
     { path: "../fonts/space-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },

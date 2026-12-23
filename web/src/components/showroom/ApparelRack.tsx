@@ -17,18 +17,20 @@ import {
 } from "@/lib/showroom";
 import { formatCentsAsCurrency } from "@/lib/money";
 import { footwearColorLabel } from "@/lib/footwearColors";
+import CarouselChevron from "@/components/icons/CarouselChevron";
 
 type Props = {
   active: boolean;
 };
 
-/** Reference coverflow: ~55° inward rack angle, ~1.3× center scale. */
-const RACK_ANGLE = 56;
-const CENTER_SCALE = 1.3;
-const SIDE_SCALE = 0.86;
-const CENTER_Z = 56;
-const SIDE_Z = -72;
-const EASE = "cubic-bezier(0.45, 0.05, 0.55, 0.95)";
+/** Coverflow geometry — GPU-only, no hangers / rail / clips. */
+const RACK_ANGLE = 48;
+const CENTER_SCALE = 1.22;
+const SIDE_SCALE = 0.88;
+const CENTER_Z = 40;
+const SIDE_Z = -56;
+/** Lerp factor per frame (~smooth on 60fps without overshoot). */
+const LERP = 0.22;
 
 function tagPrice(cents: number) {
   return formatCentsAsCurrency(cents).replace(/\.00$/, "");
@@ -38,49 +40,37 @@ function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
 }
 
-/**
- * Razor-thin charcoal hook — intentional minimal suspension,
- * never the bulky fake hanger body the user rejected.
- */
-function MinimalHook() {
-  return (
-    <svg
-      className="thrifting-hook"
-      viewBox="0 0 24 36"
-      width="16"
-      height="24"
-      aria-hidden
-      focusable="false"
-    >
-      <path
-        d="M12 2.5c-3.2 0-5.8 2.4-5.8 5.4 0 2.2 1.2 4.1 3.1 5.1L9.5 28.5c0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5L14.7 13c1.9-1 3.1-2.9 3.1-5.1 0-3-2.6-5.4-5.8-5.4z"
-        fill="none"
-        stroke="#2a2a2a"
-        strokeWidth="1.35"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t;
 }
 
 function styleFromOffset(offset: number) {
   const t = clamp(Math.abs(offset), 0, 1.25);
   const blend = clamp(t, 0, 1);
   const side = offset < -0.02 ? -1 : offset > 0.02 ? 1 : 0;
-  // Left items face center with +rotateY; right with −rotateY.
   const rotateY = side === 0 ? 0 : -side * RACK_ANGLE * blend;
   const scale = CENTER_SCALE - (CENTER_SCALE - SIDE_SCALE) * blend;
   const translateZ = CENTER_Z - (CENTER_Z - SIDE_Z) * blend;
-  const opacity = 1 - Math.max(0, t - 1) * 0.22;
-  const zIndex = Math.round(40 - Math.abs(offset) * 10);
+  const opacity = 1 - Math.max(0, t - 1) * 0.18;
+  // Deterministic zIndex with wide gaps — no Safari preserve-3d z-fighting.
+  const zIndex = Math.round(100 - Math.abs(offset) * 12);
   return { rotateY, scale, translateZ, opacity, zIndex };
 }
+
+type PieceMotion = {
+  rotateY: number;
+  scale: number;
+  translateZ: number;
+  opacity: number;
+  zIndex: number;
+};
 
 export default function ApparelRack({ active }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const visualRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
+  const motionRef = useRef<Map<string, PieceMotion>>(new Map());
+  const targetRef = useRef<Map<string, PieceMotion>>(new Map());
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -89,10 +79,12 @@ export default function ApparelRack({ active }: Props) {
   } | null>(null);
   const suppressClickRef = useRef(false);
   const rafRef = useRef(0);
+  const loopingRef = useRef(false);
   const focusIdRef = useRef(
     SHOWROOM_APPAREL_RAIL[Math.min(1, SHOWROOM_APPAREL_RAIL.length - 1)]?.id ??
       "",
   );
+  const captionTimerRef = useRef(0);
 
   const [focusId, setFocusId] = useState<string>(
     SHOWROOM_APPAREL_RAIL[Math.min(1, SHOWROOM_APPAREL_RAIL.length - 1)]?.id ??
@@ -113,16 +105,28 @@ export default function ApparelRack({ active }: Props) {
     else visualRefs.current.delete(id);
   }, []);
 
-  /** GPU transforms via direct DOM writes — zero React re-renders per scroll tick. */
-  const syncFromScroll = useCallback(() => {
+  const applyMotion = useCallback((id: string, m: PieceMotion) => {
+    const visual = visualRefs.current.get(id);
+    const node = itemRefs.current.get(id);
+    if (visual) {
+      visual.style.transform = `translate3d(0,0,${m.translateZ}px) rotateY(${m.rotateY}deg) scale(${m.scale})`;
+      visual.style.opacity = String(m.opacity);
+    }
+    if (node) {
+      node.style.zIndex = String(m.zIndex);
+    }
+  }, []);
+
+  /** Sample scroll → write targets only (no React). */
+  const sampleTargets = useCallback(() => {
     const root = scrollRef.current;
-    if (!root) return;
+    if (!root) return "";
 
     const rootRect = root.getBoundingClientRect();
     const centerX = rootRect.left + rootRect.width / 2;
     let bestId = "";
     let bestDist = Number.POSITIVE_INFINITY;
-    const slot = Math.max(root.clientWidth * 0.2, 120);
+    const slot = Math.max(root.clientWidth * 0.22, 110);
 
     for (const [id, node] of itemRefs.current) {
       const rect = node.getBoundingClientRect();
@@ -130,36 +134,72 @@ export default function ApparelRack({ active }: Props) {
       const dist = Math.abs(mid - centerX);
       const offset = (mid - centerX) / slot;
       const style = styleFromOffset(offset);
-      const visual = visualRefs.current.get(id);
-      if (visual) {
-        // Classic coverflow order: rotateY then translateZ, scale last.
-        visual.style.transform = `rotateY(${style.rotateY}deg) translateZ(${style.translateZ}px) scale(${style.scale})`;
-        visual.style.opacity = String(style.opacity);
+      targetRef.current.set(id, style);
+      if (!motionRef.current.has(id)) {
+        motionRef.current.set(id, { ...style });
+        applyMotion(id, style);
       }
-      node.style.zIndex = String(style.zIndex);
       if (dist < bestDist) {
         bestDist = dist;
         bestId = id;
       }
     }
+    return bestId;
+  }, [applyMotion]);
 
-    for (const [id, node] of itemRefs.current) {
-      node.classList.toggle("thrifting-piece--active", id === bestId);
+  /** Continuous rAF loop: lerp motion → DOM. Caption state is debounced. */
+  const tick = useCallback(() => {
+    loopingRef.current = true;
+    const bestId = sampleTargets();
+
+    let moving = false;
+    for (const [id, target] of targetRef.current) {
+      const cur = motionRef.current.get(id) ?? { ...target };
+      const next: PieceMotion = {
+        rotateY: lerp(cur.rotateY, target.rotateY, LERP),
+        scale: lerp(cur.scale, target.scale, LERP),
+        translateZ: lerp(cur.translateZ, target.translateZ, LERP),
+        opacity: lerp(cur.opacity, target.opacity, LERP),
+        zIndex: target.zIndex,
+      };
+      if (
+        Math.abs(next.rotateY - target.rotateY) > 0.05 ||
+        Math.abs(next.scale - target.scale) > 0.002 ||
+        Math.abs(next.translateZ - target.translateZ) > 0.15 ||
+        Math.abs(next.opacity - target.opacity) > 0.005
+      ) {
+        moving = true;
+      } else {
+        next.rotateY = target.rotateY;
+        next.scale = target.scale;
+        next.translateZ = target.translateZ;
+        next.opacity = target.opacity;
+      }
+      motionRef.current.set(id, next);
+      applyMotion(id, next);
     }
 
     if (bestId && bestId !== focusIdRef.current) {
       focusIdRef.current = bestId;
-      setFocusId(bestId);
+      // Debounce React caption update — never on every scroll frame.
+      if (captionTimerRef.current) window.clearTimeout(captionTimerRef.current);
+      captionTimerRef.current = window.setTimeout(() => {
+        setFocusId(bestId);
+      }, 90);
     }
-  }, []);
 
-  const scheduleSync = useCallback(() => {
-    if (rafRef.current) return;
-    rafRef.current = requestAnimationFrame(() => {
+    if (moving || dragRef.current) {
+      rafRef.current = requestAnimationFrame(tick);
+    } else {
+      loopingRef.current = false;
       rafRef.current = 0;
-      syncFromScroll();
-    });
-  }, [syncFromScroll]);
+    }
+  }, [applyMotion, sampleTargets]);
+
+  const kickLoop = useCallback(() => {
+    if (loopingRef.current) return;
+    rafRef.current = requestAnimationFrame(tick);
+  }, [tick]);
 
   useEffect(() => {
     if (!active) return;
@@ -174,7 +214,11 @@ export default function ApparelRack({ active }: Props) {
       });
       focusIdRef.current = id;
       setFocusId(id);
-      syncFromScroll();
+      sampleTargets();
+      for (const [pid, target] of targetRef.current) {
+        motionRef.current.set(pid, { ...target });
+        applyMotion(pid, target);
+      }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount/active centering only
   }, [active]);
@@ -184,22 +228,30 @@ export default function ApparelRack({ active }: Props) {
     const root = scrollRef.current;
     if (!root) return;
 
-    const onResize = () => syncFromScroll();
-    syncFromScroll();
-    root.addEventListener("scroll", scheduleSync, { passive: true });
+    const onScroll = () => kickLoop();
+    const onResize = () => {
+      sampleTargets();
+      kickLoop();
+    };
+    sampleTargets();
+    kickLoop();
+    root.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      root.removeEventListener("scroll", scheduleSync);
+      loopingRef.current = false;
+      if (captionTimerRef.current) window.clearTimeout(captionTimerRef.current);
+      root.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
-  }, [active, scheduleSync, syncFromScroll]);
+  }, [active, kickLoop, sampleTargets]);
 
   const scrollToId = useCallback((id: string, behavior: ScrollBehavior = "smooth") => {
     const node = itemRefs.current.get(id);
     node?.scrollIntoView({ inline: "center", block: "nearest", behavior });
-  }, []);
+    kickLoop();
+  }, [kickLoop]);
 
   const scrollByDir = useCallback(
     (dir: -1 | 1) => {
@@ -226,15 +278,19 @@ export default function ApparelRack({ active }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [active, scrollByDir]);
 
-  const onWheel = useCallback((e: ReactWheelEvent<HTMLDivElement>) => {
-    const root = scrollRef.current;
-    if (!root) return;
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    if (Math.abs(e.deltaY) > 2) {
-      e.preventDefault();
-      root.scrollLeft += e.deltaY;
-    }
-  }, []);
+  const onWheel = useCallback(
+    (e: ReactWheelEvent<HTMLDivElement>) => {
+      const root = scrollRef.current;
+      if (!root) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (Math.abs(e.deltaY) > 2) {
+        e.preventDefault();
+        root.scrollLeft += e.deltaY;
+        kickLoop();
+      }
+    },
+    [kickLoop],
+  );
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
@@ -266,6 +322,7 @@ export default function ApparelRack({ active }: Props) {
     }
     if (!drag.moved) return;
     root.scrollLeft = drag.startScroll - dx;
+    kickLoop();
   };
 
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -284,6 +341,7 @@ export default function ApparelRack({ active }: Props) {
       if (id) scrollToId(id, "smooth");
     }
     dragRef.current = null;
+    kickLoop();
   };
 
   function onPieceClick(e: ReactMouseEvent<HTMLAnchorElement>, id: string) {
@@ -311,14 +369,14 @@ export default function ApparelRack({ active }: Props) {
         </p>
       </header>
 
-      <div className="thrifting-stage">
+      <div className="thrifting-stage" data-apparel-white-stage="">
         <button
           type="button"
           className="thrifting-nav thrifting-nav--prev"
           aria-label="Previous apparel"
           onClick={() => scrollByDir(-1)}
         >
-          ‹
+          <CarouselChevron direction="prev" />
         </button>
         <button
           type="button"
@@ -326,7 +384,7 @@ export default function ApparelRack({ active }: Props) {
           aria-label="Next apparel"
           onClick={() => scrollByDir(1)}
         >
-          ›
+          <CarouselChevron direction="next" />
         </button>
 
         <div
@@ -339,13 +397,10 @@ export default function ApparelRack({ active }: Props) {
           onPointerCancel={onPointerUp}
         >
           <div className="thrifting-track">
-            {/* Thin metal bar — CSS only, never expands scrollWidth. */}
-            <div className="thrifting-rail" aria-hidden />
-
             <div
               className="thrifting-pieces"
               role="list"
-              aria-label="Apparel thrifting rack"
+              aria-label="Apparel collection"
             >
               {pieces.map((piece) => {
                 const light =
@@ -356,7 +411,6 @@ export default function ApparelRack({ active }: Props) {
                 const hoodie =
                   piece.productSlug.includes("hoodie") ||
                   /hoodie|sweater|fleece/i.test(piece.name);
-                const isActive = focusId === piece.id;
 
                 return (
                   <div
@@ -365,7 +419,6 @@ export default function ApparelRack({ active }: Props) {
                     role="listitem"
                     className={[
                       "thrifting-piece",
-                      isActive ? "thrifting-piece--active" : "",
                       hoodie ? "thrifting-piece--hoodie" : "thrifting-piece--tee",
                     ]
                       .filter(Boolean)
@@ -376,18 +429,11 @@ export default function ApparelRack({ active }: Props) {
                       className="thrifting-piece__hit"
                       onClick={(e) => onPieceClick(e, piece.id)}
                       aria-label={`Shop ${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}`}
-                      aria-current={isActive ? "true" : undefined}
                     >
                       <span
                         className="thrifting-piece__visual"
                         ref={(node) => setVisualRef(piece.id, node)}
-                        style={{
-                          transition: `transform 0.55s ${EASE}, opacity 0.4s ease`,
-                        }}
                       >
-                        <span className="thrifting-hook-wrap" aria-hidden>
-                          <MinimalHook />
-                        </span>
                         <span
                           className={`thrifting-garment${light ? " thrifting-garment--light" : ""}`}
                         >
@@ -396,10 +442,12 @@ export default function ApparelRack({ active }: Props) {
                           <img
                             src={piece.frontImage}
                             alt=""
+                            width={480}
+                            height={640}
                             draggable={false}
                             loading="eager"
-                            decoding="async"
-                            fetchPriority={isActive ? "high" : "auto"}
+                            decoding="sync"
+                            fetchPriority="high"
                           />
                         </span>
                       </span>

@@ -12,7 +12,7 @@ Five $1 shoe files on `/products/super-high-tech-stl` (Gators removed):
 | Apocalypse Boots | `apocalypse-boots` | `private/stl/apocalypse-boots/voronyz-apocalypse-boots.zip` (~77 MB) |
 | Alien Runners | `alien-runners` | `private/stl/alien-runners/voronyz-alien-runners.zip` (~45 MB) |
 
-Visible names are Nike-style (no “Voronyz” prefix). SEO still uses Voronyz in titles, meta, JSON-LD, and alts. Legacy cart labels `Slip-Ons` and `Slip Ons` still resolve to the Sport Clogs file; the shoe id and zip path stay `slip-ons`.
+Visible names are Nike-style (no “Voronyz” prefix). SEO still uses Voronyz in titles, meta, JSON-LD, and alts. Older cart labels for Sport Clogs still resolve to the same file; the shoe id and zip path stay `slip-ons`.
 
 ## Security
 
