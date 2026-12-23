@@ -7,7 +7,6 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
 } from "react";
 import Link from "next/link";
 import {
@@ -24,10 +23,14 @@ type Props = {
 };
 
 /** Spring / damped motion toward a fractional active index. */
-const SPRING = 0.14;
+const SPRING = 0.16;
 const DAMPING = 0.78;
 const SETTLE_EPS = 0.0012;
 const VELOCITY_SNAP = 0.55;
+/** Vertical scrub distance (px) per garment step while sticky (~60svh desktop). */
+const SCRUB_PX_PER_STEP = 560;
+/** Sticky offset under the site header. */
+const STICKY_TOP_PX = 0;
 
 function tagPrice(cents: number) {
   return formatCentsAsCurrency(cents).replace(/\.00$/, "");
@@ -60,8 +63,11 @@ function styleFromOffset(o: number, mobile: boolean) {
 }
 
 export default function ApparelRack({ active }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const visualRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
+  const scrollRef = useRef<HTMLDivElement>(null);
+  /** Transform + hit target live on the piece itself (not an inner visual span). */
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const initialIndex = Math.max(
     0,
@@ -74,6 +80,9 @@ export default function ApparelRack({ active }: Props) {
   const velocityRef = useRef(0);
   const targetIndexRef = useRef(initialIndex);
   const draggingRef = useRef(false);
+  /** True while arrows / click-to-center own the index (ignore scroll drive briefly). */
+  const interactionLockRef = useRef(false);
+  const programmaticScrollRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -97,15 +106,17 @@ export default function ApparelRack({ active }: Props) {
   const pieces = SHOWROOM_APPAREL_RAIL;
   const focused = showroomApparelRailById(focusId) ?? pieces[0] ?? null;
   const maxIndex = Math.max(0, pieces.length - 1);
+  const scrubHeight = Math.max(1, maxIndex) * SCRUB_PX_PER_STEP;
+  const focusIndex = Math.max(
+    0,
+    pieces.findIndex((p) => p.id === focusId),
+  );
+  const atStart = focusIndex <= 0;
+  const atEnd = focusIndex >= maxIndex;
 
   const setItemRef = useCallback((id: string, node: HTMLDivElement | null) => {
     if (node) itemRefs.current.set(id, node);
     else itemRefs.current.delete(id);
-  }, []);
-
-  const setVisualRef = useCallback((id: string, node: HTMLSpanElement | null) => {
-    if (node) visualRefs.current.set(id, node);
-    else visualRefs.current.delete(id);
   }, []);
 
   const applyAll = useCallback(
@@ -114,18 +125,15 @@ export default function ApparelRack({ active }: Props) {
       pieces.forEach((piece, i) => {
         const o = i - frac;
         const m = styleFromOffset(o, mobile);
-        const visual = visualRefs.current.get(piece.id);
         const node = itemRefs.current.get(piece.id);
-        if (visual) {
-          visual.style.transform = `translate3d(${m.translateX}px,0,${m.translateZ}px) rotateY(${m.rotateY}deg) scale(${m.scale})`;
-          visual.style.opacity = String(m.opacity);
-        }
         if (node) {
+          // Transform the interactive piece so hit-testing matches the 3D slot.
+          node.style.transform = `translate3d(${m.translateX}px,0,${m.translateZ}px) rotateY(${m.rotateY}deg) scale(${m.scale})`;
+          node.style.opacity = String(m.opacity);
           node.style.zIndex = String(m.zIndex);
         }
       });
 
-      // Caption syncs to nearest center piece — no debounce lag.
       const nearest = clamp(Math.round(frac), 0, maxIndex);
       const nearestId = pieces[nearest]?.id ?? "";
       if (nearestId && nearestId !== focusIdRef.current) {
@@ -176,17 +184,80 @@ export default function ApparelRack({ active }: Props) {
     rafRef.current = requestAnimationFrame(tick);
   }, [tick]);
 
+  const progressFromScroll = useCallback(() => {
+    const track = trackRef.current;
+    if (!track || typeof window === "undefined") return 0.5;
+    const rect = track.getBoundingClientRect();
+    const travel = Math.max(1, track.offsetHeight - window.innerHeight);
+    // 0 when sticky engages (track top at sticky offset); 1 when track ends.
+    const raw = (STICKY_TOP_PX - rect.top) / travel;
+    return clamp(raw, 0, 1);
+  }, []);
+
+  const scrollWindowToIndex = useCallback(
+    (index: number) => {
+      const track = trackRef.current;
+      if (!track || typeof window === "undefined") return;
+      const travel = Math.max(1, track.offsetHeight - window.innerHeight);
+      const p = maxIndex <= 0 ? 0 : clamp(index, 0, maxIndex) / maxIndex;
+      const trackTop = window.scrollY + track.getBoundingClientRect().top;
+      const y = trackTop - STICKY_TOP_PX + p * travel;
+      programmaticScrollRef.current = true;
+      window.scrollTo({ top: y, behavior: "smooth" });
+      window.setTimeout(() => {
+        programmaticScrollRef.current = false;
+      }, 450);
+    },
+    [maxIndex],
+  );
+
   const snapTo = useCallback(
-    (index: number, withVelocity = false) => {
+    (index: number, opts?: { syncScroll?: boolean }) => {
       const next = clamp(Math.round(index), 0, maxIndex);
       targetIndexRef.current = next;
-      if (!withVelocity) {
-        // Keep current velocity for natural settle; only clear when hard-jumping.
-      }
+      interactionLockRef.current = true;
       kickLoop();
+      if (opts?.syncScroll !== false) {
+        scrollWindowToIndex(next);
+      }
+      window.setTimeout(() => {
+        interactionLockRef.current = false;
+      }, 500);
     },
-    [kickLoop, maxIndex],
+    [kickLoop, maxIndex, scrollWindowToIndex],
   );
+
+  /** Page-scroll driven progression through the sticky scrub track. */
+  useEffect(() => {
+    if (!active) return;
+
+    const syncFromScroll = () => {
+      if (draggingRef.current || interactionLockRef.current) return;
+      if (programmaticScrollRef.current) return;
+      const p = progressFromScroll();
+      const frac = p * maxIndex;
+      indexRef.current = frac;
+      targetIndexRef.current = frac;
+      velocityRef.current = 0;
+      applyAll(frac);
+    };
+
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        syncFromScroll();
+      });
+    };
+
+    syncFromScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [active, applyAll, maxIndex, progressFromScroll]);
 
   useEffect(() => {
     if (!active) return;
@@ -203,7 +274,6 @@ export default function ApparelRack({ active }: Props) {
     indexRef.current = idx;
     targetIndexRef.current = idx;
     velocityRef.current = 0;
-    // Apply immediately + next frame so first paint isn't an untransformed stack.
     applyAll(idx);
     requestAnimationFrame(() => applyAll(idx));
   }, [active, applyAll, pieces]);
@@ -231,9 +301,21 @@ export default function ApparelRack({ active }: Props) {
     [snapTo],
   );
 
+  /** Arrow keys when the rack is ≥50% in view (not gated on focus). */
   useEffect(() => {
     if (!active) return;
+    const root = rootRef.current;
+    if (!root) return;
+    let inView = false;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = Boolean(entry && entry.intersectionRatio >= 0.5);
+      },
+      { threshold: [0, 0.5, 1] },
+    );
+    io.observe(root);
     const onKey = (e: KeyboardEvent) => {
+      if (!inView) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         scrollByDir(-1);
@@ -243,32 +325,58 @@ export default function ApparelRack({ active }: Props) {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("keydown", onKey);
+    };
   }, [active, scrollByDir]);
 
-  const onWheel = useCallback(
-    (e: ReactWheelEvent<HTMLDivElement>) => {
-      if (Math.abs(e.deltaY) < 2 && Math.abs(e.deltaX) < 2) return;
+  /**
+   * Non-passive wheel listener — React's synthetic onWheel is passive and
+   * cannot preventDefault (mobile console error). Horizontal wheel nudges the
+   * rack; vertical wheel is left alone so page sticky-scrub drives progression
+   * without preventDefault.
+   */
+  useEffect(() => {
+    if (!active) return;
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      if (absX < 2 && absY < 2) return;
+
+      // Dominant horizontal → nudge coverflow (need preventDefault so trackpads
+      // don't also scroll the page sideways). Vertical → sticky scrub handles it.
+      if (absX <= absY) return;
+
       e.preventDefault();
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      // Nudge fractional index; spring snaps after brief settle.
-      indexRef.current = clamp(indexRef.current + delta * 0.0045, 0, maxIndex);
+      interactionLockRef.current = true;
+      indexRef.current = clamp(indexRef.current + e.deltaX * 0.0045, 0, maxIndex);
       targetIndexRef.current = clamp(
-        Math.round(indexRef.current + Math.sign(delta) * 0.15),
+        Math.round(indexRef.current + Math.sign(e.deltaX) * 0.15),
         0,
         maxIndex,
       );
-      velocityRef.current = delta * 0.0008;
+      velocityRef.current = e.deltaX * 0.0008;
       kickLoop();
-    },
-    [kickLoop, maxIndex],
-  );
+      window.setTimeout(() => {
+        interactionLockRef.current = false;
+        scrollWindowToIndex(targetIndexRef.current);
+      }, 280);
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [active, kickLoop, maxIndex, scrollWindowToIndex]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest(".thrifting-nav, .thrifting-cta, .thrifting-shop")) return;
     draggingRef.current = true;
+    interactionLockRef.current = true;
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -278,8 +386,10 @@ export default function ApparelRack({ active }: Props) {
       moved: false,
     };
     velocityRef.current = 0;
+    // Capture on .thrifting-scroll (this element) — NOT the parent stage —
+    // so pointermove/up/click still reach the scroll handlers + garment links.
     try {
-      stageRef.current?.setPointerCapture(e.pointerId);
+      e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
       // ignore
     }
@@ -310,8 +420,8 @@ export default function ApparelRack({ active }: Props) {
   const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
-    if (stageRef.current?.hasPointerCapture?.(e.pointerId)) {
-      stageRef.current.releasePointerCapture(e.pointerId);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
     }
     draggingRef.current = false;
     if (drag.moved) {
@@ -320,7 +430,9 @@ export default function ApparelRack({ active }: Props) {
         suppressClickRef.current = false;
       }, 0);
       const projected = indexRef.current + velocityRef.current * VELOCITY_SNAP;
-      snapTo(projected, true);
+      snapTo(projected, { syncScroll: true });
+    } else {
+      interactionLockRef.current = false;
     }
     dragRef.current = null;
     kickLoop();
@@ -341,7 +453,7 @@ export default function ApparelRack({ active }: Props) {
   if (!active || pieces.length === 0) return null;
 
   return (
-    <div className="thrifting">
+    <div className="thrifting" ref={rootRef}>
       <header className="thrifting-header">
         <p className="thrifting-kicker">
           <span>New Collection</span>
@@ -352,51 +464,61 @@ export default function ApparelRack({ active }: Props) {
         </p>
       </header>
 
-      <div className="thrifting-stage" data-apparel-white-stage="" ref={stageRef}>
-        <button
-          type="button"
-          className="thrifting-nav thrifting-nav--prev"
-          aria-label="Previous apparel"
-          onClick={() => scrollByDir(-1)}
-        >
-          <CarouselChevron direction="prev" />
-        </button>
-        <button
-          type="button"
-          className="thrifting-nav thrifting-nav--next"
-          aria-label="Next apparel"
-          onClick={() => scrollByDir(1)}
-        >
-          <CarouselChevron direction="next" />
-        </button>
-
-        <div
-          className="thrifting-scroll"
-          onWheel={onWheel}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-        >
-          <div className="thrifting-track">
-            <div
-              className="thrifting-pieces"
-              role="list"
-              aria-label="Apparel collection"
+      {/* Tall scrub track — vertical page scroll drives coverflow index. */}
+      <div
+        className="thrifting-scroll-track"
+        ref={trackRef}
+        style={{ height: `calc(100svh + ${scrubHeight}px)` }}
+      >
+        <div className="thrifting-sticky" style={{ top: STICKY_TOP_PX }}>
+          <div className="thrifting-stage" data-apparel-white-stage="" ref={stageRef}>
+            <button
+              type="button"
+              className="thrifting-nav thrifting-nav--prev"
+              aria-label="Previous apparel"
+              aria-disabled={atStart}
+              data-at-end={atStart ? "true" : undefined}
+              onClick={() => scrollByDir(-1)}
             >
-              {pieces.map((piece, index) => {
-                const light =
-                  piece.color === "white" ||
-                  piece.color === "grey" ||
-                  piece.color === "gray";
-                const whiteTee =
-                  piece.color === "white" &&
-                  !piece.productSlug.includes("hoodie") &&
-                  !/hoodie|sweater|fleece/i.test(piece.name);
+              <CarouselChevron direction="prev" />
+            </button>
+            <button
+              type="button"
+              className="thrifting-nav thrifting-nav--next"
+              aria-label="Next apparel"
+              aria-disabled={atEnd}
+              data-at-end={atEnd ? "true" : undefined}
+              onClick={() => scrollByDir(1)}
+            >
+              <CarouselChevron direction="next" />
+            </button>
+
+            <div
+              className="thrifting-scroll"
+              ref={scrollRef}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+            >
+              <div className="thrifting-track">
+                <div
+                  className="thrifting-pieces"
+                  role="list"
+                  aria-label="Apparel collection"
+                >
+                  {pieces.map((piece, index) => {
+                    const light =
+                      piece.color === "white" ||
+                      piece.color === "grey" ||
+                      piece.color === "gray";
                 const href = showroomApparelHref(piece);
                 const hoodie =
                   piece.productSlug.includes("hoodie") ||
                   /hoodie|sweater|fleece/i.test(piece.name);
+                const whiteTee =
+                  piece.color === "white" && !hoodie;
+                const whiteHoodie = piece.color === "white" && hoodie;
 
                 return (
                   <div
@@ -407,64 +529,64 @@ export default function ApparelRack({ active }: Props) {
                       "thrifting-piece",
                       hoodie ? "thrifting-piece--hoodie" : "thrifting-piece--tee",
                       whiteTee ? "thrifting-piece--white-tee" : "",
+                      whiteHoodie ? "thrifting-piece--white-hoodie" : "",
                     ]
                       .filter(Boolean)
                       .join(" ")}
                   >
-                    <Link
-                      href={href}
-                      className="thrifting-piece__hit"
-                      onClick={(e) => onPieceClick(e, index)}
-                      aria-label={`Shop ${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}`}
-                    >
-                      <span
-                        className="thrifting-piece__visual"
-                        ref={(node) => setVisualRef(piece.id, node)}
-                      >
-                        <span
-                          className={`thrifting-garment${light ? " thrifting-garment--light" : ""}`}
+                        <Link
+                          href={href}
+                          className="thrifting-piece__hit"
+                          onClick={(e) => onPieceClick(e, index)}
+                          aria-label={`Shop ${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}`}
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={piece.frontImage}
-                            alt=""
-                            width={480}
-                            height={640}
-                            draggable={false}
-                            loading="eager"
-                            decoding="sync"
-                            fetchPriority="high"
-                          />
-                          <span className="thrifting-floor-shadow" aria-hidden />
-                          <span className="thrifting-contact-shadow" aria-hidden />
-                        </span>
-                      </span>
-                    </Link>
-                  </div>
-                );
-              })}
+                          <span className="thrifting-piece__visual">
+                            <span
+                              className={`thrifting-garment${light ? " thrifting-garment--light" : ""}`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={piece.frontImage}
+                                alt=""
+                                width={480}
+                                height={640}
+                                draggable={false}
+                                loading="eager"
+                                decoding="sync"
+                                fetchPriority="high"
+                              />
+                              <span className="thrifting-floor-shadow" aria-hidden />
+                              <span className="thrifting-contact-shadow" aria-hidden />
+                            </span>
+                          </span>
+                        </Link>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div className="thrifting-caption">
-        {focused ? (
-          <>
-            <p className="thrifting-caption__name">
-              {focused.name}
-              {" — "}
-              {footwearColorLabel(focused.color)}
-              <span className="thrifting-caption__price">
-                {" "}
-                {tagPrice(focused.priceCents)}
-              </span>
-            </p>
-            <Link href="/apparel" className="thrifting-cta">
-              View All Apparel
-            </Link>
-          </>
-        ) : null}
+          <div className="thrifting-caption">
+            {focused ? (
+              <>
+                <p className="thrifting-caption__name">
+                  {focused.name}
+                  {" — "}
+                  {footwearColorLabel(focused.color)}
+                  <span className="thrifting-caption__price">
+                    {" "}
+                    {tagPrice(focused.priceCents)}
+                  </span>
+                </p>
+                <Link href="/apparel" className="thrifting-cta">
+                  View All Apparel
+                </Link>
+              </>
+            ) : null}
+          </div>
+        </div>
       </div>
 
       <div className="thrifting-bar">

@@ -400,12 +400,52 @@ export default function FootwearShowroom({ active }: Props) {
     setColorsById((prev) => ({ ...prev, [item.id]: next }));
   }
 
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const prevNavRef = useRef<HTMLButtonElement>(null);
+
+  // Keep arrow vertical centers locked to .showroom-label__name (±2px).
+  useEffect(() => {
+    if (!active) return;
+    const root = carouselRef.current;
+    if (!root) return;
+
+    const syncNavBottom = () => {
+      const label = root.querySelector(
+        ".showroom-shelf--active .showroom-label__name",
+      ) as HTMLElement | null;
+      const nav = prevNavRef.current;
+      if (!label || !nav) return;
+      const rootRect = root.getBoundingClientRect();
+      const labelRect = label.getBoundingClientRect();
+      const labelCenterFromBottom =
+        rootRect.bottom - (labelRect.top + labelRect.height / 2);
+      const navHalf = nav.getBoundingClientRect().height / 2;
+      const bottom = Math.max(0, labelCenterFromBottom - navHalf);
+      root.style.setProperty("--showroom-nav-bottom", `${bottom}px`);
+    };
+
+    syncNavBottom();
+    const ro = new ResizeObserver(syncNavBottom);
+    ro.observe(root);
+    window.addEventListener("resize", syncNavBottom);
+    const id = window.requestAnimationFrame(syncNavBottom);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncNavBottom);
+      window.cancelAnimationFrame(id);
+    };
+  }, [active, carouselIndex, items.length]);
+
   if (!active) return null;
 
   return (
-    <div className="showroom-carousel showroom-carousel--rail">
+    <div
+      className="showroom-carousel showroom-carousel--rail"
+      ref={carouselRef}
+    >
       <button
         type="button"
+        ref={prevNavRef}
         className="showroom-carousel__nav showroom-carousel__nav--prev"
         aria-label="Previous footwear"
         onClick={() => scrollByDir(-1)}

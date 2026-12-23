@@ -121,7 +121,7 @@ export default function WinterPairPopup() {
           <button
             type="button"
             onClick={claim}
-            className="mt-5 w-full rounded-full bg-white px-5 py-3 text-sm font-medium text-[#0b1a24] transition hover:bg-sky-50"
+            className="mt-5 w-full rounded-[2px] bg-white px-5 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-[#0b1a24] transition hover:bg-sky-50"
           >
             Continue
           </button>

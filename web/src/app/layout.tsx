@@ -114,7 +114,7 @@ const geistMono = localFont({
   display: "swap",
 });
 
-/** Site-wide type: Space Grotesk — bold geometric face on "3D-PRINTED FOOTWEAR". */
+/** Site-wide stencil: Space Grotesk — exact face on "3D-PRINTED FOOTWEAR" (all pages). */
 const spaceGrotesk = localFont({
   src: [
     { path: "../fonts/space-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },
