@@ -60,8 +60,11 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 4) Apparel Rack */}
-      <section className="home-arch-section" aria-label="Apparel">
+      {/* 4) Apparel Rack — overflow visible so 3D coverflow isn't clipped. */}
+      <section
+        className="home-arch-section home-arch-section--apparel"
+        aria-label="Apparel"
+      >
         <div className="tech-grid tech-grid--arch" aria-hidden />
         <div className="home-arch-section__inner home-arch-section__inner--flush">
           <ShowroomExperience includeSeoHeading={false} sections="apparel" />

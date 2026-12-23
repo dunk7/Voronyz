@@ -26,13 +26,13 @@ function ShelfVisual({
   item,
   color,
   onColorChange,
-  eager,
+  priority,
 }: {
   item: ShowroomFootwearItem;
   color: string;
   onColorChange: (next: string) => void;
-  /** All five models must paint on first load — never lazy-blank in the rail. */
-  eager?: boolean;
+  /** High priority for the middle loop copy; all copies still load eagerly. */
+  priority?: boolean;
 }) {
   const hero = showroomHeroForColor(item, color);
   const switchable = item.colors.length > 1;
@@ -67,9 +67,10 @@ function ShelfVisual({
               item.mirrorX ? " showroom-product__img--mirror" : ""
             }${isWhite ? " showroom-product__img--white" : ""}`}
             draggable={false}
-            loading={eager ? "eager" : "lazy"}
+            /* Every model (incl. Dragonflies + Sport Clogs) must paint — never lazy-blank. */
+            loading="eager"
             decoding="async"
-            fetchPriority={eager ? "high" : "low"}
+            fetchPriority={priority ? "high" : "auto"}
           />
           <span className="showroom-contact-shadow" aria-hidden />
         </div>
@@ -282,24 +283,34 @@ export default function FootwearShowroom({ active }: Props) {
     [closestSlideIndex, scrollSlideIntoView, total]
   );
 
-  // Land on the middle copy of the first model when the section activates.
+  // Land on the middle copy of the first model before first paint when possible.
   useEffect(() => {
     if (!active || total === 0) return;
-    const id = window.requestAnimationFrame(() => {
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
       teleportToMiddle(0);
       setCarouselIndex(0);
-    });
-    return () => window.cancelAnimationFrame(id);
+    };
+    // Sync teleport as soon as layout exists — avoid a lazy-blank first paint
+    // stuck on copy 0 while Dragonflies / Sport Clogs sit off-screen.
+    run();
+    const id = window.requestAnimationFrame(run);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(id);
+    };
   }, [active, teleportToMiddle, total]);
 
-  // Warm-decode the 5 default (black) heroes only — enough for first paint + scroll.
-  // Extra colorways decode on swatch change; avoid decoding 15×3 huge frames up front.
+  // Warm-decode all 5 black heroes (and keep them hot) so every model paints
+  // through the infinite loop — including Dragonflies + Sport Clogs.
   useEffect(() => {
     if (!active) return;
     const hrefs = items.map((item) => showroomHeroForColor(item, "black"));
     const imgs = hrefs.map((href) => {
       const img = new window.Image();
       img.decoding = "async";
+      img.loading = "eager";
       img.src = href;
       return img;
     });
@@ -440,8 +451,8 @@ export default function FootwearShowroom({ active }: Props) {
                 item={item}
                 color={color}
                 onColorChange={(next) => setColor(item, next)}
-                /* Middle copy paints first; clones can lazy-decode. */
-                eager={copy === 1}
+                /* Middle copy gets high fetch priority; all copies stay eager. */
+                priority={copy === 1}
               />
             </div>
           );

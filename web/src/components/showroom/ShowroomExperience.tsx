@@ -14,8 +14,8 @@ type Props = {
 
 /**
  * Single shared showcase used by the homepage and /apparel.
- * Dark footwear rail + straight-bar apparel rack — one polished implementation,
- * not two divergent surfaces. No mode toggle chrome.
+ * White-studio footwear rail + 3D thrifting-rack apparel — one polished
+ * implementation, not two divergent surfaces. No mode toggle chrome.
  */
 export default function ShowroomExperience({
   includeSeoHeading = true,
