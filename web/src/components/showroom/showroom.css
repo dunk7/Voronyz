@@ -30,7 +30,7 @@
 }
 
 .showroom-root--apparel {
-  /* Labels sit below hangers — allow them past the section edge. */
+  /* Coverflow depth may extend past the section edge. */
   overflow: visible;
   /* No hard bottom rule — page must flow cleanly into the next section. */
   border-bottom: 0;
@@ -60,6 +60,7 @@
   /* Opaque white so the outer architectural grid never cuts behind garments. */
   background: #ffffff;
   color: var(--sr-apparel-ink);
+  isolation: isolate;
 }
 
 .showroom-sr-only {
@@ -852,6 +853,9 @@
   /* Pure white studio surface — grid stays on outer page chrome only. */
   background: #ffffff;
   isolation: isolate;
+  /* Promote a dedicated compositor layer so coverflow never flickers on iOS. */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
 }
 
 .thrifting-stage[data-apparel-white-stage] {
@@ -952,6 +956,18 @@
   /* Avoid Safari preserve-3d z-fighting — zIndex is set from JS. */
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
+}
+
+/* Shared garment seat — tees & hoodies share the same vertical frame. */
+.thrifting-piece--tee .thrifting-garment,
+.thrifting-piece--hoodie .thrifting-garment {
+  aspect-ratio: 3 / 4.15;
+}
+
+.thrifting-piece--tee .thrifting-garment img,
+.thrifting-piece--hoodie .thrifting-garment img {
+  object-fit: contain;
+  object-position: top center;
 }
 
 .thrifting-piece__hit {
