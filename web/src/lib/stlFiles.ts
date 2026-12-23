@@ -83,6 +83,8 @@ export type StlShoeId = (typeof STL_SHOE_FILES)[number]["id"];
 /**
  * Per-shoe full-color studio side renders (heel-left / toe-right).
  * Match All Footwear locked cameras — Black lead, then Alien Green + White.
+ * Alien Runners + Sport Clogs use current-mesh deep Black showroom heroes
+ * (never the washed-grey /products/stl-files/textured/* stubs).
  */
 const STL_TEXTURED = {
   "v3-slides": "/images/showroom/slides/black/side.webp",

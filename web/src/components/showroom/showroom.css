@@ -24,14 +24,17 @@
   margin-left: -50vw;
   margin-right: -50vw;
   min-height: 0;
-  overflow: hidden;
+  /* clip (not hidden) so nested sticky scrub tracks still work. */
+  overflow-x: clip;
+  overflow-y: visible;
   isolation: isolate;
   color: #f4f4f2;
 }
 
 .showroom-root--apparel {
-  /* Coverflow depth may extend past the section edge. */
-  overflow: visible;
+  /* Coverflow depth + sticky scrub — never overflow:hidden (breaks sticky). */
+  overflow-x: clip;
+  overflow-y: visible;
   /* No hard bottom rule — page must flow cleanly into the next section. */
   border-bottom: 0;
   box-shadow: none;
@@ -417,7 +420,17 @@
 
 .showroom-carousel__nav {
   position: absolute;
-  top: 42%;
+  /*
+   * Align vertical center with .showroom-label__name (shoe name row).
+   * JS sets --showroom-nav-bottom from the active label; calc() is the
+   * static fallback (carousel pad + chrome + swatches + half label − half nav).
+   */
+  top: auto;
+  bottom: var(
+    --showroom-nav-bottom,
+    calc(2rem + 0.35rem + 0.25rem + 0.55rem + 0.45rem + 1rem + 1.35rem + 0.7rem + 0.4rem - 1.225rem)
+  );
+  transform: none;
   z-index: 6;
   display: grid;
   place-items: center;
@@ -437,6 +450,17 @@
     color 0.15s ease,
     border-color 0.15s ease,
     opacity 0.15s ease;
+}
+
+@media (max-width: 767px) {
+  .showroom-carousel__nav {
+    width: 2.35rem;
+    height: 2.35rem;
+    bottom: var(
+      --showroom-nav-bottom,
+      calc(1.5rem + 0.35rem + 0.25rem + 0.55rem + 0.45rem + 1rem + 1.35rem + 0.7rem + 0.4rem - 1.175rem)
+    );
+  }
 }
 
 .showroom-carousel__nav:hover:not(:disabled) {
@@ -846,6 +870,22 @@
   letter-spacing: 0;
 }
 
+/* Tall page-scroll scrub — sticky stage advances coverflow through all garments. */
+.thrifting-scroll-track {
+  position: relative;
+  width: 100%;
+  /* Height set inline from garment count; keep a sensible floor. */
+  min-height: 100svh;
+}
+
+.thrifting-sticky {
+  position: sticky;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
 .thrifting-stage {
   position: relative;
   flex: 0 1 auto;
@@ -885,9 +925,23 @@
 }
 
 .thrifting-nav:hover {
-  background: #0b0b0d;
-  border-color: #0b0b0d;
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #121212;
+  color: #121212;
+}
+
+/* Stay crisp white at both ends — only fade the chevron, never solid black fill. */
+.thrifting-nav[data-at-end="true"],
+.thrifting-nav[aria-disabled="true"] {
+  background: #ffffff;
+  border-color: #e5e5e5;
+  color: #121212;
+  cursor: default;
+}
+
+.thrifting-nav[data-at-end="true"] svg,
+.thrifting-nav[aria-disabled="true"] svg {
+  opacity: 0.35;
 }
 
 .thrifting-nav--prev { left: max(0.35rem, 1.2vw); }
@@ -903,8 +957,11 @@
 .thrifting-scroll {
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  /* clip (not hidden) — overflow:hidden on ancestors breaks position:sticky. */
+  overflow-x: clip;
+  overflow-y: visible;
   cursor: grab;
+  /* Vertical page scroll + custom horizontal pointer drag — no preventDefault needed. */
   touch-action: pan-y;
   padding: 0.85rem 0 1.35rem;
   /* Soft horizontal edge fade on narrow viewports instead of harsh clip. */
@@ -965,9 +1022,13 @@
   position: relative;
   grid-area: 1 / 1;
   width: clamp(9.5rem, 12.5vw, 12.25rem);
-  /* Avoid Safari preserve-3d z-fighting — zIndex is set from JS. */
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Transforms are driven by rAF on THIS node (hit target moves with visual). */
+  transition: none;
 }
 
 /* Shared garment seat — tees & hoodies share the same vertical frame / hem line. */
@@ -1000,13 +1061,8 @@
   position: relative;
   display: block;
   width: 100%;
-  transform-style: preserve-3d;
-  /* Bottom-center origin keeps hems locked while scale grows upward. */
-  transform-origin: 50% 100%;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  /* Transforms are driven by rAF — never CSS-transition them (jitter). */
+  /* Visual is a plain wrapper — 3D transform lives on .thrifting-piece. */
+  transform: none;
   transition: none;
 }
 
@@ -1073,9 +1129,25 @@
   filter: none;
 }
 
-/* Crisp white tee — lift brightness so it reads pure white, not grey. */
-.thrifting-piece--white-tee .thrifting-garment img {
-  filter: brightness(1.04) contrast(1.03);
+/* White garments on #FFFFFF — subtle silhouette edge + contact shadow (no grey box). */
+.thrifting-piece--white-tee .thrifting-garment img,
+.thrifting-piece--white-hoodie .thrifting-garment img {
+  filter:
+    drop-shadow(0 0 0.55px rgba(15, 23, 42, 0.35))
+    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.12))
+    brightness(1.02)
+    contrast(1.03);
+}
+
+.thrifting-piece--white-tee .thrifting-floor-shadow,
+.thrifting-piece--white-hoodie .thrifting-floor-shadow {
+  opacity: 0.85;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(15, 23, 42, 0.2) 0%,
+    rgba(15, 23, 42, 0.08) 40%,
+    transparent 70%
+  );
 }
 
 .thrifting-caption {

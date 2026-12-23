@@ -1264,8 +1264,8 @@ export default function AddToCart({
             onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
             className={
               useApparelSquares
-                ? "pdp-qty-input text-sm text-neutral-900"
-                : "w-20 h-[48px] rounded-md border border-black/10 px-3 py-2 text-sm text-neutral-900"
+                ? "pdp-qty-input text-sm"
+                : "pdp-qty-input w-20 h-[48px] rounded-[2px] border border-[#e5e5e5] px-3 py-2 text-sm"
             }
           />
           {!apparelOffer && !(typeof compareAtCents === "number" && compareAtCents > priceCents) ? (
@@ -1333,19 +1333,19 @@ export default function AddToCart({
         />
       </div>
       {isFootwearBuyBox ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <div className="pdp-mobile-sticky-atc fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-[#0b0b0d] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
             <div className="min-w-0">
-              <p className="truncate text-xs text-neutral-500">
+              <p className="truncate text-xs font-medium text-white/85">
                 {selectedPrimary ? colorDisplayName(selectedPrimary) : "Color"}
                 {selectedSize ? ` · ${selectedSize}` : ""}
               </p>
-              <p className={SHOP_PRICE_CLASS}>{formattedTotal}</p>
+              <p className="text-base font-bold tabular-nums text-white">{formattedTotal}</p>
             </div>
             {added ? (
               <Link
                 href="/cart"
-                className="ml-auto inline-flex h-12 min-w-[9.5rem] items-center justify-center rounded-full bg-black px-5 text-sm font-medium text-white"
+                className="ml-auto inline-flex h-12 min-w-[9.5rem] items-center justify-center rounded-[2px] bg-white px-5 text-sm font-semibold uppercase tracking-[0.12em] text-[#0b0b0d]"
               >
                 View Cart
               </Link>
@@ -1354,10 +1354,10 @@ export default function AddToCart({
                 type="button"
                 onClick={add}
                 disabled={loading || !canAdd}
-                className={`ml-auto inline-flex h-12 min-w-[9.5rem] items-center justify-center rounded-full px-5 text-sm font-medium ${
+                className={`ml-auto inline-flex h-12 min-w-[9.5rem] items-center justify-center rounded-[2px] px-5 text-sm font-semibold uppercase tracking-[0.12em] ${
                   loading || !canAdd
-                    ? "bg-neutral-300 text-neutral-500"
-                    : "bg-black text-white"
+                    ? "bg-white/25 text-white/50"
+                    : "bg-white text-[#0b0b0d]"
                 }`}
               >
                 {loading

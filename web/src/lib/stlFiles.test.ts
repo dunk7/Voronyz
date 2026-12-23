@@ -14,6 +14,7 @@ import {
   orderPurchasedRequestedShoe,
   purchasedStlShoes,
   stlShoeByName,
+  stlShoeCover,
   stlShoeHasFile,
 } from "./stlFiles";
 

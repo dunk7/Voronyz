@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  /* Sitewide type = Space Grotesk (same face as "3D-PRINTED FOOTWEAR").
-     font-sans / font-mono both resolve here so utility classes can't escape it.
+  /* Sitewide type = Space Grotesk (exact face on "3D-PRINTED FOOTWEAR").
+     font-sans / font-mono / font-display all resolve here so utility classes can't escape it.
      font-logo stays Geist Sans for the top-left VORONYZ navbar wordmark only. */
-  --font-sans: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-mono: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-logo: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-display: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-logo: var(--font-geist-sans), ui-sans-serif, sans-serif;
 }
 
 :root {
@@ -61,13 +62,14 @@ body {
   background: #000000;
   background-color: #000000;
   color: var(--foreground);
-  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
-/* Force Space Grotesk everywhere — only .font-logo (navbar VORONYZ) may opt out. */
+/* Force the "3D-PRINTED FOOTWEAR" stencil (Space Grotesk) site-wide.
+   Only .font-logo (top-left navbar VORONYZ) may opt out. */
 html,
 body,
 button,
@@ -77,8 +79,19 @@ select,
 code,
 pre,
 kbd,
-samp {
-  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+samp,
+*,
+*::before,
+*::after {
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+.font-sans,
+.font-mono,
+.font-display,
+.font-\[family-name\:var\(--font-geist-sans\)\],
+.font-\[family-name\:var\(--font-geist-mono\)\] {
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji" !important;
 }
 
 /* Top-left VORONYZ navbar wordmark keeps its own logo face. */
@@ -230,15 +243,18 @@ video {
   margin-left: -50vw;
   margin-right: -50vw;
   isolation: isolate;
-  overflow: hidden;
+  /* clip (not hidden) so nested sticky apparel scrub still works. */
+  overflow-x: clip;
+  overflow-y: visible;
   background: #ffffff;
   color: #121214;
   padding: 0;
 }
 
-/* Apparel 3D rack needs visible overflow for rotateY / translateZ depth. */
+/* Apparel 3D rack — sticky scrub + coverflow depth must not be broken by overflow:hidden. */
 .home-arch-section--apparel {
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .home-arch-section__inner {
@@ -267,7 +283,7 @@ video {
 
 .tech-eyebrow {
   margin: 0;
-  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif;
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -612,10 +628,12 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
   object-position: center center;
 }
 
-/* Kill silhouette halos that read as a grey right-edge seam on apparel. */
+/* White garments on pure #FFFFFF — subtle edge + contact shadow, no grey plate. */
 .pdp-gallery__stage .v3-gallery-white-silhouette,
 .pdp-gallery .v3-gallery-white-silhouette {
-  filter: none !important;
+  filter:
+    drop-shadow(0 0 0.55px rgba(15, 23, 42, 0.32))
+    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.1)) !important;
 }
 
 .pdp-gallery__thumbs {
@@ -652,6 +670,21 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
 .pdp-gallery__thumb.is-active {
   border-color: #0b0b0d;
   box-shadow: inset 0 0 0 1px #0b0b0d;
+}
+
+/* Desktop overlay: mid-stage. Mobile row: static below the image (no toe overlap). */
+.pdp-gallery__nav-overlay .pdp-gallery__nav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.pdp-gallery__nav-row .pdp-gallery__nav {
+  position: relative;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: none !important;
 }
 
 /* Square FRONT | BACK toggle — overlaid on stage so it stays above the fold */
@@ -763,14 +796,33 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
   }
 }
 
-.pdp-qty-input {
+.pdp-qty-input,
+input.pdp-qty-input,
+.footwear-pdp-surface input[type="number"],
+.footwear-pdp-surface input.pdp-qty-input {
   width: 3.5rem;
   height: 3.25rem; /* 52px */
   border-radius: 2px !important;
-  border: 1px solid rgba(18, 18, 18, 0.18);
+  border: 1px solid #e5e5e5 !important;
+  background: #ffffff !important;
+  color: #111111 !important;
+  caret-color: #111111 !important;
   text-align: center;
   font-weight: 700;
   letter-spacing: 0.04em;
+  color-scheme: light;
+}
+
+/* Never let site-dark remaps turn the qty box into a black square. */
+html.site-dark main .pdp-qty-input,
+html.site-dark main input.pdp-qty-input,
+html.site-dark main .footwear-pdp-surface input[type="number"],
+html.site-dark main .footwear-pdp-surface input.pdp-qty-input {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-color: #e5e5e5 !important;
+  caret-color: #111111 !important;
+  color-scheme: light;
 }
 
 .pdp-atc-btn {
@@ -880,10 +932,46 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
   margin-left: -50vw;
   margin-right: -50vw;
   isolation: isolate;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   background: #ffffff;
   color: var(--tech-lab-ink);
   padding: 3.25rem 0 3.75rem;
+}
+
+/* Celtic Mist — crisp full-color studio; never greyed / washed / site-dark charcoal. */
+.celtic-mist-section,
+.celtic-mist-section .celtic-mist-hero,
+.celtic-mist-section .celtic-mist-card > div,
+.celtic-mist-section .celtic-mist-photo-plate {
+  background-color: #ffffff !important;
+}
+
+.celtic-mist-section .celtic-mist-photo,
+.celtic-mist-section img {
+  filter: none !important;
+  opacity: 1;
+  -webkit-filter: none !important;
+}
+
+html.site-dark main #celtic-mist.celtic-mist-section,
+html.site-dark main #celtic-mist.celtic-mist-section .bg-white,
+html.site-dark main #celtic-mist .celtic-mist-hero,
+html.site-dark main #celtic-mist .celtic-mist-card > div,
+html.site-dark main #celtic-mist .celtic-mist-photo-plate {
+  background-color: #ffffff !important;
+}
+
+html.site-dark main #celtic-mist .text-neutral-900,
+html.site-dark main #celtic-mist .text-\[\#121214\],
+html.site-dark main #celtic-mist h2,
+html.site-dark main #celtic-mist h3 {
+  color: #121214 !important;
+}
+
+html.site-dark main #celtic-mist .text-neutral-600,
+html.site-dark main #celtic-mist .text-neutral-500 {
+  color: #525252 !important;
 }
 
 .home-lab-section__inner {
@@ -1042,7 +1130,7 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
 
 .home-editorial-hero__eyebrow {
   margin: 0 0 0.65rem;
-  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif;
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -1053,7 +1141,7 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
 .home-editorial-hero__title {
   margin: 0;
   max-width: 14ch;
-  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif;
   font-size: clamp(2.55rem, 9vw, 5.4rem);
   font-weight: 700;
   line-height: 0.92;
@@ -1066,7 +1154,7 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
 .home-editorial-hero__sub {
   margin: 1rem 0 0;
   max-width: 36rem;
-  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif;
   font-size: clamp(0.68rem, 1.7vw, 0.78rem);
   font-weight: 500;
   line-height: 1.55;
@@ -1992,6 +2080,19 @@ html.site-dark main select {
   color: #f5f5f5;
   border-color: rgb(255 255 255 / 0.2);
   caret-color: #f5f5f5;
+}
+
+/* Qty box must stay crisp white — never inherit the site-dark input wash. */
+html.site-dark main input.pdp-qty-input,
+html.site-dark main .pdp-qty-input,
+html.site-dark main .footwear-pdp-surface input.pdp-qty-input,
+html.site-dark main .footwear-pdp-surface input[type="number"].pdp-qty-input {
+  color-scheme: light !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-color: #e5e5e5 !important;
+  caret-color: #111111 !important;
+  border-radius: 2px !important;
 }
 
 html.site-dark main input::placeholder,

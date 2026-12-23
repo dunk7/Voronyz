@@ -553,7 +553,8 @@ export default function ProductsContent({
           <section
             id="celtic-mist"
             aria-labelledby="home-celtic-mist-heading"
-            className="home-lab-section"
+            className="home-lab-section celtic-mist-section"
+            data-celtic-mist-studio=""
           >
             <div className="tech-grid tech-grid--arch" aria-hidden />
             {/* Legacy hash target so /#aine-fern still lands on this partner block. */}
@@ -573,19 +574,21 @@ export default function ProductsContent({
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
-            {/* Celtic Mist spray lead + individual scent cards only. */}
+            {/* Celtic Mist spray lead + individual scent cards only — full-color studio. */}
             <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-6">
               <Link
                 href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
                 onClick={(e) => handleCardClick(e, HOME_CELTIC_MIST_TEASER_SLUGS[0])}
-                className="group relative block w-full overflow-hidden rounded-2xl bg-neutral-950 ring-1 ring-white/10 transition-all duration-300 hover:shadow-xl hover:ring-white/20 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
+                className="celtic-mist-hero group relative block w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/10 transition-all duration-300 hover:shadow-xl hover:ring-black/15 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
               >
+                {/* Opaque white studio plate — architectural grid never sits behind the photo. */}
+                <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
                 {/* Mobile 16:9 — Celtic Mist spray hero. */}
                 <SoftImage
                   src={CELTIC_MIST_LIFESTYLE_SHOES}
                   alt="Celtic Mist freshening spray — keep every Voronyz pair fresh"
                   fill
-                  className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:hidden"
+                  className="celtic-mist-photo object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:hidden"
                   sizes="100vw"
                 />
                 {/* Desktop 21:9 — same spray hero, wide crop. */}
@@ -593,17 +596,19 @@ export default function ProductsContent({
                   src={CELTIC_MIST_LIFESTYLE_SHOES_WIDE}
                   alt="Celtic Mist freshening spray — keep every Voronyz pair fresh"
                   fill
-                  className="hidden object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:block"
+                  className="celtic-mist-photo hidden object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:block"
                   sizes="64rem"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 text-white">
-                  <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/80">
-                    {CELTIC_MIST_HERO_EYEBROW}
-                  </p>
-                  <p className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight">
-                    {CELTIC_MIST_HERO_LINE}
-                  </p>
+                {/* Crisp dark type plate — no grey/black wash over the product photo. */}
+                <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8">
+                  <div className="inline-block max-w-full rounded-md bg-white/92 px-3 py-2 ring-1 ring-black/10 sm:px-4 sm:py-2.5">
+                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-600">
+                      {CELTIC_MIST_HERO_EYEBROW}
+                    </p>
+                    <p className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight text-[#121214]">
+                      {CELTIC_MIST_HERO_LINE}
+                    </p>
+                  </div>
                 </div>
               </Link>
               <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
@@ -623,24 +628,25 @@ export default function ProductsContent({
                       key={p.id}
                       href={`/products/${p.slug}`}
                       onClick={(e) => handleCardClick(e, p.slug)}
-                      className={`group block w-full min-w-0 outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
+                      className={`celtic-mist-card group block w-full min-w-0 outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
                         isNavigating ? "pointer-events-none" : ""
                       }`}
                     >
                       <div
-                        className={`relative aspect-square w-full overflow-hidden rounded-xl bg-neutral-50 ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 sm:rounded-3xl ${
+                        className={`relative aspect-square w-full overflow-hidden rounded-xl bg-white ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 sm:rounded-3xl ${
                           isNavigating ? "ring-black/10 shadow-xl" : ""
                         }`}
                       >
+                        <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
                         <div className="absolute inset-0">
                           <SoftImage
                             key={cover}
                             src={cover}
                             alt={p.name}
                             fill
-                            className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
+                            className={`celtic-mist-photo ${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
                               alt ? "group-hover:opacity-0" : "group-hover:scale-105"
-                            } ${isNavigating ? "scale-105 brightness-90" : ""}`}
+                            }`}
                             sizes="(max-width: 640px) 33vw, 20rem"
                           />
                           {alt && (
@@ -650,15 +656,15 @@ export default function ProductsContent({
                               alt={`${p.name} – alternate view`}
                               fill
                               showLogoPlaceholder={false}
-                              className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
+                              className={`celtic-mist-photo ${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
                               sizes="(max-width: 640px) 33vw, 20rem"
                               loading="lazy"
                             />
                           )}
                         </div>
                         {isNavigating && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-black/20 backdrop-blur-[2px] sm:rounded-2xl">
-                            <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
+                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-white/50 sm:rounded-2xl">
+                            <LogoLoader size="sm" tone="dark" showBar={false} className="!gap-0" />
                           </div>
                         )}
                       </div>
@@ -700,7 +706,7 @@ export default function ProductsContent({
                 </p>
               </div>
               <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-2xl ring-1 ring-black/5 sm:mb-10 sm:rounded-3xl">
-                <div className="relative aspect-[16/9] w-full bg-neutral-100">
+                <div className="relative aspect-[16/9] w-full bg-white">
                   <SoftImage
                     src="/images/extruder-real.jpg"
                     alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"

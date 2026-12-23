@@ -517,6 +517,47 @@ export default function V3Gallery({
           : "bg-white"
       } ${aspect === "landscape" ? "aspect-[4/3]" : "aspect-square"}`;
 
+  const renderNavButtons = (opts?: { mobileRow?: boolean }) => {
+    if (media.length <= 1) return null;
+    const mobileRow = Boolean(opts?.mobileRow);
+    const visibility = (atEnd: boolean) =>
+      atEnd
+        ? "opacity-0 pointer-events-none"
+        : active?.type === "spin360"
+          ? "opacity-95"
+          : mobileRow
+            ? "opacity-95"
+            : "opacity-80 sm:opacity-0 sm:group-hover:opacity-100";
+    return (
+      <>
+        <button
+          type="button"
+          onClick={goPrev}
+          className={`pdp-gallery__nav pdp-gallery__nav--prev ${
+            mobileRow ? "" : "absolute left-2 sm:left-3"
+          } z-30 flex items-center justify-center w-10 h-10 rounded-[2px] border border-[#e5e5e5] bg-white text-neutral-900 shadow-none transition-all duration-150 hover:bg-[#0b0b0d] hover:border-[#0b0b0d] hover:text-white active:scale-95 ${visibility(
+            activeIndex === 0,
+          )}`}
+          aria-label="Previous image"
+        >
+          <CarouselChevron direction="prev" />
+        </button>
+        <button
+          type="button"
+          onClick={goNext}
+          className={`pdp-gallery__nav pdp-gallery__nav--next ${
+            mobileRow ? "" : "absolute right-2 sm:right-3"
+          } z-30 flex items-center justify-center w-10 h-10 rounded-[2px] border border-[#e5e5e5] bg-white text-neutral-900 shadow-none transition-all duration-150 hover:bg-[#0b0b0d] hover:border-[#0b0b0d] hover:text-white active:scale-95 ${visibility(
+            activeIndex === media.length - 1,
+          )}`}
+          aria-label="Next image"
+        >
+          <CarouselChevron direction="next" />
+        </button>
+      </>
+    );
+  };
+
   const galleryShell = (
       <>
       {/* Fade-in for non-swipe navigation (arrows / thumbnails) */}
@@ -534,7 +575,9 @@ export default function V3Gallery({
         }
       `}</style>
 
-      {/* Viewport — apparel uses height-capped studio frame; else square retail PDPs */}
+      {/* Viewport — apparel uses height-capped studio frame; else square retail PDPs.
+          Mobile: arrows live in a row BELOW the stage so they never cover the shoe toe. */}
+      <div className="pdp-gallery__viewport relative w-full">
       <div
         ref={containerRef}
         className={stageClass}
@@ -587,40 +630,10 @@ export default function V3Gallery({
           </div>
         </div>
 
-        {/* Prev/next arrows — always tappable on mobile (critical on 360 where swipe spins).
-            Desktop keeps hover-reveal; 360 keeps them visible so users aren't trapped. */}
-        {media.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={goPrev}
-              className={`absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-10 h-10 rounded-[2px] border border-[#e5e5e5] bg-white text-neutral-900 shadow-none transition-all duration-150 hover:bg-[#0b0b0d] hover:border-[#0b0b0d] hover:text-white active:scale-95 ${
-                activeIndex === 0
-                  ? "opacity-0 pointer-events-none"
-                  : active?.type === "spin360"
-                    ? "opacity-95"
-                    : "opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
-              }`}
-              aria-label="Previous image"
-            >
-              <CarouselChevron direction="prev" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              className={`absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center w-10 h-10 rounded-[2px] border border-[#e5e5e5] bg-white text-neutral-900 shadow-none transition-all duration-150 hover:bg-[#0b0b0d] hover:border-[#0b0b0d] hover:text-white active:scale-95 ${
-                activeIndex === media.length - 1
-                  ? "opacity-0 pointer-events-none"
-                  : active?.type === "spin360"
-                    ? "opacity-95"
-                    : "opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
-              }`}
-              aria-label="Next image"
-            >
-              <CarouselChevron direction="next" />
-            </button>
-          </>
-        )}
+        {/* Desktop overlay arrows (hidden on mobile — see nav row below stage). */}
+        <div className="pdp-gallery__nav-overlay hidden sm:contents">
+          {renderNavButtons()}
+        </div>
 
         {/* Image counter / 360 badge */}
         {media.length > 1 && (
@@ -693,6 +706,14 @@ export default function V3Gallery({
             </button>
           </div>
         ) : null}
+      </div>
+
+      {/* Mobile: arrows below the shoe frame so Next never covers the toe. */}
+      {media.length > 1 ? (
+        <div className="pdp-gallery__nav-row relative mt-2 flex sm:hidden items-center justify-between px-0.5">
+          {renderNavButtons({ mobileRow: true })}
+        </div>
+      ) : null}
       </div>
 
       {/* Thumbnail strip — horizontal desktop row (apparel uses left strip outside) */}

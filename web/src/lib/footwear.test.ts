@@ -153,19 +153,19 @@ test("Dragonfly thumbnail is the side-profile showroom hero", () => {
   );
 });
 
-test("Apocalypse Boots are in stock at $85 and immediately purchasable", () => {
-  assert.equal(APOCALYPSE_BOOTS_PRICE_CENTS, 8500);
+test("Apocalypse Boots are in stock at $60 and immediately purchasable", () => {
+  assert.equal(APOCALYPSE_BOOTS_PRICE_CENTS, 6000);
 
   const catalog = FOOTWEAR_CATALOG.find((item) => item.slug === "apocalypse-boots");
   assert.ok(catalog);
-  assert.equal(catalog!.priceCents, 8500);
+  assert.equal(catalog!.priceCents, 6000);
 
   const product = apocalypseBootsCatalogProduct();
-  assert.equal(product.priceCents, 8500);
+  assert.equal(product.priceCents, 6000);
   assert.equal(product.variants.length, 3);
   for (const variant of product.variants) {
     assert.ok(variant.stock > 0, `${variant.color} (${variant.sku}) must be in stock`);
-    assert.equal(variant.priceCents, 8500);
+    assert.equal(variant.priceCents, 6000);
   }
   assert.equal(isComingSoonPreOrderProduct("apocalypse-boots"), false);
 
@@ -178,7 +178,7 @@ test("Apocalypse Boots are in stock at $85 and immediately purchasable", () => {
     sku: product.variants.find((v) => v.stock > 0)?.sku || "AB-BLK",
     inStock: product.variants.some((v) => v.stock > 0),
   });
-  assert.equal(schema.offers.price, "85.00");
+  assert.equal(schema.offers.price, "60.00");
   assert.match(schema.offers.availability, /InStock/);
   assert.doesNotMatch(schema.offers.availability, /OutOfStock/);
 
