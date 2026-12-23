@@ -24,7 +24,7 @@
   margin-left: -50vw;
   margin-right: -50vw;
   min-height: 0;
-  /* clip (not hidden) so nested sticky scrub tracks still work. */
+  /* clip (not hidden) so horizontal rack overflow can soft-fade at edges. */
   overflow-x: clip;
   overflow-y: visible;
   isolation: isolate;
@@ -32,7 +32,7 @@
 }
 
 .showroom-root--apparel {
-  /* Coverflow depth + sticky scrub — never overflow:hidden (breaks sticky). */
+  /* Horizontal hanger rack — never overflow:hidden on the section. */
   overflow-x: clip;
   overflow-y: visible;
   /* No hard bottom rule — page must flow cleanly into the next section. */
@@ -897,30 +897,35 @@
   color: rgba(255, 220, 150, 0.75);
 }
 
-/* ── Thrifting Rack — true 3D coverflow apparel (reference-matched) ── */
-.thrifting {
-  --tr-ink: #121212;
-  --tr-muted: rgba(18, 18, 18, 0.48);
-  --tr-ease: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+/* ── Hand Rail — hanger clothes-rack apparel (horizontal only) ── */
+.handrail {
+  --hr-canvas: #ffffff;
+  --hr-ink: #121212;
+  --hr-muted: rgba(18, 18, 18, 0.48);
+  --hr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hr-rail-h: 3.5rem;
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
   min-height: 0;
-  /* Tighten excess empty vertical whitespace above the desktop rack. */
-  padding: 0.35rem 0 1rem;
-  color: var(--tr-ink);
+  padding: 0.85rem 0 1rem;
+  color: var(--hr-ink);
+  background: #ffffff;
 }
 
-.thrifting-header {
+.handrail[data-apparel-white-stage] {
+  background: #ffffff;
+}
+
+.handrail-header {
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: 0 1.25rem 0.45rem;
+  padding: 0 1.25rem 0.85rem;
 }
 
-.thrifting-kicker {
+.handrail-kicker {
   margin: 0;
   display: inline-flex;
   align-items: center;
@@ -932,69 +937,23 @@
   color: rgba(18, 18, 18, 0.62);
 }
 
-.thrifting-kicker__sep {
+.handrail-kicker__sep {
   opacity: 0.35;
   letter-spacing: 0;
 }
 
-/* Tall page-scroll scrub — sticky stage advances coverflow through all garments. */
-.thrifting-scroll-track {
-  position: relative;
-  width: 100%;
-  /* Height set inline from garment count; keep a sensible floor. */
-  min-height: 100svh;
-}
-
-.thrifting-sticky {
-  position: sticky;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  background: #ffffff;
-}
-
-@media (min-width: 721px) {
-  .thrifting-sticky {
-    /* Compact sticky stage — rack centered, LISTINGS follows without void. */
-    min-height: min(78svh, 46rem);
-    height: min(78svh, 46rem);
-    justify-content: center;
-  }
-}
-
-.thrifting-stage {
+.handrail-stage {
   position: relative;
   flex: 0 1 auto;
-  min-height: auto;
+  min-height: min(58svh, 32rem);
   width: 100%;
-  max-width: 72rem;
+  max-width: 100%;
   margin-inline: auto;
-  /* Pure white studio surface — grid stays on outer page chrome only. */
   background: #ffffff;
   isolation: isolate;
-  /* Promote a dedicated compositor layer so coverflow never flickers on iOS. */
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
 }
 
-@media (min-width: 721px) {
-  .thrifting-stage {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-  }
-}
-
-.thrifting-stage[data-apparel-white-stage] {
-  background: #ffffff;
-}
-
-.thrifting-nav {
+.handrail-nav {
   position: absolute;
   top: 42%;
   z-index: 8;
@@ -1016,17 +975,17 @@
     border-color 0.15s ease;
 }
 
-.thrifting-nav:hover {
+.handrail-nav:hover {
   background: #ffffff;
   border-color: #121212;
   color: #121212;
 }
 
-.thrifting-nav:focus {
+.handrail-nav:focus {
   outline: none;
 }
 
-.thrifting-nav:focus-visible {
+.handrail-nav:focus-visible {
   outline: 2px solid #0b0b0d;
   outline-offset: 2px;
   background: #ffffff;
@@ -1034,145 +993,105 @@
   color: #121212;
 }
 
-/* Stay crisp white at both ends — only fade the chevron, never solid black fill. */
-.thrifting-nav[data-at-end="true"],
-.thrifting-nav[aria-disabled="true"] {
+.handrail-nav[data-at-end="true"],
+.handrail-nav[aria-disabled="true"] {
   background: #ffffff;
   border-color: #e5e5e5;
   color: #121212;
   cursor: default;
 }
 
-.thrifting-nav[data-at-end="true"] svg,
-.thrifting-nav[aria-disabled="true"] svg {
+.handrail-nav[data-at-end="true"] svg,
+.handrail-nav[aria-disabled="true"] svg {
   opacity: 0.35;
 }
 
-.thrifting-nav--prev { left: max(0.35rem, 1.2vw); }
-.thrifting-nav--next { right: max(0.35rem, 1.2vw); }
+.handrail-nav--prev { left: max(0.35rem, 1.2vw); }
+.handrail-nav--next { right: max(0.35rem, 1.2vw); }
 
 @media (max-width: 720px) {
-  .thrifting-nav {
+  .handrail-nav {
     width: 2.15rem;
     height: 2.15rem;
   }
 }
 
-.thrifting-scroll {
+.handrail-scroll {
   width: 100%;
   height: 100%;
-  /* clip (not hidden) — overflow:hidden on ancestors breaks position:sticky. */
-  overflow-x: clip;
+  overflow-x: auto;
   overflow-y: visible;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   cursor: grab;
-  /* Vertical page scroll + custom horizontal pointer drag — no preventDefault needed. */
-  touch-action: pan-y;
-  padding: 0.85rem 0 1.35rem;
-  /* Soft horizontal edge fade on narrow viewports instead of harsh clip. */
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 6%,
-    #000 94%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 6%,
-    #000 94%,
-    transparent 100%
-  );
+  /* Vertical page scroll stays free; horizontal swipe still works. */
+  touch-action: pan-x pan-y;
+  padding: 0.5rem 0 1rem;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(1.5rem, 8vw);
+  background: #ffffff;
 }
 
-@media (min-width: 640px) {
-  .thrifting-scroll {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
+.handrail-scroll:active { cursor: grabbing; }
+.handrail-scroll::-webkit-scrollbar { display: none; }
 
-@media (min-width: 721px) {
-  .thrifting-scroll {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    padding: 1.15rem 0 1.5rem;
-  }
-}
-
-.thrifting-scroll:active { cursor: grabbing; }
-.thrifting-scroll::-webkit-scrollbar { display: none; }
-
-.thrifting-track {
+.handrail-track {
   position: relative;
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
-  width: 100%;
-  min-width: 100%;
-  padding: 0;
+  width: max-content;
+  min-width: max(100%, 78rem);
+  padding: 0 max(2.5rem, 8vw);
   box-sizing: border-box;
 }
 
-/* No thrifting-rail / hanger hooks — garments float clean on white. */
-
-.thrifting-pieces {
+.handrail-rail-wrap {
   position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  place-items: end center;
+  z-index: 1;
   width: 100%;
-  min-width: 100%;
-  min-height: clamp(17rem, 38svh, 24rem);
-  padding: 0.35rem 1.25rem 1.35rem;
-  perspective: 1100px;
-  perspective-origin: 50% 40%;
-  transform-style: preserve-3d;
-  /* Nudge the coverflow group to true viewport center on desktop. */
-  margin-inline: auto;
+  height: var(--hr-rail-h);
+  pointer-events: none;
 }
 
-.thrifting-piece {
-  position: relative;
-  grid-area: 1 / 1;
-  width: clamp(9.5rem, 12.5vw, 12.25rem);
-  transform-style: preserve-3d;
-  transform-origin: 50% 100%;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  /* Transforms are driven by rAF on THIS node (hit target moves with visual). */
-  transition: none;
-}
-
-@media (min-width: 721px) {
-  .thrifting-pieces {
-    min-height: clamp(26rem, 62svh, 42rem);
-    padding: 0.5rem 1.5rem 1.6rem;
-  }
-
-  .thrifting-piece {
-    width: clamp(11.5rem, 15.5vw, 16.75rem);
-  }
-}
-
-/* Shared garment seat — tees & hoodies share the same vertical frame / hem line. */
-.thrifting-piece--tee .thrifting-garment,
-.thrifting-piece--hoodie .thrifting-garment {
-  aspect-ratio: 3 / 4.05;
-  height: auto;
-}
-
-.thrifting-piece--tee .thrifting-garment img,
-.thrifting-piece--hoodie .thrifting-garment img {
-  object-fit: contain;
-  object-position: center bottom;
+.handrail-curve {
+  display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
-.thrifting-piece__hit {
+.handrail-pieces {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: clamp(0.55rem, 1.4vw, 1.15rem);
+  width: max-content;
+  min-width: 100%;
+  margin-top: calc(var(--hr-rail-h) * -1);
+  padding: 1.55rem 0.15rem 0.5rem;
+  min-height: 0;
+}
+
+.handrail-piece {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(10.5rem, 14vw, 13.25rem);
+  --hr-hanger-w: 7.4rem;
+  transition: width 0.55s var(--hr-ease);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.handrail-piece--active {
+  width: clamp(15.5rem, 22vw, 20.5rem);
+  --hr-hanger-w: 10.25rem;
+  z-index: 4;
+}
+
+.handrail-piece__hit {
   display: block;
   width: 100%;
   border: 0;
@@ -1185,111 +1104,144 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.thrifting-piece__visual {
+.handrail-piece__stack {
   position: relative;
   display: block;
   width: 100%;
-  /* Visual is a plain wrapper — 3D transform lives on .thrifting-piece. */
-  transform: none;
-  transition: none;
 }
 
-.thrifting-garment {
+.handrail-piece__visual {
   position: relative;
-  z-index: 3;
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4.05;
-  height: auto;
-  contain: layout paint;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+  will-change: transform;
 }
 
-/* Soft studio floor shadow under the hem — no grey wall halo. */
-.thrifting-floor-shadow {
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  bottom: -0.4rem;
-  height: 28px;
-  z-index: 0;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(0, 0, 0, 0.22) 0%,
-    rgba(0, 0, 0, 0.08) 40%,
-    transparent 70%
-  );
-  filter: blur(9px);
-  opacity: 1;
-  pointer-events: none;
+.handrail-wire {
+  position: relative;
+  z-index: 4;
+  display: block;
+  width: 1px;
+  height: 0.85rem;
+  margin: 0 auto -0.12rem;
+  background: linear-gradient(180deg, #9a9892 0%, #5c5a55 100%);
+  box-shadow: 0 0 0 0.4px rgba(255, 255, 255, 0.35);
 }
 
-.thrifting-contact-shadow {
-  position: absolute;
-  left: 28%;
-  right: 28%;
-  bottom: 0.05rem;
-  height: 1px;
-  z-index: 0;
-  background: rgba(0, 0, 0, 0.1);
-  filter: blur(0.4px);
-  pointer-events: none;
-}
-
-.thrifting-garment img {
+.handrail-hanger {
   position: relative;
   z-index: 1;
   display: block;
   width: 100%;
-  height: 100%;
-  aspect-ratio: 3 / 4.05;
+  margin: 0 auto calc(var(--hr-hanger-w) * -0.42);
+  transform: translateZ(-2px);
+  pointer-events: none;
+}
+
+.handrail-hanger-img {
+  display: block;
+  width: var(--hr-hanger-w);
+  height: auto;
+  margin: 0 auto;
   object-fit: contain;
-  object-position: center bottom;
+  object-position: top center;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
+}
+
+.handrail-price-tag {
+  position: absolute;
+  top: 1.35rem;
+  right: 10%;
+  z-index: 8;
+  min-width: 2.45rem;
+  padding: 0.22rem 0.4rem;
+  border-radius: 2px;
+  background: #fff;
+  color: #161616;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-align: center;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.06),
+    0 6px 14px rgba(0, 0, 0, 0.12);
+  opacity: 1;
+  pointer-events: none;
+}
+
+.handrail-piece:not(.handrail-piece--active) .handrail-price-tag {
+  opacity: 0.96;
+  font-size: 0.66rem;
+}
+
+.handrail-price-tag--active {
+  opacity: 1;
+  font-size: 0.76rem;
+  padding: 0.26rem 0.46rem;
+}
+
+.handrail-garment {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4.35;
+  height: auto;
+  transform-style: preserve-3d;
+  filter:
+    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12))
+    drop-shadow(0 18px 28px rgba(0, 0, 0, 0.16))
+    drop-shadow(0 34px 48px rgba(0, 0, 0, 0.1));
+}
+
+.handrail-piece--active .handrail-garment {
+  filter:
+    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.14))
+    drop-shadow(0 22px 34px rgba(0, 0, 0, 0.18))
+    drop-shadow(0 40px 56px rgba(0, 0, 0, 0.12));
+}
+
+.handrail-garment img,
+.handrail-garment__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
   background: transparent !important;
   user-select: none;
   -webkit-user-drag: none;
   border-radius: 0;
+  transform: translateZ(8px) scaleX(1.01);
+  /* Clip baked-in floating hanger hooks; boutique hanger sits in the collar. */
+  clip-path: inset(4.5% 0 0 0);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
   pointer-events: none;
-  filter: none;
 }
 
-.thrifting-garment--light img {
-  filter: none;
-}
-
-/* White garments on #FFFFFF — subtle silhouette edge + contact shadow (no grey box). */
-.thrifting-piece--white-tee .thrifting-garment img,
-.thrifting-piece--white-hoodie .thrifting-garment img {
+.handrail-garment--light {
   filter:
-    drop-shadow(0 0 0.55px rgba(15, 23, 42, 0.35))
-    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.12))
-    brightness(1.02)
-    contrast(1.03);
+    drop-shadow(0 0 0.55px rgba(0, 0, 0, 0.28))
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12))
+    drop-shadow(0 22px 34px rgba(0, 0, 0, 0.14));
 }
 
-.thrifting-piece--white-tee .thrifting-floor-shadow,
-.thrifting-piece--white-hoodie .thrifting-floor-shadow {
-  opacity: 0.85;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(15, 23, 42, 0.2) 0%,
-    rgba(15, 23, 42, 0.08) 40%,
-    transparent 70%
-  );
-}
-
-.thrifting-caption {
+.handrail-caption {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.85rem;
-  margin-top: 28px;
-  padding: 0 1.25rem 0.85rem;
+  margin-top: 1rem;
+  padding: 0 1.25rem 0.65rem;
   text-align: center;
   min-height: 4.5rem;
 }
 
-.thrifting-caption__name {
+.handrail-caption__name {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 700;
@@ -1298,13 +1250,13 @@
   color: rgba(18, 18, 18, 0.78);
 }
 
-.thrifting-caption__price {
+.handrail-caption__price {
   font-weight: 700;
   color: rgba(18, 18, 18, 0.88);
   font-variant-numeric: tabular-nums;
 }
 
-.thrifting-cta {
+.handrail-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1325,15 +1277,15 @@
     border-color 0.15s ease;
 }
 
-.thrifting-cta:hover {
+.handrail-cta:hover {
   background: #ffffff;
   border-color: #121212;
   color: #121212;
 }
 
-.thrifting-bar {
+.handrail-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1rem max(1.25rem, 4vw) 1.15rem;
@@ -1341,14 +1293,53 @@
   margin-top: 0.25rem;
 }
 
-.thrifting-tagline {
+.handrail-bar__left,
+.handrail-bar__right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.handrail-bar__right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.handrail-status {
+  margin: 0;
+  min-height: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.handrail-status__hint,
+.handrail-tagline {
   margin: 0;
   font-size: 0.72rem;
   letter-spacing: 0.04em;
-  color: var(--tr-muted);
+  color: var(--hr-muted);
 }
 
-.thrifting-shop {
+.handrail-progress {
+  width: min(14rem, 42vw);
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(18, 18, 18, 0.1);
+  overflow: hidden;
+}
+
+.handrail-progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(18, 18, 18, 0.55);
+  transition: width 0.25s var(--hr-ease);
+}
+
+.handrail-shop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1361,49 +1352,70 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--tr-ink);
+  color: var(--hr-ink);
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   white-space: nowrap;
 }
 
-.thrifting-shop:hover {
+.handrail-shop:hover {
   background: #121212;
   border-color: #121212;
   color: #fff;
 }
 
 @media (max-width: 720px) {
-  .thrifting {
+  .handrail {
     padding-top: 1rem;
   }
 
-  .thrifting-stage {
-    min-height: auto;
+  .handrail-stage {
+    min-height: 0;
   }
 
-  .thrifting-pieces {
-    min-height: clamp(16rem, 40svh, 22rem);
-    padding-inline: 0.35rem;
+  .handrail-track {
+    min-width: max(100%, 54rem);
   }
 
-  .thrifting-piece {
-    width: clamp(7.75rem, 34vw, 10.25rem);
-  }
-
-  .thrifting-caption {
-    margin-top: 22px;
-  }
-
-  .thrifting-bar {
-    flex-direction: column;
-    align-items: flex-start;
+  .handrail-pieces {
+    justify-content: flex-start;
     gap: 0.65rem;
+  }
+
+  .handrail-piece {
+    width: clamp(8.25rem, 34vw, 10.25rem);
+    --hr-hanger-w: 6.1rem;
+  }
+
+  .handrail-piece--active {
+    width: clamp(12.5rem, 54vw, 16rem);
+    --hr-hanger-w: 8.6rem;
+  }
+
+  .handrail-caption {
+    margin-top: 0.75rem;
+  }
+
+  .handrail-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .handrail-bar__right {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .handrail-progress {
+    width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .thrifting-piece__visual {
+  .handrail-piece,
+  .handrail-piece__visual,
+  .handrail-price-tag {
     transition: none !important;
   }
 }
@@ -1443,8 +1455,8 @@
   .showroom-spot,
   .showroom-focus__panel,
   .showroom-stage,
-  .thrifting-piece,
-  .thrifting-piece__visual {
+  .handrail-piece,
+  .handrail-piece__visual {
     animation: none !important;
     transition: none !important;
   }
@@ -1454,7 +1466,7 @@
   }
 }
 
-/* ── Apparel studio grid (replaces thrifting scroll-hijack) ── */
+/* ── Apparel studio grid (unused fallback; rack is primary) ── */
 .apparel-studio {
   width: 100%;
   max-width: 72rem;
