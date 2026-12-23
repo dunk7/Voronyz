@@ -28,6 +28,7 @@ import ApparelProductGrid, {
 import HomeSecondaryLinks from "@/components/HomeSecondaryLinks";
 import HomeStlListing from "@/components/HomeStlListing";
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
+import FootwearShelfWall from "@/components/footwear/FootwearShelfWall";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
 import AllFootwearStudioRender from "@/components/footwear/AllFootwearStudioRender";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
@@ -314,7 +315,9 @@ export default function ProductsContent({
   );
   const shellClass = embedded
     ? "min-h-0"
-    : "min-h-[80vh] bg-[#F6F5F1]";
+    : useFootwearBrowse
+      ? "min-h-[80vh] bg-white"
+      : "min-h-[80vh] bg-[#F6F5F1]";
 
   /* ── Logo loader only when we have nothing to show yet ── */
   if (loading && products.length === 0) {
@@ -423,7 +426,7 @@ export default function ProductsContent({
     <div className={shellClass}>
       {useFootwearBrowse ? (
         <>
-          <FootwearBrowse products={products} getImages={getImages} />
+          <FootwearShelfWall />
           {studioRender}
         </>
       ) : (
