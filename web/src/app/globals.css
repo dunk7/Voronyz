@@ -2484,6 +2484,11 @@ html.site-dark main .footwear-studio-render .text-\[\#374151\] {
   background: #ffffff;
 }
 
+.extruder-gallery__stage-wrap {
+  position: relative;
+  width: 100%;
+}
+
 .extruder-gallery__stage {
   position: relative;
   width: 100%;

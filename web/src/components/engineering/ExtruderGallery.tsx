@@ -49,6 +49,11 @@ export default function ExtruderGallery({
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
+    // Never capture pointer on nav/thumb controls — that swallows their click.
+    const target = e.target as HTMLElement | null;
+    if (target?.closest(".extruder-gallery__nav, .extruder-gallery__thumb")) {
+      return;
+    }
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -85,36 +90,45 @@ export default function ExtruderGallery({
   return (
     <div className={`extruder-gallery ${className}`.trim()}>
       <div
-        ref={trackRef}
-        className="extruder-gallery__stage"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          dragRef.current = null;
-        }}
+        className="extruder-gallery__stage-wrap"
         role="region"
         aria-roledescription="carousel"
         aria-labelledby={headingId}
       >
-        <div className="extruder-gallery__frame">
-          <SoftImage
-            key={frame.src}
-            src={frame.src}
-            alt={frame.alt}
-            fill
-            className="object-contain object-center"
-            sizes="(max-width: 768px) 100vw, 48rem"
-            priority={index === 0}
-            showLogoPlaceholder={false}
-          />
+        <div
+          ref={trackRef}
+          className="extruder-gallery__stage"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            dragRef.current = null;
+          }}
+        >
+          <div className="extruder-gallery__frame">
+            <SoftImage
+              key={frame.src}
+              src={frame.src}
+              alt={frame.alt}
+              fill
+              className="object-contain object-center"
+              sizes="(max-width: 768px) 100vw, 48rem"
+              priority={index === 0}
+              showLogoPlaceholder={false}
+            />
+          </div>
         </div>
 
         <button
           type="button"
           className="extruder-gallery__nav extruder-gallery__nav--prev"
           aria-label="Previous extruder view"
-          onClick={() => go(index - 1)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            go(index - 1);
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
         >
           ‹
         </button>
@@ -122,7 +136,12 @@ export default function ExtruderGallery({
           type="button"
           className="extruder-gallery__nav extruder-gallery__nav--next"
           aria-label="Next extruder view"
-          onClick={() => go(index + 1)}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            go(index + 1);
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
         >
           ›
         </button>
