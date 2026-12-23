@@ -9,8 +9,16 @@ export const EXTRUDER_GALLERY_FRAMES = [
     alt: "Voronyz in-house stainless-steel TPU pellet-to-filament extruder — pure white studio",
   },
   {
-    src: "/images/exploded-toolhead.jpg",
-    alt: "Voronyz extruder toolhead exploded view — stainless drive, sensors, and nozzle",
+    src: "/images/extruder/detail-hopper-pellets.webp",
+    alt: "Voronyz filament extruder hopper filled with TPU pellets — pure white studio detail",
+  },
+  {
+    src: "/images/extruder/detail-gauge-barrel-nozzle.webp",
+    alt: "Voronyz filament extruder barrel, gauge, and nozzle — pure white studio detail",
+  },
+  {
+    src: "/images/extruder/detail-spool-filament.webp",
+    alt: "Voronyz filament extruder winding fresh TPU filament onto a spool — pure white studio detail",
   },
 ] as const;
 
