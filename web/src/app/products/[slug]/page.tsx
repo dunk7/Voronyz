@@ -867,7 +867,10 @@ export default async function ProductDetailPage({
         )}
 
         {!isFilament && (
-        <div className="mt-12" data-pdp-faq="">
+        <div
+          className="mt-12 max-md:scroll-mt-[5.5rem] max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+          data-pdp-faq=""
+        >
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">FAQs</h2>
           <FAQ
             items={isStlFiles ? [

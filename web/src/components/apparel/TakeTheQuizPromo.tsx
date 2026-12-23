@@ -13,7 +13,7 @@ export default function TakeTheQuizPromo({ className = "" }: TakeTheQuizPromoPro
   return (
     <aside
       aria-labelledby="take-the-quiz-heading"
-      className={`rounded-2xl bg-white ring-1 ring-black/5 px-6 py-8 sm:px-10 sm:py-10 text-center ${className}`}
+      className={`rounded-[2px] bg-white ring-1 ring-black/5 px-6 py-8 sm:px-10 sm:py-10 text-center ${className}`}
     >
       <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">Find your match</p>
       <h3

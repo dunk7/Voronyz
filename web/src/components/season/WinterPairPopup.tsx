@@ -5,8 +5,13 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { isWinterPairSeason, writeWinterPairOptIn } from "@/lib/winterPair";
 
-/** Resets on a full reload, so a refresh shows the popup again. */
+/** Resets on a full reload, so a refresh can show the popup again. */
 let shownThisLoad = false;
+
+/** Desktop delay before the seasonal modal — keep LCP on real hero imagery. */
+const DESKTOP_MODAL_DELAY_MS = 7000;
+/** Earliest engage (scroll/click) may open the modal — still after first paint/LCP. */
+const DESKTOP_ENGAGE_MIN_MS = 2500;
 
 function hiddenPath(pathname: string | null): boolean {
   if (!pathname) return false;
@@ -24,25 +29,51 @@ export default function WinterPairPopup() {
 
   useEffect(() => {
     if (!isWinterPairSeason() || hiddenPath(pathname)) return;
-    // Mobile never shows the seasonal modal (keeps the header clean), but the
-    // Winter 50% off 2nd item promo is automatic — opt in silently so /cart
-    // applies the same math as desktop without requiring a Continue tap.
+
+    // Cart discount auto-applies identically on desktop and mobile — opt in
+    // immediately so /cart math never waits on the modal Continue tap.
+    writeWinterPairOptIn();
+
+    // Mobile never shows the seasonal modal (keeps the header clean).
     const mq = window.matchMedia("(max-width: 767.98px)");
-    if (mq.matches) {
-      writeWinterPairOptIn();
-      return;
-    }
+    if (mq.matches) return;
     if (shownThisLoad) return;
-    const timer = window.setTimeout(() => {
+
+    let opened = false;
+    let timer: number | null = null;
+    const startedAt = Date.now();
+
+    const teardown = () => {
+      if (timer != null) window.clearTimeout(timer);
+      timer = null;
+      window.removeEventListener("scroll", onEngage);
+      window.removeEventListener("pointerdown", onEngage);
+      window.removeEventListener("keydown", onEngage);
+    };
+
+    const openModal = () => {
+      if (opened || shownThisLoad) return;
       // Re-check at fire time in case the viewport shrunk to mobile.
-      if (window.matchMedia("(max-width: 767.98px)").matches) {
-        writeWinterPairOptIn();
-        return;
-      }
+      if (window.matchMedia("(max-width: 767.98px)").matches) return;
+      opened = true;
       shownThisLoad = true;
       setOpen(true);
-    }, 900);
-    return () => window.clearTimeout(timer);
+      teardown();
+    };
+
+    const onEngage = () => {
+      if (Date.now() - startedAt < DESKTOP_ENGAGE_MIN_MS) return;
+      openModal();
+    };
+
+    // Delay modal so footwear/apparel heroes remain LCP; also open after the
+    // engage floor if the shopper scrolls or interacts.
+    timer = window.setTimeout(openModal, DESKTOP_MODAL_DELAY_MS);
+    window.addEventListener("scroll", onEngage, { passive: true });
+    window.addEventListener("pointerdown", onEngage);
+    window.addEventListener("keydown", onEngage);
+
+    return teardown;
   }, [pathname]);
 
   // Never keep the seasonal modal open under the mobile breakpoint.
@@ -64,11 +95,13 @@ export default function WinterPairPopup() {
     const scrollY = window.scrollY;
     const body = document.body;
     const html = document.documentElement;
+    const scrollbarGap = Math.max(0, window.innerWidth - html.clientWidth);
     const prev = {
       bodyOverflow: body.style.overflow,
       bodyPosition: body.style.position,
       bodyTop: body.style.top,
       bodyWidth: body.style.width,
+      bodyPaddingRight: body.style.paddingRight,
       htmlOverflow: html.style.overflow,
     };
     html.style.overflow = "hidden";
@@ -76,6 +109,10 @@ export default function WinterPairPopup() {
     body.style.position = "fixed";
     body.style.top = `-${scrollY}px`;
     body.style.width = "100%";
+    // Preserve layout width when the scrollbar disappears (desktop CLS).
+    if (scrollbarGap > 0) {
+      body.style.paddingRight = `${scrollbarGap}px`;
+    }
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
@@ -84,6 +121,7 @@ export default function WinterPairPopup() {
       body.style.position = prev.bodyPosition;
       body.style.top = prev.bodyTop;
       body.style.width = prev.bodyWidth;
+      body.style.paddingRight = prev.bodyPaddingRight;
       window.scrollTo(0, scrollY);
     };
   }, [open]);
@@ -161,7 +199,8 @@ function WinterScene() {
         fill
         sizes="420px"
         className="object-cover object-center"
-        priority
+        // Deferred modal — never compete with page LCP heroes.
+        loading="lazy"
       />
     </div>
   );

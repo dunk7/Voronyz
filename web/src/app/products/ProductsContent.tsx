@@ -529,7 +529,7 @@ export default function ProductsContent({
                     {(slugKey === TRAIL_MIX_SLUG ||
                       (slugKey === FILAMENT_SLUG && filamentSoldOut())) && (
                       <div className="absolute top-3 left-3 z-10">
-                        <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
+                        <span className="rounded-[2px] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
                           Sold Out
                         </span>
                       </div>
@@ -785,7 +785,7 @@ export default function ProductsContent({
                           )}
                           {filamentSoldOut() && (
                             <div className="absolute top-3 left-3 z-10">
-                              <span className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
+                              <span className="rounded-[2px] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
                                 Sold Out
                               </span>
                             </div>

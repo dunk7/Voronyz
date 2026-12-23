@@ -573,7 +573,13 @@ html.site-dark main .footwear-pdp-surface a.bg-black.hover\:bg-neutral-800:hover
 html.site-dark main .footwear-pdp-surface button.bg-black:disabled,
 html.site-dark main .footwear-pdp-surface button.bg-neutral-900:disabled {
   background-color: #d4d4d4 !important;
-  color: #525252 !important;
+  color: #111111 !important;
+}
+
+/* Disabled selected chips invert to light grey — never leave pure white sub-text. */
+html.site-dark main .footwear-pdp-surface button.bg-black:disabled .text-white,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900:disabled .text-white {
+  color: #111111 !important;
 }
 
 html.site-dark main .footwear-pdp-surface button.bg-black .text-white\/80,
@@ -583,6 +589,15 @@ html.site-dark main .footwear-pdp-surface button.bg-neutral-900 .text-white\/80,
 html.site-dark main .footwear-pdp-surface button.bg-neutral-900 .text-white\/75,
 html.site-dark main .footwear-pdp-surface button.bg-neutral-900 .text-white\/70 {
   color: rgb(255 255 255 / 0.8) !important;
+}
+
+html.site-dark main .footwear-pdp-surface button.bg-black:disabled .text-white\/80,
+html.site-dark main .footwear-pdp-surface button.bg-black:disabled .text-white\/75,
+html.site-dark main .footwear-pdp-surface button.bg-black:disabled .text-white\/70,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900:disabled .text-white\/80,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900:disabled .text-white\/75,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900:disabled .text-white\/70 {
+  color: #111111 !important;
 }
 
 html.site-dark main .footwear-pdp-surface button.bg-black .border-white {

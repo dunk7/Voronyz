@@ -9,6 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   SHOWROOM_APPAREL_RAIL,
@@ -616,16 +617,15 @@ export default function ApparelRack({ active }: Props) {
                             <span
                               className={`thrifting-garment${light ? " thrifting-garment--light" : ""}`}
                             >
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
+                              <Image
                                 src={piece.frontImage}
                                 alt={piece.alt}
                                 width={480}
                                 height={640}
                                 draggable={false}
-                                loading="eager"
-                                decoding="sync"
-                                fetchPriority="high"
+                                sizes="(max-width: 767px) 42vw, (max-width: 1280px) 18vw, 260px"
+                                className="h-full w-full"
+                                priority={index < 3}
                               />
                               <span className="thrifting-floor-shadow" aria-hidden />
                               <span className="thrifting-contact-shadow" aria-hidden />

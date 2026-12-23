@@ -99,7 +99,7 @@ export function FilamentPrintSettings() {
   const material = filamentMaterialFromVariant(selection?.key);
 
   return (
-    <div className="mt-10 overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
+    <div className="mt-10 overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5">
       <div className="bg-black px-6 py-4 text-sm font-medium text-white">
         Print settings · {material.label}
       </div>

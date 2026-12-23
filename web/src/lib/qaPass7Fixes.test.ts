@@ -65,7 +65,10 @@ test("apparel scrub is tight and far coverflow pieces fade out for centering", (
 test("products Suspense fallback reserves shelf-wall height (CLS)", () => {
   const page = read("app/products/page.tsx");
   assert.match(page, /ProductsShelfFallback/);
-  assert.match(page, /min\(100svh,\s*52rem\)|clamp\(16\.5rem/);
+  assert.match(page, /clamp\(16\.5rem,\s*42vh,\s*26rem\)/);
+  // Desktop must not reserve a full-viewport stub (Pass #8 CLS).
+  assert.doesNotMatch(page, /min\(100svh,\s*52rem\)/);
+  assert.match(page, /aspect-\[4\/3\]/);
   assert.doesNotMatch(page, /fallback=\{\s*<div className="bg-texture-white min-h-\[80vh\]"/);
   const layout = read("app/layout.tsx");
   assert.match(layout, /\.fsw__mobile\{display:none/);
@@ -83,11 +86,12 @@ test("carousel arrows keep white fill on hover (no sticky black mismatch)", () =
   );
 });
 
-test("mobile sticky ATC hides for FAQ and footer", () => {
+test("mobile sticky ATC hides for FAQ sticky-band and footer", () => {
   const atc = read("components/cart/AddToCart.tsx");
   assert.match(atc, /data-pdp-faq|querySelector\("\[data-pdp-faq\]"\)/);
-  assert.match(atc, /faqInView/);
+  assert.match(atc, /faqInStickyBand|faqInView/);
   assert.match(atc, /footerInView/);
+  assert.match(atc, /STICKY_BAND_PX\s*=\s*80/);
   const pdp = read("app/products/[slug]/page.tsx");
   assert.match(pdp, /data-pdp-faq/);
 });
@@ -101,7 +105,11 @@ test("Celtic Mist partner card is white studio with square corners", () => {
 
 test("Trail Mix flavor sub-text uses ≥4.5:1 contrast tokens", () => {
   const atc = read("components/cart/AddToCart.tsx");
-  assert.match(atc, /text-\[#374151\]/);
+  assert.match(atc, /text-\[#111111\]/);
+  assert.match(
+    atc,
+    /flavor\.description && \([\s\S]{0,360}text-\[#111111\]/,
+  );
   assert.doesNotMatch(
     atc,
     /flavor\.description[\s\S]{0,120}text-white\/80/,

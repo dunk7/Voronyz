@@ -502,15 +502,15 @@
 }
 
 /*
- * Pointer hover — keep white fill + crisp hairline; only tighten the border /
- * icon. Never invert to black fill (mouse click leaves :hover+:focus and
- * would sticky-mismatch Prev vs Next).
+ * Pointer hover / active — keep Prev and Next visually identical at all times
+ * (same white fill, hairline, chevron). Never darken only the clicked button
+ * while the other stays light (Pass #8 sticky hover mismatch).
  */
 @media (hover: hover) and (pointer: fine) {
   .showroom-carousel__nav:hover:not(:disabled) {
     background: #ffffff;
-    border-color: #121212;
-    color: #0b0b0d;
+    border-color: #e5e5e5;
+    color: #121212;
   }
 }
 
@@ -525,8 +525,8 @@
 
 .showroom-carousel__nav:active:not(:disabled) {
   background: #ffffff;
-  border-color: #0b0b0d;
-  color: #0b0b0d;
+  border-color: #e5e5e5;
+  color: #121212;
 }
 
 .showroom-carousel__nav:disabled {
@@ -1167,6 +1167,8 @@
 .thrifting-piece--hoodie .thrifting-garment img {
   object-fit: contain;
   object-position: center bottom;
+  width: 100%;
+  height: 100%;
 }
 
 .thrifting-piece__hit {
