@@ -282,7 +282,7 @@ export default function FootwearShelfWall() {
                       alt={item.alt}
                       fill
                       className="fsw__shoe-img"
-                      sizes="(max-width: 1024px) 18vw, 14rem"
+                      sizes="(max-width: 1024px) 20vw, 22rem"
                       priority={index < 5}
                       showLogoPlaceholder={false}
                     />

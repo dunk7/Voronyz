@@ -48,7 +48,7 @@ function isMobileViewport() {
 /** SNUG-style coverflow from fractional offset `o` from the active index. */
 function styleFromOffset(o: number, mobile: boolean) {
   const angle = mobile ? 22 : 26;
-  const slot = mobile ? 108 : 148;
+  const slot = mobile ? 108 : 176;
   const rotateY = clamp(o, -2.2, 2.2) * -angle;
   const abs = Math.abs(o);
   const translateX = o * slot;
@@ -63,8 +63,8 @@ function styleFromOffset(o: number, mobile: boolean) {
 }
 
 export default function ApparelRack({ active }: Props) {
-  const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   /** Transform + hit target live on the piece itself (not an inner visual span). */
@@ -301,19 +301,25 @@ export default function ApparelRack({ active }: Props) {
     [snapTo],
   );
 
-  /** Arrow keys when the rack is ≥50% in view (not gated on focus). */
+  /** Arrow keys when the sticky rack panel is ≥50% in view (not gated on focus). */
   useEffect(() => {
     if (!active) return;
-    const root = rootRef.current;
-    if (!root) return;
+    const sticky = stickyRef.current;
+    if (!sticky) return;
     let inView = false;
+    const setApparelRackActive = (on: boolean) => {
+      if (typeof document === "undefined") return;
+      if (on) document.documentElement.dataset.apparelRackActive = "1";
+      else delete document.documentElement.dataset.apparelRackActive;
+    };
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = Boolean(entry && entry.intersectionRatio >= 0.5);
+        setApparelRackActive(inView);
       },
       { threshold: [0, 0.5, 1] },
     );
-    io.observe(root);
+    io.observe(sticky);
     const onKey = (e: KeyboardEvent) => {
       if (!inView) return;
       if (e.key === "ArrowLeft") {
@@ -328,6 +334,7 @@ export default function ApparelRack({ active }: Props) {
     return () => {
       io.disconnect();
       window.removeEventListener("keydown", onKey);
+      setApparelRackActive(false);
     };
   }, [active, scrollByDir]);
 
@@ -375,8 +382,9 @@ export default function ApparelRack({ active }: Props) {
     if (e.button !== 0) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest(".thrifting-nav, .thrifting-cta, .thrifting-shop")) return;
-    draggingRef.current = true;
-    interactionLockRef.current = true;
+    // Record intent only — do not capture or mark dragging until the 6px
+    // threshold, so clicks on a.thrifting-piece__hit still fire.
+    draggingRef.current = false;
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -386,20 +394,25 @@ export default function ApparelRack({ active }: Props) {
       moved: false,
     };
     velocityRef.current = 0;
-    // Capture on .thrifting-scroll (this element) — NOT the parent stage —
-    // so pointermove/up/click still reach the scroll handlers + garment links.
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore
-    }
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     const dx = e.clientX - drag.startX;
-    if (!drag.moved && Math.abs(dx) > 6) drag.moved = true;
+    if (!drag.moved && Math.abs(dx) > 6) {
+      drag.moved = true;
+      draggingRef.current = true;
+      suppressClickRef.current = true;
+      interactionLockRef.current = true;
+      // Capture on .thrifting-scroll (this element) — NOT the parent stage —
+      // so pointermove/up still reach the scroll handlers after a real drag.
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+    }
     if (!drag.moved) return;
 
     const width = stageRef.current?.clientWidth || 360;
@@ -453,7 +466,7 @@ export default function ApparelRack({ active }: Props) {
   if (!active || pieces.length === 0) return null;
 
   return (
-    <div className="thrifting" ref={rootRef}>
+    <div className="thrifting">
       <header className="thrifting-header">
         <p className="thrifting-kicker">
           <span>New Collection</span>
@@ -470,7 +483,11 @@ export default function ApparelRack({ active }: Props) {
         ref={trackRef}
         style={{ height: `calc(100svh + ${scrubHeight}px)` }}
       >
-        <div className="thrifting-sticky" style={{ top: STICKY_TOP_PX }}>
+        <div
+          className="thrifting-sticky"
+          ref={stickyRef}
+          style={{ top: STICKY_TOP_PX }}
+        >
           <div className="thrifting-stage" data-apparel-white-stage="" ref={stageRef}>
             <button
               type="button"

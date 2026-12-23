@@ -63,7 +63,7 @@ function productCardImageFitClass(slug: string, src: string): string {
 
 /** Shop-all CTA under the home Footwear and Apparel teasers — shared width so both match. */
 const SHOP_ALL_CTA_CLASS =
-  "inline-flex h-11 w-60 items-center justify-center whitespace-nowrap rounded-md bg-neutral-900 px-7 text-sm font-medium text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2";
+  "inline-flex h-11 w-60 items-center justify-center whitespace-nowrap rounded-md bg-neutral-900 px-7 text-sm font-bold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2";
 
 type Product = FootwearListProduct;
 
@@ -296,9 +296,9 @@ export default function ProductsContent({
   }, [showApparelContinuation]);
 
   const homeSectionTitleClass =
-    "text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-neutral-900 text-center";
+    "text-2xl sm:text-[1.75rem] font-bold tracking-tight text-neutral-900 text-center";
   const sectionHeadingClass =
-    "text-3xl font-semibold tracking-tight text-neutral-900 text-center";
+    "text-3xl font-bold tracking-tight text-neutral-900 text-center";
   const titleClass = isHomeFootwearTeaser ? homeSectionTitleClass : sectionHeadingClass;
   const TitleTag = isHomeFootwearTeaser ? "h2" : "h1";
   /** Homepage heading stays plain type; click still opens All Footwear (/products). */
@@ -686,17 +686,17 @@ export default function ProductsContent({
               <div className="mb-8 sm:mb-10 text-center">
                 <h2
                   id="home-engineering-heading"
-                  className="text-center text-4xl font-semibold tracking-tight text-[#121214] sm:text-5xl md:text-6xl"
+                  className="text-center text-4xl font-bold tracking-tight text-[#111111] sm:text-5xl md:text-6xl"
                 >
                   Engineering
                 </h2>
-                <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
+                <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#374151] sm:text-[15px]">
                   We manufacture our own TPU AIR in-house — then print footwear on demand.
                   No mystery third-party foam. Material science, end to end.
                 </p>
               </div>
-              <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-2xl ring-1 ring-black/5 sm:mb-10 sm:rounded-3xl">
-                <div className="relative aspect-[16/9] w-full bg-white">
+              <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-2xl bg-[#FFFFFF] ring-1 ring-black/5 sm:mb-10 sm:rounded-3xl">
+                <div className="relative aspect-[4/3] w-full bg-[#FFFFFF]">
                   <SoftImage
                     src="/images/extruder-real.jpg"
                     alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
@@ -764,7 +764,7 @@ export default function ProductsContent({
                           )}
                         </div>
                         <div className="mt-4 px-0.5">
-                          <h3 className="text-[15px] font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2">
+                          <h3 className="text-[15px] font-bold text-[#111111] transition-colors group-hover:text-black line-clamp-2">
                             {p.name}
                           </h3>
                         </div>

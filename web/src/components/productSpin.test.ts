@@ -19,7 +19,10 @@ test("All Footwear uses real in-house extruder photo — not reel or rejected pr
   assert.doesNotMatch(products, /ProductSpin/);
   assert.match(studio, /extruder-real\.jpg/);
   assert.match(products, /extruder-real\.jpg/);
-  assert.match(studio, /aspect-video/);
+  assert.match(studio, /aspect-\[4\/3\]/);
+  assert.doesNotMatch(studio, /aspect-video/);
+  assert.match(studio, /bg-\[#FFFFFF\]/);
+  assert.match(products, /aspect-\[4\/3\]/);
   assert.match(studio, /TPU AIR/);
   assert.doesNotMatch(studio, /<video/);
   assert.doesNotMatch(studio, /futuristic-3d-printer/);

@@ -19,7 +19,7 @@ export default function AboutStory({ priority = false }: AboutStoryProps) {
         />
       </div>
 
-      <div className="prose prose-lg text-neutral-700 leading-relaxed space-y-5">
+      <div className="prose prose-lg text-[#374151] leading-relaxed space-y-5">
         <p>
           Voronyz is a next-generation 3D-printed footwear brand. We engineer
           precision Voronoi lattice shoes, Recovery Air Slides, Sport Clogs,

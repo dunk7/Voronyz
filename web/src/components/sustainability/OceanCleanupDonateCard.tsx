@@ -58,19 +58,19 @@ export default function OceanCleanupDonateCard() {
         </a>
 
         <div className="flex flex-col justify-center px-5 py-7 sm:px-8 sm:py-9">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-700/80">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#0369a1]">
             Direct to {OCEAN_CLEANUP_FUND_HOST}
           </p>
           <h2
             id="ocean-cleanup-donate-heading"
-            className="mt-2 text-2xl font-semibold tracking-tight text-neutral-950 sm:text-3xl"
+            className="mt-2 text-2xl font-bold tracking-tight text-[#111111] sm:text-3xl"
           >
             Clean the oceans. Not a Voronyz donation.
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-[15px]">
+          <p className="mt-3 text-sm leading-relaxed text-[#374151] sm:text-[15px]">
             Co-founder Alex Chapman’s mission is to clean our oceans — so we send
             supporters straight to The Ocean Cleanup.{" "}
-            <span className="font-medium text-neutral-900">
+            <span className="font-bold text-[#111111]">
               100% goes directly to {OCEAN_CLEANUP_ORG_NAME}
             </span>
             . Voronyz never collects, holds, or touches donation funds.
@@ -88,7 +88,7 @@ export default function OceanCleanupDonateCard() {
           >
             {OCEAN_CLEANUP_CTA_LABEL}
           </a>
-          <p className="mt-3 text-xs leading-relaxed text-neutral-500">
+          <p className="mt-3 text-xs leading-relaxed text-[#374151]">
             Opens {OCEAN_CLEANUP_DONATE_URL}. You donate on their site — we never
             take a cut.
           </p>

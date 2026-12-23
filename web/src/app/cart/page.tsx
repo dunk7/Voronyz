@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 export default function CartPage() {
   return (
-    <div className="bg-texture-white">
+    <div className="studio-white-page bg-[#FFFFFF]">
       <div className="container py-12">
-        <h1 className="text-2xl font-semibold mb-6 text-neutral-900">Your Cart</h1>
+        <h1 className="text-2xl font-bold mb-6 text-[#111111]">Your Cart</h1>
         <CartClient />
       </div>
     </div>

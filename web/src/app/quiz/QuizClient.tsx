@@ -400,7 +400,7 @@ export default function QuizClient() {
 
   if (!ready) {
     return (
-      <div className="max-w-2xl mx-auto py-10 text-center text-neutral-500">
+      <div className="max-w-2xl mx-auto py-10 text-center text-[#374151]">
         Loading…
       </div>
     );
@@ -410,14 +410,14 @@ export default function QuizClient() {
     return (
       <div className="space-y-10 fade-in-up">
         <div className="max-w-2xl">
-          <p className="uppercase tracking-[0.28em] text-xs text-neutral-500 mb-3">
+          <p className="uppercase tracking-[0.28em] text-xs text-[#374151] mb-3">
             Your results
           </p>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-neutral-900">
             {profile.title}
           </h2>
           <p className="mt-4 text-lg text-neutral-700 leading-relaxed">{profile.summary}</p>
-          <p className="mt-3 text-sm text-neutral-500 leading-relaxed">{profile.why}</p>
+          <p className="mt-3 text-sm text-[#374151] leading-relaxed">{profile.why}</p>
           <p className="mt-6 rounded-2xl bg-neutral-900 text-white px-5 py-4 text-sm sm:text-base leading-relaxed">
             These are the products that match what you told us you need. Add them to
             your cart to get started — you can still pick colors and sizes on the product
@@ -426,7 +426,7 @@ export default function QuizClient() {
         </div>
 
         {productsLoading ? (
-          <p className="text-neutral-500">Loading your matches…</p>
+          <p className="text-[#374151]">Loading your matches…</p>
         ) : null}
         {productsError ? (
           <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
@@ -464,7 +464,7 @@ export default function QuizClient() {
                           {product.name}
                         </Link>
                       </h3>
-                      <p className="mt-1 text-sm text-neutral-600 line-clamp-2">
+                      <p className="mt-1 text-sm text-[#374151] line-clamp-2">
                         {product.description}
                       </p>
                     </div>
@@ -499,7 +499,7 @@ export default function QuizClient() {
 
                   {!soldOut ? (
                     <div className="grid grid-cols-2 gap-3">
-                      <label className="text-xs text-neutral-500 space-y-1">
+                      <label className="text-xs text-[#374151] space-y-1">
                         <span className="block uppercase tracking-wider">Color</span>
                         <select
                           className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-neutral-900"
@@ -523,7 +523,7 @@ export default function QuizClient() {
                           ))}
                         </select>
                       </label>
-                      <label className="text-xs text-neutral-500 space-y-1">
+                      <label className="text-xs text-[#374151] space-y-1">
                         <span className="block uppercase tracking-wider">Size</span>
                         <select
                           className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-neutral-900"
@@ -556,7 +556,7 @@ export default function QuizClient() {
                       </label>
                     </div>
                   ) : (
-                    <p className="text-sm text-neutral-500">Currently unavailable</p>
+                    <p className="text-sm text-[#374151]">Currently unavailable</p>
                   )}
 
                   <div className="flex flex-wrap gap-2">
@@ -607,7 +607,7 @@ export default function QuizClient() {
           <button
             type="button"
             onClick={goBack}
-            className="text-sm text-neutral-500 hover:text-neutral-800 underline-offset-4 hover:underline px-2"
+            className="text-sm text-[#374151] hover:text-neutral-800 underline-offset-4 hover:underline px-2"
           >
             Back to last question
           </button>
@@ -619,7 +619,7 @@ export default function QuizClient() {
   return (
     <div className="max-w-2xl mx-auto">
       <div className="mb-8">
-        <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-neutral-500 mb-2">
+        <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-[#374151] mb-2">
           <span>
             Question {step + 1} of {totalSteps}
           </span>
@@ -640,7 +640,7 @@ export default function QuizClient() {
               {question.prompt}
             </h2>
             {question.helper ? (
-              <p className="mt-2 text-neutral-600">{question.helper}</p>
+              <p className="mt-2 text-[#374151]">{question.helper}</p>
             ) : null}
           </div>
 
@@ -664,7 +664,7 @@ export default function QuizClient() {
                   {option.hint ? (
                     <span
                       className={`block mt-1 text-sm ${
-                        selected ? "text-white/70" : "text-neutral-500"
+                        selected ? "text-white/70" : "text-[#374151]"
                       }`}
                     >
                       {option.hint}
@@ -686,7 +686,7 @@ export default function QuizClient() {
               type="button"
               onClick={goBack}
               disabled={step === 0 || submitting}
-              className="text-sm text-neutral-500 hover:text-neutral-800 disabled:opacity-40"
+              className="text-sm text-[#374151] hover:text-neutral-800 disabled:opacity-40"
             >
               Back
             </button>

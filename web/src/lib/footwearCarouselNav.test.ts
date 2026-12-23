@@ -22,3 +22,10 @@ test("homepage footwear carousel arrows sit on the shoe-name row, not over the p
   assert.match(showroom, /showroom-label__name/);
   assert.match(showroom, /--showroom-nav-bottom/);
 });
+
+test("desktop footwear carousel hides side shoe names so arrows sit on the active label", () => {
+  assert.match(
+    css,
+    /@media \(min-width:\s*768px\)\s*\{[\s\S]*\.showroom-carousel--rail \.showroom-shelf:not\(\.showroom-shelf--active\) \.showroom-label[\s\S]*opacity:\s*0/,
+  );
+});

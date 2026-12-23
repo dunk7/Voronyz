@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SustainabilityPage() {
   return (
-    <main className="bg-[#F4F8F6]">
+    <main className="studio-white-page bg-[#FFFFFF]">
       <SustainabilitySection />
     </main>
   );
