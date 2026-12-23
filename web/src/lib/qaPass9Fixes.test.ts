@@ -84,10 +84,7 @@ test("P2: Winter cart discount still auto-applies (Slides $50 + Tee $20 → $60)
 
 test("P2: leftover homepage / filament / mobile controls are ≤2px square", () => {
   const products = read("app/products/ProductsContent.tsx");
-  assert.match(
-    products,
-    /rounded-\[2px\] bg-\[#FFFFFF\] ring-1 ring-black\/5 sm:mb-10/,
-  );
+  assert.match(products, /ExtruderGallery/);
   assert.match(
     products,
     /aspect-square w-full overflow-hidden rounded-\[2px\] bg-white ring-1 ring-black\/5 shadow-\[0_10px_28px/,
@@ -97,6 +94,9 @@ test("P2: leftover homepage / filament / mobile controls are ≤2px square", () 
     products,
     /max-w-3xl overflow-hidden rounded-2xl/,
   );
+  const extruderCss = read("app/globals.css");
+  assert.match(extruderCss, /\.extruder-gallery__nav\s*\{[^}]*border-radius:\s*2px/s);
+  assert.match(extruderCss, /\.extruder-gallery__thumb\s*\{[^}]*border-radius:\s*2px/s);
 
   const quiz = read("components/apparel/TakeTheQuizPromo.tsx");
   assert.match(quiz, /rounded-\[2px\] bg-neutral-900/);

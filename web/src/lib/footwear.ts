@@ -34,9 +34,9 @@ export const SLIP_ONS_SHOWROOM_IMAGES = [
   "/images/showroom/slip-ons/black/angle-05.webp",
 ] as const;
 
-/** Dragonflies — locked toe-RIGHT studio cutouts (side-lateral hero first). */
+/** Dragonflies — locked toe-RIGHT white-studio set (side_lateral hero first). */
 export const DRAGONFLY_SHOWROOM_IMAGES = [
-  "/images/showroom/dragonflies/black/hero.webp",
+  "/images/showroom/dragonflies/black/side_lateral.webp",
   "/images/showroom/dragonflies/black/front_34.webp",
   "/images/showroom/dragonflies/black/front.webp",
   "/images/showroom/dragonflies/black/rear_34.webp",

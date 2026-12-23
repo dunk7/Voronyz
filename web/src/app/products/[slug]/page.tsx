@@ -971,7 +971,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       titleName: "Dragonflies",
       description:
         "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $55.",
-      images: ["/images/showroom/dragonflies/black/hero.webp"],
+      images: ["/images/showroom/dragonflies/black/side_lateral.webp"],
       slug,
     });
   }
@@ -1051,9 +1051,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (slug === STL_FILES_SLUG) {
     return pdpMetadata({
-      titleName: "3D Printed Shoes STL Files — Printable Footwear $1",
+      titleName: "Blueprints — Raw 3D Footwear Geometry $1",
       description:
-        "Buy printable footwear STL files for Voronyz 3D printed shoes — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, Alien Runners. Each 3D printed shoes STL is $1. TPU lattice footwear files.",
+        "Voronyz Blueprints are raw 3D geometry files only — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, Alien Runners. $1 each. Finished footwear is engineered with proprietary multi-density slicer profiles and foaming AIR TPU.",
       images: [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
       slug,
     });

@@ -52,7 +52,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3) Apparel Rack — overflow visible so 3D coverflow isn't clipped. */}
+      {/* 3) Apparel studio grid — no scroll-hijack. */}
       <section
         className="home-arch-section home-arch-section--apparel"
         aria-label="Apparel"
@@ -63,7 +63,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4) STL → Celtic Mist → Engineering */}
+      {/* 4) Celtic Mist → Engineering (Blueprints live at /blueprints) */}
       <div className="bg-white">
         <Suspense
           fallback={

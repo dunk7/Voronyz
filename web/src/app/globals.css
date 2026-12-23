@@ -2477,3 +2477,98 @@ html.site-dark main .footwear-studio-render .text-\[\#374151\] {
     opacity: 0.32;
   }
 }
+
+/* Filament Extruder gallery — white studio, square ≤2px controls */
+.extruder-gallery {
+  width: 100%;
+  background: #ffffff;
+}
+
+.extruder-gallery__stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+
+.extruder-gallery__stage:active {
+  cursor: grabbing;
+}
+
+.extruder-gallery__frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: #ffffff;
+  /* CLS lock */
+  min-height: 12rem;
+}
+
+.extruder-gallery__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #ffffff;
+  color: #111111;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.extruder-gallery__nav:hover {
+  border-color: rgba(0, 0, 0, 0.28);
+}
+
+.extruder-gallery__nav--prev { left: 0.65rem; }
+.extruder-gallery__nav--next { right: 0.65rem; }
+
+.extruder-gallery__thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.extruder-gallery__thumb {
+  width: 4.25rem;
+  height: 4.25rem;
+  padding: 0;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.extruder-gallery__thumb.is-active {
+  border-color: #111111;
+  box-shadow: 0 0 0 1px #111111;
+}
+
+.extruder-gallery__thumb-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+}
+
+@media (max-width: 390px) {
+  .extruder-gallery__thumb {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}

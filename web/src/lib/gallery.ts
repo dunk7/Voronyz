@@ -120,7 +120,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: "dragonfly-studio",
-    src: "/images/showroom/dragonflies/black/hero.webp",
+    src: "/images/showroom/dragonflies/black/side_lateral.webp",
     alt: "Black Voronyz Dragonflies 3D-printed sneaker with lattice upper, toe right",
     layout: "square",
   },

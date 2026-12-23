@@ -120,7 +120,7 @@ test("Lattice Insoles are removed from the live footwear catalog", () => {
 
 test("Dragonfly thumbnail is the side-profile showroom hero", () => {
   const dragonfly = FOOTWEAR_CATALOG.find((item) => item.slug === "dragonfly");
-  const sideProfile = "/images/showroom/dragonflies/black/hero.webp";
+  const sideProfile = "/images/showroom/dragonflies/black/side_lateral.webp";
   const threeQuarter = "/images/showroom/dragonflies/black/front_34.webp";
   const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../..", "public");
   assert.equal(dragonfly?.images[0], sideProfile);

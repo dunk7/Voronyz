@@ -41,7 +41,9 @@ export function getProductThumbnail(input: { slug?: string; images?: unknown }):
   // Special-case: canonical cover assets for known products
   // V3 detail lattice is full-bleed — never use it as a main/thumbnail.
   if (input.slug === "v3-slides") return V3_SLIDES_HERO;
-  if (input.slug === "dragonfly") return "/images/showroom/dragonflies/black/hero.webp";
+  if (input.slug === "dragonfly") {
+    return "/images/showroom/dragonflies/black/side_lateral.webp";
+  }
   if (input.slug === "slip-ons") return "/images/showroom/slip-ons/black/hero.webp";
   if (input.slug === "apocalypse-boots") {
     return "/images/showroom/apocalypse-boots/black/hero.webp";

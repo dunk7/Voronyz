@@ -27,11 +27,11 @@ import ApparelProductGrid, {
   type ApparelGridProduct,
 } from "@/components/apparel/ApparelProductGrid";
 import HomeSecondaryLinks from "@/components/HomeSecondaryLinks";
-import HomeStlListing from "@/components/HomeStlListing";
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import FootwearShelfWall from "@/components/footwear/FootwearShelfWall";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
 import AllFootwearStudioRender from "@/components/footwear/AllFootwearStudioRender";
+import ExtruderGallery from "@/components/engineering/ExtruderGallery";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import {
   CELTIC_MIST_HERO_EYEBROW,
@@ -463,16 +463,8 @@ export default function ProductsContent({
           /* ── Product grid (Engineering / Collaborative / search) ── */
           <>
           {isEngineeringCatalog ? (
-            <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/10 sm:mb-10">
-              <div className="relative aspect-[4/3] w-full bg-[#FFFFFF]">
-                <SoftImage
-                  src="/images/extruder-real.jpg"
-                  alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
-                  fill
-                  className="object-contain object-center"
-                  sizes="(max-width: 768px) 100vw, 48rem"
-                />
-              </div>
+            <div className="mx-auto mb-8 max-w-3xl sm:mb-10">
+              <ExtruderGallery headingId="engineering-extruder-gallery" />
             </div>
           ) : null}
           <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
@@ -566,22 +558,6 @@ export default function ProductsContent({
 
         {isHomeFootwearTeaser ? (
           <section
-            id="stl-files"
-            aria-labelledby="home-stl-heading"
-            className="home-lab-section"
-          >
-            <div className="tech-grid tech-grid--arch" aria-hidden />
-            <div className="home-lab-section__inner">
-              <h2 id="home-stl-heading" className="sr-only">
-                Digital Files
-              </h2>
-              <HomeStlListing />
-            </div>
-          </section>
-        ) : null}
-
-        {isHomeFootwearTeaser ? (
-          <section
             id="celtic-mist"
             aria-labelledby="home-celtic-mist-heading"
             className="home-lab-section celtic-mist-section"
@@ -605,46 +581,47 @@ export default function ProductsContent({
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
-            {/* Celtic Mist spray lead + individual scent cards only — full-color studio. */}
+            {/* Shoe render fully uncovered — copy/CTA sit beside the photo, never on top. */}
             <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-6">
-              <Link
-                href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
-                onClick={(e) => handleCardClick(e, HOME_CELTIC_MIST_TEASER_SLUGS[0])}
-                className="celtic-mist-hero group relative block w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/10 transition-all duration-300 hover:shadow-xl hover:ring-black/15 aspect-[16/9] sm:aspect-[21/9]"
-              >
-                {/* Opaque white studio plate — architectural grid never sits behind the photo. */}
-                <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
-                {/* Mobile 16:9 — Celtic Mist spray hero. */}
-                <SoftImage
-                  src={CELTIC_MIST_LIFESTYLE_SHOES}
-                  alt="Celtic Mist freshening spray — keep every Voronyz pair fresh"
-                  fill
-                  className="celtic-mist-photo object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:hidden"
-                  sizes="100vw"
-                />
-                {/* Desktop 21:9 — same spray hero, wide crop. */}
-                <SoftImage
-                  src={CELTIC_MIST_LIFESTYLE_SHOES_WIDE}
-                  alt="Celtic Mist freshening spray — keep every Voronyz pair fresh"
-                  fill
-                  className="celtic-mist-photo hidden object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:block"
-                  sizes="64rem"
-                />
-                {/* Crisp dark type plate — no grey/black wash over the product photo. */}
-                <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8">
-                  <div className="inline-block max-w-full rounded-[2px] bg-white/92 px-3 py-2 ring-1 ring-black/10 sm:px-4 sm:py-2.5">
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-600">
-                      {CELTIC_MIST_HERO_EYEBROW}
-                    </p>
-                    <p className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight text-[#121214]">
-                      {CELTIC_MIST_HERO_LINE}
-                    </p>
-                    <span className="mt-3 inline-flex h-9 items-center justify-center rounded-[2px] bg-[#0b0b0d] px-4 text-[11px] font-bold uppercase tracking-[0.14em] text-white sm:mt-4 sm:h-10 sm:px-5 sm:text-xs">
-                      Explore Celtic Mist
-                    </span>
-                  </div>
+              <div className="celtic-mist-hero grid overflow-hidden rounded-[2px] bg-white ring-1 ring-black/10 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)]">
+                <Link
+                  href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
+                  prefetch
+                  className="group relative block aspect-[4/3] w-full cursor-pointer bg-white sm:aspect-auto sm:min-h-[22rem]"
+                  aria-label="Explore Celtic Mist"
+                >
+                  <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
+                  <SoftImage
+                    src={CELTIC_MIST_LIFESTYLE_SHOES}
+                    alt="Celtic Mist freshening spray with Voronyz footwear — shoes fully visible"
+                    fill
+                    className="celtic-mist-photo object-cover object-left transition-transform duration-500 group-hover:scale-[1.02] sm:hidden"
+                    sizes="100vw"
+                  />
+                  <SoftImage
+                    src={CELTIC_MIST_LIFESTYLE_SHOES_WIDE}
+                    alt="Celtic Mist freshening spray with Voronyz footwear — shoes fully visible"
+                    fill
+                    className="celtic-mist-photo hidden object-cover object-left transition-transform duration-500 group-hover:scale-[1.02] sm:block"
+                    sizes="40rem"
+                  />
+                </Link>
+                <div className="flex flex-col justify-center gap-3 bg-[#FFFFFF] px-5 py-6 sm:px-8 sm:py-10">
+                  <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-600">
+                    {CELTIC_MIST_HERO_EYEBROW}
+                  </p>
+                  <p className="text-lg font-semibold tracking-tight text-[#121214] sm:text-2xl">
+                    {CELTIC_MIST_HERO_LINE}
+                  </p>
+                  <Link
+                    href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
+                    prefetch
+                    className="inline-flex h-9 w-fit cursor-pointer items-center justify-center rounded-[2px] bg-[#0b0b0d] px-4 text-[11px] font-bold uppercase tracking-[0.14em] text-white sm:h-10 sm:px-5 sm:text-xs"
+                  >
+                    Explore Celtic Mist
+                  </Link>
                 </div>
-              </Link>
+              </div>
               <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
                 {HOME_CELTIC_MIST_TEASER_SLUGS.flatMap((slug) => {
                   const p = getHealthCatalogSeed().find(
@@ -726,18 +703,10 @@ export default function ProductsContent({
                   No mystery third-party foam. Material science, end to end.
                 </p>
               </div>
-              <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/5 sm:mb-10">
-                <div className="relative aspect-[4/3] w-full bg-[#FFFFFF]">
-                  <SoftImage
-                    src="/images/extruder-real.jpg"
-                    alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
-                    fill
-                    className="object-contain object-center"
-                    sizes="(max-width: 768px) 100vw, 48rem"
-                  />
-                </div>
+              <div className="mx-auto mb-8 max-w-3xl sm:mb-10">
+                <ExtruderGallery headingId="home-engineering-extruder-gallery" />
               </div>
-              {/* Filament first — STLs only appear here as the image-led listing below. */}
+              {/* Filament first — Blueprints live at /blueprints, not beside footwear. */}
               <div className="mx-auto grid max-w-md grid-cols-1 gap-4 sm:gap-6">
                 {getAccessoryCatalogSeed()
                   .filter((p) => (p.slug || "").trim().toLowerCase() === FILAMENT_SLUG)

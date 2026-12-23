@@ -31,7 +31,7 @@ const showroom = readFileSync(
   "utf8",
 );
 
-test("All Footwear /products uses the glass shelf wall — not stacked dark cards", () => {
+test("All Footwear /products uses white studio wall with direct PDP Links", () => {
   assert.match(products, /FootwearShelfWall/);
   assert.match(products, /<FootwearShelfWall\s*\/>/);
   assert.ok(existsSync(join(root, "components/footwear/FootwearShelfWall.tsx")));
@@ -39,15 +39,15 @@ test("All Footwear /products uses the glass shelf wall — not stacked dark card
     existsSync(join(root, "components/footwear/footwear-shelf-wall.css")),
   );
   assert.match(wall, /SHOWROOM_FOOTWEAR/);
-  assert.match(wall, /Add to bag/);
-  assert.match(wall, /View full product/);
-  assert.match(wall, /Back to wall/);
-  assert.match(wall, /View product/);
-  assert.match(wall, /fsw__dock/);
+  assert.match(wall, /showroomFootwearHref/);
+  assert.match(wall, /prefetch/);
+  assert.match(wall, /cursor-pointer/);
+  // Direct PDP navigation — no dead-end drawer / dock.
+  assert.doesNotMatch(wall, /openDetail|fsw__detail|fsw__dock|View full product|Back to wall/);
+  assert.doesNotMatch(wall, /createPortal|Add to bag/);
   assert.match(wallCss, /#ffffff|#fff\b|var\(--fsw-wall\)/);
-  assert.match(wallCss, /\.fsw__shelf/);
-  assert.match(wallCss, /fsw__dock/);
-  assert.doesNotMatch(wall, /small-batch|small batch/i);
+  // No horizontal shelf / LED indicator bars under shoes.
+  assert.doesNotMatch(wall, /fsw__shelf/);
   assert.match(wallCss, /--fsw-wall:\s*#ffffff/);
   assert.match(wallCss, /fsw__grid-frame::before/);
   assert.match(wallCss, /zero grid lines behind shoes/i);
@@ -58,6 +58,7 @@ test("All Footwear /products uses the glass shelf wall — not stacked dark card
   assert.match(wall, /sizes="\(max-width: 1024px\) 20vw, 22rem"/);
   assert.doesNotMatch(wallCss, /background:\s*#0a0a0b|background:\s*#3a3633|background:\s*#121214/);
   assert.doesNotMatch(wall, /rounded-\[1\.75rem\].*bg-neutral-950/);
+  assert.doesNotMatch(wall, /small-batch|small batch/i);
 });
 
 test("All Footwear shelf wall keeps exact live volume-first prices", () => {
@@ -83,6 +84,8 @@ test("Homepage horizontal footwear showcase stays untouched by the shelf wall", 
   assert.match(page, /ShowroomExperience|sections="footwear"/);
   assert.doesNotMatch(showroom, /FootwearShelfWall/);
   assert.match(showroom, /showroom-shelf|SHOWROOM_FOOTWEAR/);
+  assert.match(showroom, /prefetch/);
+  assert.match(showroom, /cursor-pointer/);
 });
 
 test("Desktop shelf shoes are enlarged and always show name + price", () => {

@@ -256,6 +256,7 @@
   width: 100%;
   text-decoration: none;
   color: inherit;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1451,4 +1452,179 @@
   .showroom-focus__panel {
     opacity: 1;
   }
+}
+
+/* ── Apparel studio grid (replaces thrifting scroll-hijack) ── */
+.apparel-studio {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2.5rem;
+  background: #ffffff;
+}
+
+.apparel-studio__header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.apparel-studio__kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 20, 0.55);
+}
+
+.apparel-studio__kicker-sep {
+  margin: 0 0.4em;
+  opacity: 0.45;
+}
+
+.apparel-studio__title {
+  margin-top: 0.55rem;
+  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.apparel-studio__lede {
+  margin: 0.55rem auto 0;
+  max-width: 28rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #374151;
+}
+
+.apparel-studio__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0.85rem;
+}
+
+@media (min-width: 900px) {
+  .apparel-studio__grid {
+    gap: 1.75rem 2rem;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+}
+
+.apparel-studio__card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.apparel-studio__hit {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.apparel-studio__stage {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  /* Reserve paint box — CLS = 0 */
+  contain: layout paint;
+}
+
+.apparel-studio__stage--light {
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 88%, rgba(0, 0, 0, 0.05), transparent 70%),
+    #ffffff;
+}
+
+.apparel-studio__img {
+  object-fit: contain;
+  object-position: center;
+  padding: 6%;
+}
+
+.apparel-studio__shadow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 8%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.12), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.apparel-studio__meta {
+  margin-top: 0.85rem;
+  text-align: center;
+}
+
+.apparel-studio__name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #111111;
+}
+
+.apparel-studio__price {
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #111111;
+  font-variant-numeric: tabular-nums;
+}
+
+.apparel-studio__toggle {
+  align-self: center;
+  margin-top: 0.65rem;
+  min-height: 2rem;
+  padding: 0 0.85rem;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #111111;
+  cursor: pointer;
+}
+
+.apparel-studio__toggle:hover {
+  border-color: rgba(0, 0, 0, 0.28);
+}
+
+.apparel-studio__footer {
+  margin-top: 1.75rem;
+  display: flex;
+  justify-content: center;
+}
+
+.apparel-studio__shop {
+  display: inline-flex;
+  height: 2.75rem;
+  min-width: 12rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: #0b0b0d;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.apparel-studio__shop:hover {
+  background: #000000;
 }

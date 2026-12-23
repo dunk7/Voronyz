@@ -13,7 +13,7 @@ import {
 import { formatCentsAsCurrency } from "@/lib/money";
 
 /**
- * Zellerfeld-inspired Digital Files library for the STL PDP.
+ * Blueprints library for the $1 maker PDP.
  * Full-color studio thumbs matching All Footwear — Gators never appear.
  */
 export default function StlMakerLibrary({
@@ -27,12 +27,12 @@ export default function StlMakerLibrary({
   return (
     <section className="stl-library" aria-labelledby="stl-library-heading">
       <div className="stl-library__intro">
-        <p className="stl-library__eyebrow">Digital Files</p>
+        <p className="stl-library__eyebrow">Makers</p>
         <h2 id="stl-library-heading" className="stl-library__title">
-          STL Files
+          Blueprints
         </h2>
         <p className="stl-library__lede">
-          Select a model. Pay $1. Download instantly.
+          Raw 3D geometry only — $1 each. Finished footwear is engineered separately.
         </p>
       </div>
 

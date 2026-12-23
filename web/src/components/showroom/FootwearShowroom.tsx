@@ -43,9 +43,12 @@ function ShelfVisual({
     <>
       <Link
         href={showroomFootwearHref(item, color)}
-        className="showroom-shelf__hit"
+        prefetch
+        className="showroom-shelf__hit cursor-pointer"
         aria-label={`Shop ${item.name}${color ? ` in ${footwearColorLabel(color)}` : ""}`}
         onClick={(e) => {
+          // Only block navigation when the rail was actually dragged.
+          // Never wait on animations, settle timers, or router.push.
           if (
             (e.currentTarget.closest(".showroom-carousel__track") as HTMLElement | null)
               ?.dataset.dragging === "1"

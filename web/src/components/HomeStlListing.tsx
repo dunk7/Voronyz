@@ -10,8 +10,8 @@ import {
 import { formatCentsAsCurrency } from "@/lib/money";
 
 /**
- * Zellerfeld-inspired Digital Files grid for the homepage.
- * Same clean white studio renders as All Footwear — never grayscale stubs.
+ * Blueprints grid — raw 3D geometry files at $1.
+ * Kept off the finished-footwear showcase; linked from footer / /blueprints.
  */
 export default function HomeStlListing() {
   const price = formatCentsAsCurrency(STL_FILES_PRICE_CENTS);
@@ -20,10 +20,12 @@ export default function HomeStlListing() {
   return (
     <div className="stl-portal">
       <div className="stl-portal__header">
-        <p className="stl-portal__eyebrow">Digital Files</p>
-        <h3 className="stl-portal__title">STL Files</h3>
+        <p className="stl-portal__eyebrow">Makers</p>
+        <h3 className="stl-portal__title">Blueprints</h3>
         <p className="stl-portal__lede">
-          Five footwear models. One dollar each. Instant download.
+          Raw 3D geometry files only — $1 each. Finished Voronyz footwear is
+          engineered with proprietary multi-density slicer profiles and foaming
+          AIR TPU.
         </p>
       </div>
 
@@ -34,9 +36,10 @@ export default function HomeStlListing() {
             <Link
               key={shoe.id}
               href={href}
+              prefetch
               role="listitem"
-              className="stl-portal__card group"
-              aria-label={`${shoe.name} — ${price}`}
+              className="stl-portal__card group cursor-pointer"
+              aria-label={`${shoe.name} Blueprint — ${price}`}
             >
               <div className="stl-portal__card-media" data-footwear-white-stage="">
                 <SoftImage
@@ -59,8 +62,8 @@ export default function HomeStlListing() {
 
       <div className="stl-portal__footer">
         <p className="stl-portal__why">{STL_FILES_WHY_ONE_DOLLAR}</p>
-        <Link href={libraryHref} className="stl-portal__cta">
-          View Digital Files
+        <Link href={libraryHref} prefetch className="stl-portal__cta">
+          View Blueprints
         </Link>
       </div>
     </div>
