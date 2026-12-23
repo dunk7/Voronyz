@@ -82,7 +82,7 @@ export default function PrivacyPage() {
           <p className="text-neutral-700 mb-4">We use the information we collect for the following purposes:</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-neutral-50 p-6 rounded-lg">
+            <div className="bg-neutral-50 p-6 rounded-[2px]">
               <h3 className="text-lg font-medium text-neutral-900 mb-3">Service Delivery</h3>
               <ul className="space-y-2 text-neutral-700">
                 <li>• Process and fulfill orders</li>
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
               </ul>
             </div>
 
-            <div className="bg-neutral-50 p-6 rounded-lg">
+            <div className="bg-neutral-50 p-6 rounded-[2px]">
               <h3 className="text-lg font-medium text-neutral-900 mb-3">Improvement & Analytics</h3>
               <ul className="space-y-2 text-neutral-700">
                 <li>• Analyze website performance</li>
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
               </ul>
             </div>
 
-            <div className="bg-neutral-50 p-6 rounded-lg">
+            <div className="bg-neutral-50 p-6 rounded-[2px]">
               <h3 className="text-lg font-medium text-neutral-900 mb-3">Communication</h3>
               <ul className="space-y-2 text-neutral-700">
                 <li>• Send marketing communications (with consent)</li>
@@ -112,7 +112,7 @@ export default function PrivacyPage() {
               </ul>
             </div>
 
-            <div className="bg-neutral-50 p-6 rounded-lg">
+            <div className="bg-neutral-50 p-6 rounded-[2px]">
               <h3 className="text-lg font-medium text-neutral-900 mb-3">Legal Compliance</h3>
               <ul className="space-y-2 text-neutral-700">
                 <li>• Comply with legal obligations</li>
@@ -166,15 +166,15 @@ export default function PrivacyPage() {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+            <div className="bg-green-50 p-4 rounded-[2px] border border-green-200">
               <h3 className="font-medium text-green-900 mb-2">Encryption</h3>
               <p className="text-sm text-green-800">SSL/TLS encryption for data transmission</p>
             </div>
-            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+            <div className="bg-green-50 p-4 rounded-[2px] border border-green-200">
               <h3 className="font-medium text-green-900 mb-2">Access Controls</h3>
               <p className="text-sm text-green-800">Limited access to personal data</p>
             </div>
-            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+            <div className="bg-green-50 p-4 rounded-[2px] border border-green-200">
               <h3 className="font-medium text-green-900 mb-2">Regular Audits</h3>
               <p className="text-sm text-green-800">Security monitoring and testing</p>
             </div>
@@ -187,7 +187,7 @@ export default function PrivacyPage() {
           <p className="text-neutral-700 mb-4">You have the following rights regarding your personal information:</p>
 
           <div className="space-y-4">
-            <div className="bg-neutral-50 p-6 rounded-lg">
+            <div className="bg-neutral-50 p-6 rounded-[2px]">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <h3 className="font-medium text-neutral-900 mb-2">Access & Portability</h3>
@@ -253,7 +253,7 @@ export default function PrivacyPage() {
         </section>
 
         {/* Contact Information */}
-        <section className="bg-neutral-50 p-8 rounded-lg">
+        <section className="bg-neutral-50 p-8 rounded-[2px]">
           <h2 className="text-2xl font-semibold text-neutral-900 mb-4">Contact Us</h2>
           <p className="text-neutral-700 mb-4">
             If you have any questions about this Privacy Policy or our data practices, please contact us:

@@ -6,7 +6,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DiscountUrgencyBanner from "@/components/discount/DiscountUrgencyBanner";
 import WinterPairPopup from "@/components/season/WinterPairPopup";
-import InitialSplash from "@/components/ui/InitialSplash";
 import ScrollToTopOnLoad from "@/components/ScrollToTopOnLoad";
 import SiteTheme from "@/components/SiteTheme";
 import TrybeCapture from "@/components/trybe/TrybeCapture";
@@ -127,7 +126,7 @@ const spaceGrotesk = localFont({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#ffffff",
 };
 
 export const metadata: Metadata = {
@@ -198,33 +197,27 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      style={{ background: "#000000", colorScheme: "dark" }}
+      style={{ background: "#ffffff", colorScheme: "light" }}
       suppressHydrationWarning
     >
       <body
         className={`${spaceGrotesk.className} ${spaceGrotesk.variable} ${geistSans.variable} ${geistMono.variable} antialiased`}
-        style={{ background: "#000000" }}
+        style={{ background: "#ffffff" }}
         suppressHydrationWarning
       >
         <script
           dangerouslySetInnerHTML={{ __html: siteThemeBootScript(darkMode) }}
         />
         {/*
-          Inline critical splash CSS so the first paint is full-bleed black
-          even before globals.css / Tailwind is available.
+          Critical first-paint: pure white studio immediately — no blocking
+          black #voronyz-splash overlay. site-dark still flips via boot script.
+          Also hide dual fsw mobile/desktop trees before CSS arrives (CLS).
         */}
         <style
           dangerouslySetInnerHTML={{
-            __html: `html,body{background:#000!important;background-color:#000!important;color-scheme:dark}#voronyz-splash{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#000;width:100%;height:100%;min-height:100dvh}#voronyz-splash img{width:72px!important;height:72px!important;max-width:72px!important;background:transparent!important}`,
+            __html: `html,body{background:#fff!important;background-color:#fff!important;color-scheme:light}html.site-dark,html.site-dark body{background:#0a0a0a!important;background-color:#0a0a0a!important;color-scheme:dark}.fsw__mobile{display:none!important}@media (max-width:760px){.fsw__wall,.fsw__footer{display:none!important}.fsw__mobile{display:block!important}}`,
           }}
         />
-        <noscript>
-          <style
-            dangerouslySetInnerHTML={{
-              __html: `#voronyz-splash{display:none!important}`,
-            }}
-          />
-        </noscript>
         <JsonLd data={organizationWebsiteJsonLd(reviewStats)} />
         <SiteTheme dark={darkMode} />
         <TrybePixel />
@@ -234,7 +227,6 @@ export default async function RootLayout({
         <Suspense fallback={null}>
           <AnalyticsTracker />
         </Suspense>
-        <InitialSplash />
         <DiscountUrgencyBanner />
         <WinterPairPopup />
         <Suspense fallback={null}>

@@ -167,7 +167,7 @@ export default function ApparelSubcategoryContent({
               <LogoLoader size="lg" label={`Loading ${sub.label.toLowerCase()}`} />
             </div>
           ) : (
-            <div className="rounded-3xl bg-white ring-1 ring-black/5 px-8 py-16 text-center">
+            <div className="rounded-[2px] bg-white ring-1 ring-black/5 px-8 py-16 text-center">
               <p className="text-lg font-medium text-neutral-900">
                 No {sub.label.toLowerCase()} yet
               </p>

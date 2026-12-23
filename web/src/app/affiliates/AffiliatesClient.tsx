@@ -311,7 +311,7 @@ export default function AffiliatesClient() {
 
           {successMessage ? (
             <div
-              className="mb-8 rounded-lg border border-neutral-300 bg-neutral-50 px-5 py-4 text-neutral-800"
+              className="mb-8 rounded-[2px] border border-neutral-300 bg-neutral-50 px-5 py-4 text-neutral-800"
               role="status"
             >
               {successMessage}

@@ -34,9 +34,38 @@ export const metadata: Metadata = {
   },
 };
 
+/** SSR/Suspense shell matching FootwearShelfWall intrinsic height to avoid CLS. */
+function ProductsShelfFallback() {
+  return (
+    <div
+      className="studio-white-page bg-[#FFFFFF]"
+      style={{ minHeight: "min(100svh, 52rem)" }}
+      aria-hidden
+    >
+      <div className="px-5 pt-5 pb-2 max-w-xl">
+        <div className="h-3 w-28 bg-neutral-200 rounded-[2px]" />
+        <div className="mt-3 h-10 w-72 max-w-full bg-neutral-200 rounded-[2px]" />
+        <div className="mt-3 h-3 w-48 bg-neutral-100 rounded-[2px]" />
+      </div>
+      <div
+        className="grid grid-cols-2 md:grid-cols-5 gap-4 px-4 pt-4 pb-16"
+        style={{ minHeight: "clamp(16.5rem, 42vh, 26rem)" }}
+      >
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div
+            key={i}
+            className="rounded-[2px] bg-neutral-100"
+            style={{ minHeight: "clamp(14rem, 36vh, 22rem)" }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div className="bg-texture-white min-h-[80vh]" />}>
+    <Suspense fallback={<ProductsShelfFallback />}>
       <ProductsContent />
     </Suspense>
   );

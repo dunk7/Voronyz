@@ -43,6 +43,9 @@ test("mobile sticky ATC hides when footer intersects", () => {
   assert.match(atc, /querySelector\("footer"\)/);
   assert.match(atc, /footerInView/);
   assert.match(atc, /IntersectionObserver/);
+  // Pass #7: also hide when FAQ is in view so accordion rows stay readable.
+  assert.match(atc, /faqInView/);
+  assert.match(atc, /data-pdp-faq/);
 });
 
 test("apparel listings show prices on cards", () => {

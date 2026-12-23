@@ -44,14 +44,14 @@ export default function TermsPage() {
             Voronyz Engineering provides:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-neutral-50 p-6 rounded-lg">
+            <div className="bg-neutral-50 p-6 rounded-[2px]">
               <h3 className="text-lg font-medium text-neutral-900 mb-3">Custom Footwear</h3>
               <p className="text-neutral-700 text-sm">
                 Precision 3D-printed footwear using advanced TPU lattice midsoles and modern uppers,
                 customized to your exact foot measurements.
               </p>
             </div>
-            <div className="bg-neutral-50 p-6 rounded-lg">
+            <div className="bg-neutral-50 p-6 rounded-[2px]">
               <h3 className="text-lg font-medium text-neutral-900 mb-3">Online Platform</h3>
               <p className="text-neutral-700 text-sm">
                 Website and digital tools for product browsing, customization, ordering, and account management.
@@ -121,7 +121,7 @@ export default function TermsPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold text-neutral-900">Shipping and Delivery</h2>
           <div className="space-y-4">
-            <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
+            <div className="bg-blue-50 p-6 rounded-[2px] border border-blue-200">
               <h3 className="text-lg font-medium text-blue-900 mb-3">Production Timeline</h3>
               <p className="text-blue-800">
                 Most custom orders take under 7 business days for production before shipping. Standard shipping
@@ -145,7 +145,7 @@ export default function TermsPage() {
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold text-neutral-900">Returns and Refunds</h2>
           <div className="space-y-4">
-            <div className="bg-green-50 p-6 rounded-lg border border-green-200">
+            <div className="bg-green-50 p-6 rounded-[2px] border border-green-200">
               <h3 className="text-lg font-medium text-green-900 mb-3">Size Exchanges</h3>
               <p className="text-green-800">
                 Custom products are made to order and exchanges are not available. Please consult our size guide before purchasing to ensure the perfect fit.
@@ -195,7 +195,7 @@ export default function TermsPage() {
           <p className="text-neutral-700 mb-4">You may not use our services:</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-red-50 p-6 rounded-lg border border-red-200">
+            <div className="bg-red-50 p-6 rounded-[2px] border border-red-200">
               <h3 className="text-lg font-medium text-red-900 mb-3">Illegal Activities</h3>
               <ul className="space-y-1 text-red-800 text-sm">
                 <li>• For any unlawful purpose</li>
@@ -205,7 +205,7 @@ export default function TermsPage() {
               </ul>
             </div>
 
-            <div className="bg-red-50 p-6 rounded-lg border border-red-200">
+            <div className="bg-red-50 p-6 rounded-[2px] border border-red-200">
               <h3 className="text-lg font-medium text-red-900 mb-3">Disruptive Behavior</h3>
               <ul className="space-y-1 text-red-800 text-sm">
                 <li>• To interfere with our services</li>
@@ -220,7 +220,7 @@ export default function TermsPage() {
         {/* Disclaimer of Warranties */}
         <section className="space-y-4">
           <h2 className="text-2xl font-semibold text-neutral-900">Disclaimer of Warranties</h2>
-          <div className="bg-yellow-50 p-6 rounded-lg border border-yellow-200">
+          <div className="bg-yellow-50 p-6 rounded-[2px] border border-yellow-200">
             <p className="text-yellow-800">
               Our services and products are provided &quot;as is&quot; and &quot;as available&quot; without warranties of any kind,
               either express or implied, including but not limited to implied warranties of merchantability,
@@ -302,7 +302,7 @@ export default function TermsPage() {
         </section>
 
         {/* Contact Information */}
-        <section className="bg-neutral-50 p-8 rounded-lg">
+        <section className="bg-neutral-50 p-8 rounded-[2px]">
           <h2 className="text-2xl font-semibold text-neutral-900 mb-4">Contact Us</h2>
           <p className="text-neutral-700 mb-4">
             If you have any questions about these Terms of Service, please contact us:
