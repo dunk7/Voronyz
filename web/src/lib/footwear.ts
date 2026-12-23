@@ -182,6 +182,8 @@ export const V3_SLIDES_IMAGES = [
   "/images/showroom/slides/black/top.webp",
   "/images/showroom/slides/black/top-threequarter.webp",
   "/images/showroom/slides/black/rear-threequarter.webp",
+  "/images/showroom/slides/black/side_medial.webp",
+  "/images/showroom/slides/black/sole.webp",
 ] as const;
 
 /** Descriptive alts for gallery / OG — keep natural, keyword-aware copy. */
@@ -198,6 +200,10 @@ export const V3_SLIDES_IMAGE_ALTS: Record<string, string> = {
     "Voronyz Recovery Air Slides high three-quarter view — lattice slides on studio white",
   "/images/showroom/slides/black/rear-threequarter.webp":
     "Voronyz Recovery Air Slides rear three-quarter view showing the contoured footbed",
+  "/images/showroom/slides/black/side_medial.webp":
+    "Voronyz Recovery Air Slides medial side view — arch profile, toe right",
+  "/images/showroom/slides/black/sole.webp":
+    "Voronyz Recovery Air Slides sole view — sawtooth tread, heel left toe right",
   [V3_SLIDES_DETAIL_LATTICE_IMAGE]:
     "Close-up of the Voronyz Recovery Air Slides lattice strap — 3D-printed footwear texture",
 };

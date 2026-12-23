@@ -95,11 +95,15 @@ export const HAND_RAIL_SIZES = ["S", "M", "L", "XL"] as const;
  * (Recovery Air Slides live under the `slides/` folder; Alien Runners use side-locked heroes).
  */
 const LOCKED_CUTOUTS = {
-  /** Pure eye-level side view — assets are heel-LEFT / toe-RIGHT (never mirrorX). */
+  /**
+   * Transparent cutouts for the homepage rail (architectural grid stage).
+   * PDP / shelf / OG use the studio `#FFFFFF` stills under `slides/{color}/side.webp`.
+   * Assets are heel-LEFT / toe-RIGHT (never mirrorX).
+   */
   "recovery-air-slides": {
-    black: "/images/showroom/slides/black/side.webp",
-    green: "/images/showroom/slides/green/side.webp",
-    white: "/images/showroom/slides/white/side.webp",
+    black: "/images/showroom/slides/black/cutout/side.webp",
+    green: "/images/showroom/slides/green/cutout/side.webp",
+    white: "/images/showroom/slides/white/cutout/side.webp",
   },
   "slip-ons": {
     black: "/images/showroom/slip-ons/black/hero.webp",
@@ -255,7 +259,8 @@ export function showroomHeroForColor(
 }
 
 /** Multi-angle PDP frames — Recovery Air Slides open on pure eye-level `side`.
- *  Do NOT lead with `hero` (that file is a taller/diagonal framing). */
+ *  Do NOT lead with `hero` (that file is a taller/diagonal framing).
+ *  Full Zellerfeld studio set: lateral side + 7 locked companion angles. */
 const SLIDES_PDP_FRAMES = [
   "side",
   "front",
@@ -263,6 +268,8 @@ const SLIDES_PDP_FRAMES = [
   "top",
   "top-threequarter",
   "rear-threequarter",
+  "side_medial",
+  "sole",
 ] as const;
 
 const MULTI_ANGLE_PDP_FRAMES = [
