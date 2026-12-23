@@ -218,4 +218,10 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
     nextConfig,
     /aine-fern-peppermint-freshening-mist[\s\S]*emerald-rain-freshening-mist/,
   );
+  assert.match(nextConfig, /\/products\/dragonflies[\s\S]*\/products\/dragonfly/);
+  assert.match(
+    nextConfig,
+    /\/products\/recovery-air-slides[\s\S]*\/products\/v3-slides/,
+  );
+  assert.match(nextConfig, /source:\s*"\/stl"[\s\S]*super-high-tech-stl/);
 });

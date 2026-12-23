@@ -51,6 +51,11 @@ test("All Footwear /products uses the glass shelf wall — not stacked dark card
   assert.match(wallCss, /--fsw-wall:\s*#ffffff/);
   assert.match(wallCss, /fsw__grid-frame::before/);
   assert.match(wallCss, /zero grid lines behind shoes/i);
+  assert.match(wallCss, /max-width:\s*min\(22rem,\s*100%\)/);
+  assert.match(wallCss, /\.fsw__label\s*\{[^}]*opacity:\s*1/s);
+  assert.match(wallCss, /\.fsw__label\s*\{[^}]*transform:\s*translate\(-50%,\s*0\)/s);
+  assert.doesNotMatch(wallCss, /\.fsw__label\s*\{[^}]*opacity:\s*0/s);
+  assert.match(wall, /sizes="\(max-width: 1024px\) 20vw, 22rem"/);
   assert.doesNotMatch(wallCss, /background:\s*#0a0a0b|background:\s*#3a3633|background:\s*#121214/);
   assert.doesNotMatch(wall, /rounded-\[1\.75rem\].*bg-neutral-950/);
 });
@@ -78,4 +83,15 @@ test("Homepage horizontal footwear showcase stays untouched by the shelf wall", 
   assert.match(page, /ShowroomExperience|sections="footwear"/);
   assert.doesNotMatch(showroom, /FootwearShelfWall/);
   assert.match(showroom, /showroom-shelf|SHOWROOM_FOOTWEAR/);
+});
+
+test("Desktop shelf shoes are enlarged and always show name + price", () => {
+  assert.match(wallCss, /max-width:\s*min\(22rem,\s*100%\)/);
+  assert.match(wallCss, /min-height:\s*clamp\(16\.5rem,\s*42vh,\s*26rem\)/);
+  const labelRule = wallCss.match(/\.fsw__label\s*\{([^{}]*)\}/);
+  assert.ok(labelRule, "expected .fsw__label rule");
+  assert.match(labelRule![1]!, /opacity:\s*1/);
+  assert.doesNotMatch(labelRule![1]!, /opacity:\s*0/);
+  assert.match(wall, /fsw__label-name/);
+  assert.match(wall, /fsw__label-price/);
 });

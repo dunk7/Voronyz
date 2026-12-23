@@ -168,7 +168,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     anglesByColor: { ...SLIDES_BY_COLOR },
     colors: FOOTWEAR_PRIMARY_COLORS,
     supportsRecolor: false,
-    alt: "Voronyz Recovery Air Slides — 3D-printed lattice footwear",
+    alt: "Voronyz Recovery Air Slides — heel-left toe-right 3D-printed lattice side profile",
   },
   {
     id: "apocalypse-boots",

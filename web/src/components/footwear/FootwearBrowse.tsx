@@ -193,7 +193,7 @@ function FootwearShopCard({
             <h2 className="text-[1.15rem] font-semibold leading-snug tracking-tight text-neutral-900 sm:text-[1.35rem]">
               {displayName}
             </h2>
-            <p className="mt-1 text-[15px] font-medium tabular-nums text-neutral-600">
+            <p className="mt-1 text-[15px] font-bold tabular-nums text-[#374151]">
               {price}
             </p>
           </div>

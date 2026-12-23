@@ -305,49 +305,49 @@ export default function Header() {
             <nav className="hidden xl:flex items-center gap-1 ml-2 min-w-0">
               <Link
                 href="/products"
-                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${footwearNavActive ? "text-white" : "text-white/70"}`}
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] font-bold rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${footwearNavActive ? "text-white" : "text-white/70"}`}
               >
                 <span>All Footwear</span>
                 <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${footwearNavActive ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
               <Link
                 href="/apparel"
-                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${apparelActive ? "text-white" : "text-white/70"}`}
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] font-bold rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${apparelActive ? "text-white" : "text-white/70"}`}
               >
                 <span>Apparel</span>
                 <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${apparelActive ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
               <Link
                 href="/accessories"
-                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname?.startsWith("/accessories") ? "text-white" : "text-white/70"}`}
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] font-bold rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname?.startsWith("/accessories") ? "text-white" : "text-white/70"}`}
               >
                 <span>Engineering</span>
                 <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname?.startsWith("/accessories") ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
               <Link
                 href="/health"
-                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname?.startsWith("/health") ? "text-white" : "text-white/70"}`}
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] font-bold rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname?.startsWith("/health") ? "text-white" : "text-white/70"}`}
               >
                 <span>Collaborative</span>
                 <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname?.startsWith("/health") ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
               <Link
                 href="/gallery"
-                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname?.startsWith("/gallery") ? "text-white" : "text-white/70"}`}
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] font-bold rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname?.startsWith("/gallery") ? "text-white" : "text-white/70"}`}
               >
                 <span>Gallery</span>
                 <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname?.startsWith("/gallery") ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
               <Link
                 href="/sustainability"
-                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname === "/sustainability" ? "text-white" : "text-white/70"}`}
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] font-bold rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname === "/sustainability" ? "text-white" : "text-white/70"}`}
               >
                 <span>Sustainability</span>
                 <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname === "/sustainability" ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
               <Link
                 href="/about"
-                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname === "/about" ? "text-white" : "text-white/70"}`}
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] font-bold rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname === "/about" ? "text-white" : "text-white/70"}`}
               >
                 <span>About</span>
                 <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname === "/about" ? "opacity-100" : "opacity-0"}`} aria-hidden />
@@ -654,7 +654,7 @@ export default function Header() {
             <div className="flex flex-col gap-1">
               <Link
                 href="/cart"
-                className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-medium uppercase tracking-[0.2em] transition-all duration-200 ${
+                className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-bold uppercase tracking-[0.2em] transition-all duration-200 ${
                   pathname === "/cart"
                     ? "bg-white/10 text-white"
                     : "text-white/70 hover:bg-white/[.06] hover:text-white"
@@ -689,7 +689,7 @@ export default function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-medium uppercase tracking-[0.2em] transition-all duration-200 ${
+                  className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-bold uppercase tracking-[0.2em] transition-all duration-200 ${
                     item.active
                       ? "bg-white/10 text-white"
                       : "text-white/70 hover:bg-white/[.06] hover:text-white"

@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)));
 const rackSrc = readFileSync(join(root, "ApparelRack.tsx"), "utf8");
+const footwearSrc = readFileSync(join(root, "FootwearShowroom.tsx"), "utf8");
 const cssSrc = readFileSync(join(root, "showroom.css"), "utf8");
 
 describe("ApparelRack 3D thrifting scrub", () => {
@@ -42,8 +43,28 @@ describe("ApparelRack 3D thrifting scrub", () => {
     assert.match(rackSrc, /snapTo\(index\)/);
   });
 
-  test("captures pointer on .thrifting-scroll (not the parent stage)", () => {
-    assert.match(rackSrc, /e\.currentTarget\.setPointerCapture\(e\.pointerId\)/);
+  test("captures pointer on .thrifting-scroll only after the drag threshold", () => {
+    const downFn = rackSrc.match(
+      /const onPointerDown =[\s\S]*?const onPointerMove/,
+    );
+    assert.ok(downFn, "expected onPointerDown handler");
+    assert.doesNotMatch(downFn![0], /setPointerCapture/);
+    assert.doesNotMatch(downFn![0], /draggingRef\.current\s*=\s*true/);
+
+    const moveFn = rackSrc.match(/const onPointerMove =[\s\S]*?const endDrag/);
+    assert.ok(moveFn, "expected onPointerMove handler");
+    assert.match(moveFn![0], /Math\.abs\(dx\)\s*>\s*6/);
+    assert.match(moveFn![0], /drag\.moved\s*=\s*true/);
+    assert.match(moveFn![0], /draggingRef\.current\s*=\s*true/);
+    assert.match(moveFn![0], /suppressClickRef\.current\s*=\s*true/);
+    assert.match(moveFn![0], /e\.currentTarget\.setPointerCapture\(e\.pointerId\)/);
+    const movedIdx = moveFn![0].indexOf("drag.moved = true");
+    const captureIdx = moveFn![0].indexOf("setPointerCapture");
+    assert.ok(
+      movedIdx >= 0 && captureIdx > movedIdx,
+      "setPointerCapture must run after the drag threshold",
+    );
+
     assert.match(rackSrc, /e\.currentTarget\.releasePointerCapture\(e\.pointerId\)/);
     assert.match(rackSrc, /className="thrifting-scroll"/);
     assert.match(rackSrc, /onPointerDown=\{onPointerDown\}/);
@@ -55,8 +76,13 @@ describe("ApparelRack 3D thrifting scrub", () => {
     );
   });
 
-  test("ArrowLeft/ArrowRight work when rack is ≥50% in view; ends fade chevron only", () => {
+  test("ArrowLeft/ArrowRight work when sticky rack is ≥50% in view; ends fade chevron only", () => {
+    assert.match(rackSrc, /stickyRef/);
+    assert.match(rackSrc, /io\.observe\(sticky\)/);
+    assert.doesNotMatch(rackSrc, /io\.observe\(root\)/);
     assert.match(rackSrc, /intersectionRatio\s*>=\s*0\.5/);
+    assert.match(rackSrc, /dataset\.apparelRackActive/);
+    assert.match(footwearSrc, /dataset\.apparelRackActive\s*===\s*"1"/);
     assert.match(rackSrc, /ArrowLeft/);
     assert.match(rackSrc, /ArrowRight/);
     assert.match(rackSrc, /data-at-end/);
@@ -64,6 +90,19 @@ describe("ApparelRack 3D thrifting scrub", () => {
     assert.match(cssSrc, /opacity:\s*0\.35/);
     assert.match(cssSrc, /\.thrifting-piece--white-tee/);
     assert.match(cssSrc, /\.thrifting-piece--white-hoodie/);
+  });
+
+  test("desktop sticky panel fills the viewport and CTA stays white on hover", () => {
+    assert.match(
+      cssSrc,
+      /@media \(min-width:\s*721px\)\s*\{[\s\S]*?\.thrifting-sticky\s*\{[^}]*min-height:\s*100svh/,
+    );
+    assert.match(cssSrc, /min-height:\s*clamp\(26rem,\s*62svh,\s*42rem\)/);
+    assert.match(cssSrc, /width:\s*clamp\(11\.5rem,\s*15\.5vw,\s*16\.75rem\)/);
+    const ctaHover = cssSrc.match(/\.thrifting-cta:hover\s*\{([^{}]*)\}/);
+    assert.ok(ctaHover, "expected .thrifting-cta:hover rule");
+    assert.match(ctaHover![1]!, /background:\s*#ffffff/);
+    assert.doesNotMatch(ctaHover![1]!, /background:\s*#121212/);
   });
 
   test("ancestors use overflow-x clip so sticky is not broken", () => {

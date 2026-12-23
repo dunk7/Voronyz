@@ -325,6 +325,7 @@ export default function FootwearShowroom({ active }: Props) {
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
+      if (document.documentElement.dataset.apparelRackActive === "1") return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         scrollByDir(-1);

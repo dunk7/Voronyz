@@ -163,6 +163,21 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       },
+      {
+        source: "/products/dragonflies",
+        destination: "/products/dragonfly",
+        permanent: true,
+      },
+      {
+        source: "/products/recovery-air-slides",
+        destination: "/products/v3-slides",
+        permanent: true,
+      },
+      {
+        source: "/stl",
+        destination: "/products/super-high-tech-stl",
+        permanent: true,
+      },
       // Removed Socks listing.
       {
         source: "/products/voronyz-performance-socks",

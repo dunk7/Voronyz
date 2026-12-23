@@ -153,11 +153,11 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  min-height: min(100dvh, 920px);
+  min-height: 0;
 }
 
 .fsw__intro {
-  padding: 1.35rem 1.25rem 0.5rem;
+  padding: 1.1rem 1.25rem 0.35rem;
   max-width: 42rem;
 }
 
@@ -194,18 +194,18 @@
 .fsw__wall {
   flex: 1;
   display: grid;
-  align-content: center;
-  padding: 1.5rem 1.5rem 2.5rem;
+  align-content: start;
+  padding: 0.45rem 1rem 3.35rem;
   gap: 0;
 }
 
 .fsw__wall-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(0.75rem, 2vw, 2rem);
+  gap: clamp(0.55rem, 1.35vw, 1.35rem);
   align-items: end;
   width: 100%;
-  max-width: 78rem;
+  max-width: min(118rem, 100%);
   margin: 0 auto;
 }
 
@@ -215,10 +215,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-height: clamp(11rem, 28vh, 18rem);
+  min-height: clamp(16.5rem, 42vh, 26rem);
   border: 0;
   background: transparent;
-  padding: 0;
+  padding: 0 0 2.35rem;
   cursor: pointer;
   text-align: center;
   color: inherit;
@@ -233,7 +233,7 @@
 .fsw__shoe {
   position: relative;
   width: 100%;
-  max-width: 13.5rem;
+  max-width: min(22rem, 100%);
   aspect-ratio: 4 / 3;
   margin-bottom: -0.15rem;
   transition:
@@ -268,7 +268,7 @@
 /* Thin frosted glass / acrylic shelf */
 .fsw__shelf {
   position: relative;
-  width: min(100%, 14rem);
+  width: min(100%, 22rem);
   height: 0.55rem;
   border-radius: 1px;
   background: linear-gradient(
@@ -341,11 +341,11 @@
 .fsw__label {
   position: absolute;
   left: 50%;
-  top: calc(100% + 0.55rem);
-  transform: translate(-50%, 6px);
+  top: calc(100% - 1.85rem);
+  transform: translate(-50%, 0);
   width: max-content;
   max-width: 100%;
-  opacity: 0;
+  opacity: 1;
   pointer-events: none;
   transition:
     opacity 90ms ease,
@@ -373,7 +373,7 @@
 .fsw__label-price {
   margin: 0.15rem 0 0;
   font-size: 0.68rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--fsw-muted);

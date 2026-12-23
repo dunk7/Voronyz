@@ -1,6 +1,6 @@
 /** Catalog price next to Add to Cart — readable, not a headline. Cart/checkout stay full-weight. */
 export const SHOP_PRICE_CLASS =
-  "text-base font-medium tabular-nums text-neutral-500";
+  "text-base font-bold tabular-nums text-[#374151]";
 
 export function formatCentsAsCurrency(cents: number, currency: string = "usd") {
   const amount = (cents ?? 0) / 100;

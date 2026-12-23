@@ -99,6 +99,31 @@ samp,
   font-family: var(--font-logo) !important;
 }
 
+/* Bold geometric stencil punch on display type, nav, buttons, and prices. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+}
+
+nav a,
+.site-header nav a,
+button,
+[type="button"],
+[type="submit"],
+[role="button"] {
+  font-weight: 700;
+}
+
+.shop-price,
+.pdp-price,
+[data-price] {
+  font-weight: 700;
+}
+
 input,
 textarea,
 select,
@@ -326,17 +351,11 @@ video {
   outline-offset: 3px;
 }
 
-/* White footwear on white stages — soft charcoal halo + cool pedestal. */
+/* White footwear on white stages — pure #FFFFFF, no grey wash behind product photos. */
 .footwear-white-stage {
   isolation: isolate;
-  background:
-    radial-gradient(
-      ellipse at 50% 58%,
-      rgba(148, 163, 184, 0.2) 0%,
-      rgba(148, 163, 184, 0.08) 42%,
-      rgba(148, 163, 184, 0.02) 64%,
-      transparent 78%
-    );
+  background: #ffffff;
+  background-image: none;
   filter: none;
 }
 
@@ -348,14 +367,8 @@ video {
 }
 
 .v3-gallery-white-stage {
-  background:
-    radial-gradient(
-      ellipse at 50% 55%,
-      rgba(148, 163, 184, 0.18) 0%,
-      rgba(148, 163, 184, 0.07) 40%,
-      transparent 72%
-    ),
-    #fff;
+  background: #ffffff;
+  background-image: none;
 }
 
 .v3-gallery-white-silhouette {
@@ -508,8 +521,12 @@ html.site-dark main .footwear-pdp-surface .text-neutral-500 {
 
 /* Gallery / garment stage stays opaque white so the arch grid never cuts behind product photos. */
 .footwear-pdp-surface .v3-gallery-white-stage,
-.footwear-pdp-surface [data-footwear-white-stage] {
-  background-color: #ffffff;
+.footwear-pdp-surface [data-footwear-white-stage],
+.footwear-white-stage,
+[data-footwear-white-stage] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
   isolation: isolate;
 }
 
@@ -616,8 +633,11 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
 }
 
 .pdp-gallery__stage.v3-gallery-white-stage,
-.pdp-gallery__stage[data-footwear-white-stage] {
+.pdp-gallery__stage[data-footwear-white-stage],
+.v3-gallery-white-stage,
+.footwear-white-stage {
   background: #ffffff !important;
+  background-color: #ffffff !important;
   background-image: none !important;
 }
 
@@ -972,6 +992,34 @@ html.site-dark main #celtic-mist h3 {
 html.site-dark main #celtic-mist .text-neutral-600,
 html.site-dark main #celtic-mist .text-neutral-500 {
   color: #525252 !important;
+}
+
+/* Engineering lab stays studio-white; Filament title never inverts to white-on-white. */
+html.site-dark main #engineering.home-lab-section,
+html.site-dark main #engineering.home-lab-section .bg-white,
+html.site-dark main #engineering .bg-\[\#FFFFFF\] {
+  background-color: #ffffff !important;
+  color: #111111;
+}
+
+html.site-dark main #engineering h2,
+html.site-dark main #engineering h3,
+html.site-dark main #engineering .text-neutral-900,
+html.site-dark main #engineering .text-\[\#111111\],
+html.site-dark main #engineering .text-\[\#121214\] {
+  color: #111111 !important;
+}
+
+html.site-dark main #engineering p,
+html.site-dark main #engineering .text-neutral-600,
+html.site-dark main #engineering .text-neutral-500,
+html.site-dark main #engineering .text-\[\#374151\] {
+  color: #374151 !important;
+}
+
+html.site-dark main .home-lab-section {
+  background: #ffffff !important;
+  color: #111111;
 }
 
 .home-lab-section__inner {
@@ -1882,8 +1930,11 @@ html.site-dark main .showroom-stage--footwear .bg-white,
 html.site-dark main .footwear-browse-swipe__slide,
 html.site-dark main .v3-gallery-white-stage,
 html.site-dark main .v3-gallery-white-stage.bg-white,
-html.site-dark main [data-footwear-white-stage] {
+html.site-dark main [data-footwear-white-stage],
+html.site-dark main .footwear-white-stage {
+  background: #ffffff !important;
   background-color: #ffffff !important;
+  background-image: none !important;
 }
 
 /* Shop Footwear CTA must stay obsidian + white text — never invert to white-on-white. */
@@ -2064,6 +2115,73 @@ html.site-dark .theme-surface-wash {
     linear-gradient(180deg, #121212 0%, #0a0a0a 45%, #111111 100%) !important;
 }
 
+/* Marketing / cart studio pages stay #FFFFFF even when the rest of the shop goes charcoal. */
+.studio-white-page,
+.studio-white-page.bg-white,
+.studio-white-page.bg-texture-white {
+  background-color: #ffffff !important;
+  color: #111111;
+}
+
+html.site-dark .studio-white-page,
+html.site-dark main .studio-white-page,
+html.site-dark main .studio-white-page.bg-white,
+html.site-dark main .studio-white-page .bg-white,
+html.site-dark main .studio-white-page .bg-white\/90,
+html.site-dark main .studio-white-page .bg-neutral-50,
+html.site-dark main .studio-white-page .bg-neutral-100 {
+  background-color: #ffffff !important;
+  color: #111111;
+}
+
+html.site-dark main .studio-white-page .text-neutral-900,
+html.site-dark main .studio-white-page .text-neutral-800,
+html.site-dark main .studio-white-page .text-neutral-950,
+html.site-dark main .studio-white-page .text-black,
+html.site-dark main .studio-white-page h1,
+html.site-dark main .studio-white-page h2,
+html.site-dark main .studio-white-page h3 {
+  color: #111111 !important;
+}
+
+html.site-dark main .studio-white-page .text-neutral-700,
+html.site-dark main .studio-white-page .text-neutral-600,
+html.site-dark main .studio-white-page .text-neutral-500,
+html.site-dark main .studio-white-page .text-neutral-400,
+html.site-dark main .studio-white-page .prose,
+html.site-dark main .studio-white-page .text-\[\#374151\] {
+  color: #374151 !important;
+}
+
+html.site-dark main .studio-white-page input,
+html.site-dark main .studio-white-page textarea,
+html.site-dark main .studio-white-page select {
+  color-scheme: light !important;
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  border-color: rgb(0 0 0 / 0.12) !important;
+  caret-color: #111111 !important;
+}
+
+html.site-dark main .studio-white-page button.bg-black,
+html.site-dark main .studio-white-page a.bg-black,
+html.site-dark main .studio-white-page button.bg-neutral-900,
+html.site-dark main .studio-white-page a.bg-neutral-900,
+html.site-dark main .studio-white-page .cart-pay-button {
+  background-color: #0b0b0d !important;
+  color: #ffffff !important;
+}
+
+html.site-dark main .studio-white-page .border-black\/10,
+html.site-dark main .studio-white-page .border-black\/5 {
+  border-color: rgb(0 0 0 / 0.1) !important;
+}
+
+html.site-dark main .studio-white-page .ring-black\/10,
+html.site-dark main .studio-white-page .ring-black\/5 {
+  --tw-ring-color: rgb(0 0 0 / 0.1);
+}
+
 html.site-dark main .border-neutral-900\/15 {
   border-color: rgb(255 255 255 / 0.18);
 }
@@ -2230,9 +2348,34 @@ html.site-dark ::selection {
   transform: rotate(-0.7deg);
 }
 
-/* All Footwear studio still — warm alabaster, full 16:9 engineering render. */
-.footwear-studio-render {
-  background: #f6f5f1;
+/* All Footwear studio still — pure white 4:3 engineering photo plate. */
+.footwear-studio-render,
+.footwear-studio-render .bg-white,
+.footwear-studio-render [class*="bg-"] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+html.site-dark main .footwear-studio-render,
+html.site-dark main .footwear-studio-render.bg-white,
+html.site-dark main .footwear-studio-render .bg-white,
+html.site-dark main .footwear-studio-render .bg-\[\#FFFFFF\],
+html.site-dark .footwear-studio-render {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #111111;
+}
+
+html.site-dark main .footwear-studio-render h2,
+html.site-dark main .footwear-studio-render .text-neutral-900,
+html.site-dark main .footwear-studio-render .text-\[\#111111\] {
+  color: #111111 !important;
+}
+
+html.site-dark main .footwear-studio-render p,
+html.site-dark main .footwear-studio-render .text-neutral-600,
+html.site-dark main .footwear-studio-render .text-\[\#374151\] {
+  color: #374151 !important;
 }
 
 .glow-poster-paper {

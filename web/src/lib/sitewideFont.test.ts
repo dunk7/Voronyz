@@ -20,4 +20,6 @@ test("sitewide type is Space Grotesk (3D-PRINTED FOOTWEAR face) with logo except
   assert.match(header, /font-logo[\s\S]*VORONYZ/);
   assert.doesNotMatch(globals, /font-family:\s*Inter|font-family:\s*["']Inter/);
   assert.doesNotMatch(globals, /font-family:\s*["']Geist/);
+  assert.match(globals, /h1,\s*h2,\s*h3[\s\S]*font-weight:\s*700/);
+  assert.match(globals, /\.font-logo\s*\{[\s\S]*?var\(--font-logo\)/);
 });
