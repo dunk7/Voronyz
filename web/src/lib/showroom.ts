@@ -92,10 +92,11 @@ export const HAND_RAIL_SIZES = ["S", "M", "L", "XL"] as const;
  * (Recovery Air Slides live under the `slides/` folder; Alien Runners use side-locked heroes).
  */
 const LOCKED_CUTOUTS = {
+  /** Pure eye-level side view (heel-LEFT / toe-RIGHT) — never diagonal/3-quarter `hero`. */
   "recovery-air-slides": {
-    black: "/images/showroom/slides/black/hero.webp",
-    green: "/images/showroom/slides/green/hero.webp",
-    white: "/images/showroom/slides/white/hero.webp",
+    black: "/images/showroom/slides/black/side.webp",
+    green: "/images/showroom/slides/green/side.webp",
+    white: "/images/showroom/slides/white/side.webp",
   },
   "slip-ons": {
     black: "/images/showroom/slip-ons/black/hero.webp",
@@ -250,10 +251,10 @@ export function showroomHeroForColor(
   return showroomAnglesForColor(item, color)[0] ?? item.heroImage;
 }
 
-/** Multi-angle PDP frames — Recovery Air Slides open on the clean side-view hero.
- *  Do NOT include `side` after `hero` — both are the same side-view angle. */
+/** Multi-angle PDP frames — Recovery Air Slides open on pure eye-level `side`.
+ *  Do NOT lead with `hero` (that file is a taller/diagonal framing). */
 const SLIDES_PDP_FRAMES = [
-  "hero",
+  "side",
   "front",
   "back",
   "top",

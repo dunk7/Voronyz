@@ -164,10 +164,15 @@ export default function PdpGalleryBuyBox({
     ? { kind: "none" as const }
     : footwearImageRecolor(color);
 
+  const forceWhiteStage = fit === "contain";
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-start">
       <div className="lg:col-span-8">
-        <div className="lg:rounded-none -mx-0 sm:mx-0">
+        <div
+          className="lg:rounded-none -mx-0 sm:mx-0 bg-white"
+          data-footwear-white-stage={forceWhiteStage ? "" : undefined}
+        >
           <V3Gallery
             key={galleryMedia.map((m) => `${m.type}:${m.src}`).join("|")}
             media={galleryMedia}
@@ -175,7 +180,9 @@ export default function PdpGalleryBuyBox({
             fit={fit}
             imageRecolor={imageRecolor}
             spinRecolor={spinRecolor}
-            whiteStudioContrast={color?.trim().toLowerCase() === "white"}
+            whiteStudioContrast={
+              forceWhiteStage || color?.trim().toLowerCase() === "white"
+            }
             className={galleryClassName}
           />
         </div>

@@ -145,18 +145,20 @@ video {
   background-color: #000;
 }
 
-/* ── Technical surface system — dark studio + warm R&D lab (Max / t1008u) ── */
+/* ── Technical surface system — dark studio + crisp white architectural lab ── */
 :root {
   --tech-obsidian: #0a0a0b;
   --tech-graphite: #121214;
-  --tech-lab: #f6f5f1;
+  /* Clean white — never warm cream (reads yellow under studio renders). */
+  --tech-lab: #ffffff;
   --tech-lab-ink: #121214;
   --tech-lab-muted: #5c5c66;
   --tech-orange: #ff7a33;
   --tech-slate: #5b6f8a;
   --tech-muted: #a1a1aa;
   --tech-grid: rgba(255, 255, 255, 0.035);
-  --tech-grid-lab: rgba(0, 0, 0, 0.035);
+  --tech-grid-lab: rgba(0, 0, 0, 0.06);
+  --tech-grid-arch: rgba(0, 0, 0, 0.055);
   --tech-border: rgba(255, 255, 255, 0.08);
   --tech-border-lab: rgba(0, 0, 0, 0.08);
 }
@@ -188,9 +190,59 @@ video {
   background-image:
     linear-gradient(to right, var(--tech-grid-lab) 1px, transparent 1px),
     linear-gradient(to bottom, var(--tech-grid-lab) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 80% 75% at 50% 40%, #000 25%, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 40%, #000 25%, transparent 82%);
+  /* Larger open architectural squares — not tiny/busy. */
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 40%, #000 28%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 40%, #000 28%, transparent 88%);
+}
+
+/* Sitewide white + subtle gray architectural grid (Celtic Mist / Zellerfeld vibe). */
+.tech-grid--arch {
+  background-image:
+    linear-gradient(to right, var(--tech-grid-arch) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--tech-grid-arch) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: none;
+  -webkit-mask-image: none;
+  opacity: 1;
+}
+
+.home-arch-section {
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  isolation: isolate;
+  overflow: hidden;
+  background: #ffffff;
+  color: #121214;
+  padding: 0;
+}
+
+.home-arch-section__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.home-arch-section__inner--flush {
+  max-width: none;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .home-arch-section__inner {
+    padding: 0 1.75rem;
+  }
+
+  .home-arch-section__inner--flush {
+    padding: 0;
+  }
 }
 
 .tech-eyebrow {
@@ -277,23 +329,23 @@ video {
     drop-shadow(0 16px 34px rgba(15, 23, 42, 0.14));
 }
 
-/* Homepage Shop Footwear — Nike/Salomon monochrome pill. */
+/* Homepage Shop Footwear — high-contrast obsidian pill on white. */
 .shop-footwear-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 3rem;
-  padding: 0.85rem 2.15rem;
+  min-height: 3.15rem;
+  padding: 0.9rem 2.35rem;
   border-radius: 999px;
-  background: #0a0a0b;
-  color: #f5f5f4;
-  font-size: 0.7rem;
-  font-weight: 650;
+  background: #0b0b0d !important;
+  color: #ffffff !important;
+  font-size: 0.72rem;
+  font-weight: 680;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   text-decoration: none;
-  border: 1px solid #0a0a0b;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  border: 1px solid #0b0b0d;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset;
   transition:
     background-color 180ms ease,
     color 180ms ease,
@@ -303,22 +355,105 @@ video {
 }
 
 .shop-footwear-cta:hover {
-  background: #171717;
-  border-color: #171717;
+  background: #17171a !important;
+  border-color: #17171a;
+  color: #ffffff !important;
   transform: translateY(-1px);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.1) inset,
-    0 10px 24px rgba(10, 10, 11, 0.18);
+    0 1px 0 rgba(255, 255, 255, 0.12) inset,
+    0 10px 24px rgba(10, 10, 11, 0.2);
 }
 
 .shop-footwear-cta:active {
   transform: translateY(0);
-  background: #000;
+  background: #000000 !important;
+  color: #ffffff !important;
 }
 
 .shop-footwear-cta:focus-visible {
-  outline: 2px solid #0a0a0b;
+  outline: 2px solid #0b0b0d;
   outline-offset: 3px;
+}
+
+/* Zellerfeld-style square footwear size grid. */
+.pdp-size-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.15rem, 1fr));
+  gap: 0.45rem;
+  max-width: 22rem;
+}
+
+.pdp-size-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  min-height: 3.15rem;
+  width: 100%;
+  padding: 0.35rem;
+  border-radius: 0.2rem;
+  border: 1px solid rgba(18, 18, 18, 0.22);
+  background: #ffffff;
+  color: #121212;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+
+.pdp-size-btn:hover:not(:disabled):not([aria-pressed="true"]) {
+  border-color: rgba(18, 18, 18, 0.55);
+  background: #f7f7f7;
+}
+
+.pdp-size-btn[aria-pressed="true"] {
+  background: #0b0b0d;
+  border-color: #0b0b0d;
+  color: #ffffff;
+}
+
+.pdp-size-btn:disabled {
+  background: #f5f5f5;
+  border-color: rgba(18, 18, 18, 0.1);
+  color: rgba(18, 18, 18, 0.35);
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.pdp-size-btn__price {
+  margin-top: 0.15rem;
+  font-size: 0.58rem;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  tabular-nums: true;
+  opacity: 0.72;
+}
+
+/* Footwear PDP — stay studio-white even when site-dark hex panels go charcoal. */
+.footwear-pdp-surface,
+.footwear-pdp-surface.bg-texture-white {
+  background-color: #ffffff !important;
+  color: #121212;
+}
+
+.footwear-pdp-surface::before {
+  opacity: 0.45;
+}
+
+html.site-dark main .footwear-pdp-surface,
+html.site-dark main .footwear-pdp-surface.bg-texture-white,
+html.site-dark main .footwear-pdp-surface .bg-white,
+html.site-dark main .footwear-pdp-surface .bg-neutral-100,
+html.site-dark main .footwear-pdp-surface [data-footwear-white-stage] {
+  background-color: #ffffff !important;
+  color: #121212;
 }
 
 /* R&D lab metric cards — pure white, elevated, thin top accent bars. */
@@ -380,7 +515,7 @@ video {
   color: var(--tech-lab-muted);
 }
 
-/* Full-bleed warm lab sections (Apparel / Celtic Mist / Engineering wrappers). */
+/* Full-bleed white architectural lab sections (STL / Celtic Mist / Engineering). */
 .home-lab-section {
   position: relative;
   left: 50%;
@@ -390,7 +525,7 @@ video {
   margin-right: -50vw;
   isolation: isolate;
   overflow: hidden;
-  background: var(--tech-lab);
+  background: #ffffff;
   color: var(--tech-lab-ink);
   padding: 3.25rem 0 3.75rem;
 }
@@ -657,7 +792,7 @@ video {
   }
 }
 
-/* MakerWorld-inspired STL portal — homepage Print-Your-Own feature block. */
+/* Zellerfeld-inspired Digital Files grid — homepage + restrained luxury. */
 .stl-portal,
 .home-stl-listing {
   margin-top: 0;
@@ -667,194 +802,102 @@ video {
 
 .stl-portal__header {
   text-align: center;
-  max-width: 38rem;
-  margin: 0 auto 1.25rem;
+  max-width: 36rem;
+  margin: 0 auto 1.75rem;
 }
 
 .stl-portal__eyebrow {
   margin: 0;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(18, 18, 20, 0.55);
+  color: rgba(18, 18, 20, 0.48);
 }
 
 .stl-portal__title {
-  margin: 0.35rem 0 0;
-  font-size: clamp(1.45rem, 3.2vw, 2rem);
-  font-weight: 720;
+  margin: 0.4rem 0 0;
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+  font-weight: 650;
   letter-spacing: -0.03em;
   color: #121214;
 }
 
 .stl-portal__lede {
-  margin: 0.45rem 0 0;
+  margin: 0.5rem 0 0;
   font-size: 0.92rem;
-  line-height: 1.5;
-  color: rgba(18, 18, 20, 0.62);
+  line-height: 1.45;
+  color: rgba(18, 18, 20, 0.58);
 }
 
-.stl-portal__stage {
+.stl-portal__grid {
   display: grid;
-  gap: 0.9rem;
-}
-
-@media (min-width: 900px) {
-  .stl-portal__stage {
-    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.85fr);
-    gap: 1rem;
-    align-items: stretch;
-  }
-}
-
-.stl-portal__featured {
-  display: grid;
-  gap: 0.85rem;
-  padding: 1rem;
-  border-radius: 1.25rem;
-  background: #fff;
-  text-decoration: none;
-  color: inherit;
-  box-shadow:
-    0 14px 36px rgba(18, 18, 20, 0.07),
-    0 0 0 1px rgba(18, 18, 20, 0.05);
-  transition: transform 200ms ease, box-shadow 200ms ease;
-}
-
-.stl-portal__featured:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 18px 42px rgba(18, 18, 20, 0.1),
-    0 0 0 1px rgba(18, 18, 20, 0.08);
-}
-
-@media (min-width: 640px) {
-  .stl-portal__featured {
-    grid-template-columns: minmax(0, 1.1fr) minmax(12rem, 0.9fr);
-    align-items: center;
-    padding: 1.15rem;
-  }
-}
-
-.stl-portal__featured-media {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: 1rem;
-  background:
-    radial-gradient(ellipse at 50% 60%, rgba(148, 163, 184, 0.16), transparent 68%),
-    #f7f7f5;
-}
-
-.stl-portal__featured-kicker {
-  margin: 0;
-  font-size: 0.65rem;
-  font-weight: 650;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(18, 18, 20, 0.5);
-}
-
-.stl-portal__featured-name {
-  margin: 0.35rem 0 0;
-  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #121214;
-}
-
-.stl-portal__featured-price {
-  margin: 0.35rem 0 0;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #1f7a3a;
-}
-
-.stl-portal__badges,
-.stl-library__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.85rem;
-}
-
-.stl-portal__badge,
-.stl-library__badge {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.55rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(18, 18, 20, 0.05);
-  color: rgba(18, 18, 20, 0.78);
-  font-size: 0.62rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.stl-portal__stack {
-  display: grid;
-  gap: 0.65rem;
-}
-
-.stl-portal__stack-card {
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  align-items: center;
-  padding: 0.55rem;
-  border-radius: 1rem;
-  background: #fff;
-  text-decoration: none;
-  color: inherit;
-  box-shadow:
-    0 8px 20px rgba(18, 18, 20, 0.05),
-    0 0 0 1px rgba(18, 18, 20, 0.05);
-  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.stl-portal__stack-card:hover {
-  transform: translateY(-1px);
-  box-shadow:
-    0 12px 26px rgba(18, 18, 20, 0.09),
-    0 0 0 1px rgba(18, 18, 20, 0.08);
+@media (min-width: 768px) {
+  .stl-portal__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
 }
 
-.stl-portal__stack-media {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: 0.75rem;
-  background: #f7f7f5;
+@media (min-width: 1100px) {
+  .stl-portal__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
-.stl-portal__stack-meta {
+.stl-portal__card {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid rgba(18, 18, 18, 0.08);
+  border-radius: 0.15rem;
+  overflow: hidden;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
-.stl-portal__stack-name {
-  font-size: 0.88rem;
-  font-weight: 650;
+.stl-portal__card:hover {
+  border-color: rgba(18, 18, 18, 0.22);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(18, 18, 20, 0.08);
+}
+
+.stl-portal__card-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #ffffff;
+}
+
+.stl-portal__card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 0.9rem 1rem;
+  border-top: 1px solid rgba(18, 18, 18, 0.06);
+}
+
+.stl-portal__card-name {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 620;
+  letter-spacing: -0.01em;
   color: #121214;
 }
 
-.stl-portal__stack-price {
+.stl-portal__card-price {
+  margin: 0;
   font-size: 0.78rem;
-  font-weight: 650;
-  color: #1f7a3a;
-}
-
-.stl-portal__stack-tags {
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(18, 18, 20, 0.48);
+  font-weight: 560;
+  color: rgba(18, 18, 20, 0.62);
+  font-variant-numeric: tabular-nums;
 }
 
 .stl-portal__footer {
@@ -862,27 +905,27 @@ video {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  margin-top: 1.25rem;
+  margin-top: 1.75rem;
   text-align: center;
 }
 
 .stl-portal__why {
   margin: 0;
-  max-width: 40rem;
-  font-size: 0.82rem;
+  max-width: 28rem;
+  font-size: 0.8rem;
   line-height: 1.5;
-  color: rgba(18, 18, 20, 0.62);
+  color: rgba(18, 18, 20, 0.55);
 }
 
 .stl-portal__cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.85rem;
-  padding: 0.7rem 1.55rem;
+  min-height: 2.95rem;
+  padding: 0.75rem 1.7rem;
   border-radius: 999px;
-  background: #0a0a0b;
-  color: #f5f5f4;
+  background: #0b0b0d;
+  color: #ffffff;
   font-size: 0.68rem;
   font-weight: 650;
   letter-spacing: 0.16em;
@@ -896,134 +939,41 @@ video {
   transform: translateY(-1px);
 }
 
-/* Dedicated STL PDP — MakerWorld-style model library. */
+/* Dedicated STL PDP — Zellerfeld-inspired Digital Files grid. */
 .stl-library {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1.5rem;
 }
 
 .stl-library__intro {
   text-align: center;
-  max-width: 40rem;
+  max-width: 36rem;
   margin: 0 auto;
 }
 
 .stl-library__eyebrow {
   margin: 0;
   font-size: 0.65rem;
-  font-weight: 650;
-  letter-spacing: 0.18em;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(18, 18, 20, 0.5);
+  color: rgba(18, 18, 20, 0.48);
 }
 
 .stl-library__title {
-  margin: 0.35rem 0 0;
-  font-size: clamp(1.5rem, 3vw, 2.1rem);
-  font-weight: 720;
+  margin: 0.4rem 0 0;
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-weight: 650;
   letter-spacing: -0.03em;
   color: #121214;
 }
 
 .stl-library__lede {
-  margin: 0.45rem 0 0;
+  margin: 0.5rem 0 0;
   font-size: 0.92rem;
-  line-height: 1.5;
-  color: rgba(18, 18, 20, 0.62);
-}
-
-.stl-library__spotlight {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem;
-  border-radius: 1.35rem;
-  background: #fff;
-  text-decoration: none;
-  color: inherit;
-  box-shadow:
-    0 16px 40px rgba(18, 18, 20, 0.07),
-    0 0 0 1px rgba(18, 18, 20, 0.05);
-}
-
-@media (min-width: 768px) {
-  .stl-library__spotlight {
-    grid-template-columns: minmax(0, 1.1fr) minmax(14rem, 0.9fr);
-    align-items: center;
-    padding: 1.25rem;
-  }
-}
-
-.stl-library__spotlight-media {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: 1.1rem;
-  background:
-    radial-gradient(ellipse at 50% 58%, rgba(148, 163, 184, 0.18), transparent 70%),
-    #f7f7f5;
-}
-
-.stl-library__spotlight-kicker {
-  margin: 0;
-  font-size: 0.65rem;
-  font-weight: 650;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(18, 18, 20, 0.5);
-}
-
-.stl-library__spotlight-name {
-  margin: 0.4rem 0 0;
-  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
-  font-weight: 720;
-  letter-spacing: -0.03em;
-  color: #121214;
-}
-
-.stl-library__spotlight-price {
-  margin: 0.35rem 0 0;
-  font-size: 1rem;
-  font-weight: 650;
-  color: #1f7a3a;
-}
-
-.stl-library__spotlight-cta {
-  display: inline-block;
-  margin-top: 1rem;
-  font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #121214;
-}
-
-.stl-library__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  justify-content: center;
-}
-
-.stl-library__filter {
-  min-height: 2.15rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid rgba(18, 18, 20, 0.1);
-  background: #fff;
-  color: rgba(18, 18, 20, 0.72);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-
-.stl-library__filter--active,
-.stl-library__filter[aria-selected="true"] {
-  background: #121214;
-  border-color: #121214;
-  color: #f5f5f4;
+  line-height: 1.45;
+  color: rgba(18, 18, 20, 0.58);
 }
 
 .stl-library__grid {
@@ -1035,7 +985,7 @@ video {
 @media (min-width: 768px) {
   .stl-library__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
+    gap: 1rem;
   }
 }
 
@@ -1049,43 +999,40 @@ video {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 1.1rem;
+  border-radius: 0.15rem;
   background: #fff;
   text-decoration: none;
   color: inherit;
-  box-shadow:
-    0 10px 24px rgba(18, 18, 20, 0.05),
-    0 0 0 1px rgba(18, 18, 20, 0.05);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  border: 1px solid rgba(18, 18, 18, 0.08);
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .stl-library__card:hover,
 .stl-library__card--active {
+  border-color: rgba(18, 18, 18, 0.28);
   transform: translateY(-2px);
-  box-shadow:
-    0 16px 32px rgba(18, 18, 20, 0.1),
-    0 0 0 1px rgba(18, 18, 20, 0.1);
+  box-shadow: 0 12px 28px rgba(18, 18, 20, 0.08);
 }
 
 .stl-library__card--active {
-  box-shadow:
-    0 16px 32px rgba(18, 18, 20, 0.1),
-    0 0 0 1.5px #121214;
+  border-color: #121214;
 }
 
 .stl-library__card-media {
   position: relative;
   aspect-ratio: 1 / 1;
-  background:
-    radial-gradient(ellipse at 50% 60%, rgba(148, 163, 184, 0.14), transparent 68%),
-    #f7f7f5;
+  background: #ffffff;
 }
 
 .stl-library__card-body {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.7rem 0.75rem 0.85rem;
+  gap: 0.25rem;
+  padding: 0.85rem 0.9rem 1rem;
+  border-top: 1px solid rgba(18, 18, 18, 0.06);
 }
 
 .stl-library__card-top {
@@ -1098,7 +1045,7 @@ video {
 .stl-library__card-name {
   margin: 0;
   font-size: 0.82rem;
-  font-weight: 650;
+  font-weight: 620;
   letter-spacing: -0.01em;
   color: #121214;
   line-height: 1.25;
@@ -1107,8 +1054,9 @@ video {
 .stl-library__card-price {
   flex-shrink: 0;
   font-size: 0.78rem;
-  font-weight: 650;
-  color: #1f7a3a;
+  font-weight: 560;
+  color: rgba(18, 18, 20, 0.62);
+  font-variant-numeric: tabular-nums;
 }
 
 .stl-library__card-tags {
@@ -1489,9 +1437,15 @@ html.site-dark main .showroom-stage--footwear .bg-white,
 html.site-dark main .footwear-browse-swipe__slide,
 html.site-dark main .v3-gallery-white-stage,
 html.site-dark main .v3-gallery-white-stage.bg-white,
-html.site-dark main [data-footwear-white-stage],
-html.site-dark main .shop-footwear-cta {
+html.site-dark main [data-footwear-white-stage] {
   background-color: #ffffff !important;
+}
+
+/* Shop Footwear CTA must stay obsidian + white text — never invert to white-on-white. */
+html.site-dark main .shop-footwear-cta {
+  background-color: #0b0b0d !important;
+  color: #ffffff !important;
+  border-color: #0b0b0d !important;
 }
 
 /*

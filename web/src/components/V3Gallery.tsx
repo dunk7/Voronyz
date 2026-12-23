@@ -476,10 +476,11 @@ export default function V3Gallery({
         className={`relative w-full overflow-hidden rounded-2xl sm:rounded-3xl ring-1 ring-black/5 group select-none ${
           fit === "contain"
             ? whiteStudioContrast
-              ? "v3-gallery-white-stage"
+              ? "v3-gallery-white-stage bg-white"
               : "bg-white"
-            : "bg-neutral-100"
+            : "bg-white"
         } ${aspect === "landscape" ? "aspect-[4/3]" : "aspect-square"}`}
+        data-footwear-white-stage={fit === "contain" ? "" : undefined}
         style={{ touchAction: "pan-y pinch-zoom" }}
         onTouchStart={active?.type === "spin360" ? undefined : handleTouchStart}
         onTouchMove={active?.type === "spin360" ? undefined : handleTouchMove}

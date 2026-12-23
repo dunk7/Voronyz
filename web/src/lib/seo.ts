@@ -25,7 +25,7 @@ export const BRAND_SAME_AS = [
 
 export const BRAND_LOGO_PATH = "/logo.png";
 /** Matches `V3_SLIDES_HERO_IMAGE` — kept as a string to avoid a footwear↔seo cycle. */
-export const DEFAULT_OG_IMAGE_PATH = "/images/showroom/slides/black/hero.webp";
+export const DEFAULT_OG_IMAGE_PATH = "/images/showroom/slides/black/side.webp";
 
 /** Absolute site origin (no trailing slash). Prefer NEXT_PUBLIC_SITE_URL in production. */
 export function siteOrigin(): string {
