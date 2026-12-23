@@ -99,11 +99,11 @@ test("pink2 prices any quantity of slides at $60 each", () => {
 
   // Non-slides stay full price even with slides in cart.
   assert.equal(
-    getDiscountedUnitPriceCents(16000, "pink2", {
+    getDiscountedUnitPriceCents(8500, "pink2", {
       productSlug: "dragonfly",
       slidesQuantityInCart: 2,
     }),
-    16000
+    8500
   );
 
   assert.equal(
@@ -268,17 +268,17 @@ test("tonight10 prices exactly one slides unit $10 off (qty split)", () => {
   assert.equal(total, 7500 + 6500 + 12000);
 });
 
-test("tonight10 on a single $75 slides pair becomes $65", () => {
+test("tonight10 on a single $55 slides pair becomes $45", () => {
   const lines = [
     {
       productSlug: "v3-slides",
       quantity: 1,
-      unitCents: 7500,
+      unitCents: 5500,
     },
   ];
   applyTonight10ToQuantityPricedLines(lines);
   assert.equal(lines.length, 1);
-  assert.equal(lines[0]!.unitCents, 6500);
+  assert.equal(lines[0]!.unitCents, 4500);
 });
 
 test("tonight10 does not alter non-slides carts", () => {

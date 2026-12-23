@@ -36,7 +36,13 @@ import {
   STL_FILES_VARIANTS,
 } from "../src/lib/stlFiles";
 import { LATTICE_INSOLES_SLUG } from "../src/lib/latticeInsoles";
-import { DRAGONFLY_DESCRIPTION, SLIP_ONS_DESCRIPTION, SLIP_ONS_PRICE_CENTS } from "../src/lib/footwear";
+import {
+  DRAGONFLY_DESCRIPTION,
+  DRAGONFLY_PRICE_CENTS,
+  RECOVERY_AIR_SLIDES_PRICE_CENTS,
+  SLIP_ONS_DESCRIPTION,
+  SLIP_ONS_PRICE_CENTS,
+} from "../src/lib/footwear";
 import {
   GATORS_DESCRIPTION_SHORT,
   GATORS_IMAGES,
@@ -63,7 +69,7 @@ async function main() {
           name: "Recovery Air Slides",
           description:
             "Soft lattice underfoot. Breathable upper. Dialed for everyday comfort, durability, and fit.",
-          priceCents: 7500,
+          priceCents: RECOVERY_AIR_SLIDES_PRICE_CENTS,
           currency: "usd",
           images: [
             "/products/v3-slides/studio-hero.jpg",
@@ -99,7 +105,7 @@ async function main() {
       await prisma.product.update({
         where: { id: existing.id },
         data: {
-          priceCents: 7500,
+          priceCents: RECOVERY_AIR_SLIDES_PRICE_CENTS,
           description:
             "Soft lattice underfoot. Breathable upper. Dialed for everyday comfort, durability, and fit.",
           images: [
@@ -169,7 +175,7 @@ async function main() {
           slug: "dragonfly",
           name: "Dragonflies",
           description: DRAGONFLY_DESCRIPTION,
-          priceCents: 16000,
+          priceCents: DRAGONFLY_PRICE_CENTS,
           currency: "usd",
           images: [
             "/products/dragonfly/InShot_20260212_153903491.jpg",
@@ -187,13 +193,13 @@ async function main() {
           sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
           variants: {
             create: [
-              { color: "black", sku: "DF-BLK", stock: 999, priceCents: 16000 },
-              { color: "white", sku: "DF-WHT", stock: 999, priceCents: 16000 },
-        { color: "green", sku: "DF-GRN", stock: 999, priceCents: 16000 },
-              { color: "red", sku: "DF-RED", stock: 0, priceCents: 16000 },
-              { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: 16000 },
-              { color: "pink", sku: "DF-PNK", stock: 0, priceCents: 16000 },
-              { color: "bisque", sku: "DF-TAN", stock: 0, priceCents: 16000 },
+              { color: "black", sku: "DF-BLK", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
+              { color: "white", sku: "DF-WHT", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
+        { color: "green", sku: "DF-GRN", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
+              { color: "red", sku: "DF-RED", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
+              { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
+              { color: "pink", sku: "DF-PNK", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
+              { color: "bisque", sku: "DF-TAN", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
             ],
           },
         },
@@ -207,7 +213,7 @@ async function main() {
         data: {
           name: "Dragonflies",
           description: DRAGONFLY_DESCRIPTION,
-          priceCents: 16000,
+          priceCents: DRAGONFLY_PRICE_CENTS,
           images: [
             "/products/dragonfly/InShot_20260212_153903491.jpg",
             "/products/dragonfly/InShot_20260212_153516456.jpg",
@@ -227,13 +233,13 @@ async function main() {
 
       // Upsert Dragonfly variants — black/pink unlimited; tan shared pool
       const dfVariants = [
-        { color: "black", sku: "DF-BLK", stock: 999, priceCents: 16000 },
-        { color: "white", sku: "DF-WHT", stock: 999, priceCents: 16000 },
-        { color: "green", sku: "DF-GRN", stock: 999, priceCents: 16000 },
-        { color: "red", sku: "DF-RED", stock: 0, priceCents: 16000 },
-        { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: 16000 },
-        { color: "pink", sku: "DF-PNK", stock: 0, priceCents: 16000 },
-        { color: "bisque", sku: "DF-TAN", stock: 0, priceCents: 16000 },
+        { color: "black", sku: "DF-BLK", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
+        { color: "white", sku: "DF-WHT", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
+        { color: "green", sku: "DF-GRN", stock: 999, priceCents: DRAGONFLY_PRICE_CENTS },
+        { color: "red", sku: "DF-RED", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
+        { color: "#007FFF", sku: "DF-AZR", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
+        { color: "pink", sku: "DF-PNK", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
+        { color: "bisque", sku: "DF-TAN", stock: 0, priceCents: DRAGONFLY_PRICE_CENTS },
       ];
       for (const v of dfVariants) {
         await prisma.variant.upsert({

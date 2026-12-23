@@ -42,6 +42,7 @@ import {
   WINTER_PAIR_EVENT,
 } from "@/lib/winterPair";
 import { resolveIsPreOrder } from "@/lib/preorder";
+import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
 import {
   cartHasInsurableItems,
   cartNeedsShippingAddress,
@@ -213,7 +214,9 @@ export default function CartClient() {
             // restore the typical base price so clearing the coupon works as expected.
             const looksLikeCouponPrice = KNOWN_DISCOUNTED_UNIT_PRICES.has(base);
             const repairedBase =
-              normalizedCode && isValidDiscountCode(normalizedCode) && looksLikeCouponPrice ? 7500 : base;
+              normalizedCode && isValidDiscountCode(normalizedCode) && looksLikeCouponPrice
+                ? RECOVERY_AIR_SLIDES_PRICE_CENTS
+                : base;
 
             return {
               ...it,

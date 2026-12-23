@@ -866,7 +866,7 @@ export default async function ProductDetailPage({
                   ? "Grey is currently out of stock. Choose another listed color."
                   : "Pick any listed color that is in stock." },
               ...(apparelItem?.slug === "voronyz-core-hoodie"
-                ? [{ q: "How much does it cost?", a: "Price depends on size. Each hoodie is marked down about 60% from the listed compare-at — sale prices run from $74 (XS) to $99 (XXL), never under $70." }]
+                ? [{ q: "How much does it cost?", a: "Price depends on size and color. Each hoodie is marked down about 60% from the listed compare-at — sale prices run from $72 (XS) to $85 (White XXL), never under $70 or over $85." }]
                 : []),
               { q: "When will my order ship?", a: "Orders typically ship within a few business days. You'll get updates by email." },
               { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more." },
@@ -881,7 +881,7 @@ export default async function ProductDetailPage({
             ] : isGators ? [
               { q: "What is The Gators?", a: "A comfort clog named for the alligator 🐊 — closed toe, open back, thick cushioned platform, and easy-on wear for all-day comfort." },
               { q: "What colors are available?", a: "Black, White, and Alien Green. Grab your size while pairs last." },
-              { q: "How much do they cost?", a: "$100 per pair." },
+              { q: "How much do they cost?", a: "$85 per pair." },
               { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog fit." },
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
@@ -921,7 +921,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pdpMetadata({
       titleName: "Dragonflies",
       description:
-        "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $160.",
+        "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $85.",
       images: ["/images/showroom/dragonflies/black/hero.webp"],
       slug,
     });
