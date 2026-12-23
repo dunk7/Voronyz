@@ -12,22 +12,39 @@ const studio = readFileSync(
   join(process.cwd(), "src", "components", "footwear", "AllFootwearStudioRender.tsx"),
   "utf8",
 );
+const extruderGallery = readFileSync(
+  join(process.cwd(), "src", "components", "engineering", "ExtruderGallery.tsx"),
+  "utf8",
+);
+
+const EXTRUDER_GALLERY_PATHS = [
+  "images/extruder-real.jpg",
+  "images/extruder/detail-hopper-pellets.webp",
+  "images/extruder/detail-gauge-barrel-nozzle.webp",
+  "images/extruder/detail-spool-filament.webp",
+] as const;
 
 test("All Footwear uses real in-house extruder photo — not reel or rejected printer JPG", () => {
   assert.match(products, /AllFootwearStudioRender/);
   assert.doesNotMatch(products, /FootGlowSection/);
   assert.doesNotMatch(products, /ProductSpin/);
-  assert.match(studio, /extruder-real\.jpg/);
-  assert.match(products, /extruder-real\.jpg/);
-  assert.match(studio, /aspect-\[4\/3\]/);
-  assert.doesNotMatch(studio, /aspect-video/);
+  assert.match(studio, /ExtruderGallery/);
+  assert.match(products, /ExtruderGallery/);
+  assert.match(extruderGallery, /extruder-real\.jpg/);
+  assert.match(extruderGallery, /detail-hopper-pellets\.webp/);
+  assert.match(extruderGallery, /detail-gauge-barrel-nozzle\.webp/);
+  assert.match(extruderGallery, /detail-spool-filament\.webp/);
+  assert.doesNotMatch(extruderGallery, /exploded-toolhead/);
   assert.match(studio, /bg-\[#FFFFFF\]/);
-  assert.match(products, /aspect-\[4\/3\]/);
   assert.match(studio, /TPU AIR/);
   assert.doesNotMatch(studio, /<video/);
   assert.doesNotMatch(studio, /futuristic-3d-printer/);
   assert.doesNotMatch(studio, /Siraya/);
-  assert.equal(existsSync(join(root, "images", "extruder-real.jpg")), true);
+  for (const rel of EXTRUDER_GALLERY_PATHS) {
+    const abs = join(root, rel);
+    assert.ok(existsSync(abs), `missing ${rel}`);
+    assert.ok(statSync(abs).size > 10_000, `too small ${rel}`);
+  }
   assert.ok(statSync(join(root, "images", "extruder-real.jpg")).size > 40_000);
   assert.equal(existsSync(join(root, "images", "futuristic-3d-printer.jpg")), false);
   assert.equal(existsSync(join(root, "graphics", "voronyz-making-of-reel.mp4")), false);
