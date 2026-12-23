@@ -121,11 +121,36 @@ test("Lattice Insoles are removed from the live footwear catalog", () => {
 test("Dragonfly thumbnail is the side-profile showroom hero", () => {
   const dragonfly = FOOTWEAR_CATALOG.find((item) => item.slug === "dragonfly");
   const sideProfile = "/images/showroom/dragonflies/black/hero.webp";
-  const threeQuarter = "/images/showroom/dragonflies/black/angle-01.webp";
+  const threeQuarter = "/images/showroom/dragonflies/black/front_34.webp";
+  const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../..", "public");
   assert.equal(dragonfly?.images[0], sideProfile);
   assert.equal(dragonfly?.images[1], threeQuarter);
+  assert.equal(dragonfly?.images.length, 8);
   assert.equal(getProductThumbnail({ slug: "dragonfly", images: dragonfly?.images }), sideProfile);
   assert.match(productPage, /DRAGONFLY_SHOWROOM_IMAGES/);
+  assert.match(productPage, /dragonflies360ForColor/);
+  for (const color of ["black", "green", "white"] as const) {
+    for (const frame of [
+      "hero",
+      "front_34",
+      "front",
+      "rear_34",
+      "heel",
+      "side_medial",
+      "top",
+      "sole",
+    ] as const) {
+      const rel = `/images/showroom/dragonflies/${color}/${frame}.webp`;
+      assert.ok(existsSync(join(publicDir, rel)), rel);
+    }
+  }
+  assert.match(
+    footwearShowroomImageAlt(
+      "/images/showroom/dragonflies/green/front_34.webp",
+      "Dragonflies",
+    ),
+    /front three-quarter/i,
+  );
 });
 
 test("Apocalypse Boots are in stock at $85 and immediately purchasable", () => {

@@ -286,6 +286,18 @@ const APOCALYPSE_BOOTS_PDP_FRAMES = [
   "sole",
 ] as const;
 
+/** Dragonflies studio cutouts — locked camera across Black / Alien Green / White. */
+const DRAGONFLIES_PDP_FRAMES = [
+  "hero",
+  "front_34",
+  "front",
+  "rear_34",
+  "heel",
+  "side_medial",
+  "top",
+  "sole",
+] as const;
+
 function showroomPdpFrames(
   folder: string,
   color: string,
@@ -323,11 +335,13 @@ export function showroomColorImagesForProduct(
   const frames =
     folder === "slides"
       ? SLIDES_PDP_FRAMES
-      : folder === "slip-ons" || folder === "dragonflies"
+      : folder === "slip-ons"
         ? MULTI_ANGLE_PDP_FRAMES
-        : folder === "apocalypse-boots"
-          ? APOCALYPSE_BOOTS_PDP_FRAMES
-          : (["hero"] as const);
+        : folder === "dragonflies"
+          ? DRAGONFLIES_PDP_FRAMES
+          : folder === "apocalypse-boots"
+            ? APOCALYPSE_BOOTS_PDP_FRAMES
+            : (["hero"] as const);
 
   const map: Record<string, string[]> = {};
   for (const color of item.colors) {

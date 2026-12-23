@@ -3,9 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  DRAGONFLIES_360,
+  DRAGONFLIES_360_GREEN,
+  DRAGONFLIES_360_WHITE,
   V3_SLIDES_360,
   V3_SLIDES_360_GREEN,
   V3_SLIDES_360_WHITE,
+  dragonflies360ForColor,
+  spin360ConfigForColorway,
   spin360FrameSrc,
   spin360IsPrecolored,
   spin360PadWidth,
@@ -60,6 +65,54 @@ test("v3 slides colorway helpers resolve green/white to baked full-color sets", 
   assert.equal(spin360IsPrecolored(V3_SLIDES_360), false);
   assert.equal(spin360IsPrecolored(V3_SLIDES_360_GREEN), true);
   assert.equal(spin360IsPrecolored(V3_SLIDES_360_WHITE), true);
+});
+
+test("Dragonflies 360 config points at twenty-four padded webp frames", () => {
+  assert.equal(DRAGONFLIES_360.frameCount, 24);
+  assert.equal(spin360PadWidth(DRAGONFLIES_360), 2);
+  assert.equal(spin360FrameSrc(DRAGONFLIES_360, 0), "/360/dragonflies/frame_00.webp");
+  assert.equal(spin360FrameSrc(DRAGONFLIES_360, 23), "/360/dragonflies/frame_23.webp");
+  assert.equal(spin360FrameSrc(DRAGONFLIES_360, 24), "/360/dragonflies/frame_00.webp");
+  assert.equal(spin360FrameSrc(DRAGONFLIES_360, -1), "/360/dragonflies/frame_23.webp");
+});
+
+test("Dragonflies colorway helpers resolve green/white to baked full-color sets", () => {
+  assert.equal(dragonflies360ForColor("black").basePath, "/360/dragonflies");
+  assert.equal(dragonflies360ForColor("green").basePath, "/360/dragonflies/green");
+  assert.equal(dragonflies360ForColor("#26a83e").basePath, "/360/dragonflies/green");
+  assert.equal(dragonflies360ForColor("white").basePath, "/360/dragonflies/white");
+  assert.equal(spin360IsPrecolored(DRAGONFLIES_360), true);
+  assert.equal(spin360IsPrecolored(DRAGONFLIES_360_GREEN), true);
+  assert.equal(spin360IsPrecolored(DRAGONFLIES_360_WHITE), true);
+  assert.equal(
+    spin360ConfigForColorway(DRAGONFLIES_360, "green").basePath,
+    "/360/dragonflies/green",
+  );
+  assert.equal(
+    spin360ConfigForColorway(V3_SLIDES_360, "white").basePath,
+    "/360/v3-slides/white",
+  );
+});
+
+test("shipped Dragonflies 360 frames exist on disk for all colorways", () => {
+  for (const folder of ["", "green", "white"] as const) {
+    const dir = folder
+      ? join(process.cwd(), "public", "360", "dragonflies", folder)
+      : join(process.cwd(), "public", "360", "dragonflies");
+    for (let i = 0; i < DRAGONFLIES_360.frameCount; i++) {
+      const name = `frame_${String(i).padStart(2, "0")}.webp`;
+      assert.ok(existsSync(join(dir, name)), `missing ${folder || "black"}/${name}`);
+    }
+  }
+});
+
+test("dragonfly PDP appends 360 as the last gallery item after stills", () => {
+  const page = readFileSync(
+    join(process.cwd(), "src", "app", "products", "[slug]", "page.tsx"),
+    "utf8",
+  );
+  assert.match(page, /slug === "dragonfly"[\s\S]*?type:\s*"spin360"/);
+  assert.match(page, /dragonflies360ForColor/);
 });
 
 test("shipped green/white V3 slides 360 colorway frames exist on disk", () => {

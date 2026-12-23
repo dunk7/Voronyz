@@ -34,13 +34,16 @@ export const SLIP_ONS_SHOWROOM_IMAGES = [
   "/images/showroom/slip-ons/black/angle-05.webp",
 ] as const;
 
+/** Dragonflies — locked toe-RIGHT studio cutouts (side-lateral hero first). */
 export const DRAGONFLY_SHOWROOM_IMAGES = [
   "/images/showroom/dragonflies/black/hero.webp",
-  "/images/showroom/dragonflies/black/angle-01.webp",
-  "/images/showroom/dragonflies/black/angle-02.webp",
-  "/images/showroom/dragonflies/black/angle-03.webp",
-  "/images/showroom/dragonflies/black/angle-04.webp",
-  "/images/showroom/dragonflies/black/angle-05.webp",
+  "/images/showroom/dragonflies/black/front_34.webp",
+  "/images/showroom/dragonflies/black/front.webp",
+  "/images/showroom/dragonflies/black/rear_34.webp",
+  "/images/showroom/dragonflies/black/heel.webp",
+  "/images/showroom/dragonflies/black/side_medial.webp",
+  "/images/showroom/dragonflies/black/top.webp",
+  "/images/showroom/dragonflies/black/sole.webp",
 ] as const;
 
 /** Apocalypse Boots c7h-ab Size 11 — locked toe-RIGHT showroom cutouts. */
@@ -209,6 +212,7 @@ const SHOWROOM_FRAME_ALT: Record<string, string> = {
   "front_34": "front three-quarter view",
   "rear_34": "rear three-quarter view",
   side_medial: "medial side view, toe right",
+  side_lateral: "side view, toe right",
   "top-threequarter": "high three-quarter view",
   "rear-threequarter": "rear three-quarter view",
   "angle-01": "three-quarter view",

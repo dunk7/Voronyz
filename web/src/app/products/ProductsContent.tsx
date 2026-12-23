@@ -76,7 +76,7 @@ const productMeta: Record<string, {
     // Cover always comes from pure side.webp via V3_SLIDES_HERO_IMAGE / showroom.
   },
   dragonfly: {
-    altImage: "/images/showroom/dragonflies/black/angle-01.webp",
+    altImage: "/images/showroom/dragonflies/black/front_34.webp",
   },
   "slip-ons": {
     altImage: "/images/showroom/slip-ons/black/angle-01.webp",
