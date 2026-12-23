@@ -17,6 +17,7 @@ import {
 } from "@/lib/showroom";
 import { formatCentsAsCurrency } from "@/lib/money";
 import { footwearColorLabel } from "@/lib/footwearColors";
+import CarouselChevron from "@/components/icons/CarouselChevron";
 
 type Props = {
   active: boolean;
@@ -375,7 +376,7 @@ export default function ApparelRack({ active }: Props) {
           aria-label="Previous apparel"
           onClick={() => scrollByDir(-1)}
         >
-          ‹
+          <CarouselChevron direction="prev" />
         </button>
         <button
           type="button"
@@ -383,7 +384,7 @@ export default function ApparelRack({ active }: Props) {
           aria-label="Next apparel"
           onClick={() => scrollByDir(1)}
         >
-          ›
+          <CarouselChevron direction="next" />
         </button>
 
         <div

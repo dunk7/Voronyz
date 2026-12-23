@@ -18,6 +18,7 @@ import {
   footwearColorLabel,
   footwearColorSwatch,
 } from "@/lib/footwearColors";
+import CarouselChevron from "@/components/icons/CarouselChevron";
 
 /** Three copies → seamless infinite loop (teleport stays in the middle set). */
 const LOOP_COPIES = 3;
@@ -409,7 +410,7 @@ export default function FootwearShowroom({ active }: Props) {
         aria-label="Previous footwear"
         onClick={() => scrollByDir(-1)}
       >
-        ‹
+        <CarouselChevron direction="prev" />
       </button>
       <button
         type="button"
@@ -417,7 +418,7 @@ export default function FootwearShowroom({ active }: Props) {
         aria-label="Next footwear"
         onClick={() => scrollByDir(1)}
       >
-        ›
+        <CarouselChevron direction="next" />
       </button>
 
       <div
