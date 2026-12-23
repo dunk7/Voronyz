@@ -124,6 +124,40 @@ test("Dragonfly thumbnail is the side-profile showroom hero", () => {
   assert.match(productPage, /DRAGONFLY_SHOWROOM_IMAGES/);
 });
 
+test("Apocalypse Boots catalog uses c7h-ab multi-angle showroom cutouts", () => {
+  const boots = FOOTWEAR_CATALOG.find((item) => item.slug === "apocalypse-boots");
+  const hero = "/images/showroom/apocalypse-boots/black/hero.webp";
+  const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../..", "public");
+  assert.equal(boots?.images[0], hero);
+  assert.equal(boots?.images.length, 8);
+  assert.equal(getProductThumbnail({ slug: "apocalypse-boots", images: boots?.images }), hero);
+  assert.match(productPage, /APOCALYPSE_BOOTS_SHOWROOM_IMAGES/);
+  assert.match(productPage, /APOCALYPSE_BOOTS_META_DESCRIPTION/);
+  assert.doesNotMatch(boots?.name ?? "", /voronyz/i);
+  for (const color of ["black", "green", "white"] as const) {
+    for (const frame of [
+      "hero",
+      "front_34",
+      "front",
+      "rear_34",
+      "heel",
+      "side_medial",
+      "top",
+      "sole",
+    ] as const) {
+      const rel = `/images/showroom/apocalypse-boots/${color}/${frame}.webp`;
+      assert.ok(existsSync(join(publicDir, rel)), rel);
+    }
+  }
+  assert.match(
+    footwearShowroomImageAlt(
+      "/images/showroom/apocalypse-boots/green/front_34.webp",
+      "Apocalypse Boots",
+    ),
+    /front three-quarter/i,
+  );
+});
+
 test("Gators catalog photos are a centered black clog on white, not the forest crop", () => {
   const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../..", "public");
   assert.equal(GATORS_THUMBNAIL_URL, "/products/gators/gators-studio.jpg");

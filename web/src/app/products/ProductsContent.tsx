@@ -81,6 +81,9 @@ const productMeta: Record<string, {
   "slip-ons": {
     altImage: "/images/showroom/slip-ons/black/angle-01.webp",
   },
+  "apocalypse-boots": {
+    altImage: "/images/showroom/apocalypse-boots/black/front_34.webp",
+  },
   "tpu-90a-filament": {},
   [STL_FILES_SLUG]: {
     altImage: STL_FILES_ALT_IMAGE_URL,
@@ -96,6 +99,8 @@ function cardMetaForSlug(slug: string) {
       return productMeta.dragonfly;
     case "slip-ons":
       return productMeta["slip-ons"];
+    case "apocalypse-boots":
+      return productMeta["apocalypse-boots"];
     case FILAMENT_SLUG:
     case "tpu-90a-filament":
       return productMeta["tpu-90a-filament"];
