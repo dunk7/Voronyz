@@ -44,10 +44,12 @@ test("P1: Winter promo banner is in the fixed header stack on desktop + mobile",
 test("P1: mobile sticky ATC is a flush full-width white bar; FAQ clears it", () => {
   const atc = read("components/cart/AddToCart.tsx");
   assert.match(atc, /pdp-mobile-sticky-atc/);
+  assert.match(atc, /createPortal/);
   assert.match(
     atc,
-    /fixed inset-x-0 bottom-0[\s\S]{0,120}border-t border-neutral-200 bg-white/,
+    /fixed inset-x-0 bottom-0[\s\S]{0,160}border-t border-neutral-200 bg-white/,
   );
+  assert.match(atc, /z-\[70\]/);
   assert.match(atc, /flex h-14 w-full items-center/);
   assert.doesNotMatch(atc, /max-w-lg/);
   assert.doesNotMatch(atc, /bg-\[#0b0b0d\]/);
