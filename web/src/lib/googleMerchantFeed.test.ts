@@ -60,3 +60,15 @@ test("merchant feed lists Apocalypse Boots and Alien Runners with live colors", 
   assert.match(boots[0]!.image_link, /apocalypse-boots/);
   assert.match(runners[0]!.image_link, /alien-runners/);
 });
+
+test("merchant feed lists Apocalypse Boots in stock at $85", () => {
+  const boots = buildGoogleMerchantItems().filter(
+    (item) => item.item_group_id === "apocalypse-boots",
+  );
+  assert.ok(boots.length > 0, "expected apocalypse-boots variants");
+  for (const item of boots) {
+    assert.equal(item.availability, "in_stock", `${item.id} must be in_stock`);
+    assert.equal(item.price, "85.00 USD");
+    assert.doesNotMatch(item.availability, /out_of_stock|preorder/);
+  }
+});
