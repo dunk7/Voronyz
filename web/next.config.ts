@@ -173,6 +173,12 @@ const nextConfig: NextConfig = {
         destination: "/products/v3-slides",
         permanent: true,
       },
+      // Legacy / guessed URL — Engineering hub lives at /accessories.
+      {
+        source: "/engineering",
+        destination: "/accessories",
+        permanent: true,
+      },
       {
         source: "/stl",
         destination: "/products/super-high-tech-stl",

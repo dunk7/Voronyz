@@ -9,6 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   SHOWROOM_APPAREL_RAIL,
   showroomApparelHref,
@@ -63,6 +64,7 @@ function styleFromOffset(o: number, mobile: boolean) {
 }
 
 export default function ApparelRack({ active }: Props) {
+  const router = useRouter();
   const trackRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -430,6 +432,44 @@ export default function ApparelRack({ active }: Props) {
     kickLoop();
   };
 
+  /** Resolve the garment under a point — 3D coverflow hit-testing is unreliable. */
+  const pieceIndexFromPoint = useCallback(
+    (clientX: number, clientY: number) => {
+      if (typeof document === "undefined") return -1;
+      const stack = document.elementsFromPoint(clientX, clientY);
+      for (const el of stack) {
+        const hit =
+          el instanceof Element
+            ? el.closest(".thrifting-piece__hit")
+            : null;
+        if (!hit) continue;
+        const piece = hit.closest(".thrifting-piece");
+        if (!piece) continue;
+        for (let i = 0; i < pieces.length; i++) {
+          const id = pieces[i]?.id;
+          if (id && itemRefs.current.get(id) === piece) return i;
+        }
+      }
+      return -1;
+    },
+    [pieces],
+  );
+
+  const activatePieceAt = useCallback(
+    (index: number) => {
+      const id = pieces[index]?.id;
+      if (!id) return;
+      if (id !== focusIdRef.current) {
+        snapTo(index);
+        return;
+      }
+      // Centered garment → open its PDP.
+      const href = showroomApparelHref(pieces[index]!);
+      if (href) router.push(href);
+    },
+    [pieces, router, snapTo],
+  );
+
   const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
@@ -445,6 +485,15 @@ export default function ApparelRack({ active }: Props) {
       const projected = indexRef.current + velocityRef.current * VELOCITY_SNAP;
       snapTo(projected, { syncScroll: true });
     } else {
+      // Tap/click without drag — resolve via elementsFromPoint so side
+      // garments center and the centered garment navigates to its PDP even
+      // when CSS 3D coverflow steals the native click target.
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+      const index = pieceIndexFromPoint(e.clientX, e.clientY);
+      if (index >= 0) activatePieceAt(index);
       interactionLockRef.current = false;
     }
     dragRef.current = null;
@@ -452,15 +501,14 @@ export default function ApparelRack({ active }: Props) {
   };
 
   function onPieceClick(e: ReactMouseEvent<HTMLAnchorElement>, index: number) {
+    // Pointerup already handled activation; ignore the synthetic click that
+    // follows (or any click after a drag).
     if (suppressClickRef.current || dragRef.current?.moved) {
       e.preventDefault();
       return;
     }
-    const id = pieces[index]?.id;
-    if (id && id !== focusIdRef.current) {
-      e.preventDefault();
-      snapTo(index);
-    }
+    e.preventDefault();
+    activatePieceAt(index);
   }
 
   if (!active || pieces.length === 0) return null;

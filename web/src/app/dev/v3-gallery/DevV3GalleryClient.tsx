@@ -10,43 +10,19 @@ import {
   footwearColorSwatch,
 } from "@/lib/footwearColors";
 import { footwearImageRecolor } from "@/lib/footwearRanking";
-import {
-  spin360FrameSrc,
-  spin360IsPrecolored,
-  v3Slides360ForColor,
-  type Spin360Config,
-} from "@/lib/spin360";
 
 export default function DevV3GalleryClient() {
   const [color, setColor] = useState<string>("black");
 
-  // Explicit union so splicing the 360 slide doesn't widen from image-only inference.
   const galleryMedia = useMemo(() => {
-    const spin = v3Slides360ForColor(color);
-    const items: Array<{
-      type: "image" | "spin360";
-      src: string;
-      alt: string;
-      spin360?: Spin360Config;
-    }> = V3_SLIDES_IMAGES.map((src) => ({
+    return V3_SLIDES_IMAGES.map((src) => ({
       type: "image" as const,
       src,
       alt: V3_SLIDES_IMAGE_ALTS[src] || "Voronyz Recovery Air Slides",
     }));
-    // 360 closes the gallery — hero studio photo leads.
-    items.push({
-      type: "spin360",
-      src: spin360FrameSrc(spin, 0),
-      alt: "Voronyz Recovery Air Slides 360° view — drag to spin",
-      spin360: spin,
-    });
-    return items;
-  }, [color]);
+  }, []);
 
   const imageRecolor = footwearImageRecolor(color);
-  const spinRecolor = spin360IsPrecolored(v3Slides360ForColor(color))
-    ? ({ kind: "none" } as const)
-    : imageRecolor;
 
   return (
     <main className="min-h-screen bg-neutral-100 px-4 py-8 sm:px-8">
@@ -55,9 +31,9 @@ export default function DevV3GalleryClient() {
           V3 gallery harness
         </h1>
         <p className="mb-4 text-sm text-neutral-600">
-          Hero studio photos first; 360° spin last. Green/White use baked
-          full-color frames ({ALIEN_NEON_GREEN_LABEL}). Stage stays untinted
-          white.
+          Pure-white 8-angle Cycles studio set only (legacy grey 360 removed).
+          Green/White use dedicated color folders ({ALIEN_NEON_GREEN_LABEL}).
+          Stage stays untinted white.
         </p>
 
         <div
@@ -78,23 +54,18 @@ export default function DevV3GalleryClient() {
                 className={`h-9 w-9 rounded-full ring-2 transition ${
                   selected
                     ? "ring-neutral-900 ring-offset-2"
-                    : "ring-black/15 hover:ring-black/40"
+                    : "ring-transparent hover:ring-neutral-300"
                 }`}
                 style={{ backgroundColor: footwearColorSwatch(swatch) }}
               />
             );
           })}
-          <span className="ml-2 text-sm font-medium text-neutral-800">
-            {footwearColorLabel(color)}
-          </span>
         </div>
 
         <V3Gallery
-          key={galleryMedia.map((m) => m.src).join("|")}
           media={galleryMedia}
-          fit="contain"
           imageRecolor={imageRecolor}
-          spinRecolor={spinRecolor}
+          fit="contain"
         />
       </div>
     </main>

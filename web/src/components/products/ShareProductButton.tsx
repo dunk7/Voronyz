@@ -257,7 +257,7 @@ export default function ShareProductButton({
         onClick={share}
         disabled={status === "sharing"}
         aria-label="Share this product to Instagram"
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-neutral-900 ring-1 ring-black/10 transition hover:bg-black/5 disabled:cursor-wait disabled:opacity-60"
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[2px] px-4 text-sm font-semibold text-neutral-900 ring-1 ring-black/10 transition hover:bg-black/5 disabled:cursor-wait disabled:opacity-60"
       >
         <span
           aria-hidden

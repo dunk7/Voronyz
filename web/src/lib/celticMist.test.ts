@@ -223,5 +223,6 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
     nextConfig,
     /\/products\/recovery-air-slides[\s\S]*\/products\/v3-slides/,
   );
+  assert.match(nextConfig, /source:\s*"\/engineering"[\s\S]*\/accessories/);
   assert.match(nextConfig, /source:\s*"\/stl"[\s\S]*super-high-tech-stl/);
 });

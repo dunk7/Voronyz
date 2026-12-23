@@ -116,7 +116,6 @@ import {
   V3_SLIDES_360,
   dragonflies360ForColor,
   spin360FrameSrc,
-  v3Slides360ForColor,
   type Spin360Config,
 } from "@/lib/spin360";
 
@@ -404,25 +403,7 @@ export default async function ProductDetailPage({
       ? apparelImageAlt(src, galleryProductName, initialColor)
       : footwearShowroomImageAlt(src, galleryProductName),
   }));
-  if (slug === "slip-ons") {
-    galleryMedia.push({
-      type: "video",
-      src: "/products/slip-ons/C1150.mp4",
-      poster:
-        (initialColor && pdpColorImages?.[initialColor]?.[0]) ||
-        "/images/showroom/slip-ons/black/hero.webp",
-    });
-  }
-  if (slug === "v3-slides") {
-    // Last gallery slot — side-view hero leads; full-color 360 spin closes the set.
-    const spinConfig = v3Slides360ForColor(initialColor);
-    galleryMedia.push({
-      type: "spin360",
-      src: spin360FrameSrc(spinConfig, 0),
-      alt: "Voronyz Recovery Air Slides 360° view — drag to spin 3D-printed lattice slides",
-      spin360: spinConfig,
-    });
-  }
+  // Sport Clogs stay pure white studio stills only — no beige lifestyle video.
   if (slug === "dragonfly") {
     // Last gallery slot — side-lateral hero leads; 24-frame turntable closes the set.
     const spinConfig = dragonflies360ForColor(initialColor);

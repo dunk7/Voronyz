@@ -40,7 +40,19 @@ describe("ApparelRack 3D thrifting scrub", () => {
     assert.match(rackSrc, /thrifting-nav--prev/);
     assert.match(rackSrc, /thrifting-nav--next/);
     assert.match(rackSrc, /onPieceClick/);
+    assert.match(rackSrc, /activatePieceAt/);
     assert.match(rackSrc, /snapTo\(index\)/);
+  });
+
+  test("pointerup without drag resolves garment via elementsFromPoint", () => {
+    assert.match(rackSrc, /pieceIndexFromPoint/);
+    assert.match(rackSrc, /elementsFromPoint/);
+    assert.match(rackSrc, /thrifting-piece__hit/);
+    assert.match(rackSrc, /activatePieceAt/);
+    assert.match(rackSrc, /router\.push\(href\)/);
+    // Side garment centers; centered garment navigates.
+    assert.match(rackSrc, /id !== focusIdRef\.current/);
+    assert.match(rackSrc, /showroomApparelHref/);
   });
 
   test("captures pointer on .thrifting-scroll only after the drag threshold", () => {

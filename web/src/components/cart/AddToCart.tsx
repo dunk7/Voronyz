@@ -312,8 +312,10 @@ export default function AddToCart({
     !hasFlavorOptions &&
     !hasFilamentMaterials;
   const useSquareSizes = isFootwearBuyBox || useSquareSizeButtons;
-  /** Apparel PDPs: crisp Zellerfeld squares for color chips, qty, and ATC. */
-  const useApparelSquares = useSquareSizeButtons;
+  /** Apparel + footwear PDPs: crisp Zellerfeld squares for color chips, qty, and ATC. */
+  const useApparelSquares = useSquareSizeButtons || isFootwearBuyBox;
+  const inlineAtcRef = useRef<HTMLDivElement>(null);
+  const [stickyAtcVisible, setStickyAtcVisible] = useState(false);
   const oneSizeLabel = sizes[0] || "One Size";
   const catalogSizes = useMemo(
     () => (sizes.length > 0 ? sizes : ["S", "M", "L", "XL"]),
@@ -573,6 +575,24 @@ export default function AddToCart({
   useEffect(() => {
     onPrimaryColorChange?.(selectedPrimary);
   }, [selectedPrimary, onPrimaryColorChange]);
+
+  // Mobile sticky ATC: only pin once the inline Add to Cart row scrolls out of view.
+  useEffect(() => {
+    if (!isFootwearBuyBox) {
+      setStickyAtcVisible(false);
+      return;
+    }
+    const node = inlineAtcRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setStickyAtcVisible(!entry?.isIntersecting);
+      },
+      { root: null, threshold: 0, rootMargin: "0px" },
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [isFootwearBuyBox]);
 
   useEffect(() => {
     const next = filamentPageSelection?.key;
@@ -864,7 +884,13 @@ export default function AddToCart({
           min-width: 0;
         }
       `}</style>
-      <div className={isFootwearBuyBox ? "space-y-3 pb-24 md:space-y-4 md:pb-0" : "space-y-4"}>
+      <div
+        className={
+          isFootwearBuyBox
+            ? `space-y-3 md:space-y-4 ${stickyAtcVisible ? "pb-24" : "pb-4"} md:pb-0`
+            : "space-y-4"
+        }
+      >
         {soldOut && (
           <div className="rounded-2xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white">
             {soldOutLabel}
@@ -1256,7 +1282,10 @@ export default function AddToCart({
               : ` · Order more than ${FILAMENT_BULK_QTY_THRESHOLD} for ${formatCentsAsCurrency(FILAMENT_BULK_PRICE_CENTS)} each.`}
           </p>
         ) : null}
-        <div className={`flex items-center gap-3 ${isFootwearBuyBox ? "max-md:hidden" : ""}`}>
+        <div
+          ref={inlineAtcRef}
+          className="flex items-center gap-3"
+        >
           <input
             type="number"
             min={1}
@@ -1332,7 +1361,7 @@ export default function AddToCart({
           imageUrl={resolvedCoverImage}
         />
       </div>
-      {isFootwearBuyBox ? (
+      {isFootwearBuyBox && stickyAtcVisible ? (
         <div className="pdp-mobile-sticky-atc fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-[#0b0b0d] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
             <div className="min-w-0">

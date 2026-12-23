@@ -11,24 +11,30 @@ export default function Footer() {
 
   // Homepage stays solid black with light ink; shop pages keep white + hex strip.
   const isHome = pathname === "/";
+  // Footwear PDPs pin a mobile sticky ATC — keep footer clear of it.
+  const isProductPdp = Boolean(pathname?.match(/^\/products\/[^/]+\/?$/));
   const copyrightClass = isHome
-    ? "border-t border-white/10 py-4 text-center text-xs text-white/55 bg-black"
-    : "border-t border-black/5 py-4 text-center text-xs text-neutral-500 bg-texture-white";
+    ? "border-t border-white/10 py-4 text-center text-xs font-medium text-white/55 bg-black"
+    : "border-t border-black/5 py-4 text-center text-xs font-medium text-neutral-500 bg-texture-white";
   const sectionLabel = isHome
-    ? "text-white font-medium"
-    : "text-neutral-900 font-medium";
+    ? "text-white font-semibold"
+    : "text-neutral-900 font-semibold";
   const linkClass = isHome
-    ? "hover:text-white text-white/70"
-    : "hover:text-black";
+    ? "hover:text-white text-white/70 font-medium"
+    : "hover:text-black font-medium";
   const bodyClass = isHome
-    ? "text-sm text-white/70"
-    : "text-sm text-neutral-600";
+    ? "text-sm font-medium text-white/70"
+    : "text-sm font-medium text-neutral-600";
 
   return (
-    <footer className={`border-t ${isHome ? "border-white/10 bg-black" : "border-black/5 bg-white"}`}>
+    <footer
+      className={`border-t ${isHome ? "border-white/10 bg-black" : "border-black/5 bg-white"}${
+        isProductPdp ? " max-md:pb-[5.5rem]" : ""
+      }`}
+    >
       <div className={`container py-10 grid gap-8 md:grid-cols-4 ${bodyClass}`}>
         <div className="space-y-3">
-          <div className={`font-semibold tracking-[0.2em] ${isHome ? "text-white" : "text-black"}`}>
+          <div className={`font-bold tracking-[0.2em] ${isHome ? "text-white" : "text-black"}`}>
             Voronyz
           </div>
           <p>Built for unmatched comfort, durability, and fit.</p>
