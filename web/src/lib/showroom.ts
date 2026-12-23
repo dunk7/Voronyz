@@ -116,10 +116,14 @@ const LOCKED_CUTOUTS = {
     green: "/images/showroom/slip-ons/green/cutout/hero.webp",
     white: "/images/showroom/slip-ons/white/cutout/hero.webp",
   },
+  /**
+   * Pure-white studio side profile (heel-LEFT / toe-RIGHT) — same primary
+   * frame as the Dragonflies PDP. Never the legacy black-bg hero.webp.
+   */
   dragonflies: {
-    black: "/images/showroom/dragonflies/black/hero.webp",
-    green: "/images/showroom/dragonflies/green/hero.webp",
-    white: "/images/showroom/dragonflies/white/hero.webp",
+    black: "/images/showroom/dragonflies/black/side_lateral.webp",
+    green: "/images/showroom/dragonflies/green/side_lateral.webp",
+    white: "/images/showroom/dragonflies/white/side_lateral.webp",
   },
   "apocalypse-boots": {
     black: "/images/showroom/apocalypse-boots/black/hero.webp",
@@ -299,9 +303,9 @@ const APOCALYPSE_BOOTS_PDP_FRAMES = [
   "sole",
 ] as const;
 
-/** Dragonflies studio cutouts — locked camera across Black / Alien Green / White. */
+/** Dragonflies studio — lead with side_lateral (white studio), then companions. */
 const DRAGONFLIES_PDP_FRAMES = [
-  "hero",
+  "side_lateral",
   "front_34",
   "front",
   "rear_34",

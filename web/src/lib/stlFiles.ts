@@ -3,8 +3,8 @@ import type { AccessoryListProduct } from "@/lib/filament";
 import type { Spin360Config } from "@/lib/spin360";
 
 export const STL_FILES_SLUG = "super-high-tech-stl";
-/** Visible Nike-style name — keep "Voronyz" in SEO titles/alts only. */
-export const STL_FILES_NAME = "Digital Files";
+/** Visible storefront name — Blueprints are raw 3D geometry only. */
+export const STL_FILES_NAME = "Blueprints";
 /** Each shoe file is $1. Buying another shoe is another dollar. */
 export const STL_FILES_PRICE_CENTS = 100;
 
@@ -12,7 +12,7 @@ export const STL_FILES_PRICE_CENTS = 100;
  * Full-color showroom studio renders — same locked camera as All Footwear.
  * Never use the old grayscale /products/stl-files/textured/* previews.
  * Recovery Air Slides use pure eye-level `side.webp` (not diagonal hero).
- * Gators stay excluded from this digital files listing.
+ * Gators stay excluded from this Blueprints listing.
  */
 export const STL_FILES_THUMBNAIL_URL =
   "/images/showroom/slides/black/side.webp";
@@ -26,17 +26,17 @@ export const STL_FILES_IMAGES = [
 ] as const;
 
 export const STL_FILES_DESCRIPTION_SHORT =
-  "Voronyz STL files for every footwear model. One dollar each.";
+  "Raw 3D geometry files for makers — $1 each. Finished Voronyz footwear is engineered separately.";
 
 export const STL_FILES_DESCRIPTION =
-  "Digital STL files for Voronyz footwear — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, and Alien Runners. Each file is $1 after checkout.";
+  "Blueprints are raw 3D geometry files only — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, and Alien Runners. Finished Voronyz footwear is engineered with proprietary multi-density slicer profiles and foaming AIR TPU. Each Blueprint is $1 after checkout.";
 
 export const STL_FILES_HOW_ITS_MADE =
-  "Select a model, pay $1, download the STL after checkout. Slice and print in TPU 90A.";
+  "Select a model, pay $1, download the Blueprint after checkout. Slice and print in TPU 90A — these are raw geometry files, not factory-tuned print profiles.";
 
-/** Homepage Engineering blurb — why we sell files at $1. */
+/** Why Blueprints stay $1 — and why they sit apart from finished footwear. */
 export const STL_FILES_WHY_ONE_DOLLAR =
-  "Open engineering. Real lattice files. One dollar per model.";
+  "Blueprints are raw 3D geometry only. Finished Voronyz footwear uses proprietary multi-density slicer profiles and foaming AIR TPU.";
 
 export type StlShoeMedia = {
   images: string[];
@@ -89,7 +89,7 @@ export type StlShoeId = (typeof STL_SHOE_FILES)[number]["id"];
 const STL_TEXTURED = {
   "v3-slides": "/images/showroom/slides/black/side.webp",
   "slip-ons": "/images/showroom/slip-ons/black/hero.webp",
-  dragonfly: "/images/showroom/dragonflies/black/hero.webp",
+  dragonfly: "/images/showroom/dragonflies/black/side_lateral.webp",
   "apocalypse-boots": "/images/showroom/apocalypse-boots/black/hero.webp",
   "alien-runners": "/images/showroom/alien-runners/black/hero.webp",
 } as const satisfies Record<StlShoeId, string>;
@@ -97,7 +97,7 @@ const STL_TEXTURED = {
 const STL_TEXTURED_GREEN = {
   "v3-slides": "/images/showroom/slides/green/side.webp",
   "slip-ons": "/images/showroom/slip-ons/green/hero.webp",
-  dragonfly: "/images/showroom/dragonflies/green/hero.webp",
+  dragonfly: "/images/showroom/dragonflies/green/side_lateral.webp",
   "apocalypse-boots": "/images/showroom/apocalypse-boots/green/hero.webp",
   "alien-runners": "/images/showroom/alien-runners/green/hero.webp",
 } as const satisfies Record<StlShoeId, string>;
@@ -105,7 +105,7 @@ const STL_TEXTURED_GREEN = {
 const STL_TEXTURED_WHITE = {
   "v3-slides": "/images/showroom/slides/white/side.webp",
   "slip-ons": "/images/showroom/slip-ons/white/hero.webp",
-  dragonfly: "/images/showroom/dragonflies/white/hero.webp",
+  dragonfly: "/images/showroom/dragonflies/white/side_lateral.webp",
   "apocalypse-boots": "/images/showroom/apocalypse-boots/white/hero.webp",
   "alien-runners": "/images/showroom/alien-runners/white/hero.webp",
 } as const satisfies Record<StlShoeId, string>;

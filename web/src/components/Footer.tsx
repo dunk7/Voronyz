@@ -46,6 +46,7 @@ export default function Footer() {
           <div className={sectionLabel}>Shop</div>
           <Link className={linkClass} href="/products">All Footwear</Link>
           <Link className={linkClass} href="/apparel">Apparel</Link>
+          <Link className={linkClass} href="/blueprints">Blueprints</Link>
           <Link className={linkClass} href="/quiz">Take the Quiz</Link>
         </div>
         <div className="grid gap-2">

@@ -41,7 +41,13 @@ export const FILAMENT_DESCRIPTION =
 export const FILAMENT_HOW_ITS_MADE =
   "TPU 90A holds a steady 90 Shore A and prints footwear great. TPU Air foams as the nozzle gets hotter. PLA stays firm and prints faster than either TPU.";
 
-export const FILAMENT_IMAGES = [FILAMENT_THUMBNAIL_URL] as const;
+/** Default gallery when no color query is set — crisp multi-angle white-studio set. */
+export const FILAMENT_IMAGES = [
+  FILAMENT_THUMBNAIL_URL,
+  "/products/tpu-90a-filament/tpu-90a-black-spool.jpg",
+  "/products/tpu-90a-filament/tpu-voronyz-side.jpg",
+  "/products/tpu-90a-filament/tpu-90a-filament.jpg",
+] as const;
 
 export const FILAMENT_MATERIAL_90A = "tpu-90a";
 export const FILAMENT_MATERIAL_AIR = "tpu-air";

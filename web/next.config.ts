@@ -184,6 +184,17 @@ const nextConfig: NextConfig = {
         destination: "/products/super-high-tech-stl",
         permanent: true,
       },
+      // Blueprints destination — tuck $1 files away from finished footwear.
+      {
+        source: "/digital-files",
+        destination: "/blueprints",
+        permanent: true,
+      },
+      {
+        source: "/blueprints/stl",
+        destination: "/products/super-high-tech-stl",
+        permanent: true,
+      },
       // Removed Socks listing.
       {
         source: "/products/voronyz-performance-socks",

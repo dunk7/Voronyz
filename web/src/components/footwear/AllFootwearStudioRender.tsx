@@ -1,12 +1,8 @@
-import SoftImage from "@/components/ui/SoftImage";
-
-/** In-house stainless TPU pellet-to-filament extruder — pure white studio plate. */
-const TPU_AIR_SRC = "/images/extruder-real.jpg";
+import ExtruderGallery from "@/components/engineering/ExtruderGallery";
 
 /**
- * Flagship TPU AIR manufacturing still under All Footwear —
- * real stainless-steel pellet-to-filament extruder (workshop photo).
- * Pure white studio framing to match the shelf wall above.
+ * Flagship TPU AIR manufacturing gallery under All Footwear —
+ * white-studio extruder frames with working click/swipe controls.
  */
 export default function AllFootwearStudioRender() {
   return (
@@ -28,15 +24,7 @@ export default function AllFootwearStudioRender() {
             lattice footwear we print on demand.
           </p>
         </div>
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/[0.04]">
-          <SoftImage
-            src={TPU_AIR_SRC}
-            alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
-            fill
-            className="object-contain object-center"
-            sizes="(max-width: 1024px) 100vw, 64rem"
-          />
-        </div>
+        <ExtruderGallery headingId="all-footwear-extruder-gallery" />
       </div>
     </section>
   );

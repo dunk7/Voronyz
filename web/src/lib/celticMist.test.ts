@@ -191,24 +191,23 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.doesNotMatch(celticBlock, /lifestyle\.webp/);
   assert.doesNotMatch(celticBlock, /group-hover:opacity-0/);
   assert.match(celticBlock, /Full-color bottle only/);
-  // Crisp square architectural corners + clear CTA on the hero banner.
-  assert.match(
-    celticBlock,
-    /className="celtic-mist-hero[^"]*rounded-\[2px\][^"]*"/,
-  );
+  // Crisp square architectural corners + CTA beside (never on) the shoe render.
+  assert.match(celticBlock, /celtic-mist-hero/);
+  assert.match(celticBlock, /rounded-\[2px\]/);
   assert.match(celticBlock, /Explore Celtic Mist/);
+  assert.doesNotMatch(celticBlock, /sm:rounded-3xl/);
   assert.doesNotMatch(
     celticBlock,
-    /className="celtic-mist-hero[^"]*sm:rounded-3xl/,
+    /absolute bottom-0 left-0 right-0[\s\S]*Explore Celtic Mist/,
   );
-  // Homepage Apparel Rack lives above ProductsContent; Celtic Mist stays in this file.
+  // Homepage apparel studio lives above ProductsContent; Celtic Mist stays here.
   // Duplicate apparel teasers are omitted on home via omitHomeApparelTeaser.
   assert.match(homeSource, /omitHomeApparelTeaser/);
   const stlIdx = homeSource.indexOf('id="stl-files"');
   const celticIdx = homeSource.indexOf('id="celtic-mist"');
   const engineeringIdx = homeSource.indexOf('id="engineering"');
-  assert.ok(stlIdx > -1 && celticIdx > -1 && engineeringIdx > -1);
-  assert.ok(stlIdx < celticIdx, "$1 STL must come before Celtic Mist");
+  assert.equal(stlIdx, -1, "Blueprints are tucked at /blueprints, not homepage");
+  assert.ok(celticIdx > -1 && engineeringIdx > -1);
   assert.ok(celticIdx < engineeringIdx);
 
   const pdpSource = readFileSync(

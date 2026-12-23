@@ -115,17 +115,19 @@ test("homepage Recovery Air Slides clip is not a sticky scroll trap", () => {
   assert.doesNotMatch(home, /function HomeSlide/);
 });
 
-test("homepage keeps STL above Celtic Mist then Engineering, no duplicate grids", () => {
+test("homepage keeps Celtic Mist then Engineering; Blueprints tucked off footwear", () => {
   const products = readFileSync(join(dir, "products/ProductsContent.tsx"), "utf8");
+  const footer = readFileSync(join(dir, "../components/Footer.tsx"), "utf8");
   const stlAt = products.indexOf('id="stl-files"');
   const celticAt = products.indexOf('id="celtic-mist"');
   const engineeringAt = products.indexOf('id="engineering"');
-  assert.ok(stlAt >= 0, "expected $1 STL section");
+  assert.equal(stlAt, -1, "$1 Blueprints must not sit on the homepage footwear flow");
   assert.ok(celticAt >= 0, "expected Celtic Mist section");
   assert.ok(engineeringAt >= 0, "expected Engineering section");
-  assert.ok(stlAt < celticAt, "$1 STL must come before Celtic Mist");
   assert.ok(celticAt < engineeringAt, "Celtic Mist must come before Engineering");
-  assert.match(products, /HomeStlListing/);
+  assert.doesNotMatch(products, /HomeStlListing/);
+  assert.match(footer, /href="\/blueprints"/);
+  assert.match(footer, /Blueprints/);
   assert.match(products, /omitHomeFootwearHighlights/);
   assert.match(products, /omitHomeApparelTeaser/);
   assert.match(home, /omitAdvancedFootwear/);
@@ -133,6 +135,8 @@ test("homepage keeps STL above Celtic Mist then Engineering, no duplicate grids"
   assert.doesNotMatch(products, /CustomerReviewsSection/);
   assert.doesNotMatch(products, /betweenFootwearAndApparel/);
   assert.doesNotMatch(products, /MotionMediaCarousel/);
+  // Celtic Mist shoe render stays uncovered — no overlay plate on the photo.
+  assert.doesNotMatch(products, /absolute bottom-0 left-0 right-0[\s\S]*Explore Celtic Mist/);
 
   const blockStart = products.lastIndexOf("{isHomeFootwearTeaser && (");
   assert.ok(blockStart >= 0, "expected homepage teaser block");

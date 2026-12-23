@@ -55,11 +55,13 @@ test("blocking #voronyz-splash overlay is fully removed", () => {
   assert.match(globals, /html \{\s*background:\s*#ffffff/s);
 });
 
-test("apparel scrub is tight and far coverflow pieces fade out for centering", () => {
-  const rack = read("components/showroom/ApparelRack.tsx");
-  assert.match(rack, /SCRUB_PX_PER_STEP\s*=\s*160/);
-  assert.match(rack, /abs\s*>\s*2\.15\s*\?\s*0/);
-  assert.match(rack, /pointerEvents/);
+test("apparel studio grid replaces sticky scroll-hijack rack", () => {
+  const grid = read("components/showroom/ApparelStudioGrid.tsx");
+  const experience = read("components/showroom/ShowroomExperience.tsx");
+  assert.match(experience, /ApparelStudioGrid/);
+  assert.doesNotMatch(experience, /ApparelRack/);
+  assert.match(grid, /prefetch/);
+  assert.doesNotMatch(grid, /SCRUB_PX_PER_STEP|thrifting-scroll-track/);
 });
 
 test("products Suspense fallback reserves shelf-wall height (CLS)", () => {

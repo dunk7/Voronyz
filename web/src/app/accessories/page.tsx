@@ -6,7 +6,7 @@ import { absoluteUrl } from "@/lib/seo";
 
 const ACCESSORIES_TITLE = "Voronyz — Engineering";
 const ACCESSORIES_DESCRIPTION =
-  "Voronyz Engineering — TPU 90A, foaming TPU Air, PLA, and printable shoe STLs. Shop filament and digital files at voronyz.com.";
+  "Voronyz Engineering — TPU 90A, foaming TPU Air, PLA, and maker Blueprints. Shop filament at voronyz.com.";
 
 export const metadata: Metadata = {
   title: ACCESSORIES_TITLE,
@@ -42,7 +42,7 @@ function EngineeringLoadingFallback() {
             Engineering
           </h1>
           <p className="mt-2 text-sm text-[#374151] max-w-md">
-            TPU 90A, foaming TPU Air, and PLA, plus printable shoe STLs.
+            TPU 90A, foaming TPU Air, and PLA — Blueprints live at /blueprints.
           </p>
           <div className="mt-6 h-px bg-neutral-200" />
         </div>

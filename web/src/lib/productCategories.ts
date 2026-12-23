@@ -7,7 +7,7 @@ import {
 } from "@/lib/apparel";
 import { FOOTWEAR_SLUGS } from "@/lib/footwear";
 
-/** Product slugs in Engineering (`/accessories`) — filament left, files right. */
+/** Product slugs in Engineering (`/accessories`) — filament left, Blueprints right. */
 export const ACCESSORY_SLUGS = ["tpu-90a-filament", "super-high-tech-stl"] as const;
 
 /** Product slugs in Collaborative (not footwear). Emerald Rain leads Celtic Mist. */

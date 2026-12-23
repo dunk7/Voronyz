@@ -1,7 +1,7 @@
 "use client";
 
 import FootwearShowroom from "./FootwearShowroom";
-import ApparelRack from "./ApparelRack";
+import ApparelStudioGrid from "./ApparelStudioGrid";
 import { showroomHasApparel } from "@/lib/showroom";
 import "./showroom.css";
 
@@ -13,9 +13,8 @@ type Props = {
 };
 
 /**
- * Single shared showcase used by the homepage and /apparel.
- * White-studio footwear rail + 3D thrifting-rack apparel — one polished
- * implementation, not two divergent surfaces. No mode toggle chrome.
+ * Shared showcase for homepage + /apparel.
+ * White-studio footwear rail + clean apparel studio grid (no scroll-hijack).
  */
 export default function ShowroomExperience({
   includeSeoHeading = true,
@@ -54,10 +53,10 @@ export default function ShowroomExperience({
         <section
           className="showroom-root showroom-root--apparel"
           aria-label="Apparel collection"
-          id="apparel-rack"
+          id="apparel-studio"
         >
           <div className="showroom-stage showroom-stage--apparel" data-mode="apparel">
-            <ApparelRack active />
+            <ApparelStudioGrid active />
           </div>
         </section>
       ) : null}
