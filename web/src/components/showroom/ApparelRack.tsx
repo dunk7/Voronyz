@@ -612,7 +612,7 @@ export default function ApparelRack({ active }: Props) {
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
                                 src={piece.frontImage}
-                                alt=""
+                                alt={piece.alt}
                                 width={480}
                                 height={640}
                                 draggable={false}

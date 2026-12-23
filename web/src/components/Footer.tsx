@@ -29,7 +29,9 @@ export default function Footer() {
   return (
     <footer
       className={`border-t ${isHome ? "border-white/10 bg-black" : "border-black/5 bg-white"}${
-        isProductPdp ? " max-md:pb-[5.5rem]" : ""
+        isProductPdp
+          ? " max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+          : ""
       }`}
     >
       <div className={`container py-10 grid gap-8 md:grid-cols-4 ${bodyClass}`}>

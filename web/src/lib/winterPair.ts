@@ -56,7 +56,25 @@ export function writeWinterPairOptIn(): void {
   } catch {
     /* private mode */
   }
-  window.dispatchEvent(new Event(WINTER_PAIR_EVENT));
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(WINTER_PAIR_EVENT));
+  }
+}
+
+/**
+ * Cart / checkout should apply Winter pair whenever the shopper has opted in
+ * (desktop Continue) OR when the automatic mobile path has enabled it.
+ * During season on narrow viewports, treat as opted-in even if storage failed.
+ */
+export function isWinterPairEnabled(now = new Date()): boolean {
+  if (!isWinterPairSeason(now)) return false;
+  if (readWinterPairOptIn()) return true;
+  if (typeof window === "undefined") return false;
+  try {
+    return window.matchMedia("(max-width: 767.98px)").matches;
+  } catch {
+    return false;
+  }
 }
 
 export function halfOffUnitCents(unitCents: number): number {

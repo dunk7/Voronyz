@@ -23,13 +23,22 @@ export default function WinterPairPopup() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!isWinterPairSeason() || hiddenPath(pathname) || shownThisLoad) return;
-    // Mobile stays ultra-clean — no auto seasonal modal stacked on the header.
+    if (!isWinterPairSeason() || hiddenPath(pathname)) return;
+    // Mobile never shows the seasonal modal (keeps the header clean), but the
+    // Winter 50% off 2nd item promo is automatic — opt in silently so /cart
+    // applies the same math as desktop without requiring a Continue tap.
     const mq = window.matchMedia("(max-width: 767.98px)");
-    if (mq.matches) return;
+    if (mq.matches) {
+      writeWinterPairOptIn();
+      return;
+    }
+    if (shownThisLoad) return;
     const timer = window.setTimeout(() => {
       // Re-check at fire time in case the viewport shrunk to mobile.
-      if (window.matchMedia("(max-width: 767.98px)").matches) return;
+      if (window.matchMedia("(max-width: 767.98px)").matches) {
+        writeWinterPairOptIn();
+        return;
+      }
       shownThisLoad = true;
       setOpen(true);
     }, 900);

@@ -576,22 +576,41 @@ export default function AddToCart({
     onPrimaryColorChange?.(selectedPrimary);
   }, [selectedPrimary, onPrimaryColorChange]);
 
-  // Mobile sticky ATC: only pin once the inline Add to Cart row scrolls out of view.
+  // Mobile sticky ATC: only reveal after the inline Add to Cart has scrolled
+  // completely above the top of the viewport (never while it sits below the fold).
   useEffect(() => {
     if (!isFootwearBuyBox) {
       setStickyAtcVisible(false);
       return;
     }
     const node = inlineAtcRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setStickyAtcVisible(!entry?.isIntersecting);
-      },
-      { root: null, threshold: 0, rootMargin: "0px" },
-    );
-    io.observe(node);
-    return () => io.disconnect();
+    if (!node) return;
+
+    const syncSticky = () => {
+      const rect = node.getBoundingClientRect();
+      setStickyAtcVisible(rect.bottom < 0);
+    };
+
+    syncSticky();
+    window.addEventListener("scroll", syncSticky, { passive: true });
+    window.addEventListener("resize", syncSticky);
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        () => {
+          syncSticky();
+        },
+        { root: null, threshold: [0, 1], rootMargin: "0px" },
+      );
+      io.observe(node);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", syncSticky);
+      window.removeEventListener("resize", syncSticky);
+      io?.disconnect();
+    };
   }, [isFootwearBuyBox]);
 
   useEffect(() => {
@@ -887,7 +906,7 @@ export default function AddToCart({
       <div
         className={
           isFootwearBuyBox
-            ? `space-y-3 md:space-y-4 ${stickyAtcVisible ? "pb-24" : "pb-4"} md:pb-0`
+            ? "space-y-3 md:space-y-4 pb-4 md:pb-0"
             : "space-y-4"
         }
       >

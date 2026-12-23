@@ -5,6 +5,7 @@ import {
   applyWinterPairToStripeLineItems,
   getWinterPairTarget,
   halfOffUnitCents,
+  isWinterPairEnabled,
   isWinterPairSeason,
   winterPairStacksWithDiscountCode,
 } from "./winterPair";
@@ -70,6 +71,62 @@ test("Stripe lines split one half-price unit", () => {
   assert.equal(lines[0].price_data?.unit_amount, 7500);
   assert.equal(lines[1].quantity, 1);
   assert.equal(lines[1].price_data?.unit_amount, 3750);
+});
+
+test("QA Pass #5 cart math: Slides $50 + Tee $20 → $60 (half off tee)", () => {
+  const lines = applyWinterPairToQuantityPricedLines([
+    { quantity: 1, unitCents: 5000 }, // Recovery Air Slides
+    { quantity: 1, unitCents: 2000 }, // Tee
+  ]);
+  const total = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
+  assert.equal(total, 6000);
+  const target = getWinterPairTarget([
+    { quantity: 1, unitCents: 5000 },
+    { quantity: 1, unitCents: 2000 },
+  ]);
+  assert.equal(target?.index, 1);
+  assert.equal(target?.savingsCents, 1000);
+});
+
+test("QA Pass #5 cart math: Slides $50 + Sport Clogs $45 → $72.50", () => {
+  const lines = applyWinterPairToQuantityPricedLines([
+    { quantity: 1, unitCents: 5000 },
+    { quantity: 1, unitCents: 4500 },
+  ]);
+  const total = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
+  assert.equal(total, 7250);
+  const target = getWinterPairTarget([
+    { quantity: 1, unitCents: 5000 },
+    { quantity: 1, unitCents: 4500 },
+  ]);
+  assert.equal(target?.index, 1);
+  assert.equal(target?.savingsCents, 2250);
+});
+
+test("winter pair math is viewport-agnostic (same on mobile 390px and desktop 1440px)", () => {
+  // Pricing helpers have no viewport dependency — cart UI must call them on every width.
+  const mobileCart = [
+    { quantity: 1, unitCents: 5000 },
+    { quantity: 1, unitCents: 2000 },
+  ];
+  const desktopCart = [
+    { quantity: 1, unitCents: 5000 },
+    { quantity: 1, unitCents: 2000 },
+  ];
+  const mobileTotal = applyWinterPairToQuantityPricedLines(mobileCart).reduce(
+    (sum, line) => sum + line.unitCents * line.quantity,
+    0
+  );
+  const desktopTotal = applyWinterPairToQuantityPricedLines(desktopCart).reduce(
+    (sum, line) => sum + line.unitCents * line.quantity,
+    0
+  );
+  assert.equal(mobileTotal, desktopTotal);
+  assert.equal(mobileTotal, 6000);
+});
+
+test("isWinterPairEnabled is false outside season", () => {
+  assert.equal(isWinterPairEnabled(new Date("2026-06-01T12:00:00.000Z")), false);
 });
 
 test("winter pair does not stack with WINTER25 (keeps $25 floor)", () => {

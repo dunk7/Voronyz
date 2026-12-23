@@ -485,11 +485,23 @@
   }
 }
 
-.showroom-carousel__nav:hover:not(:disabled),
-.showroom-carousel__nav:focus-visible:not(:disabled) {
+/* Hover only — never sticky :focus fill (mouse click left Prev/Next mismatched). */
+.showroom-carousel__nav:hover:not(:disabled) {
   background: #0b0b0d;
   border-color: #0b0b0d;
   color: #ffffff;
+}
+
+.showroom-carousel__nav:focus {
+  outline: none;
+}
+
+.showroom-carousel__nav:focus-visible:not(:disabled) {
+  outline: 2px solid #0b0b0d;
+  outline-offset: 2px;
+  background: #ffffff;
+  border-color: #e5e5e5;
+  color: #121212;
 }
 
 .showroom-carousel__nav:active:not(:disabled) {
@@ -976,6 +988,18 @@
 .thrifting-nav:hover {
   background: #ffffff;
   border-color: #121212;
+  color: #121212;
+}
+
+.thrifting-nav:focus {
+  outline: none;
+}
+
+.thrifting-nav:focus-visible {
+  outline: 2px solid #0b0b0d;
+  outline-offset: 2px;
+  background: #ffffff;
+  border-color: #e5e5e5;
   color: #121212;
 }
 

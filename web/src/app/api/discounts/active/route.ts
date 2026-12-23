@@ -1,26 +1,30 @@
 import { NextResponse } from "next/server";
 import {
-  getActiveDiscountCodes,
-  restoreProtectedCatalogDiscountCodes,
-} from "@/lib/discountDisabled";
-import { listApprovedAffiliateDiscounts } from "@/lib/affiliateDiscounts";
+  isWinterPairSeason,
+  WINTER_PAIR_LABEL,
+} from "@/lib/winterPair";
 
 export const dynamic = "force-dynamic";
 
-/** Public list of discount codes still accepted on the site (admin-deleted codes omitted). */
+/**
+ * Public automatic-promo metadata only.
+ * Private catalog / affiliate discount codes are never enumerated here —
+ * submit a specific code to POST /api/discounts/validate (server-side).
+ */
 export async function GET() {
   try {
-    await restoreProtectedCatalogDiscountCodes();
-    const codes = await getActiveDiscountCodes();
-    const active = new Set(codes);
-    const affiliateCodes = (await listApprovedAffiliateDiscounts())
-      .map((row) => row.code)
-      .filter((code) => active.has(code));
-    return NextResponse.json({ codes, affiliateCodes });
+    const winterActive = isWinterPairSeason();
+    return NextResponse.json({
+      winterPair: {
+        active: winterActive,
+        label: WINTER_PAIR_LABEL,
+        percentOffSecondItem: winterActive ? 50 : 0,
+      },
+    });
   } catch (err) {
-    console.error("Failed to load active discount codes:", err);
+    console.error("Failed to load public promo metadata:", err);
     return NextResponse.json(
-      { error: "Could not load discount codes." },
+      { error: "Could not load promo metadata." },
       { status: 500 }
     );
   }

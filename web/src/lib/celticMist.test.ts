@@ -191,6 +191,16 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.doesNotMatch(celticBlock, /lifestyle\.webp/);
   assert.doesNotMatch(celticBlock, /group-hover:opacity-0/);
   assert.match(celticBlock, /Full-color bottle only/);
+  // Crisp square architectural corners + clear CTA on the hero banner.
+  assert.match(
+    celticBlock,
+    /className="celtic-mist-hero[^"]*rounded-\[2px\][^"]*"/,
+  );
+  assert.match(celticBlock, /Explore Celtic Mist/);
+  assert.doesNotMatch(
+    celticBlock,
+    /className="celtic-mist-hero[^"]*sm:rounded-3xl/,
+  );
   // Homepage Apparel Rack lives above ProductsContent; Celtic Mist stays in this file.
   // Duplicate apparel teasers are omitted on home via omitHomeApparelTeaser.
   assert.match(homeSource, /omitHomeApparelTeaser/);

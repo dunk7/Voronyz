@@ -76,6 +76,7 @@ import {
   DRAGONFLY_DESCRIPTION,
   DRAGONFLY_SHOWROOM_IMAGES,
   RECOVERY_AIR_SLIDES_NAME,
+  RECOVERY_AIR_SLIDES_SEO_NAME,
   SLIP_ONS_DESCRIPTION,
   SLIP_ONS_PRICE_CENTS,
   SLIP_ONS_SHOWROOM_IMAGES,
@@ -477,16 +478,32 @@ export default async function ProductDetailPage({
     !isTrailMix &&
     !(isApparel && apparelItem?.comingSoon) &&
     product.variants.some((v) => v.stock > 0);
+  // Default JSON-LD SKU to the Black variant (canonical default color).
+  const blackSku =
+    product.variants.find(
+      (v) => (v.color || "").trim().toLowerCase() === "black" && v.sku
+    )?.sku || null;
   const primarySku =
+    blackSku ||
     product.variants.find((v) => v.stock > 0)?.sku ||
     product.variants[0]?.sku ||
     slug;
+  const schemaName = (() => {
+    if (slug === "v3-slides") return RECOVERY_AIR_SLIDES_SEO_NAME;
+    if (isSlipOns) return `Voronyz ${SPORT_CLOGS_NAME}`;
+    if (isDragonfly) return "Voronyz Dragonflies";
+    if (isApocalypseBoots) return "Voronyz Apocalypse Boots";
+    if (isAlienRunners) return "Voronyz Alien Runners";
+    if (isFilament) return `Voronyz ${FILAMENT_NAME}`;
+    if (isStlFiles) return `Voronyz ${STL_FILES_NAME}`;
+    if (isGators) return `Voronyz ${GATORS_NAME}`;
+    if (isCelticMist) return `Voronyz ${displayName}`;
+    if (apparelItem) return `Voronyz ${apparelItem.name}`;
+    if (/^voronyz\b/i.test(displayName)) return displayName;
+    return `Voronyz ${displayName}`;
+  })();
   const productSchema = productJsonLd({
-    name: isSlipOns
-      ? `Voronyz ${SPORT_CLOGS_NAME}`
-      : isApocalypseBoots
-        ? "Voronyz Apocalypse Boots"
-        : displayName,
+    name: schemaName,
     description:
       displayDescription ||
       product.description ||
@@ -591,7 +608,13 @@ export default async function ProductDetailPage({
         <div className="tech-grid tech-grid--arch pointer-events-none absolute inset-0" aria-hidden />
       ) : null}
       <JsonLd data={productSchema} />
-      <div className="relative z-[1] mx-auto w-full max-w-[1500px] pt-3 pb-12 lg:pt-5 lg:px-6">
+      <div
+        className={`relative z-[1] mx-auto w-full max-w-[1500px] pt-3 lg:pt-5 lg:px-6 ${
+          isFootwearSlug(slug)
+            ? "pb-12 max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+            : "pb-12"
+        }`}
+      >
         <div className="mb-3 lg:mb-5 px-4 sm:px-6 lg:px-0">
           <Link
             href={shopHref}
