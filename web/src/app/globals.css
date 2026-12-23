@@ -221,6 +221,11 @@ video {
   padding: 0;
 }
 
+/* Apparel 3D rack needs visible overflow for rotateY / translateZ depth. */
+.home-arch-section--apparel {
+  overflow: visible;
+}
+
 .home-arch-section__inner {
   position: relative;
   z-index: 1;

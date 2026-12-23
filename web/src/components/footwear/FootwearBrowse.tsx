@@ -172,8 +172,8 @@ function FootwearShopCard({
                           : ""
                       }`}
                       sizes={CARD_IMAGE_SIZES}
-                      priority={rank < 2 && i === 0}
-                      loading={rank < 2 && i === 0 ? undefined : "lazy"}
+                      priority={rank < 5 && i === 0}
+                      loading={rank < 5 && i === 0 ? undefined : "lazy"}
                       showLogoPlaceholder={false}
                     />
                   </div>
