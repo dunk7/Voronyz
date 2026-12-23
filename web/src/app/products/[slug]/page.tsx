@@ -114,6 +114,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { brandDescription, brandTitle, productJsonLd } from "@/lib/seo";
 import {
   V3_SLIDES_360,
+  dragonflies360ForColor,
   spin360FrameSrc,
   v3Slides360ForColor,
   type Spin360Config,
@@ -419,6 +420,16 @@ export default async function ProductDetailPage({
       type: "spin360",
       src: spin360FrameSrc(spinConfig, 0),
       alt: "Voronyz Recovery Air Slides 360° view — drag to spin 3D-printed lattice slides",
+      spin360: spinConfig,
+    });
+  }
+  if (slug === "dragonfly") {
+    // Last gallery slot — side-lateral hero leads; 24-frame turntable closes the set.
+    const spinConfig = dragonflies360ForColor(initialColor);
+    galleryMedia.push({
+      type: "spin360",
+      src: spin360FrameSrc(spinConfig, 0),
+      alt: "Voronyz Dragonflies 360° view — drag to spin 3D-printed lattice sneakers",
       spin360: spinConfig,
     });
   }

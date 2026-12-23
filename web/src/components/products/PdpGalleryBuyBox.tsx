@@ -11,9 +11,9 @@ import {
 } from "@/lib/footwear";
 import { footwearImageRecolor } from "@/lib/footwearRanking";
 import {
+  spin360ConfigForColorway,
   spin360FrameSrc,
   spin360IsPrecolored,
-  v3Slides360ForColor,
   type Spin360Config,
 } from "@/lib/spin360";
 
@@ -25,12 +25,12 @@ type Media = {
   spin360?: Spin360Config;
 };
 
-/** Swap Recovery Air Slides 360 masters to the matching full-color colorway set. */
-function applyV3SpinColorway(items: Media[], color?: string | null): Media[] {
-  const config = v3Slides360ForColor(color);
+/** Swap 360 masters (V3 Slides / Dragonflies) to the matching full-color colorway set. */
+function applySpinColorway(items: Media[], color?: string | null): Media[] {
   return items.map((item) => {
     if (item.type !== "spin360" || !item.spin360) return item;
-    if (!item.spin360.basePath.includes("/360/v3-slides")) return item;
+    const config = spin360ConfigForColorway(item.spin360, color);
+    if (config === item.spin360) return item;
     return {
       ...item,
       src: spin360FrameSrc(config, 0),
@@ -143,7 +143,7 @@ export default function PdpGalleryBuyBox({
         next = media;
       }
     }
-    return applyV3SpinColorway(next, color);
+    return applySpinColorway(next, color);
   }, [
     addToCartProps.productName,
     addToCartProps.productSlug,
