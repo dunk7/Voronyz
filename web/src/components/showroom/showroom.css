@@ -452,6 +452,7 @@
   height: 2.45rem;
   padding: 0;
   border-radius: 2px;
+  /* Identical Prev/Next — crisp white square Zellerfeld buttons (never one-sided black fill). */
   border: 1px solid #e5e5e5;
   background: #ffffff;
   color: #121212;
@@ -466,6 +467,13 @@
     opacity 0.15s ease;
 }
 
+.showroom-carousel__nav--prev,
+.showroom-carousel__nav--next {
+  background: #ffffff;
+  border-color: #e5e5e5;
+  color: #121212;
+}
+
 @media (max-width: 767px) {
   .showroom-carousel__nav {
     width: 2.35rem;
@@ -477,15 +485,25 @@
   }
 }
 
-.showroom-carousel__nav:hover:not(:disabled) {
+.showroom-carousel__nav:hover:not(:disabled),
+.showroom-carousel__nav:focus-visible:not(:disabled) {
   background: #0b0b0d;
   border-color: #0b0b0d;
+  color: #ffffff;
+}
+
+.showroom-carousel__nav:active:not(:disabled) {
+  background: #17171a;
+  border-color: #17171a;
   color: #ffffff;
 }
 
 .showroom-carousel__nav:disabled {
   opacity: 0.28;
   cursor: default;
+  background: #ffffff;
+  border-color: #e5e5e5;
+  color: #121212;
 }
 
 .showroom-carousel__nav--prev { left: max(0.35rem, 1.2vw); }

@@ -78,21 +78,9 @@ export default function HomeProductSpotlight({
       src,
       alt: item?.name ?? "Voronyz footwear",
     }));
-    // Sport Clogs black gallery: motion clip as one of the last scroll frames.
-    if (
-      slug.trim().toLowerCase() === "slip-ons" &&
-      isBlackSlipOnColor(selectedColor) &&
-      images.length > 1
-    ) {
-      items.push({
-        type: "video",
-        src: "/products/slip-ons/C1150.mp4",
-        alt: "Voronyz Sport Clogs in motion",
-        poster: "/images/showroom/slip-ons/black/hero.webp",
-      });
-    }
+    // Sport Clogs stay pure white studio stills — no beige lifestyle video.
     return items;
-  }, [images, item?.name, selectedColor, slug]);
+  }, [images, item?.name]);
 
   if (!item) return null;
 

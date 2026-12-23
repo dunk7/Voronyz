@@ -27,14 +27,17 @@ test("V3 slides 360 config points at sixty padded webp frames", () => {
   assert.equal(spin360FrameSrc(V3_SLIDES_360, -1), "/360/v3-slides/slide_59.webp");
 });
 
-test("v3-slides PDP appends 360 as the last gallery item after stills", () => {
+test("v3-slides PDP keeps pure-white 8-angle stills and does not append legacy grey 360", () => {
   const page = readFileSync(
     join(process.cwd(), "src", "app", "products", "[slug]", "page.tsx"),
     "utf8",
   );
-  assert.match(page, /galleryMedia\.push\(\s*\{\s*type:\s*"spin360"/);
-  assert.doesNotMatch(page, /galleryMedia\.splice\(\s*1\s*,\s*0\s*,/);
-  assert.doesNotMatch(page, /galleryMedia\.unshift\(\s*\{\s*type:\s*"spin360"/);
+  // Dragonflies still append a 360; Recovery Air Slides must not (old grey-gradient set).
+  assert.match(page, /slug === "dragonfly"/);
+  assert.match(page, /dragonflies360ForColor/);
+  assert.doesNotMatch(page, /v3Slides360ForColor/);
+  assert.doesNotMatch(page, /slug === "v3-slides"[\s\S]{0,280}type:\s*"spin360"/);
+  assert.doesNotMatch(page, /C1150\.mp4/);
 });
 
 test("spin360 wrap and pad helpers support a sharper 180-frame swap", () => {

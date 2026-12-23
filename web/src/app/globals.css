@@ -63,6 +63,7 @@ body {
   background-color: #000000;
   color: var(--foreground);
   font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  font-weight: 500;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -99,7 +100,8 @@ samp,
   font-family: var(--font-logo) !important;
 }
 
-/* Bold geometric stencil punch on display type, nav, buttons, and prices. */
+/* Bold geometric stencil punch on display type, nav, buttons, labels, and prices.
+   Keep top-left .font-logo (VORONYZ) unchanged — only weight/body cohesion here. */
 h1,
 h2,
 h3,
@@ -114,13 +116,29 @@ nav a,
 button,
 [type="button"],
 [type="submit"],
-[role="button"] {
+[role="button"],
+label,
+.pdp-label,
+.shop-label {
   font-weight: 700;
 }
 
 .shop-price,
 .pdp-price,
 [data-price] {
+  font-weight: 700;
+}
+
+footer a,
+footer p,
+footer .text-sm {
+  font-weight: 500;
+}
+
+footer .font-semibold,
+footer .font-bold,
+footer [class*="font-semibold"],
+footer [class*="font-bold"] {
   font-weight: 700;
 }
 

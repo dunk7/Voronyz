@@ -55,13 +55,14 @@ test("V3 showroom listing photo files exist in public/", () => {
   }
 });
 
-test("V3 PDP keeps 360 as the last gallery item after stills", () => {
-  // Mirrors products/[slug]/page.tsx: images first, then push spin360 at the end.
+test("V3 PDP gallery is the 8-angle studio set only (no legacy grey 360)", () => {
+  // Mirrors products/[slug]/page.tsx: stills only — old grey-gradient 360 removed.
   const gallery: string[] = [...V3_SLIDES_IMAGES];
-  gallery.push("__spin360__");
   assert.equal(gallery[0], V3_SLIDES_HERO_IMAGE);
   assert.equal(gallery[1], V3_SLIDES_HOVER_IMAGE);
-  assert.equal(gallery[gallery.length - 1], "__spin360__");
+  assert.notEqual(gallery[0], gallery[1], "thumbs 1 and 2 must be distinct angles");
+  assert.equal(gallery.length, 8);
+  assert.ok(new Set(gallery).size === gallery.length, "no duplicate gallery thumbs");
 });
 
 test("Recovery Air Slides ship 8-angle studio stills + transparent rail cutouts", () => {

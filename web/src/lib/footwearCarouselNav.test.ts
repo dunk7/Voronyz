@@ -23,6 +23,19 @@ test("homepage footwear carousel arrows sit on the shoe-name row, not over the p
   assert.match(showroom, /--showroom-nav-bottom/);
 });
 
+test("homepage footwear carousel Prev and Next share identical square button chrome", () => {
+  assert.match(css, /\.showroom-carousel__nav--prev,\s*\n?\s*\.showroom-carousel__nav--next/);
+  assert.match(
+    css,
+    /\.showroom-carousel__nav--prev,\s*\n?\s*\.showroom-carousel__nav--next\s*\{[^}]*background:\s*#ffffff/s,
+  );
+  assert.match(css, /\.showroom-carousel__nav\s*\{[^}]*border-radius:\s*2px/s);
+  assert.doesNotMatch(
+    css,
+    /\.showroom-carousel__nav--next\s*\{[^}]*background:\s*#0b0b0d/s,
+  );
+});
+
 test("desktop footwear carousel hides side shoe names so arrows sit on the active label", () => {
   assert.match(
     css,
