@@ -668,30 +668,30 @@ export default function V3Gallery({
             )}
           </div>
         )}
-      </div>
 
-      {showFrontBackToggle ? (
-        <div
-          className="pdp-gallery__view-toggle"
-          role="group"
-          aria-label="Front or back view"
-        >
-          <button
-            type="button"
-            aria-pressed={activeApparelView === "Front"}
-            onClick={() => goTo(apparelViews.front)}
+        {showFrontBackToggle ? (
+          <div
+            className="pdp-gallery__view-toggle"
+            role="group"
+            aria-label="Front or back view"
           >
-            Front
-          </button>
-          <button
-            type="button"
-            aria-pressed={activeApparelView === "Back"}
-            onClick={() => goTo(apparelViews.back)}
-          >
-            Back
-          </button>
-        </div>
-      ) : null}
+            <button
+              type="button"
+              aria-pressed={activeApparelView === "Front"}
+              onClick={() => goTo(apparelViews.front)}
+            >
+              Front
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeApparelView === "Back"}
+              onClick={() => goTo(apparelViews.back)}
+            >
+              Back
+            </button>
+          </div>
+        ) : null}
+      </div>
 
       {/* Thumbnail strip — horizontal desktop row (apparel uses left strip outside) */}
       {media.length > 1 && !apparelStudio ? (

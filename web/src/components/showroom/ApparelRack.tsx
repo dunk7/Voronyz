@@ -63,9 +63,16 @@ export default function ApparelRack({ active }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const visualRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const indexRef = useRef(Math.min(1, SHOWROOM_APPAREL_RAIL.length - 1));
+  const initialIndex = Math.max(
+    0,
+    Math.min(
+      Math.floor((SHOWROOM_APPAREL_RAIL.length - 1) / 2),
+      SHOWROOM_APPAREL_RAIL.length - 1,
+    ),
+  );
+  const indexRef = useRef(initialIndex);
   const velocityRef = useRef(0);
-  const targetIndexRef = useRef(indexRef.current);
+  const targetIndexRef = useRef(initialIndex);
   const draggingRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
@@ -79,13 +86,10 @@ export default function ApparelRack({ active }: Props) {
   const rafRef = useRef(0);
   const loopingRef = useRef(false);
   const mobileRef = useRef(false);
-  const focusIdRef = useRef(
-    SHOWROOM_APPAREL_RAIL[Math.min(1, SHOWROOM_APPAREL_RAIL.length - 1)]?.id ??
-      "",
-  );
+  const focusIdRef = useRef(SHOWROOM_APPAREL_RAIL[initialIndex]?.id ?? "");
 
   const [focusId, setFocusId] = useState<string>(
-    SHOWROOM_APPAREL_RAIL[Math.min(1, SHOWROOM_APPAREL_RAIL.length - 1)]?.id ??
+    SHOWROOM_APPAREL_RAIL[initialIndex]?.id ??
       SHOWROOM_APPAREL_RAIL[0]?.id ??
       "",
   );
@@ -187,14 +191,20 @@ export default function ApparelRack({ active }: Props) {
   useEffect(() => {
     if (!active) return;
     mobileRef.current = isMobileViewport();
-    const id = pieces[Math.min(1, pieces.length - 1)]?.id;
-    const idx = Math.min(1, pieces.length - 1);
+    const idx = clamp(
+      Math.floor((pieces.length - 1) / 2),
+      0,
+      Math.max(0, pieces.length - 1),
+    );
+    const id = pieces[idx]?.id;
     if (!id) return;
     focusIdRef.current = id;
     setFocusId(id);
     indexRef.current = idx;
     targetIndexRef.current = idx;
     velocityRef.current = 0;
+    // Apply immediately + next frame so first paint isn't an untransformed stack.
+    applyAll(idx);
     requestAnimationFrame(() => applyAll(idx));
   }, [active, applyAll, pieces]);
 

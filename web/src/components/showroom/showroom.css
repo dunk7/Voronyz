@@ -954,8 +954,8 @@
   place-items: end center;
   width: 100%;
   min-width: 100%;
-  min-height: clamp(22rem, 52svh, 32rem);
-  padding: 1.1rem 1.25rem 1.65rem;
+  min-height: clamp(17rem, 38svh, 24rem);
+  padding: 0.35rem 1.25rem 1.35rem;
   perspective: 1100px;
   perspective-origin: 50% 40%;
   transform-style: preserve-3d;
@@ -1001,7 +1001,8 @@
   display: block;
   width: 100%;
   transform-style: preserve-3d;
-  transform-origin: 50% 88%;
+  /* Bottom-center origin keeps hems locked while scale grows upward. */
+  transform-origin: 50% 100%;
   will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -1022,29 +1023,32 @@
 /* Soft studio floor shadow under the hem — no grey wall halo. */
 .thrifting-floor-shadow {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -0.15rem;
+  left: 8%;
+  right: 8%;
+  bottom: -0.35rem;
   height: 26px;
   z-index: 0;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at 50% 50%,
-    rgba(0, 0, 0, 0.2) 0%,
+    rgba(0, 0, 0, 0.18) 0%,
+    rgba(0, 0, 0, 0.06) 42%,
     transparent 70%
   );
-  filter: blur(8px);
+  filter: blur(10px);
+  opacity: 0.9;
   pointer-events: none;
 }
 
 .thrifting-contact-shadow {
   position: absolute;
-  left: 22%;
-  right: 22%;
-  bottom: 0;
+  left: 28%;
+  right: 28%;
+  bottom: 0.05rem;
   height: 1px;
   z-index: 0;
-  background: rgba(0, 0, 0, 0.14);
+  background: rgba(0, 0, 0, 0.1);
+  filter: blur(0.4px);
   pointer-events: none;
 }
 
@@ -1175,7 +1179,7 @@
   }
 
   .thrifting-pieces {
-    min-height: clamp(19rem, 48svh, 26rem);
+    min-height: clamp(16rem, 40svh, 22rem);
     padding-inline: 0.35rem;
   }
 
