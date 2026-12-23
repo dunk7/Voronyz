@@ -619,7 +619,8 @@ export default function ProductsContent({
                   return p ? [p] : [];
                 }).map((p) => {
                   const slugKey = (p.slug || "").trim().toLowerCase();
-                  const { cover, alt } = getImages(p);
+                  // Full-color bottle only — never hover-swap to black lifestyle.webp.
+                  const { cover } = getImages(p);
                   const isNavigating = navigatingSlug === p.slug;
                   // Compact teaser label: scent name only (full title lives on the PDP).
                   const scentLabel = p.name.replace(/\s+Freshening Spray$/i, "");
@@ -644,23 +645,9 @@ export default function ProductsContent({
                             src={cover}
                             alt={p.name}
                             fill
-                            className={`celtic-mist-photo ${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
-                              alt ? "group-hover:opacity-0" : "group-hover:scale-105"
-                            }`}
+                            className={`celtic-mist-photo ${productCardImageFitClass(slugKey, cover)} transition-all duration-500 group-hover:scale-105`}
                             sizes="(max-width: 640px) 33vw, 20rem"
                           />
-                          {alt && (
-                            <SoftImage
-                              key={alt}
-                              src={alt}
-                              alt={`${p.name} – alternate view`}
-                              fill
-                              showLogoPlaceholder={false}
-                              className={`celtic-mist-photo ${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
-                              sizes="(max-width: 640px) 33vw, 20rem"
-                              loading="lazy"
-                            />
-                          )}
                         </div>
                         {isNavigating && (
                           <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-white/50 sm:rounded-2xl">
