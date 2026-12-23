@@ -97,9 +97,9 @@ test("Winter promo is a non-blocking text banner; discount auto-applies", () => 
   assert.doesNotMatch(popup, /hidden md:block/);
 });
 
-test("apparel studio grid routes tee/hoodie WebP through next/image", () => {
-  const grid = read("components/showroom/ApparelStudioGrid.tsx");
-  assert.match(grid, /from "next\/image"/);
-  assert.match(grid, /sizes="\(max-width: 767px\) 46vw/);
-  assert.doesNotMatch(grid, /no-img-element/);
+test("apparel hanger rack routes tee/hoodie WebP through next/image", () => {
+  const rack = read("components/showroom/ApparelRack.tsx");
+  assert.match(rack, /from "next\/image"/);
+  assert.match(rack, /sizes="\(max-width: 767px\) 42vw/);
+  assert.match(rack, /priority=\{index < 3\}/);
 });

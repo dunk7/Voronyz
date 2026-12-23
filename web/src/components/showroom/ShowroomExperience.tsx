@@ -1,7 +1,7 @@
 "use client";
 
 import FootwearShowroom from "./FootwearShowroom";
-import ApparelStudioGrid from "./ApparelStudioGrid";
+import ApparelRack from "./ApparelRack";
 import { showroomHasApparel } from "@/lib/showroom";
 import "./showroom.css";
 
@@ -14,7 +14,8 @@ type Props = {
 
 /**
  * Shared showcase for homepage + /apparel.
- * White-studio footwear rail + clean apparel studio grid (no scroll-hijack).
+ * White-studio footwear rail + hanger clothes-rack apparel
+ * (horizontal browse only — no vertical scroll-hijack).
  */
 export default function ShowroomExperience({
   includeSeoHeading = true,
@@ -53,10 +54,10 @@ export default function ShowroomExperience({
         <section
           className="showroom-root showroom-root--apparel"
           aria-label="Apparel collection"
-          id="apparel-studio"
+          id="apparel-rack"
         >
           <div className="showroom-stage showroom-stage--apparel" data-mode="apparel">
-            <ApparelStudioGrid active />
+            <ApparelRack active />
           </div>
         </section>
       ) : null}
