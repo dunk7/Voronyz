@@ -6,6 +6,7 @@ const TPU_AIR_SRC = "/images/extruder-real.jpg";
 /**
  * Flagship TPU AIR manufacturing still under All Footwear —
  * real stainless-steel pellet-to-filament extruder (workshop photo).
+ * Pure white studio framing to match the shelf wall above.
  */
 export default function AllFootwearStudioRender() {
   return (

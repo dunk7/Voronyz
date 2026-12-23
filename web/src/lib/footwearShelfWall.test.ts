@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  ALIEN_RUNNERS_PRICE_CENTS,
+  APOCALYPSE_BOOTS_PRICE_CENTS,
+  DRAGONFLY_PRICE_CENTS,
+  RECOVERY_AIR_SLIDES_PRICE_CENTS,
+  SLIP_ONS_PRICE_CENTS,
+} from "./footwear";
+import { SHOWROOM_FOOTWEAR } from "./showroom";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const wall = readFileSync(
+  join(root, "components/footwear/FootwearShelfWall.tsx"),
+  "utf8",
+);
+const wallCss = readFileSync(
+  join(root, "components/footwear/footwear-shelf-wall.css"),
+  "utf8",
+);
+const products = readFileSync(
+  join(root, "app/products/ProductsContent.tsx"),
+  "utf8",
+);
+const page = readFileSync(join(root, "app/page.tsx"), "utf8");
+const showroom = readFileSync(
+  join(root, "components/showroom/FootwearShowroom.tsx"),
+  "utf8",
+);
+
+test("All Footwear /products uses the glass shelf wall — not stacked dark cards", () => {
+  assert.match(products, /FootwearShelfWall/);
+  assert.match(products, /<FootwearShelfWall\s*\/>/);
+  assert.ok(existsSync(join(root, "components/footwear/FootwearShelfWall.tsx")));
+  assert.ok(
+    existsSync(join(root, "components/footwear/footwear-shelf-wall.css")),
+  );
+  assert.match(wall, /SHOWROOM_FOOTWEAR/);
+  assert.match(wall, /Add to bag/);
+  assert.match(wall, /View full product/);
+  assert.match(wall, /Back to wall/);
+  assert.match(wall, /View product/);
+  assert.match(wall, /fsw__dock/);
+  assert.match(wallCss, /#ffffff|#fff\b|var\(--fsw-wall\)/);
+  assert.match(wallCss, /\.fsw__shelf/);
+  assert.match(wallCss, /fsw__dock/);
+  assert.doesNotMatch(wall, /small-batch|small batch/i);
+  assert.match(wallCss, /--fsw-wall:\s*#ffffff/);
+  assert.match(wallCss, /fsw__grid-frame::before/);
+  assert.match(wallCss, /zero grid lines behind shoes/i);
+  assert.doesNotMatch(wallCss, /background:\s*#0a0a0b|background:\s*#3a3633|background:\s*#121214/);
+  assert.doesNotMatch(wall, /rounded-\[1\.75rem\].*bg-neutral-950/);
+});
+
+test("All Footwear shelf wall keeps exact live volume-first prices", () => {
+  assert.equal(RECOVERY_AIR_SLIDES_PRICE_CENTS, 5000);
+  assert.equal(APOCALYPSE_BOOTS_PRICE_CENTS, 6000);
+  assert.equal(ALIEN_RUNNERS_PRICE_CENTS, 5500);
+  assert.equal(DRAGONFLY_PRICE_CENTS, 5500);
+  assert.equal(SLIP_ONS_PRICE_CENTS, 4500);
+
+  const bySlug = Object.fromEntries(
+    SHOWROOM_FOOTWEAR.map((item) => [item.productSlug, item.priceCents]),
+  );
+  assert.equal(bySlug["v3-slides"], 5000);
+  assert.equal(bySlug["apocalypse-boots"], 6000);
+  assert.equal(bySlug["alien-runners"], 5500);
+  assert.equal(bySlug.dragonfly, 5500);
+  assert.equal(bySlug["slip-ons"], 4500);
+  assert.equal(SHOWROOM_FOOTWEAR.length, 5);
+});
+
+test("Homepage horizontal footwear showcase stays untouched by the shelf wall", () => {
+  assert.doesNotMatch(page, /FootwearShelfWall/);
+  assert.match(page, /ShowroomExperience|sections="footwear"/);
+  assert.doesNotMatch(showroom, /FootwearShelfWall/);
+  assert.match(showroom, /showroom-shelf|SHOWROOM_FOOTWEAR/);
+});
