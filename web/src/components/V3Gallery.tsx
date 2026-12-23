@@ -387,8 +387,10 @@ export default function V3Gallery({
       ? "object-contain object-center"
       : `object-cover ${apparelCoverObjectPositionClass(src)}`;
   // Pixel inset (not %) so it matches the frame radius and is not tripled by the 300% track.
-  // Apparel studio frame is height-capped — skip heavy inset so the full shirt fits above the fold.
-  const containInnerPad = apparelStudio ? "p-2 sm:p-3" : "p-4 sm:p-5 lg:p-6";
+  // Apparel studio frame is height-capped — light inset + bottom clearance for Front/Back overlay.
+  const containInnerPad = apparelStudio
+    ? "p-2 sm:p-3 pb-14 sm:pb-14"
+    : "p-4 sm:p-5 lg:p-6";
   const innerPadFor = (m: Media | undefined) =>
     fit === "contain" && (m?.type === "image" || m?.type === "spin360")
       ? containInnerPad
