@@ -87,7 +87,7 @@ JOBS: list[tuple[str, Path | Image.Image]] = [
     ("slides/sole.png", PUBLIC / "products/v3-slides/studio-sole.jpg"),
     ("slides/rear-threequarter.png", PUBLIC / "products/v3-slides/studio-rear-threequarter.jpg"),
     ("slides/top-threequarter.png", PUBLIC / "products/v3-slides/studio-top-threequarter.jpg"),
-    # Slip-Ons (physical lattice photos)
+    # Sport Clogs (physical lattice photos; asset folder remains slip-ons)
     ("slip-ons/hero.png", PUBLIC / "products/slip-ons/InShot_20260405_203151152.jpg"),
     ("slip-ons/angle-01.png", PUBLIC / "products/slip-ons/InShot_20260405_203425292.jpg"),
     ("slip-ons/angle-02.png", PUBLIC / "products/slip-ons/InShot_20260405_203601045.jpg"),

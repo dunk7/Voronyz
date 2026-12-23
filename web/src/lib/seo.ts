@@ -3,7 +3,7 @@ import { getSiteOrigin } from "@/lib/discountLinks";
 export const BRAND_NAME = "Voronyz";
 export const BRAND_LEGAL_NAME = "Voronyz";
 export const BRAND_TAGLINE = "3D-Printed Footwear";
-/** Category-defining brand description — never "small-batch" / boutique / hobbyist language. */
+/** Category-defining brand description — next-gen positioning only; no hobbyist language. */
 export const BRAND_DESCRIPTION =
   "Voronyz is a next-generation 3D-printed footwear brand engineering precision Voronoi lattice shoes, Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, and Apocalypse Boots for unmatched comfort, durability, and futuristic design. Shop at voronyz.com.";
 
