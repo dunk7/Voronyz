@@ -105,10 +105,16 @@ const LOCKED_CUTOUTS = {
     green: "/images/showroom/slides/green/cutout/side.webp",
     white: "/images/showroom/slides/white/cutout/side.webp",
   },
+  /**
+   * Transparent cutouts for the homepage rail (architectural grid stage).
+   * PDP / shelf / OG / STL use the studio `#FFFFFF` stills under
+   * `slip-ons/{color}/hero.webp` (+ angle-01..05). Assets are heel-LEFT /
+   * toe-RIGHT (never mirrorX).
+   */
   "slip-ons": {
-    black: "/images/showroom/slip-ons/black/hero.webp",
-    green: "/images/showroom/slip-ons/green/hero.webp",
-    white: "/images/showroom/slip-ons/white/hero.webp",
+    black: "/images/showroom/slip-ons/black/cutout/hero.webp",
+    green: "/images/showroom/slip-ons/green/cutout/hero.webp",
+    white: "/images/showroom/slip-ons/white/cutout/hero.webp",
   },
   dragonflies: {
     black: "/images/showroom/dragonflies/black/hero.webp",

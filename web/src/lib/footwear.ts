@@ -221,11 +221,11 @@ const SHOWROOM_FRAME_ALT: Record<string, string> = {
   side_lateral: "side view, toe right",
   "top-threequarter": "high three-quarter view",
   "rear-threequarter": "rear three-quarter view",
-  "angle-01": "three-quarter view",
-  "angle-02": "alternate angle",
-  "angle-03": "detail angle",
-  "angle-04": "rear angle",
-  "angle-05": "sole angle",
+  "angle-01": "front three-quarter view",
+  "angle-02": "rear three-quarter view",
+  "angle-03": "front view",
+  "angle-04": "top view",
+  "angle-05": "sole view",
   side: "side view, toe right",
 };
 
