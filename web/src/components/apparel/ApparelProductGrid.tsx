@@ -9,6 +9,7 @@ import {
 } from "@/lib/apparel";
 import SoftImage from "@/components/ui/SoftImage";
 import LogoLoader from "@/components/ui/LogoLoader";
+import { formatCentsAsCurrency, SHOP_PRICE_CLASS } from "@/lib/money";
 
 export type ApparelGridProduct = {
   id: string;
@@ -73,6 +74,9 @@ export default function ApparelProductGrid({
               <h3 className="text-[15px] font-semibold text-neutral-900 line-clamp-2">
                 {product.name}
               </h3>
+              <p className={`mt-1 ${SHOP_PRICE_CLASS}`}>
+                {formatCentsAsCurrency(product.priceCents, product.currency)}
+              </p>
             </div>
           </Link>
         );

@@ -509,7 +509,7 @@ export default function V3Gallery({
     ? `pdp-gallery__stage relative w-full overflow-hidden group select-none bg-white${
         whiteStudioContrast ? " v3-gallery-white-stage" : ""
       }`
-    : `relative w-full overflow-hidden rounded-2xl sm:rounded-3xl ring-1 ring-black/5 group select-none ${
+    : `relative w-full overflow-hidden rounded-[2px] ring-1 ring-black/5 group select-none ${
         fit === "contain"
           ? whiteStudioContrast
             ? "v3-gallery-white-stage bg-white"
@@ -639,11 +639,11 @@ export default function V3Gallery({
         {media.length > 1 && (
           <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 flex items-center gap-1.5">
             {active?.type === "spin360" ? (
-              <div className="bg-black/55 backdrop-blur-md text-white text-[10px] font-semibold tracking-[0.14em] px-2 py-1 rounded-full">
+              <div className="bg-black/55 backdrop-blur-md text-white text-[10px] font-semibold tracking-[0.14em] px-2 py-1 rounded-[2px]">
                 360°
               </div>
             ) : null}
-            <div className="bg-black/50 backdrop-blur-md text-white text-xs font-medium px-2.5 py-1 rounded-full tabular-nums">
+            <div className="bg-black/50 backdrop-blur-md text-white text-xs font-medium px-2.5 py-1 rounded-[2px] tabular-nums">
               {activeIndex + 1} / {media.length}
             </div>
           </div>

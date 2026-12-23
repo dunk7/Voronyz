@@ -194,8 +194,8 @@ export default function CustomerReviewsSection({
     ? "rounded-2xl border border-white/10 bg-white/5 p-5"
     : "rounded-2xl border border-neutral-200 bg-white p-5";
   const inputClass = dark
-    ? "w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/30"
-    : "w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20";
+    ? "w-full rounded-[2px] border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/30"
+    : "w-full rounded-[2px] border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20";
   const labelClass = dark
     ? "mb-1.5 block text-xs font-medium tracking-wide text-neutral-300"
     : "mb-1.5 block text-xs font-medium tracking-wide text-neutral-600";
@@ -241,8 +241,8 @@ export default function CustomerReviewsSection({
             rel="noopener noreferrer"
             className={
               dark
-                ? "inline-flex h-11 items-center justify-center rounded-md bg-white px-6 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100"
-                : "inline-flex h-11 items-center justify-center rounded-md bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-black"
+                ? "inline-flex h-11 items-center justify-center rounded-[2px] bg-white px-6 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100"
+                : "inline-flex h-11 items-center justify-center rounded-[2px] bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-black"
             }
           >
             Leave a Google Review
@@ -368,8 +368,8 @@ export default function CustomerReviewsSection({
           disabled={submitting || rating < 1}
           className={
             dark
-              ? "mt-5 inline-flex h-11 w-full items-center justify-center rounded-md bg-white px-6 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
-              : "mt-5 inline-flex h-11 w-full items-center justify-center rounded-md bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+              ? "mt-5 inline-flex h-11 w-full items-center justify-center rounded-[2px] bg-white px-6 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
+              : "mt-5 inline-flex h-11 w-full items-center justify-center rounded-[2px] bg-neutral-900 px-6 text-sm font-medium text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
           }
         >
           {submitting ? "Submitting…" : "Submit review"}

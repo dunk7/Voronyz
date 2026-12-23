@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="bg-texture-white">
+    <div className="studio-white-page bg-[#FFFFFF]">
       <div className="container py-12 space-y-8">
         {/* Header */}
         <div>

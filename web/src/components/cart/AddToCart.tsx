@@ -200,7 +200,7 @@ function FilamentPickers({
                 key={item.id}
                 type="button"
                 onClick={() => onMaterial(item.id)}
-                className={`rounded-full px-4 py-2 text-sm ring-1 transition ${
+                className={`rounded-[2px] px-4 py-2 text-sm ring-1 transition ${
                   selected
                     ? "bg-black text-white ring-black"
                     : "bg-white text-neutral-900 ring-black/10 hover:bg-black/5"
@@ -226,7 +226,7 @@ function FilamentPickers({
                 key={key}
                 type="button"
                 onClick={() => onColor(color.id)}
-                className={`flex items-center rounded-full px-2 py-2 text-sm ring-1 transition ${
+                className={`flex items-center rounded-[2px] px-2 py-2 text-sm ring-1 transition ${
                   selected
                     ? "bg-black text-white ring-black"
                     : inStock
@@ -311,9 +311,14 @@ export default function AddToCart({
     !hasCarryStyles &&
     !hasFlavorOptions &&
     !hasFilamentMaterials;
-  const useSquareSizes = isFootwearBuyBox || useSquareSizeButtons;
-  /** Apparel + footwear PDPs: crisp Zellerfeld squares for color chips, qty, and ATC. */
-  const useApparelSquares = useSquareSizeButtons || isFootwearBuyBox;
+  const useSquareSizes = isFootwearBuyBox || useSquareSizeButtons || useCatalogSizes;
+  /** Apparel + footwear + catalog / filament / trail-mix: crisp Zellerfeld squares. */
+  const useApparelSquares =
+    useSquareSizeButtons ||
+    isFootwearBuyBox ||
+    useCatalogSizes ||
+    hasFilamentMaterials ||
+    hasFlavorOptions;
   const inlineAtcRef = useRef<HTMLDivElement>(null);
   const [stickyAtcVisible, setStickyAtcVisible] = useState(false);
   const oneSizeLabel = sizes[0] || "One Size";
@@ -576,8 +581,9 @@ export default function AddToCart({
     onPrimaryColorChange?.(selectedPrimary);
   }, [selectedPrimary, onPrimaryColorChange]);
 
-  // Mobile sticky ATC: only reveal after the inline Add to Cart has scrolled
-  // completely above the top of the viewport (never while it sits below the fold).
+  // Mobile sticky ATC: reveal after the inline ATC scrolls above the fold,
+  // but hide whenever the global <footer> enters the viewport so copyright
+  // and footer links stay fully visible / clickable.
   useEffect(() => {
     if (!isFootwearBuyBox) {
       setStickyAtcVisible(false);
@@ -586,30 +592,46 @@ export default function AddToCart({
     const node = inlineAtcRef.current;
     if (!node) return;
 
+    let footerInView = false;
+    const footer = document.querySelector("footer");
+
     const syncSticky = () => {
       const rect = node.getBoundingClientRect();
-      setStickyAtcVisible(rect.bottom < 0);
+      const inlineScrolledPast = rect.bottom < 0;
+      setStickyAtcVisible(inlineScrolledPast && !footerInView);
     };
 
     syncSticky();
     window.addEventListener("scroll", syncSticky, { passive: true });
     window.addEventListener("resize", syncSticky);
 
-    let io: IntersectionObserver | null = null;
+    const observers: IntersectionObserver[] = [];
     if (typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver(
-        () => {
-          syncSticky();
-        },
-        { root: null, threshold: [0, 1], rootMargin: "0px" },
-      );
-      io.observe(node);
+      const inlineIo = new IntersectionObserver(() => syncSticky(), {
+        root: null,
+        threshold: [0, 1],
+        rootMargin: "0px",
+      });
+      inlineIo.observe(node);
+      observers.push(inlineIo);
+
+      if (footer) {
+        const footerIo = new IntersectionObserver(
+          (entries) => {
+            footerInView = entries.some((entry) => entry.isIntersecting);
+            syncSticky();
+          },
+          { root: null, threshold: 0, rootMargin: "0px" },
+        );
+        footerIo.observe(footer);
+        observers.push(footerIo);
+      }
     }
 
     return () => {
       window.removeEventListener("scroll", syncSticky);
       window.removeEventListener("resize", syncSticky);
-      io?.disconnect();
+      observers.forEach((io) => io.disconnect());
     };
   }, [isFootwearBuyBox]);
 
@@ -1014,7 +1036,7 @@ export default function AddToCart({
                   onClick={() => canPreview && setSelectedPrimary(color)}
                   disabled={!canPreview}
                   aria-pressed={isSelected}
-                  className={`flex min-h-12 items-center gap-0 rounded-full px-3 py-2.5 text-sm transition-all leading-none ${
+                  className={`flex min-h-12 items-center gap-0 rounded-[2px] px-3 py-2.5 text-sm transition-all leading-none ${
                     isSelected 
                       ? "bg-black text-white ring-2 ring-black ring-offset-2" 
                       : available 
@@ -1055,7 +1077,7 @@ export default function AddToCart({
                   <button
                     key={`secondary-${color}`}
                     onClick={() => setSelectedSecondary(color)}
-                    className={`flex min-h-12 items-center gap-0 rounded-full px-3 py-2.5 text-sm text-neutral-900 ring-1 transition leading-none ${
+                    className={`flex min-h-12 items-center gap-0 rounded-[2px] px-3 py-2.5 text-sm text-neutral-900 ring-1 transition leading-none ${
                       isSelected 
                         ? "bg-black text-white ring-2 ring-black ring-offset-2" 
                         : "ring-black/10 hover:bg-black/5"
@@ -1143,7 +1165,7 @@ export default function AddToCart({
               <div
                 role="radiogroup"
                 aria-labelledby="footwear-sizing-label"
-                className="grid grid-cols-3 gap-1 rounded-xl bg-neutral-100 p-1 ring-1 ring-black/5"
+                className="grid grid-cols-3 gap-1 rounded-[2px] bg-neutral-100 p-1 ring-1 ring-black/5"
               >
                 {FOOTWEAR_GENDER_OPTIONS.map((option) => {
                   const selected = gender === option.id;
@@ -1155,7 +1177,7 @@ export default function AddToCart({
                       aria-checked={selected}
                       aria-pressed={selected}
                       onClick={() => selectFootwearGender(option.id)}
-                      className={`min-h-12 rounded-lg px-3 py-2.5 text-sm font-medium tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
+                      className={`min-h-12 rounded-[2px] px-3 py-2.5 text-sm font-medium tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
                         selected
                           ? "bg-white text-neutral-950 shadow-sm ring-1 ring-black/10"
                           : "text-neutral-600 hover:text-neutral-900"
@@ -1228,7 +1250,7 @@ export default function AddToCart({
                     className={
                       useSquareSizes
                         ? "pdp-size-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-                        : `rounded-full ${
+                        : `rounded-[2px] ${
                             sizePriceLabel ? "h-12 min-w-12 px-2.5 py-1" : "h-10 min-w-10 px-2"
                           } text-sm ring-1 transition flex flex-col items-center justify-center leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
                             isSelected
@@ -1328,7 +1350,7 @@ export default function AddToCart({
                   disabled
                   aria-label="Added to cart"
                   className={`button-slide-left h-[52px] w-[52px] bg-green-600 text-white flex items-center justify-center ${
-                    useApparelSquares ? "rounded-[2px]" : "rounded-full h-[48px] w-[48px]"
+                    useApparelSquares ? "rounded-[2px]" : "rounded-[2px] h-[48px] w-[48px]"
                   }`}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1340,7 +1362,7 @@ export default function AddToCart({
                   className={`button-pop-right px-6 py-3 text-sm font-medium h-[52px] flex-1 bg-black text-white hover:bg-neutral-800 flex items-center justify-center transition-colors ${
                     useApparelSquares
                       ? "rounded-[2px] font-bold uppercase tracking-[0.14em] text-[0.72rem]"
-                      : "rounded-full h-[48px]"
+                      : "rounded-[2px] h-[48px]"
                   }`}
                 >
                   View Cart
@@ -1355,7 +1377,7 @@ export default function AddToCart({
                     ? `pdp-atc-btn bg-black text-white ${
                         loading || !canAdd ? "opacity-70" : ""
                       }`
-                    : `rounded-full px-6 py-3 text-sm font-medium h-[48px] w-full transition-all duration-300 ease-out ${
+                    : `rounded-[2px] px-6 py-3 text-sm font-medium h-[48px] w-full transition-all duration-300 ease-out ${
                         loading || !canAdd
                           ? "bg-neutral-300 text-neutral-500 cursor-not-allowed" 
                           : "bg-black text-white hover:bg-neutral-800"

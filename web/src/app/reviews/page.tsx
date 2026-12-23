@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default function ReviewsPage() {
   return (
-    <div className="bg-texture-white min-h-[80vh]">
+    <div className="studio-white-page min-h-[80vh] bg-[#FFFFFF]">
       <div className="container py-10 lg:py-14">
         <div className="mb-8 lg:mb-10">
           <h1 className="text-3xl font-semibold tracking-tight text-neutral-900">

@@ -68,7 +68,7 @@ export function FilamentMaterialFilters() {
                   item.colors.find((entry) => entry.id === currentColor) ?? item.colors[0];
                 selection.setKey(filamentVariantColor(item.id, color.id));
               }}
-              className={`rounded-full px-4 py-2 text-sm ring-1 transition ${
+              className={`rounded-[2px] px-4 py-2 text-sm ring-1 transition ${
                 selected
                   ? "bg-black text-white ring-black"
                   : "bg-white text-neutral-900 ring-black/10 hover:bg-black/5"

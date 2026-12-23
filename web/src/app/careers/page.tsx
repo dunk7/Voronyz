@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function CareersPage() {
   return (
-    <div className="bg-texture-white">
+    <div className="studio-white-page bg-[#FFFFFF]">
       {/* Hero Section */}
       <div className="relative overflow-hidden bg-gradient-to-br from-neutral-50 to-neutral-100">
         <div className="absolute inset-0 bg-[url('/hero-bg.jpg')] bg-cover bg-center opacity-5" />
@@ -74,7 +74,7 @@ export default function CareersPage() {
             </p>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full hover:bg-neutral-800 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-[2px] hover:bg-neutral-800 transition-colors"
             >
               Get In Touch
               <span className="text-sm">→</span>
@@ -148,14 +148,14 @@ export default function CareersPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-black rounded-full hover:bg-neutral-100 transition-colors font-medium"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-black rounded-[2px] hover:bg-neutral-100 transition-colors font-medium"
             >
               Apply Now
               <span>→</span>
             </Link>
             <Link
               href="/about"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-white/20 text-white rounded-full hover:bg-white/10 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-white/20 text-white rounded-[2px] hover:bg-white/10 transition-colors"
             >
               Learn More About Us
             </Link>

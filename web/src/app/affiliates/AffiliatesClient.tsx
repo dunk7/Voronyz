@@ -85,7 +85,7 @@ const STEPS = [
 ] as const;
 
 const inputClass =
-  "w-full px-4 py-3 border border-neutral-400 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900 bg-white";
+  "w-full px-4 py-3 border border-neutral-400 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900 bg-white";
 
 export default function AffiliatesClient() {
   const [openStep, setOpenStep] = useState<string>("learn");
@@ -527,7 +527,7 @@ export default function AffiliatesClient() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-black text-white py-3.5 px-6 rounded-lg hover:bg-neutral-800 transition-colors font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full bg-black text-white py-3.5 px-6 rounded-[2px] hover:bg-neutral-800 transition-colors font-medium disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {submitting ? "Submitting…" : "Submit affiliate application"}
             </button>

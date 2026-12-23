@@ -284,11 +284,11 @@ export default async function ProductDetailPage({
       product = filamentCatalogProduct();
     } else {
       return (
-        <div className="bg-texture-white">
+        <div className="studio-white-page bg-[#FFFFFF]">
           <div className="container py-12 text-center">
             <h1 className="text-2xl font-semibold text-neutral-900 mb-4">Something went wrong</h1>
             <p className="text-neutral-600 mb-6">We couldn&apos;t load this product right now. Please try again later.</p>
-            <Link href="/products" className="inline-flex items-center justify-center rounded-full bg-black text-white px-6 py-3 text-sm font-medium hover:bg-neutral-800">
+            <Link href="/products" className="inline-flex items-center justify-center rounded-[2px] bg-black text-white px-6 py-3 text-sm font-medium hover:bg-neutral-800">
               Back to Shop
             </Link>
           </div>
@@ -520,18 +520,16 @@ export default async function ProductDetailPage({
   const productBadges = (
     <div className="flex flex-wrap gap-2">
       {isTrailMix || filamentIsSoldOut ? (
-        <span className="rounded-full bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
+        <span className="rounded-[2px] bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
           Sold Out
         </span>
       ) : isApparel && apparelItem?.comingSoon ? (
-        <span className="rounded-full bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
+        <span className="rounded-[2px] bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
           Pre-order
         </span>
       ) : (
         <span
-          className={`inline-flex items-center gap-1.5 border px-3 py-1 text-xs font-medium bg-emerald-50 border-emerald-200 text-emerald-700 ${
-            isApparel ? "rounded-[2px]" : "rounded-full"
-          }`}
+          className="inline-flex items-center gap-1.5 rounded-[2px] border px-3 py-1 text-xs font-medium bg-emerald-50 border-emerald-200 text-emerald-700"
           style={
             isApparel
               ? { backgroundColor: "#ecfdf5", borderColor: "#a7f3d0", color: "#047857" }
@@ -547,49 +545,49 @@ export default async function ProductDetailPage({
 
       {isFilament && (
         <>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">1kg · 1.75mm</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">TPU 90A, TPU Air, or PLA</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">1kg · 1.75mm</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">TPU 90A, TPU Air, or PLA</span>
         </>
       )}
       {isStlFiles && (
         <>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">STL / 3MF</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">TPU 90A</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Build-plate only</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">$1 Instant download</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">STL / 3MF</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">TPU 90A</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">Build-plate only</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">$1 Instant download</span>
         </>
       )}
       {isGators && (
-        <span className="rounded-full bg-amber-600 px-3 py-1 text-xs font-semibold text-white">
+        <span className="rounded-[2px] bg-amber-600 px-3 py-1 text-xs font-semibold text-white">
           Low Stock
         </span>
       )}
       {isCelticMist && celticMist && (
         <>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">{CELTIC_MIST_BRAND}</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">{celticMist.noteLabel}</span>
-          <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Buy 2, Get 1 Free</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">{CELTIC_MIST_BRAND}</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">{celticMist.noteLabel}</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">Buy 2, Get 1 Free</span>
         </>
       )}
       {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isCelticMist && (
-        <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">
+        <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">
           Made to order in &lt;2 days
         </span>
       )}
       {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isCelticMist && (
-        <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">500 miles or 2 years</span>
+        <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">500 miles or 2 years</span>
       )}
       {isTrailMix && (
-        <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">3 flavors</span>
+        <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">3 flavors</span>
       )}
       {isGators && (
-        <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Comfort clog</span>
+        <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">Comfort clog</span>
       )}
       {isDragonfly && (
-        <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Custom lace colors</span>
+        <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">Custom lace colors</span>
       )}
       {isSlipOns && (
-        <span className="rounded-full bg-black/5 px-3 py-1 text-xs text-neutral-700">Single-tone upper</span>
+        <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">Single-tone upper</span>
       )}
     </div>
   );
@@ -598,13 +596,15 @@ export default async function ProductDetailPage({
     <FilamentPageFrame enabled={isFilament} initialKey={FILAMENT_DEFAULT_COLOR}>
     <div
       className={`bg-texture-white relative${
-        isFootwearSlug(slug) || isStlFiles || isApparel ? " footwear-pdp-surface" : ""
+        isFootwearSlug(slug) || isStlFiles || isApparel || isCelticMist || isTrailMix || isFilament
+          ? " footwear-pdp-surface"
+          : ""
       }`}
-      {...(isFootwearSlug(slug) || isStlFiles || isApparel
+      {...(isFootwearSlug(slug) || isStlFiles || isApparel || isCelticMist || isTrailMix || isFilament
         ? { "data-footwear-white-stage": "" }
         : {})}
     >
-      {(isFootwearSlug(slug) || isStlFiles || isApparel) ? (
+      {(isFootwearSlug(slug) || isStlFiles || isApparel || isCelticMist || isTrailMix || isFilament) ? (
         <div className="tech-grid tech-grid--arch pointer-events-none absolute inset-0" aria-hidden />
       ) : null}
       <JsonLd data={productSchema} />
@@ -620,7 +620,7 @@ export default async function ProductDetailPage({
             href={shopHref}
             className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 transition-colors"
           >
-            <span className="inline-flex items-center justify-center rounded-full p-1.5 ring-1 ring-black/10 hover:bg-black/5 bg-white">
+            <span className="inline-flex items-center justify-center rounded-[2px] p-1.5 ring-1 ring-black/10 hover:bg-black/5 bg-white">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>

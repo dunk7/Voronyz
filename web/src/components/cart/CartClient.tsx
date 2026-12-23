@@ -931,7 +931,7 @@ export default function CartClient() {
               } 
               className="flex items-start gap-3 lg:gap-4 min-w-0 hover:opacity-80 transition-opacity cursor-pointer flex-1 lg:flex-auto"
             >
-              <div className="relative h-14 w-14 lg:h-16 lg:w-16 overflow-hidden rounded-xl ring-1 ring-black/5 flex-shrink-0">
+              <div className="relative h-14 w-14 lg:h-16 lg:w-16 overflow-hidden rounded-[2px] ring-1 ring-black/5 flex-shrink-0">
                 {it.image ? (
                   <Image src={it.image} alt={it.productName || it.variant?.name || "Item"} fill className="object-cover" />
                 ) : (
@@ -1005,7 +1005,7 @@ export default function CartClient() {
               <div className="flex items-center gap-0 flex-1 lg:flex-none">
                 <button
                   onClick={() => it.quantity === 1 ? remove(it.id) : updateQuantity(it.id, it.quantity - 1)}
-                  className={`h-8 w-8 rounded-l-md border border-black/10 border-r-0 bg-white transition-colors flex items-center justify-center ${
+                  className={`h-8 w-8 rounded-l-[2px] border border-black/10 border-r-0 bg-white transition-colors flex items-center justify-center ${
                     it.quantity === 1
                       ? "text-red-600 hover:text-red-700 hover:bg-red-50 active:bg-red-100"
                       : "text-neutral-600 hover:bg-neutral-50 active:bg-neutral-100"
@@ -1038,7 +1038,7 @@ export default function CartClient() {
                 <button
                   onClick={() => updateQuantity(it.id, it.quantity + 1)}
                   disabled={it.quantity >= 99}
-                  className="h-8 w-8 rounded-r-md border border-black/10 border-l-0 bg-white hover:bg-neutral-50 active:bg-neutral-100 text-neutral-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white transition-colors flex items-center justify-center"
+                  className="h-8 w-8 rounded-r-[2px] border border-black/10 border-l-0 bg-white hover:bg-neutral-50 active:bg-neutral-100 text-neutral-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white transition-colors flex items-center justify-center"
                   aria-label="Increase quantity"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>

@@ -485,17 +485,26 @@
   }
 }
 
-/* Hover only — never sticky :focus fill (mouse click left Prev/Next mismatched). */
-.showroom-carousel__nav:hover:not(:disabled) {
-  background: #0b0b0d;
-  border-color: #0b0b0d;
-  color: #ffffff;
-}
-
-.showroom-carousel__nav:focus {
+/* Rest / mouse-focus after click — always identical white squares (never stuck black). */
+.showroom-carousel__nav:focus,
+.showroom-carousel__nav:focus:not(:focus-visible),
+.showroom-carousel__nav[aria-pressed="true"] {
   outline: none;
+  background: #ffffff;
+  border-color: #e5e5e5;
+  color: #121212;
 }
 
+/* Pointer hover only while the cursor is actively over the control. */
+@media (hover: hover) and (pointer: fine) {
+  .showroom-carousel__nav:hover:not(:disabled):not(:focus-visible) {
+    background: #0b0b0d;
+    border-color: #0b0b0d;
+    color: #ffffff;
+  }
+}
+
+/* Keyboard-only ring — keep white fill so Prev/Next stay matched. */
 .showroom-carousel__nav:focus-visible:not(:disabled) {
   outline: 2px solid #0b0b0d;
   outline-offset: 2px;
@@ -886,15 +895,18 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
   min-height: 0;
-  padding: 1.35rem 0 1rem;
+  /* Tighten excess empty vertical whitespace above the desktop rack. */
+  padding: 0.35rem 0 1rem;
   color: var(--tr-ink);
 }
 
 .thrifting-header {
   display: flex;
   justify-content: center;
-  padding: 0 1.25rem 0.85rem;
+  width: 100%;
+  padding: 0 1.25rem 0.45rem;
 }
 
 .thrifting-kicker {
@@ -927,13 +939,17 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
   background: #ffffff;
 }
 
 @media (min-width: 721px) {
   .thrifting-sticky {
-    min-height: 100svh;
-    height: 100svh;
+    /* Shorter sticky stage — less empty air above the centered rack. */
+    min-height: min(88svh, 52rem);
+    height: min(88svh, 52rem);
+    justify-content: center;
   }
 }
 
@@ -941,6 +957,9 @@
   position: relative;
   flex: 0 1 auto;
   min-height: auto;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
   /* Pure white studio surface — grid stays on outer page chrome only. */
   background: #ffffff;
   isolation: isolate;
@@ -956,6 +975,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
   }
 }
 

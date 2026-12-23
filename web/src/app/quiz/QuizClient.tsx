@@ -654,7 +654,7 @@ export default function QuizClient() {
                   role="radio"
                   aria-checked={selected}
                   onClick={() => pickOption(option.id)}
-                  className={`text-left rounded-2xl px-5 py-4 transition ring-1 ${
+                  className={`text-left rounded-[2px] px-5 py-4 transition ring-1 ${
                     selected
                       ? "bg-neutral-900 text-white ring-neutral-900 shadow-lg scale-[1.01]"
                       : "bg-white text-neutral-900 ring-black/10 hover:ring-black/25 hover:bg-neutral-50"
@@ -695,6 +695,7 @@ export default function QuizClient() {
               size="lg"
               disabled={!selectedForStep || submitting}
               onClick={goNext}
+              className="!rounded-[2px]"
             >
               {submitting
                 ? "Getting your matches…"
