@@ -5,7 +5,6 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import DiscountUrgencyBanner from "@/components/discount/DiscountUrgencyBanner";
-import WinterPairPopup from "@/components/season/WinterPairPopup";
 import ScrollToTopOnLoad from "@/components/ScrollToTopOnLoad";
 import SiteTheme from "@/components/SiteTheme";
 import TrybeCapture from "@/components/trybe/TrybeCapture";
@@ -24,6 +23,7 @@ import {
   organizationWebsiteJsonLd,
 } from "@/lib/seo";
 import { getApprovedReviewStatsSafe } from "@/lib/reviews";
+import { isWinterPairSeason } from "@/lib/winterPair";
 
 /** Black + white-logo splash for iOS home-screen shortcuts (avoids the default white card + icon). */
 const appleStartupImages = [
@@ -228,8 +228,23 @@ export default async function RootLayout({
           <AnalyticsTracker />
         </Suspense>
         <DiscountUrgencyBanner />
-        <WinterPairPopup />
-        <Suspense fallback={null}>
+        {/*
+          Header uses useSearchParams and may bail to client. Reserve fixed
+          chrome height (nav + optional Winter banner) in the Suspense fallback
+          so MAIN/FOOTER do not shift on hydration (CLS).
+        */}
+        <Suspense
+          fallback={
+            <div
+              aria-hidden
+              data-site-header-spacer=""
+              data-winter-banner={isWinterPairSeason() ? "1" : "0"}
+              className={
+                isWinterPairSeason() ? "h-[calc(5rem+2.5rem)]" : "h-20"
+              }
+            />
+          }
+        >
           <Header />
         </Suspense>
         <ScrollToTopOnLoad />

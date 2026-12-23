@@ -1,13 +1,16 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getProductThumbnail } from "@/lib/productImages";
 import { apparelCoverObjectPositionClass } from "@/lib/apparel";
 import { isAccessorySlug, isApparelSlug } from "@/lib/productCategories";
 import LogoLoader, { LogoMark } from "@/components/ui/LogoLoader";
+import WinterPairPopup, {
+  shouldShowWinterPromoBanner,
+} from "@/components/season/WinterPairPopup";
 
 type SearchProductResult = {
   id: string;
@@ -92,6 +95,12 @@ export default function Header() {
   const searchParams = useSearchParams();
   const searchString = searchParams?.toString() ?? "";
   const currentRouteKey = `${pathname}${searchString ? `?${searchString}` : ""}`;
+  const [winterBannerVisible, setWinterBannerVisible] = useState(() =>
+    shouldShowWinterPromoBanner(pathname),
+  );
+  const onWinterBannerVisibility = useCallback((visible: boolean) => {
+    setWinterBannerVisible(visible);
+  }, []);
 
   const productSlug = pathname?.startsWith("/products/")
     ? pathname.slice("/products/".length).split("/")[0] ?? ""
@@ -292,9 +301,12 @@ export default function Header() {
     return null;
   }
 
+  const spacerClass = winterBannerVisible ? "h-[calc(5rem+2.5rem)]" : "h-20";
+
   return (
     <>
       <header className={`site-header fixed inset-x-0 top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-neutral-950/70 bg-neutral-950/80 border-b border-white/10 will-change-transform [backface-visibility:hidden] ${hide ? "-translate-y-full" : "translate-y-0"}`}>
+        <WinterPairPopup onVisibilityChange={onWinterBannerVisibility} />
         <div className="container flex h-20 items-center gap-4">
           {/* Left cluster: brand + nav */}
           <div className="flex items-center gap-6">
@@ -495,8 +507,13 @@ export default function Header() {
           </div>
         </div>
       </header>
-      {/* Fixed bar no longer occupies flow. This spacer keeps page content below it. */}
-      <div className="h-20" aria-hidden />
+      {/* Fixed chrome no longer occupies flow. Spacer matches nav (+ Winter banner). */}
+      <div
+        className={spacerClass}
+        aria-hidden
+        data-site-header-spacer=""
+        data-winter-banner={winterBannerVisible ? "1" : "0"}
+      />
 
       {/* One full-height mobile menu drawer — no stacked drop-down strips. */}
       <div

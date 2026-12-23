@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { formatCentsAsCurrency, SHOP_PRICE_CLASS } from "@/lib/money";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -1414,46 +1415,58 @@ export default function AddToCart({
           imageUrl={resolvedCoverImage}
         />
       </div>
-      {isFootwearBuyBox && stickyAtcVisible ? (
-        <div className="pdp-mobile-sticky-atc fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-[#0b0b0d] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-          <div className="mx-auto flex max-w-lg items-center gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-white/85">
-                {selectedPrimary ? colorDisplayName(selectedPrimary) : "Color"}
-                {selectedSize ? ` · ${selectedSize}` : ""}
-              </p>
-              <p className="text-base font-bold tabular-nums text-white">{formattedTotal}</p>
-            </div>
-            {added ? (
-              <Link
-                href="/cart"
-                className="ml-auto inline-flex h-12 min-w-[9.5rem] items-center justify-center rounded-[2px] bg-white px-5 text-sm font-semibold uppercase tracking-[0.12em] text-[#0b0b0d]"
-              >
-                View Cart
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={add}
-                disabled={loading || !canAdd}
-                className={`ml-auto inline-flex h-12 min-w-[9.5rem] items-center justify-center rounded-[2px] px-5 text-sm font-semibold uppercase tracking-[0.12em] ${
-                  loading || !canAdd
-                    ? "bg-white/25 text-white/50"
-                    : "bg-white text-[#0b0b0d]"
-                }`}
-              >
-                {loading
-                  ? "Adding…"
-                  : soldOut
-                    ? soldOutLabel
-                    : preOrder
-                      ? "Pre-order"
-                      : "Add to Cart"}
-              </button>
-            )}
-          </div>
-        </div>
-      ) : null}
+      {isFootwearBuyBox &&
+      stickyAtcVisible &&
+      typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="pdp-mobile-sticky-atc fixed inset-x-0 bottom-0 z-[70] m-0 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom,0px)] md:hidden"
+              data-pdp-mobile-sticky-atc=""
+            >
+              <div className="flex h-14 w-full items-center gap-3 px-4">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-medium text-neutral-600">
+                    {selectedPrimary
+                      ? colorDisplayName(selectedPrimary)
+                      : "Color"}
+                    {selectedSize ? ` · ${selectedSize}` : ""}
+                  </p>
+                  <p className="text-base font-bold tabular-nums text-neutral-900">
+                    {formattedTotal}
+                  </p>
+                </div>
+                {added ? (
+                  <Link
+                    href="/cart"
+                    className="inline-flex h-11 min-w-[9rem] shrink-0 items-center justify-center rounded-[2px] bg-neutral-900 px-5 text-sm font-semibold uppercase tracking-[0.12em] text-white"
+                  >
+                    View Cart
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={add}
+                    disabled={loading || !canAdd}
+                    className={`inline-flex h-11 min-w-[9rem] shrink-0 items-center justify-center rounded-[2px] px-5 text-sm font-semibold uppercase tracking-[0.12em] ${
+                      loading || !canAdd
+                        ? "bg-neutral-200 text-neutral-400"
+                        : "bg-neutral-900 text-white"
+                    }`}
+                  >
+                    {loading
+                      ? "Adding…"
+                      : soldOut
+                        ? soldOutLabel
+                        : preOrder
+                          ? "Pre-order"
+                          : "Add to Cart"}
+                  </button>
+                )}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

@@ -868,7 +868,7 @@ export default async function ProductDetailPage({
 
         {!isFilament && (
         <div
-          className="mt-12 max-md:scroll-mt-24 max-md:pb-24"
+          className="mt-12 max-md:scroll-mt-24 max-md:scroll-mb-24 max-md:pb-24"
           data-pdp-faq=""
         >
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">FAQs</h2>
