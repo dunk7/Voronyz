@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="bg-texture-white">
+    <div className="studio-white-page bg-[#FFFFFF]">
       {/* Hero Section */}
       <div className="relative overflow-hidden bg-gradient-to-br from-neutral-50 to-neutral-100">
         <div className="absolute inset-0 bg-black/[0.02]" />
@@ -37,7 +37,7 @@ export default function ContactPage() {
                   <label className="block text-sm font-medium text-neutral-700 mb-2">First name</label>
                   <input
                     type="text"
-                    className="w-full px-4 py-3 border border-neutral-500 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
+                    className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
                     placeholder="John"
                   />
                 </div>
@@ -45,7 +45,7 @@ export default function ContactPage() {
                   <label className="block text-sm font-medium text-neutral-700 mb-2">Last name</label>
                   <input
                     type="text"
-                    className="w-full px-4 py-3 border border-neutral-500 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
+                    className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
                     placeholder="Doe"
                   />
                 </div>
@@ -55,14 +55,14 @@ export default function ContactPage() {
                 <label className="block text-sm font-medium text-neutral-700 mb-2">Email</label>
                 <input
                   type="email"
-                  className="w-full px-4 py-3 border border-neutral-500 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
+                  className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
                   placeholder="john@example.com"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-neutral-700 mb-2">Subject</label>
-                <select className="w-full px-4 py-3 border border-neutral-500 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900">
+                <select className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900">
                   <option>General Inquiry</option>
                   <option>Product Questions</option>
                   <option>Partnership Opportunities</option>
@@ -77,14 +77,14 @@ export default function ContactPage() {
                 <label className="block text-sm font-medium text-neutral-700 mb-2">Message</label>
                 <textarea
                   rows={6}
-                  className="w-full px-4 py-3 border border-neutral-500 rounded-lg focus:ring-2 focus:ring-black focus:border-transparent resize-none text-neutral-900"
+                  className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent resize-none text-neutral-900"
                   placeholder="Tell us what's on your mind..."
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-black text-white py-3 px-6 rounded-lg hover:bg-neutral-800 transition-colors font-medium"
+                className="w-full bg-black text-white py-3 px-6 rounded-[2px] hover:bg-neutral-800 transition-colors font-medium"
               >
                 Send Message
               </button>
@@ -216,7 +216,7 @@ export default function ContactPage() {
           </p>
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black rounded-full hover:bg-neutral-100 transition-colors font-medium"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black rounded-[2px] hover:bg-neutral-100 transition-colors font-medium"
           >
             Shop Our Products
             <span>→</span>
@@ -239,7 +239,7 @@ function SocialCard({ platform, handle, url, icon, description }: {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="block p-4 bg-white rounded-lg border border-neutral-200 hover:shadow-md transition-shadow"
+      className="block p-4 bg-white rounded-[2px] border border-neutral-200 hover:shadow-md transition-shadow"
     >
       <div className="flex items-center gap-3 mb-2">
         <div className="text-neutral-900">{icon}</div>
@@ -255,7 +255,7 @@ function SocialCard({ platform, handle, url, icon, description }: {
 
 function FAQItem({ question, answer }: { question: string; answer: string }) {
   return (
-    <div className="bg-white p-6 rounded-lg border border-neutral-200">
+    <div className="bg-white p-6 rounded-[2px] border border-neutral-200">
       <h3 className="font-medium text-neutral-900 mb-2">{question}</h3>
       <p className="text-sm text-neutral-600">{answer}</p>
     </div>

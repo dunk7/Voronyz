@@ -449,7 +449,11 @@ export default function FootwearShowroom({ active }: Props) {
         ref={prevNavRef}
         className="showroom-carousel__nav showroom-carousel__nav--prev"
         aria-label="Previous footwear"
-        onClick={() => scrollByDir(-1)}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => {
+          scrollByDir(-1);
+          (e.currentTarget as HTMLButtonElement).blur();
+        }}
       >
         <CarouselChevron direction="prev" />
       </button>
@@ -457,7 +461,11 @@ export default function FootwearShowroom({ active }: Props) {
         type="button"
         className="showroom-carousel__nav showroom-carousel__nav--next"
         aria-label="Next footwear"
-        onClick={() => scrollByDir(1)}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => {
+          scrollByDir(1);
+          (e.currentTarget as HTMLButtonElement).blur();
+        }}
       >
         <CarouselChevron direction="next" />
       </button>

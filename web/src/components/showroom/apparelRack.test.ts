@@ -105,9 +105,10 @@ describe("ApparelRack 3D thrifting scrub", () => {
   });
 
   test("desktop sticky panel fills the viewport and CTA stays white on hover", () => {
+    // Pass #6: tightened sticky stage (less empty air above the centered rack).
     assert.match(
       cssSrc,
-      /@media \(min-width:\s*721px\)\s*\{[\s\S]*?\.thrifting-sticky\s*\{[^}]*min-height:\s*100svh/,
+      /@media \(min-width:\s*721px\)\s*\{[\s\S]*?\.thrifting-sticky\s*\{[^}]*min-height:\s*min\(88svh,\s*52rem\)/,
     );
     assert.match(cssSrc, /min-height:\s*clamp\(26rem,\s*62svh,\s*42rem\)/);
     assert.match(cssSrc, /width:\s*clamp\(11\.5rem,\s*15\.5vw,\s*16\.75rem\)/);

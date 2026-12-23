@@ -125,7 +125,7 @@ export default function ApparelSubcategoryContent({
   );
 
   return (
-    <div className="bg-texture-white min-h-[80vh]">
+    <div className="studio-white-page min-h-[80vh] bg-[#FFFFFF]">
       <div className="container py-10 lg:py-14">
         <div className="mb-8 lg:mb-10">
           <nav className="mb-4 flex flex-wrap items-center gap-2 text-xs text-neutral-500">

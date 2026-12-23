@@ -10,9 +10,9 @@
   --fsw-ink: #121214;
   --fsw-muted: #5c5c66;
   --fsw-line: rgba(18, 18, 20, 0.1);
-  --fsw-led: #ff7a33;
-  --fsw-led-soft: rgba(255, 122, 51, 0.45);
-  --fsw-label: #c45a18;
+  --fsw-led: #121214;
+  --fsw-led-soft: rgba(18, 18, 20, 0.35);
+  --fsw-label: #121214;
   --fsw-paper: #f4f3f0;
   --fsw-wall: #ffffff;
 }
@@ -334,8 +334,8 @@
   opacity: 1;
   box-shadow:
     0 0 10px var(--fsw-led-soft),
-    0 0 22px rgba(255, 122, 51, 0.28),
-    0 6px 18px rgba(255, 122, 51, 0.18);
+    0 0 22px rgba(18, 18, 20, 0.18),
+    0 6px 18px rgba(18, 18, 20, 0.12);
 }
 
 .fsw__label {
@@ -367,7 +367,7 @@
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--fsw-label);
-  text-shadow: 0 0 12px rgba(255, 122, 51, 0.22);
+  text-shadow: none;
 }
 
 .fsw__label-price {
@@ -764,8 +764,8 @@
   opacity: 1;
   box-shadow:
     0 0 12px var(--fsw-led-soft),
-    0 0 26px rgba(255, 122, 51, 0.3),
-    0 8px 20px rgba(255, 122, 51, 0.18);
+    0 0 26px rgba(18, 18, 20, 0.2),
+    0 8px 20px rgba(18, 18, 20, 0.12);
 }
 
 .fsw__panel {

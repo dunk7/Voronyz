@@ -382,7 +382,7 @@ export default function Header() {
                   onKeyDown={handleSearchKeyDown}
                   onFocus={handleSearchFocus}
                   onBlur={handleSearchBlur}
-                  className="w-full rounded-full bg-white/[.06] ring-1 ring-white/10 focus:ring-2 focus:ring-white/25 focus:bg-white/[.12] pl-10 pr-5 py-2.5 text-sm text-white placeholder:text-white/50 transition-all duration-200 hover:bg-white/[.08] hover:ring-white/15"
+                  className="w-full rounded-[2px] bg-white/[.06] ring-1 ring-white/10 focus:ring-2 focus:ring-white/25 focus:bg-white/[.12] pl-10 pr-5 py-2.5 text-sm text-white placeholder:text-white/50 transition-all duration-200 hover:bg-white/[.08] hover:ring-white/15"
                   aria-label="Search products"
                   autoComplete="off"
                 />
@@ -469,7 +469,7 @@ export default function Header() {
             </Link>
             {/* Menu toggle — mobile/tablet only; desktop keeps the inline nav links. */}
             <button
-              className="relative flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-white/15 text-white transition-all duration-200 hover:bg-white/10 hover:ring-white/25 active:scale-95 xl:hidden"
+              className="relative flex h-10 w-10 items-center justify-center rounded-[2px] ring-1 ring-white/15 text-white transition-all duration-200 hover:bg-white/10 hover:ring-white/25 active:scale-95 xl:hidden"
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -524,7 +524,7 @@ export default function Header() {
             </span>
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-white/15 transition hover:bg-white/10"
+              className="flex h-10 w-10 items-center justify-center rounded-[2px] ring-1 ring-white/15 transition hover:bg-white/10"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
             >
@@ -586,7 +586,7 @@ export default function Header() {
                   onChange={handleSearchChange}
                   onKeyDown={handleSearchKeyDown}
                   onFocus={handleSearchFocus}
-                  className="w-full rounded-full bg-white/[.06] ring-1 ring-white/10 focus:ring-2 focus:ring-white/25 focus:bg-white/[.12] pl-10 pr-5 py-3 text-sm text-white placeholder:text-white/50"
+                  className="w-full rounded-[2px] bg-white/[.06] ring-1 ring-white/10 focus:ring-2 focus:ring-white/25 focus:bg-white/[.12] pl-10 pr-5 py-3 text-sm text-white placeholder:text-white/50"
                   aria-label="Search products"
                   autoComplete="off"
                 />

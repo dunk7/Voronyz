@@ -11,7 +11,8 @@ export default function Footer() {
 
   // Homepage stays solid black with light ink; shop pages keep white + hex strip.
   const isHome = pathname === "/";
-  // Footwear PDPs pin a mobile sticky ATC — keep footer clear of it.
+  // Footwear PDPs hide the sticky ATC when this footer enters view; keep a
+  // modest mobile pad so copyright + links stay clear if the bar briefly shows.
   const isProductPdp = Boolean(pathname?.match(/^\/products\/[^/]+\/?$/));
   const copyrightClass = isHome
     ? "border-t border-white/10 py-4 text-center text-xs font-medium text-white/55 bg-black"
@@ -30,7 +31,7 @@ export default function Footer() {
     <footer
       className={`border-t ${isHome ? "border-white/10 bg-black" : "border-black/5 bg-white"}${
         isProductPdp
-          ? " max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+          ? " max-md:pb-[max(1.25rem,env(safe-area-inset-bottom,0px))]"
           : ""
       }`}
     >
