@@ -78,7 +78,7 @@ export default function ApparelHubContent() {
   }
 
   return (
-    <div className="bg-texture-white min-h-[80vh]">
+    <div className="studio-white-page min-h-[80vh] bg-[#FFFFFF]">
       <div className="container py-10 lg:py-14">
         <div className="mb-8 lg:mb-10">
           <p className="text-xs uppercase tracking-[0.24em] text-neutral-500 mb-3">

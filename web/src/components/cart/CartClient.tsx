@@ -36,8 +36,8 @@ import {
 import { clearDiscountUrgencySession } from "@/lib/discountUrgencySession";
 import {
   getWinterPairTarget,
-  isWinterPairSeason,
-  readWinterPairOptIn,
+  isWinterPairEnabled,
+  writeWinterPairOptIn,
   winterPairStacksWithDiscountCode,
   WINTER_PAIR_EVENT,
 } from "@/lib/winterPair";
@@ -115,8 +115,9 @@ export default function CartClient() {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [isCardCheckingOut, setIsCardCheckingOut] = useState(false);
   const [isNanoCheckingOut, setIsNanoCheckingOut] = useState(false);
-  const [activeDiscountCodes, setActiveDiscountCodes] = useState<Set<string> | null>(
-    null
+  /** Codes validated this session via POST /api/discounts/validate (never a public list). */
+  const [validatedDiscountCodes, setValidatedDiscountCodes] = useState<Set<string>>(
+    new Set()
   );
   const [affiliateDiscountCodes, setAffiliateDiscountCodes] = useState<Set<string>>(
     new Set()
@@ -130,16 +131,56 @@ export default function CartClient() {
   const [shareImporting, setShareImporting] = useState(false);
   const stripeBusy = isCheckingOut || isCardCheckingOut;
 
-  const codeIsActive = (code: string | null | undefined) => {
-    const creatorNormalized = normalizeCreatorCode(code);
-    if (creatorNormalized && creatorDiscountCodes.has(creatorNormalized)) {
-      return true;
-    }
+  const rememberValidatedCode = (
+    code: string,
+    kind: "catalog" | "affiliate" = "catalog"
+  ) => {
     const normalized = normalizeDiscountCode(code);
-    if (!normalized) return false;
-    if (activeDiscountCodes) return activeDiscountCodes.has(normalized);
-    // Until the live list loads, allow catalog codes; checkout still enforces.
-    return isValidDiscountCode(normalized);
+    if (!normalized) return;
+    setValidatedDiscountCodes((prev) => new Set(prev).add(normalized));
+    if (kind === "affiliate") {
+      setAffiliateDiscountCodes((prev) => new Set(prev).add(normalized));
+    }
+  };
+
+  const validateDiscountCodeRemote = async (
+    code: string
+  ): Promise<
+    | { valid: true; code: string; kind: "catalog" | "affiliate" }
+    | { valid: false; error?: string }
+  > => {
+    const normalized = normalizeDiscountCode(code);
+    if (!normalized) return { valid: false, error: "Discount code is required." };
+    try {
+      const res = await fetch("/api/discounts/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: normalized }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        valid?: boolean;
+        code?: string;
+        kind?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.valid || typeof data.code !== "string") {
+        return {
+          valid: false,
+          error:
+            typeof data.error === "string" ? data.error : "Invalid discount code.",
+        };
+      }
+      const kind = data.kind === "affiliate" ? "affiliate" : "catalog";
+      rememberValidatedCode(data.code, kind);
+      return { valid: true, code: data.code, kind };
+    } catch {
+      // Offline / transient: allow known catalog codes; checkout still enforces.
+      if (isValidDiscountCode(normalized)) {
+        rememberValidatedCode(normalized, "catalog");
+        return { valid: true, code: normalized, kind: "catalog" };
+      }
+      return { valid: false, error: "Could not validate discount code." };
+    }
   };
 
   const isCreatorCodeApplied = (code: string | null | undefined) => {
@@ -242,37 +283,33 @@ export default function CartClient() {
     setIsLoading(false);
   }, []);
 
+  // Re-validate a persisted catalog/affiliate code without ever fetching the full code list.
   useEffect(() => {
+    if (!discountCode || looksLikeCreatorCode(discountCode)) return;
+    const normalized = normalizeDiscountCode(discountCode);
+    if (!normalized || validatedDiscountCodes.has(normalized)) return;
     let cancelled = false;
     (async () => {
-      try {
-        const res = await fetch("/api/discounts/active");
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || cancelled) return;
-        const codes = Array.isArray(data.codes)
-          ? (data.codes as unknown[]).filter(
-              (c): c is string => typeof c === "string"
-            )
-          : [];
-        if (!cancelled) {
-          setActiveDiscountCodes(new Set(codes.map((c) => c.toLowerCase())));
-          const affiliateCodes = Array.isArray(data.affiliateCodes)
-            ? (data.affiliateCodes as unknown[]).filter(
-                (c): c is string => typeof c === "string"
-              )
-            : [];
-          setAffiliateDiscountCodes(
-            new Set(affiliateCodes.map((c) => c.toLowerCase()))
-          );
-        }
-      } catch {
-        /* keep null — catalog validation until next load */
+      const result = await validateDiscountCodeRemote(normalized);
+      if (cancelled) return;
+      if (!result.valid) {
+        // Drop deleted / expired codes from the cart so totals stay honest.
+        const migratedItems = items.map((it) => {
+          const base = getBaseUnitPriceCents(it);
+          return { ...it, basePriceCents: base, priceCents: base };
+        });
+        saveCart({
+          items: migratedItems,
+          discountCode: null,
+          shippingInsurance,
+        });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- validate once when cart code appears
+  }, [discountCode]);
 
   // Re-validate a creator code persisted in the cart.
   useEffect(() => {
@@ -314,21 +351,6 @@ export default function CartClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- validate once per stored creator code
   }, [discountCode]);
 
-  // Drop deleted codes that were already sitting in the cart.
-  useEffect(() => {
-    if (!activeDiscountCodes || !discountCode) return;
-    if (looksLikeCreatorCode(discountCode)) return;
-    if (activeDiscountCodes.has(discountCode)) return;
-    const migratedItems = items.map((it) => {
-      const base = getBaseUnitPriceCents(it);
-      return { ...it, basePriceCents: base, priceCents: base };
-    });
-    saveCart({ items: migratedItems, discountCode: null, shippingInsurance });
-    setMessage("That discount code is no longer active.");
-    setTimeout(clearMessage, 3000);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-check when active list arrives/changes
-  }, [activeDiscountCodes, discountCode]);
-
   // Shareable cart links: ?items=slug:color:size:gender:qty&code=FAM45
   // Also keeps legacy ?discount= toast support.
   useEffect(() => {
@@ -340,6 +362,10 @@ export default function CartClient() {
         const shared = parseShareableCartSearchParams(params);
         const hasShareItems = shared.items.length > 0;
         const fromLink = shared.code;
+        const linkValidation = fromLink
+          ? await validateDiscountCodeRemote(fromLink)
+          : null;
+        if (cancelled) return;
 
         if (hasShareItems) {
           setShareImporting(true);
@@ -360,8 +386,8 @@ export default function CartClient() {
             return;
           }
           const nextCode =
-            fromLink && (isValidDiscountCode(fromLink) || codeIsActive(fromLink))
-              ? fromLink
+            linkValidation?.valid && linkValidation.code
+              ? linkValidation.code
               : null;
           const nextItems = (data.items as CartItem[]).map((it) => ({
             ...it,
@@ -380,20 +406,21 @@ export default function CartClient() {
             setMessage("Shared cart loaded. Review sizes and pay when ready.");
           }
           setShareImporting(false);
-        } else if (fromLink && codeIsActive(fromLink)) {
-          if (discountCode !== fromLink) {
+        } else if (linkValidation?.valid && linkValidation.code) {
+          const applied = linkValidation.code;
+          if (discountCode !== applied) {
             const migratedItems = items.map((it) => {
               const base = getBaseUnitPriceCents(it);
               return { ...it, basePriceCents: base, priceCents: base };
             });
             saveCart({
               items: migratedItems,
-              discountCode: fromLink,
+              discountCode: applied,
               shippingInsurance,
             });
           }
-          setInputValue(fromLink);
-          setMessage(`Discount "${fromLink}" applied from your link!`);
+          setInputValue(applied);
+          setMessage(`Discount "${applied}" applied from your link!`);
         }
 
         const url = new URL(window.location.href);
@@ -418,13 +445,30 @@ export default function CartClient() {
   }, [isLoading]);
 
   useEffect(() => {
-    const sync = () => setWinterPair(readWinterPairOptIn() && isWinterPairSeason());
+    const sync = () => {
+      const enabled = isWinterPairEnabled();
+      // Narrow viewports never see the desktop Continue modal — enable automatically.
+      if (enabled && typeof window !== "undefined") {
+        try {
+          if (window.matchMedia("(max-width: 767.98px)").matches) {
+            writeWinterPairOptIn();
+          }
+        } catch {
+          /* private mode */
+        }
+      }
+      setWinterPair(enabled);
+    };
     sync();
     window.addEventListener(WINTER_PAIR_EVENT, sync);
     window.addEventListener("storage", sync);
+    const mq = window.matchMedia("(max-width: 767.98px)");
+    const onViewport = () => sync();
+    mq.addEventListener("change", onViewport);
     return () => {
       window.removeEventListener(WINTER_PAIR_EVENT, sync);
       window.removeEventListener("storage", sync);
+      mq.removeEventListener("change", onViewport);
     };
   }, []);
 
@@ -504,7 +548,21 @@ export default function CartClient() {
     }
 
     const normalized = normalizeDiscountCode(inputValue);
-    if (codeIsActive(normalized)) {
+    if (!normalized) {
+      setMessage("Invalid discount code.");
+      setTimeout(clearMessage, 3000);
+      return;
+    }
+
+    setValidatingCreator(true);
+    try {
+      const result = await validateDiscountCodeRemote(normalized);
+      if (!result.valid) {
+        setMessage(result.error || "Invalid discount code.");
+        setTimeout(clearMessage, 3000);
+        return;
+      }
+      const applied = result.code;
       // Manual cart entry must not unlock the short-link urgency timer.
       clearDiscountUrgencySession();
       // Do NOT mutate stored item prices; compute discounted totals from `discountCode` so UI can't desync.
@@ -514,45 +572,45 @@ export default function CartClient() {
       });
       const itemSavings = migratedItems.reduce((sum, it) => {
         const base = getBaseUnitPriceCents(it) * it.quantity;
-        const discounted = unitPriceForItem(it, normalized) * it.quantity;
+        const discounted = unitPriceForItem(it, applied) * it.quantity;
         return sum + Math.max(0, base - discounted);
       }, 0);
       const itemSubtotal = migratedItems.reduce(
-        (sum, it) => sum + unitPriceForItem(it, normalized) * it.quantity,
+        (sum, it) => sum + unitPriceForItem(it, applied) * it.quantity,
         0
       );
-      const oneItemFreeOff = isOneItemFreeDiscountCode(normalized)
+      const oneItemFreeOff = isOneItemFreeDiscountCode(applied)
         ? getOneFreeItemOffCents(
-            migratedItems.map((it) => unitPriceForItem(it, normalized))
+            migratedItems.map((it) => unitPriceForItem(it, applied))
           )
         : 0;
-      const tonight10Off = isTonight10DiscountCode(normalized)
+      const tonight10Off = isTonight10DiscountCode(applied)
         ? getTonight10OffCents(
             migratedItems.map((it) => ({
               productSlug: it.productSlug,
               productName: it.productName,
               quantity: it.quantity,
-              unitCents: unitPriceForItem(it, normalized),
+              unitCents: unitPriceForItem(it, applied),
             }))
           )
         : 0;
-      const orderOff = affiliateDiscountCodes.has(normalized || "")
-        ? applyOrderLevelDiscountCents(itemSubtotal, AFFILIATE_ORDER_DISCOUNT_CENTS)
-        : 0;
+      const orderOff =
+        result.kind === "affiliate" || affiliateDiscountCodes.has(applied)
+          ? applyOrderLevelDiscountCents(itemSubtotal, AFFILIATE_ORDER_DISCOUNT_CENTS)
+          : 0;
       const savings = itemSavings + oneItemFreeOff + tonight10Off + orderOff;
-      saveCart({ items: migratedItems, discountCode: normalized, shippingInsurance });
+      saveCart({ items: migratedItems, discountCode: applied, shippingInsurance });
       setInputValue("");
       setMessage(
         savings > 0
           ? `Discount applied — you save ${formatCentsAsCurrency(savings)}!`
-          : isPink2GroupDealCode(normalized)
+          : isPink2GroupDealCode(applied)
             ? "PINK2: Recovery Air Slides $60 each"
             : "Discount applied successfully!"
       );
       setTimeout(clearMessage, 3000);
-    } else {
-      setMessage("Invalid discount code.");
-      setTimeout(clearMessage, 3000);
+    } finally {
+      setValidatingCreator(false);
     }
   };
 
@@ -1131,17 +1189,17 @@ export default function CartClient() {
               </div>
             )}
             {winterPairApplies && winterOff > 0 && (
-              <div className="mt-2 text-sm text-neutral-800 bg-neutral-50 p-2 rounded-md border border-black/10">
+              <div className="mt-2 text-sm font-medium text-[#0b3d1f] bg-[#e8f5ec] p-2 rounded-[2px] border border-[#26a83e]/35">
                 Winter pair · you save {formatCentsAsCurrency(winterOff)}.
               </div>
             )}
             {celticMistBogoOff > 0 && (
-              <div className="mt-2 text-sm text-neutral-800 bg-neutral-50 p-2 rounded-md border border-black/10">
+              <div className="mt-2 text-sm font-medium text-[#111111] bg-neutral-100 p-2 rounded-[2px] border border-black/10">
                 Celtic Mist BOGO · you save {formatCentsAsCurrency(celticMistBogoOff)}.
               </div>
             )}
             {discountCode && (
-              <div className="mt-2 text-sm text-green-700 flex justify-between items-center gap-3 bg-emerald-50 p-2 rounded-md border border-green-200">
+              <div className="mt-2 text-sm font-medium text-[#0b3d1f] flex justify-between items-center gap-3 bg-[#e8f5ec] p-2 rounded-[2px] border border-[#26a83e]/35">
                 <span>
                   {creatorCodeActive
                     ? `Creator code "${discountCode}" — slides at ${formatCentsAsCurrency(CREATOR_DEPOSIT_CENTS)}`
@@ -1153,7 +1211,7 @@ export default function CartClient() {
                 <button
                   type="button"
                   onClick={clearDiscount}
-                  className="text-sm underline shrink-0"
+                  className="text-sm underline shrink-0 text-[#0b3d1f]"
                 >
                   Remove
                 </button>
@@ -1162,16 +1220,16 @@ export default function CartClient() {
           </div>
           <div className="space-y-2 pt-2 border-t border-black/10 text-sm">
             {discountSavings > 0 && (
-              <div className="flex items-center justify-between text-emerald-700">
+              <div className="flex items-center justify-between text-[#0b3d1f]">
                 <div>Discount</div>
-                <div className="font-medium">-{formatCentsAsCurrency(discountSavings)}</div>
+                <div className="font-medium">−{formatCentsAsCurrency(discountSavings)}</div>
               </div>
             )}
             <div className="flex items-center justify-between">
               <div className="text-neutral-700">Subtotal</div>
               <div
                 className={`font-medium ${
-                  discountSavings > 0 ? "text-emerald-700" : "text-neutral-900"
+                  discountSavings > 0 ? "text-[#0b3d1f]" : "text-neutral-900"
                 }`}
               >
                 {formatCentsAsCurrency(subtotal)}
@@ -1231,7 +1289,7 @@ export default function CartClient() {
         <button
           type="button"
           disabled={stripeBusy || isNanoCheckingOut || !shippingReady}
-          className="cart-pay-button w-full rounded-full bg-black text-white px-6 py-4 text-base font-semibold tracking-tight hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="cart-pay-button w-full rounded-[2px] bg-black text-white px-6 py-4 text-base font-semibold tracking-tight hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed"
           aria-label="Pay"
           onClick={() => startStripeCheckout("card")}
         >
@@ -1276,7 +1334,7 @@ export default function CartClient() {
         <button
           type="button"
           disabled={stripeBusy || isNanoCheckingOut || orderTotal <= 0 || !shippingReady}
-          className="w-full rounded-full bg-[#209CE9] text-white px-6 py-3 text-sm font-medium hover:bg-[#1a88cc] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="cart-pay-button w-full rounded-[2px] bg-neutral-900 text-white px-6 py-3 text-sm font-medium hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           aria-label="Pay with Nano cryptocurrency"
           onClick={async () => {
             if (isNanoCheckingOut) return;
@@ -1329,14 +1387,14 @@ export default function CartClient() {
           }}
         >
           <svg viewBox="0 0 1080 1080" className="h-5 w-5 flex-shrink-0" aria-hidden="true">
-            <circle cx="540" cy="540" r="540" fill="#209CE9" />
+            <circle cx="540" cy="540" r="540" fill="#ffffff" />
             <path
               d="M792.9,881h-52.5L541.1,570.6L338.8,881h-52.1l226.8-351.7L306.9,206.2h53.5L542,490.4l185.4-284.2h50.2L568.8,528.4L792.9,881z"
-              fill="white"
+              fill="#0b0b0d"
             />
             <path
               d="M336.5,508.7h408.3v38.4H336.5V508.7zM336.5,623.9h408.3v38.4H336.5V623.9z"
-              fill="white"
+              fill="#0b0b0d"
             />
           </svg>
           {isNanoCheckingOut

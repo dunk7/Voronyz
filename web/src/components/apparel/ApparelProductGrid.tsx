@@ -52,7 +52,7 @@ export default function ApparelProductGrid({
               isNavigating ? "pointer-events-none" : ""
             }`}
           >
-            <div className="relative aspect-square overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-black/5 transition group-hover:shadow-xl group-hover:ring-black/10">
+            <div className="relative aspect-square overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/10 transition group-hover:shadow-xl group-hover:ring-black/15">
               <SoftImage
                 key={product.cover}
                 src={product.cover}
@@ -69,7 +69,6 @@ export default function ApparelProductGrid({
                 </div>
               )}
             </div>
-            {/* Name only — price and sale details live on the product page. */}
             <div className="mt-4 px-0.5">
               <h3 className="text-[15px] font-semibold text-neutral-900 line-clamp-2">
                 {product.name}

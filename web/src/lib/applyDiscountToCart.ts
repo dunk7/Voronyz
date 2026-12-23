@@ -9,32 +9,35 @@ type StoredCart = {
   shippingInsurance?: boolean;
 };
 
-let activeCodesCache: Set<string> | null = null;
-let activeCodesFetch: Promise<Set<string>> | null = null;
+type ValidateResult = {
+  valid: boolean;
+  code?: string;
+};
 
-async function fetchActiveDiscountCodes(): Promise<Set<string>> {
-  if (activeCodesCache) return activeCodesCache;
-  if (!activeCodesFetch) {
-    activeCodesFetch = (async () => {
-      try {
-        const res = await fetch("/api/discounts/active");
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error("Failed to load active discount codes");
-        const codes = Array.isArray(data.codes)
-          ? (data.codes as unknown[]).filter(
-              (c): c is string => typeof c === "string"
-            )
-          : [];
-        activeCodesCache = new Set(codes.map((c) => c.toLowerCase()));
-        return activeCodesCache;
-      } catch {
-        activeCodesFetch = null;
-        // Fall back to catalog validity if the public list is unavailable.
-        return new Set();
-      }
-    })();
+/**
+ * Ask the server whether a single code is still accepted.
+ * Never fetches or caches an enumerated list of private codes.
+ */
+async function validateDiscountCode(code: string): Promise<ValidateResult> {
+  try {
+    const res = await fetch("/api/discounts/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      valid?: boolean;
+      code?: string;
+    };
+    if (!res.ok || !data.valid || typeof data.code !== "string") {
+      return { valid: false };
+    }
+    return { valid: true, code: data.code };
+  } catch {
+    // Transient failure: allow known catalog codes; checkout still enforces.
+    if (isValidDiscountCode(code)) return { valid: true, code };
+    return { valid: false };
   }
-  return activeCodesFetch;
 }
 
 /**
@@ -49,13 +52,8 @@ export async function applyDiscountCodeToCartStorage(
   const normalized = normalizeDiscountCode(code);
   if (!normalized) return null;
 
-  const active = await fetchActiveDiscountCodes();
-  if (active.size > 0) {
-    if (!active.has(normalized)) return null;
-  } else if (!isValidDiscountCode(normalized)) {
-    // Active list unavailable: still allow hardcoded catalog codes.
-    return null;
-  }
+  const result = await validateDiscountCode(normalized);
+  if (!result.valid || !result.code) return null;
 
   let cart: StoredCart = {
     items: [],
@@ -87,8 +85,8 @@ export async function applyDiscountCodeToCartStorage(
     // Start fresh if cart JSON is corrupt.
   }
 
-  cart.discountCode = normalized;
+  cart.discountCode = result.code;
   window.localStorage.setItem("cart", JSON.stringify(cart));
   window.dispatchEvent(new Event("cartUpdated"));
-  return normalized;
+  return result.code;
 }

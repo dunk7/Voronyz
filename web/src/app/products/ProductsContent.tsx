@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, useCallback, type ReactNode } from "react
 import { getHealthCatalogSeed, TRAIL_MIX_SLUG } from "@/lib/trailMix";
 import SoftImage from "@/components/ui/SoftImage";
 import LogoLoader from "@/components/ui/LogoLoader";
+import { formatCentsAsCurrency } from "@/lib/money";
 import {
   FILAMENT_SLUG,
   FILAMENT_THUMBNAIL_URL,
@@ -295,10 +296,12 @@ export default function ProductsContent({
     });
   }, [showApparelContinuation]);
 
+  const isEngineeringCatalog = category === "accessories" && !searchQuery;
   const homeSectionTitleClass =
     "text-2xl sm:text-[1.75rem] font-bold tracking-tight text-neutral-900 text-center";
-  const sectionHeadingClass =
-    "text-3xl font-bold tracking-tight text-neutral-900 text-center";
+  const sectionHeadingClass = isEngineeringCatalog
+    ? "text-3xl font-bold tracking-tight text-[#111111] text-center"
+    : "text-3xl font-bold tracking-tight text-neutral-900 text-center";
   const titleClass = isHomeFootwearTeaser ? homeSectionTitleClass : sectionHeadingClass;
   const TitleTag = isHomeFootwearTeaser ? "h2" : "h1";
   /** Homepage heading stays plain type; click still opens All Footwear (/products). */
@@ -315,9 +318,12 @@ export default function ProductsContent({
   );
   const shellClass = embedded
     ? "min-h-0"
-    : useFootwearBrowse
-      ? "min-h-[80vh] bg-white"
+    : useFootwearBrowse || isEngineeringCatalog
+      ? "studio-white-page min-h-[80vh] bg-[#FFFFFF]"
       : "min-h-[80vh] bg-[#F6F5F1]";
+  const engineeringCardRadius = isEngineeringCatalog
+    ? "rounded-[2px]"
+    : "rounded-2xl";
 
   /* ── Logo loader only when we have nothing to show yet ── */
   if (loading && products.length === 0) {
@@ -457,12 +463,30 @@ export default function ProductsContent({
           <HomeFootwearHighlights hideHeading={omitStepIntoHeading} />
         ) : isHomeFootwearTeaser ? null : (
           /* ── Product grid (Engineering / Collaborative / search) ── */
+          <>
+          {isEngineeringCatalog ? (
+            <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/10 sm:mb-10">
+              <div className="relative aspect-[4/3] w-full bg-[#FFFFFF]">
+                <SoftImage
+                  src="/images/extruder-real.jpg"
+                  alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"
+                  fill
+                  className="object-contain object-center"
+                  sizes="(max-width: 768px) 100vw, 48rem"
+                />
+              </div>
+            </div>
+          ) : null}
           <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
             {displayProducts.map((p) => {
               const slugKey = (p.slug || "").trim().toLowerCase();
               const { cover, alt } = getImages(p);
               const meta = cardMetaForSlug(slugKey);
               const isNavigating = navigatingSlug === p.slug;
+              const priceLabel =
+                typeof p.priceCents === "number" && p.priceCents > 0
+                  ? formatCentsAsCurrency(p.priceCents)
+                  : null;
 
               return (
                 <Link
@@ -474,8 +498,8 @@ export default function ProductsContent({
                   }`}
                 >
                   <div
-                    className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-neutral-50 ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
-                      isNavigating ? "ring-black/10 shadow-xl" : ""
+                    className={`relative aspect-square w-full overflow-hidden ${engineeringCardRadius} bg-[#FFFFFF] ring-1 ring-black/10 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/15 ${
+                      isNavigating ? "ring-black/15 shadow-xl" : ""
                     }`}
                   >
                     <div className="absolute inset-0">
@@ -520,20 +544,26 @@ export default function ProductsContent({
                       </div>
                     )}
                     {isNavigating && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px] rounded-2xl animate-in fade-in duration-200 z-20">
+                      <div className={`absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px] ${engineeringCardRadius} animate-in fade-in duration-200 z-20`}>
                         <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
                       </div>
                     )}
                   </div>
                   <div className="mt-4 px-0.5">
-                    <h2 className="text-[15px] font-semibold text-neutral-900 group-hover:text-black transition-colors line-clamp-2">
+                    <h2 className="text-[15px] font-semibold text-[#111111] group-hover:text-black transition-colors line-clamp-2">
                       {p.name}
                     </h2>
+                    {priceLabel ? (
+                      <p className="mt-1 text-sm font-medium tabular-nums text-[#111111]">
+                        {priceLabel}
+                      </p>
+                    ) : null}
                   </div>
                 </Link>
               );
             })}
           </div>
+          </>
         )}
 
         {isHomeFootwearTeaser ? (
@@ -582,7 +612,7 @@ export default function ProductsContent({
               <Link
                 href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
                 onClick={(e) => handleCardClick(e, HOME_CELTIC_MIST_TEASER_SLUGS[0])}
-                className="celtic-mist-hero group relative block w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/10 transition-all duration-300 hover:shadow-xl hover:ring-black/15 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
+                className="celtic-mist-hero group relative block w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/10 transition-all duration-300 hover:shadow-xl hover:ring-black/15 aspect-[16/9] sm:aspect-[21/9]"
               >
                 {/* Opaque white studio plate — architectural grid never sits behind the photo. */}
                 <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
@@ -604,13 +634,16 @@ export default function ProductsContent({
                 />
                 {/* Crisp dark type plate — no grey/black wash over the product photo. */}
                 <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8">
-                  <div className="inline-block max-w-full rounded-md bg-white/92 px-3 py-2 ring-1 ring-black/10 sm:px-4 sm:py-2.5">
+                  <div className="inline-block max-w-full rounded-[2px] bg-white/92 px-3 py-2 ring-1 ring-black/10 sm:px-4 sm:py-2.5">
                     <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-600">
                       {CELTIC_MIST_HERO_EYEBROW}
                     </p>
                     <p className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight text-[#121214]">
                       {CELTIC_MIST_HERO_LINE}
                     </p>
+                    <span className="mt-3 inline-flex h-9 items-center justify-center rounded-[2px] bg-[#0b0b0d] px-4 text-[11px] font-bold uppercase tracking-[0.14em] text-white sm:mt-4 sm:h-10 sm:px-5 sm:text-xs">
+                      Explore Celtic Mist
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -637,7 +670,7 @@ export default function ProductsContent({
                       }`}
                     >
                       <div
-                        className={`relative aspect-square w-full overflow-hidden rounded-xl bg-white ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 sm:rounded-3xl ${
+                        className={`relative aspect-square w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
                           isNavigating ? "ring-black/10 shadow-xl" : ""
                         }`}
                       >
@@ -653,7 +686,7 @@ export default function ProductsContent({
                           />
                         </div>
                         {isNavigating && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-white/50 sm:rounded-2xl">
+                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[2px] bg-white/50">
                             <LogoLoader size="sm" tone="dark" showBar={false} className="!gap-0" />
                           </div>
                         )}
