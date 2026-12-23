@@ -28,6 +28,7 @@ import {
 import { cartHasPreOrder, resolveIsPreOrder } from "@/lib/preorder";
 import { resolveTrybeVid } from "@/lib/trybeOrders";
 import { catalogUnitPriceCents } from "@/lib/apparel";
+import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
 import {
   buildShippingInsuranceLineItem,
   cartNeedsShippingAddress,
@@ -163,7 +164,7 @@ export async function POST(request: NextRequest) {
         isPreOrder: item.isPreOrder,
         productSlug,
       });
-      let unitAmount = 7500;
+      let unitAmount = RECOVERY_AIR_SLIDES_PRICE_CENTS;
 
       try {
         const variant = await prisma.variant.findUnique({
@@ -181,7 +182,7 @@ export async function POST(request: NextRequest) {
           ? (variant.priceCents || variant.product.priceCents || 0)
           : typeof item.priceCents === "number" && item.priceCents > 0
             ? item.priceCents
-            : 7500;
+            : RECOVERY_AIR_SLIDES_PRICE_CENTS;
         const baseUnitAmount = catalogUnitPriceCents({
           productSlug: slug,
           size: item.size,
@@ -221,7 +222,9 @@ export async function POST(request: NextRequest) {
             color: item.variantName,
             quantity: item.quantity,
             fallbackCents:
-              typeof item.priceCents === "number" && item.priceCents > 0 ? item.priceCents : 7500,
+              typeof item.priceCents === "number" && item.priceCents > 0
+                ? item.priceCents
+                : RECOVERY_AIR_SLIDES_PRICE_CENTS,
           }),
           normalizedDiscountCode,
           {

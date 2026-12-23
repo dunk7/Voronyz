@@ -5,13 +5,13 @@ import {
   buildGoogleMerchantItems,
 } from "./googleMerchantFeed";
 
-test("merchant feed includes Recovery Air Slides at $75 with brand Voronyz", () => {
+test("merchant feed includes Recovery Air Slides at $55 with brand Voronyz", () => {
   const items = buildGoogleMerchantItems();
   const slides = items.filter((item) => item.item_group_id === "v3-slides");
   assert.ok(slides.length > 0, "expected v3-slides variants");
   const sample = slides.find((item) => item.availability === "in_stock");
   assert.ok(sample);
-  assert.equal(sample!.price, "75.00 USD");
+  assert.equal(sample!.price, "55.00 USD");
   assert.equal(sample!.brand, "Voronyz");
   assert.equal(sample!.condition, "new");
   assert.equal(sample!.google_product_category, "187");
@@ -29,7 +29,7 @@ test("merchant feed XML is valid RSS with g: namespace and required tags", () =>
   assert.match(xml, /xmlns:g="http:\/\/base\.google\.com\/ns\/1\.0"/);
   assert.match(xml, /<g:id>V3-BLK-US8<\/g:id>/);
   assert.match(xml, /<g:title>Voronyz Recovery Air Slides/);
-  assert.match(xml, /<g:price>75\.00 USD<\/g:price>/);
+  assert.match(xml, /<g:price>55\.00 USD<\/g:price>/);
   assert.match(xml, /<g:brand>Voronyz<\/g:brand>/);
   assert.match(xml, /<g:condition>new<\/g:condition>/);
   assert.match(xml, /<g:availability>in_stock<\/g:availability>/);

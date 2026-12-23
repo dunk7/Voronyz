@@ -7,10 +7,13 @@
  */
 
 import {
+  ALIEN_RUNNERS_PRICE_CENTS,
+  APOCALYPSE_BOOTS_PRICE_CENTS,
+  DRAGONFLY_PRICE_CENTS,
   RECOVERY_AIR_SLIDES_NAME,
+  RECOVERY_AIR_SLIDES_PRICE_CENTS,
   SLIP_ONS_PRICE_CENTS,
   SPORT_CLOGS_NAME,
-  DRAGONFLY_PRICE_CENTS,
 } from "@/lib/footwear";
 import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
 import {
@@ -159,7 +162,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     name: RECOVERY_AIR_SLIDES_NAME,
     series: "01",
     description: "Precision Voronoi lattice underfoot. Everyday comfort with lasting structure.",
-    priceCents: 7500,
+    priceCents: RECOVERY_AIR_SLIDES_PRICE_CENTS,
     heroImage: SLIDES_BY_COLOR.black[0],
     angles: [...SLIDES_BY_COLOR.black],
     anglesByColor: { ...SLIDES_BY_COLOR },
@@ -174,7 +177,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     name: "Apocalypse Boots",
     series: "02",
     description: "Scale-textured boots. Bold stance. Built for hard miles.",
-    priceCents: 18000,
+    priceCents: APOCALYPSE_BOOTS_PRICE_CENTS,
     heroImage: BOOTS_BY_COLOR.black[0],
     angles: [...BOOTS_BY_COLOR.black],
     anglesByColor: { ...BOOTS_BY_COLOR },
@@ -189,7 +192,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     name: "Alien Runners",
     series: "03",
     description: "Smooth clog form. Clean side profile. All-day glide.",
-    priceCents: 14000,
+    priceCents: ALIEN_RUNNERS_PRICE_CENTS,
     heroImage: ALIEN_BY_COLOR.black[0],
     angles: [...ALIEN_BY_COLOR.black],
     anglesByColor: { ...ALIEN_BY_COLOR },

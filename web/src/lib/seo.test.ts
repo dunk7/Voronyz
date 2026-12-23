@@ -72,13 +72,13 @@ test("productJsonLd emits USD offer with brand Voronyz", () => {
     description: "Lightweight slides.",
     slug: "v3-slides",
     images: ["/products/v3-slides/studio-hero.jpg"],
-    priceCents: 7500,
+    priceCents: 5500,
     sku: "V3-BLK",
     inStock: true,
   });
   assert.equal(data["@type"], "Product");
   assert.equal(data.brand.name, "Voronyz");
-  assert.equal(data.offers.price, "75.00");
+  assert.equal(data.offers.price, "55.00");
   assert.equal(data.offers.priceCurrency, "USD");
   assert.match(data.offers.availability, /InStock/);
   assert.match(String(data.offers.url), /\/products\/v3-slides$/);

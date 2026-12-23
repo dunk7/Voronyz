@@ -30,6 +30,7 @@ import {
 } from "@/lib/creatorCodes";
 import { cartHasPreOrder, resolveIsPreOrder } from "@/lib/preorder";
 import { catalogUnitPriceCents } from "@/lib/apparel";
+import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
 import {
   buildStripeCartItemsMetadata,
   stripeHttpsImages,
@@ -242,7 +243,7 @@ export async function POST(request: NextRequest) {
           ? (variant.priceCents || variant.product.priceCents || 0)
           : typeof item.priceCents === "number" && item.priceCents > 0
             ? item.priceCents
-            : 7500;
+            : RECOVERY_AIR_SLIDES_PRICE_CENTS;
         const baseUnitAmount = catalogUnitPriceCents({
           productSlug,
           size: item.size,
@@ -323,7 +324,9 @@ export async function POST(request: NextRequest) {
             color: item.variantName,
             quantity: item.quantity,
             fallbackCents:
-              typeof item.priceCents === "number" && item.priceCents > 0 ? item.priceCents : 7500,
+              typeof item.priceCents === "number" && item.priceCents > 0
+                ? item.priceCents
+                : RECOVERY_AIR_SLIDES_PRICE_CENTS,
           }),
           activeDiscountCode,
           {

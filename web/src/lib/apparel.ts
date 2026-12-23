@@ -236,10 +236,11 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
     priceCents: 7800,
     colors: ["black", "grey", "white"],
     sizes: [...APPAREL_SIZES],
+    // Color ladder capped so no SKU exceeds the site $85 max.
     colorPriceCents: {
       black: 7800,
-      grey: 8400,
-      white: 9200,
+      grey: 8000,
+      white: 8200,
     },
     // Large is below Medium (and below the size average) so it reads as the deal.
     sizePriceCents: {
@@ -247,16 +248,16 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
       S: 7500,
       M: 7800,
       L: 7400,
-      XL: 8200,
-      XXL: 8600,
+      XL: 8000,
+      XXL: 8100,
     },
     sizeCompareAtCents: {
       XS: 18000, // 60% off → $72
       S: 18750, // 60% off → $75
       M: 19500, // 60% off → $78
       L: 18500, // 60% off → $74 (deal vs Medium)
-      XL: 20500, // 60% off → $82
-      XXL: 21500, // 60% off → $86
+      XL: 20000, // 60% off → $80
+      XXL: 20250, // 60% off → $81
     },
     image: "/products/apparel/hoodie-atelier-black-front-logo.jpg",
     images: [

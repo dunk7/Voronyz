@@ -208,7 +208,7 @@ test("oversized tee price goes down for smaller sizes and up for larger sizes", 
   }), 3000);
 });
 
-test("hoodie sale prices change by size, stay $70–$100, and advertise a deep cut off the raised compare-at", () => {
+test("hoodie sale prices change by size, stay $70–$85, and advertise a deep cut off the raised compare-at", () => {
   const hoodie = getApparelItem("voronyz-core-hoodie");
   assert.ok(hoodie);
   const xs = getApparelSizeOffer("voronyz-core-hoodie", "xs");
@@ -231,7 +231,7 @@ test("hoodie sale prices change by size, stay $70–$100, and advertise a deep c
     const offer = getApparelSizeOffer("voronyz-core-hoodie", size);
     assert.ok(offer);
     assert.ok(offer.priceCents >= HOODIE_MIN_SALE_CENTS);
-    assert.ok(offer.priceCents <= 10000);
+    assert.ok(offer.priceCents <= 8500);
     assert.ok(offer.compareAtCents > offer.priceCents);
     assert.ok(offer.percentOff >= 55);
     assert.ok(offer.percentOff <= 62);
@@ -256,17 +256,17 @@ test("hoodie grey costs a little more than black and white is the most expensive
   const greyM = apparelPriceCentsForSelection(hoodie, { size: "M", color: "grey" });
   const whiteM = apparelPriceCentsForSelection(hoodie, { size: "M", color: "white" });
   assert.equal(blackM, 7800);
-  assert.equal(greyM, 8400);
-  assert.equal(whiteM, 9200);
+  assert.equal(greyM, 8000);
+  assert.equal(whiteM, 8200);
   assert.ok(blackM < greyM);
   assert.ok(greyM < whiteM);
   assert.equal(
     apparelPriceCentsForSelection(hoodie, { size: "L", color: "grey" }),
-    8000,
+    7600,
   );
   assert.equal(
     apparelPriceCentsForSelection(hoodie, { size: "L", color: "white" }),
-    8800,
+    7800,
   );
   assert.equal(
     catalogUnitPriceCents({
@@ -275,10 +275,13 @@ test("hoodie grey costs a little more than black and white is the most expensive
       color: "white",
       fallbackCents: 7800,
     }),
-    9200,
+    8200,
   );
   const whiteOffer = getApparelSizeOffer("voronyz-core-hoodie", "M", "white");
   assert.ok(whiteOffer);
-  assert.equal(whiteOffer.priceCents, 9200);
+  assert.equal(whiteOffer.priceCents, 8200);
   assert.ok(whiteOffer.percentOff >= 55);
+  assert.ok(
+    apparelPriceCentsForSelection(hoodie, { size: "XXL", color: "white" }) <= 8500,
+  );
 });

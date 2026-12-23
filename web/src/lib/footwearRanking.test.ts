@@ -14,10 +14,10 @@ import {
 import { FOOTWEAR_PRIMARY_COLORS } from "./footwearColors";
 
 const sample = [
-  { slug: "v3-slides", priceCents: 7500 },
-  { slug: "slip-ons", priceCents: 11000 },
-  { slug: "gators", priceCents: 10000 },
-  { slug: "dragonfly", priceCents: 16000 },
+  { slug: "v3-slides", priceCents: 5500 },
+  { slug: "slip-ons", priceCents: 6500 },
+  { slug: "gators", priceCents: 8500 },
+  { slug: "dragonfly", priceCents: 8500 },
 ];
 
 test("trending keeps catalog order", () => {

@@ -7,7 +7,7 @@ async function updatePrice() {
   try {
     const result = await prisma.product.updateMany({
       where: { slug: 'v3-slides' },
-      data: { priceCents: 7500 }
+      data: { priceCents: 5500 }
     });
     console.log('Updated products:', result);
   } catch (error) {

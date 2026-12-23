@@ -16,7 +16,7 @@ function normalizeStudentName(value: string): string | null {
   return trimmed;
 }
 import SalePrice from "@/components/ui/SalePrice";
-import { slipOnsHeroForColor } from "@/lib/footwear";
+import { RECOVERY_AIR_SLIDES_PRICE_CENTS, slipOnsHeroForColor } from "@/lib/footwear";
 import {
   footwearSizeConversionHint,
   parseFootwearGender,
@@ -469,8 +469,8 @@ export default function AddToCart({
     : apparelOffer
       ? apparelOffer.priceCents
       : hasFulfillmentOptions
-        ? (selectedFulfillmentOption?.priceCents ?? productPriceCents ?? 7500)
-        : (sizeUnitPrice ?? selectedVariant?.priceCents ?? productPriceCents ?? 7500);
+        ? (selectedFulfillmentOption?.priceCents ?? productPriceCents ?? RECOVERY_AIR_SLIDES_PRICE_CENTS)
+        : (sizeUnitPrice ?? selectedVariant?.priceCents ?? productPriceCents ?? RECOVERY_AIR_SLIDES_PRICE_CENTS);
   const hasSizePrices = Object.keys(sizePriceCents).length > 0;
   const totalCents = priceCents * quantity;
   const formattedTotal = formatCentsAsCurrency(totalCents);

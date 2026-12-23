@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { catalogUnitPriceCents } from "@/lib/apparel";
+import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
 import {
   parseShareableCartItems,
   type ShareableCartLine,
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
       size: line.size,
       color: variant.color,
       quantity: line.quantity,
-      fallbackCents: variant.priceCents || product.priceCents || 7500,
+      fallbackCents: variant.priceCents || product.priceCents || RECOVERY_AIR_SLIDES_PRICE_CENTS,
     });
 
     items.push({

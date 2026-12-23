@@ -5,7 +5,7 @@ import {
 
 export const GATORS_SLUG = "gators";
 export const GATORS_NAME = "The Gators";
-export const GATORS_PRICE_CENTS = 10000; // $100
+export const GATORS_PRICE_CENTS = 8500; // $85
 export const GATORS_THUMBNAIL_URL = "/products/gators/gators-studio.jpg";
 /** Landscape All Footwear card — full clog stays in the 16:9 crop. */
 export const GATORS_LISTING_COVER_URL = "/products/gators/gators-listing-cover.jpg";
