@@ -11,6 +11,7 @@ import {
   GATORS_VARIANTS,
 } from "./gators";
 import {
+  APOCALYPSE_BOOTS_PRICE_CENTS,
   FOOTWEAR_CATALOG,
   FOOTWEAR_SLUGS,
   RECOVERY_AIR_SLIDES_NAME,
@@ -18,6 +19,7 @@ import {
   SLIP_ONS_PRIMARY_COLORS,
   SLIP_ONS_VARIANTS,
   SLIP_ONS_WHITE_AD_IMAGE,
+  apocalypseBootsCatalogProduct,
   footwearShowroomImageAlt,
   isBlackSlipOnColor,
   isWhiteColor,
@@ -30,7 +32,9 @@ import {
   footwearCatalogStock,
   isFootwearColorSoldOut,
 } from "./footwearColors";
+import { isComingSoonPreOrderProduct } from "./preorder";
 import { getProductThumbnail } from "./productImages";
+import { productJsonLd } from "./seo";
 
 const productPage = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), "../app/products/[slug]/page.tsx"),
@@ -122,6 +126,43 @@ test("Dragonfly thumbnail is the side-profile showroom hero", () => {
   assert.equal(dragonfly?.images[1], threeQuarter);
   assert.equal(getProductThumbnail({ slug: "dragonfly", images: dragonfly?.images }), sideProfile);
   assert.match(productPage, /DRAGONFLY_SHOWROOM_IMAGES/);
+});
+
+test("Apocalypse Boots are in stock at $85 and immediately purchasable", () => {
+  assert.equal(APOCALYPSE_BOOTS_PRICE_CENTS, 8500);
+
+  const catalog = FOOTWEAR_CATALOG.find((item) => item.slug === "apocalypse-boots");
+  assert.ok(catalog);
+  assert.equal(catalog!.priceCents, 8500);
+
+  const product = apocalypseBootsCatalogProduct();
+  assert.equal(product.priceCents, 8500);
+  assert.equal(product.variants.length, 3);
+  for (const variant of product.variants) {
+    assert.ok(variant.stock > 0, `${variant.color} (${variant.sku}) must be in stock`);
+    assert.equal(variant.priceCents, 8500);
+  }
+  assert.equal(isComingSoonPreOrderProduct("apocalypse-boots"), false);
+
+  const schema = productJsonLd({
+    name: "Voronyz Apocalypse Boots",
+    description: catalog!.description,
+    slug: "apocalypse-boots",
+    images: catalog!.images,
+    priceCents: APOCALYPSE_BOOTS_PRICE_CENTS,
+    sku: product.variants.find((v) => v.stock > 0)?.sku || "AB-BLK",
+    inStock: product.variants.some((v) => v.stock > 0),
+  });
+  assert.equal(schema.offers.price, "85.00");
+  assert.match(schema.offers.availability, /InStock/);
+  assert.doesNotMatch(schema.offers.availability, /OutOfStock/);
+
+  const seed = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../../prisma/seed.ts"),
+    "utf8",
+  );
+  assert.match(seed, /slug:\s*"apocalypse-boots"/);
+  assert.match(seed, /sku:\s*"AB-BLK"[\s\S]*?stock:\s*999/);
 });
 
 test("Apocalypse Boots catalog uses c7h-ab multi-angle showroom cutouts", () => {

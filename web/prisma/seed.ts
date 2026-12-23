@@ -37,6 +37,9 @@ import {
 } from "../src/lib/stlFiles";
 import { LATTICE_INSOLES_SLUG } from "../src/lib/latticeInsoles";
 import {
+  APOCALYPSE_BOOTS_DESCRIPTION,
+  APOCALYPSE_BOOTS_PRICE_CENTS,
+  APOCALYPSE_BOOTS_SHOWROOM_IMAGES,
   DRAGONFLY_DESCRIPTION,
   DRAGONFLY_PRICE_CENTS,
   RECOVERY_AIR_SLIDES_PRICE_CENTS,
@@ -334,6 +337,78 @@ async function main() {
         });
       }
       console.log("Updated Sport Clogs product and variants.");
+    }
+
+    // ── Apocalypse Boots (in stock at $85) ──
+    const apocalypseImages = [...APOCALYPSE_BOOTS_SHOWROOM_IMAGES];
+    const apocalypseVariants = [
+      { color: "black", sku: "AB-BLK", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+      { color: "white", sku: "AB-WHT", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+      { color: "green", sku: "AB-GRN", stock: 999, priceCents: APOCALYPSE_BOOTS_PRICE_CENTS },
+    ];
+    const existingBoots = await prisma.product.findUnique({
+      where: { slug: "apocalypse-boots" },
+    });
+    console.log(
+      "Apocalypse Boots product check:",
+      existingBoots ? "Found" : "Not found",
+    );
+    if (!existingBoots) {
+      const bootsProduct = await prisma.product.create({
+        data: {
+          slug: "apocalypse-boots",
+          name: "Apocalypse Boots",
+          description: APOCALYPSE_BOOTS_DESCRIPTION,
+          priceCents: APOCALYPSE_BOOTS_PRICE_CENTS,
+          currency: "usd",
+          category: "footwear",
+          images: apocalypseImages,
+          primaryColors: ["black", "green", "white"],
+          secondaryColors: [],
+          sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
+          variants: {
+            create: apocalypseVariants.map((v) => ({ ...v })),
+          },
+        },
+        include: { variants: true },
+      });
+      console.log("Seeded product:", bootsProduct.slug);
+    } else {
+      console.log("Updating existing Apocalypse Boots product...");
+      await prisma.product.update({
+        where: { id: existingBoots.id },
+        data: {
+          name: "Apocalypse Boots",
+          description: APOCALYPSE_BOOTS_DESCRIPTION,
+          priceCents: APOCALYPSE_BOOTS_PRICE_CENTS,
+          category: "footwear",
+          images: apocalypseImages,
+          primaryColors: ["black", "green", "white"],
+          secondaryColors: [],
+          sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
+        },
+      });
+      for (const v of apocalypseVariants) {
+        await prisma.variant.upsert({
+          where: { sku: v.sku },
+          update: { stock: v.stock, color: v.color, priceCents: v.priceCents },
+          create: {
+            product: { connect: { id: existingBoots.id } },
+            color: v.color,
+            sku: v.sku,
+            stock: v.stock,
+            priceCents: v.priceCents,
+          },
+        });
+      }
+      const keepBootSkus = apocalypseVariants.map((v) => v.sku);
+      await prisma.variant.deleteMany({
+        where: {
+          productId: existingBoots.id,
+          sku: { notIn: [...keepBootSkus] },
+        },
+      });
+      console.log("Updated Apocalypse Boots product and variants.");
     }
 
     // ── Remove retired Magikid Shoes listing ──
