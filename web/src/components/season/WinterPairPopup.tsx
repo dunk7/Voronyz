@@ -3,12 +3,33 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { isWinterPairSeason, writeWinterPairOptIn } from "@/lib/winterPair";
+import { WINTER_PROMO_BANNER_DISMISSED_KEY } from "@/lib/winterPromoBanner";
 
-/** Resets on a full reload, so a refresh can show the banner again. */
+export { WINTER_PROMO_BANNER_DISMISSED_KEY, winterPromoBannerBootScript } from "@/lib/winterPromoBanner";
+
+/** Resets on a full reload unless sessionStorage also says dismissed. */
 let dismissedThisLoad = false;
 
 /** Fixed chrome height of the Winter announcement bar (matches `h-10`). */
 export const WINTER_PROMO_BANNER_HEIGHT_CLASS = "h-10";
+
+function readSessionDismissed(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(WINTER_PROMO_BANNER_DISMISSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeSessionDismissed(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(WINTER_PROMO_BANNER_DISMISSED_KEY, "1");
+  } catch {
+    /* private mode */
+  }
+}
 
 function hiddenPath(pathname: string | null): boolean {
   if (!pathname) return false;
@@ -23,8 +44,21 @@ function hiddenPath(pathname: string | null): boolean {
 export function shouldShowWinterPromoBanner(
   pathname: string | null,
   now = new Date(),
+  opts?: { readSession?: boolean },
 ): boolean {
+  // Module flag covers SPA navigations after × in this JS load.
   if (dismissedThisLoad) return false;
+  // sessionStorage / dataset: skip on the SSR-matching first paint so hydration
+  // stays stable; boot script + CSS already hide the bar before paint (CLS = 0).
+  if (opts?.readSession !== false) {
+    if (readSessionDismissed()) return false;
+    if (
+      typeof document !== "undefined" &&
+      document.documentElement.dataset.winterBannerDismissed === "1"
+    ) {
+      return false;
+    }
+  }
   if (!isWinterPairSeason(now)) return false;
   if (hiddenPath(pathname)) return false;
   return true;
@@ -32,6 +66,7 @@ export function shouldShowWinterPromoBanner(
 
 export function markWinterPromoBannerDismissed() {
   dismissedThisLoad = true;
+  writeSessionDismissed();
   if (typeof document !== "undefined") {
     document.documentElement.dataset.winterBannerDismissed = "1";
   }
@@ -49,8 +84,9 @@ export default function WinterPairPopup({
   onVisibilityChange?: (visible: boolean) => void;
 } = {}) {
   const pathname = usePathname();
+  // SSR + first client paint: ignore session so markup matches (CLS / hydration).
   const [visible, setVisible] = useState(() =>
-    shouldShowWinterPromoBanner(pathname),
+    shouldShowWinterPromoBanner(pathname, new Date(), { readSession: false }),
   );
 
   useEffect(() => {

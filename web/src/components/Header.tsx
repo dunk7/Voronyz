@@ -95,8 +95,9 @@ export default function Header() {
   const searchParams = useSearchParams();
   const searchString = searchParams?.toString() ?? "";
   const currentRouteKey = `${pathname}${searchString ? `?${searchString}` : ""}`;
+  // Match SSR first paint (ignore session); WinterPairPopup effect syncs dismiss.
   const [winterBannerVisible, setWinterBannerVisible] = useState(() =>
-    shouldShowWinterPromoBanner(pathname),
+    shouldShowWinterPromoBanner(pathname, new Date(), { readSession: false }),
   );
   const onWinterBannerVisibility = useCallback((visible: boolean) => {
     setWinterBannerVisible(visible);
@@ -468,7 +469,7 @@ export default function Header() {
           {/* Right: actions */}
           <div className="ml-auto flex items-center gap-3">
             <Link href="/cart" className="relative">
-              <Button variant="secondary" size="md" className="ring-white/20 text-white hover:bg-white/10">
+              <Button variant="secondary" size="md" className="rounded-[2px] ring-white/20 text-white hover:bg-white/10" data-header-cart-button="">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <path d="M3 3h2l.4 2M7 13h9l3-8H6.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                   <circle cx="9" cy="19" r="1.5" fill="currentColor"/>

@@ -41,22 +41,39 @@ export function isWinterPairSeason(now = new Date()): boolean {
   return false;
 }
 
+/** In-memory fallback when localStorage is unavailable (private mode). */
+let winterPairOptInMemory = false;
+
 export function readWinterPairOptIn(): boolean {
   if (typeof window === "undefined") return false;
   try {
     return window.localStorage.getItem(WINTER_PAIR_STORAGE_KEY) === "on";
   } catch {
-    return false;
+    return winterPairOptInMemory;
   }
 }
 
+/**
+ * Persist Winter-pair opt-in. Idempotent: only dispatches `WINTER_PAIR_EVENT`
+ * when the value actually changes. Calling this from an event listener that
+ * re-syncs on that event (e.g. mobile cart auto-enable) must not recurse.
+ */
 export function writeWinterPairOptIn(): void {
+  if (typeof window === "undefined") return;
+  let changed = false;
   try {
-    window.localStorage.setItem(WINTER_PAIR_STORAGE_KEY, "on");
+    if (window.localStorage.getItem(WINTER_PAIR_STORAGE_KEY) !== "on") {
+      window.localStorage.setItem(WINTER_PAIR_STORAGE_KEY, "on");
+      changed = true;
+    }
   } catch {
-    /* private mode */
+    /* private mode — one-shot in-memory flag so we never re-dispatch forever */
+    if (!winterPairOptInMemory) {
+      winterPairOptInMemory = true;
+      changed = true;
+    }
   }
-  if (typeof window !== "undefined") {
+  if (changed) {
     window.dispatchEvent(new Event(WINTER_PAIR_EVENT));
   }
 }

@@ -24,6 +24,7 @@ import {
 } from "@/lib/seo";
 import { getApprovedReviewStatsSafe } from "@/lib/reviews";
 import { isWinterPairSeason } from "@/lib/winterPair";
+import { winterPromoBannerBootScript } from "@/lib/winterPromoBanner";
 
 /** Black + white-logo splash for iOS home-screen shortcuts (avoids the default white card + icon). */
 const appleStartupImages = [
@@ -209,13 +210,20 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: siteThemeBootScript(darkMode) }}
         />
         {/*
+          Winter promo × dismissal: restore sessionStorage before paint so a
+          reload does not flash the banner / shift the header spacer (CLS = 0).
+        */}
+        <script
+          dangerouslySetInnerHTML={{ __html: winterPromoBannerBootScript() }}
+        />
+        {/*
           Critical first-paint: pure white studio immediately — no blocking
           black #voronyz-splash overlay. site-dark still flips via boot script.
           Also hide dual fsw mobile/desktop trees before CSS arrives (CLS).
         */}
         <style
           dangerouslySetInnerHTML={{
-            __html: `html,body{background:#fff!important;background-color:#fff!important;color-scheme:light}html.site-dark,html.site-dark body{background:#0a0a0a!important;background-color:#0a0a0a!important;color-scheme:dark}.fsw__mobile{display:none!important}@media (max-width:760px){.fsw__wall,.fsw__footer{display:none!important}.fsw__mobile{display:block!important}}`,
+            __html: `html,body{background:#fff!important;background-color:#fff!important;color-scheme:light}html.site-dark,html.site-dark body{background:#0a0a0a!important;background-color:#0a0a0a!important;color-scheme:dark}.fsw__mobile{display:none!important}@media (max-width:760px){.fsw__wall,.fsw__footer{display:none!important}.fsw__mobile{display:block!important}}html[data-winter-banner-dismissed="1"] [data-winter-promo-banner]{display:none!important}html[data-winter-banner-dismissed="1"] [data-site-header-spacer]{height:5rem!important}`,
           }}
         />
         <JsonLd data={organizationWebsiteJsonLd(reviewStats)} />
