@@ -718,7 +718,7 @@ export default function V3Gallery({
 
       {/* Thumbnail strip — horizontal desktop row (apparel uses left strip outside) */}
       {media.length > 1 && !apparelStudio ? (
-        <div className="mt-3 hidden sm:flex flex-row overflow-x-auto gap-2.5 px-0.5 py-2 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-transparent">
+        <div className="mt-3 hidden min-h-[5.5rem] sm:flex flex-row overflow-x-auto gap-2.5 px-0.5 py-2 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-transparent">
           {media.map((m, i) => {
             const apparelView =
               m.type === "image" && /\/products\/apparel\//.test(m.src)
@@ -729,8 +729,8 @@ export default function V3Gallery({
               <button
                 key={`thumb-${m.type}-${m.src}`}
                 onClick={() => goTo(i)}
-                className={`group/thumb relative aspect-square w-20 overflow-hidden ring-1 transition-all duration-200 flex-shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2 ${
-                  fit === "contain" ? "rounded-[2px] bg-white" : "rounded-xl"
+                className={`group/thumb relative aspect-square w-20 min-h-20 overflow-hidden ring-1 transition-all duration-200 flex-shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2 ${
+                  fit === "contain" ? "rounded-[2px] bg-white" : "rounded-[2px]"
                 } ${
                   i === activeIndex
                     ? "ring-2 ring-black shadow-sm"

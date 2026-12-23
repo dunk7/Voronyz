@@ -18,15 +18,15 @@ test("products Suspense fallback matches shelf + studio (desktop CLS)", () => {
   assert.doesNotMatch(page, /min\(100svh,\s*52rem\)/);
 });
 
-test("mobile sticky ATC uses bottom-band FAQ observer (not full-viewport hide)", () => {
+test("mobile sticky ATC ignores FAQ intersection; FAQ has pb-24 clearance", () => {
   const atc = read("components/cart/AddToCart.tsx");
-  assert.match(atc, /faqInStickyBand/);
-  assert.match(atc, /STICKY_BAND_PX\s*=\s*80/);
   assert.match(atc, /pdp-mobile-sticky-atc/);
+  assert.match(atc, /shouldShowMobileStickyAtc/);
+  assert.doesNotMatch(atc, /faqInStickyBand|STICKY_BAND_PX/);
   assert.doesNotMatch(atc, /rootMargin:\s*"0px 0px -12% 0px"/);
   const pdp = read("app/products/[slug]/page.tsx");
   assert.match(pdp, /data-pdp-faq/);
-  assert.match(pdp, /scroll-mt-\[5\.5rem\]|pb-\[calc\(5\.5rem/);
+  assert.match(pdp, /max-md:pb-24|max-md:scroll-mt-24/);
 });
 
 test("carousel Prev/Next stay identical on hover (no dark border mismatch)", () => {
@@ -86,15 +86,14 @@ test("square leftovers ≤2px: sold out, quiz, filament, reviews stars", () => {
   assert.doesNotMatch(reviews, /className="rounded p-1/);
 });
 
-test("Winter modal is delayed and discount auto-applies on desktop + mobile", () => {
+test("Winter promo is a non-blocking text banner; discount auto-applies", () => {
   const popup = read("components/season/WinterPairPopup.tsx");
-  assert.match(popup, /DESKTOP_MODAL_DELAY_MS\s*=\s*7000/);
-  assert.match(popup, /DESKTOP_ENGAGE_MIN_MS\s*=\s*2500/);
   assert.match(popup, /writeWinterPairOptIn\(\)/);
-  assert.match(popup, /loading="lazy"/);
-  assert.doesNotMatch(popup, /priority/);
+  assert.match(popup, /data-winter-promo-banner/);
+  assert.doesNotMatch(popup, /winter-jump-snow\.jpg/);
+  assert.doesNotMatch(popup, /DESKTOP_MODAL_DELAY_MS/);
   assert.doesNotMatch(popup, /setTimeout\([^,]+,\s*900\)/);
-  assert.match(popup, /scrollbarGap|paddingRight/);
+  assert.doesNotMatch(popup, /aria-modal/);
 });
 
 test("apparel rack routes tee/hoodie WebP through next/image", () => {

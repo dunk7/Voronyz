@@ -43,9 +43,10 @@ test("mobile sticky ATC hides when footer intersects", () => {
   assert.match(atc, /querySelector\("footer"\)/);
   assert.match(atc, /footerInView/);
   assert.match(atc, /IntersectionObserver/);
-  // Pass #8: FAQ only counts in the sticky bottom band (not full viewport).
-  assert.match(atc, /faqInStickyBand|faqInView/);
-  assert.match(atc, /data-pdp-faq/);
+  // Pass #9: FAQ no longer gates sticky ATC — footer hide only.
+  assert.doesNotMatch(atc, /faqInStickyBand|faqInView/);
+  const pdp = read("app/products/[slug]/page.tsx");
+  assert.match(pdp, /data-pdp-faq/);
 });
 
 test("apparel listings show prices on cards", () => {

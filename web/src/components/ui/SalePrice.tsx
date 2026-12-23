@@ -45,7 +45,7 @@ export default function SalePrice({
           className={
             size === "card"
               ? "text-[11px] font-semibold uppercase tracking-wide text-emerald-700"
-              : "rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white"
+              : "rounded-[2px] bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white"
           }
         >
           {off}% off

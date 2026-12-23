@@ -86,14 +86,14 @@ test("carousel arrows keep white fill on hover (no sticky black mismatch)", () =
   );
 });
 
-test("mobile sticky ATC hides for FAQ sticky-band and footer", () => {
+test("mobile sticky ATC hides for footer; FAQ uses padding instead", () => {
   const atc = read("components/cart/AddToCart.tsx");
-  assert.match(atc, /data-pdp-faq|querySelector\("\[data-pdp-faq\]"\)/);
-  assert.match(atc, /faqInStickyBand|faqInView/);
   assert.match(atc, /footerInView/);
-  assert.match(atc, /STICKY_BAND_PX\s*=\s*80/);
+  assert.match(atc, /shouldShowMobileStickyAtc/);
+  assert.doesNotMatch(atc, /faqInStickyBand|faqInView|STICKY_BAND_PX/);
   const pdp = read("app/products/[slug]/page.tsx");
   assert.match(pdp, /data-pdp-faq/);
+  assert.match(pdp, /max-md:pb-24/);
 });
 
 test("Celtic Mist partner card is white studio with square corners", () => {
