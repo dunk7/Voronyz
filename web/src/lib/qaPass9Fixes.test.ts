@@ -58,6 +58,11 @@ test("P2: Winter promo is a slim text banner — no LCP photo modal", () => {
   assert.doesNotMatch(popup, /aria-modal/);
   assert.doesNotMatch(popup, /rounded-\[28px\]/);
   assert.doesNotMatch(popup, /from "next\/image"/);
+  // Pass #10: visible on mobile + desktop inside the fixed header stack.
+  assert.doesNotMatch(popup, /hidden md:block/);
+  const header = read("components/Header.tsx");
+  assert.match(header, /WinterPairPopup/);
+  assert.match(header, /data-site-header-spacer/);
 });
 
 test("P2: Winter cart discount still auto-applies (Slides $50 + Tee $20 → $60)", () => {

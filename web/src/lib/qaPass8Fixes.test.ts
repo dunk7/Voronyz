@@ -94,6 +94,7 @@ test("Winter promo is a non-blocking text banner; discount auto-applies", () => 
   assert.doesNotMatch(popup, /DESKTOP_MODAL_DELAY_MS/);
   assert.doesNotMatch(popup, /setTimeout\([^,]+,\s*900\)/);
   assert.doesNotMatch(popup, /aria-modal/);
+  assert.doesNotMatch(popup, /hidden md:block/);
 });
 
 test("apparel rack routes tee/hoodie WebP through next/image", () => {

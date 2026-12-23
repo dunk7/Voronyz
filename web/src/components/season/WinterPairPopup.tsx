@@ -5,7 +5,10 @@ import { usePathname } from "next/navigation";
 import { isWinterPairSeason, writeWinterPairOptIn } from "@/lib/winterPair";
 
 /** Resets on a full reload, so a refresh can show the banner again. */
-let shownThisLoad = false;
+let dismissedThisLoad = false;
+
+/** Fixed chrome height of the Winter announcement bar (matches `h-10`). */
+export const WINTER_PROMO_BANNER_HEIGHT_CLASS = "h-10";
 
 function hiddenPath(pathname: string | null): boolean {
   if (!pathname) return false;
@@ -17,68 +20,81 @@ function hiddenPath(pathname: string | null): boolean {
   );
 }
 
+export function shouldShowWinterPromoBanner(
+  pathname: string | null,
+  now = new Date(),
+): boolean {
+  if (dismissedThisLoad) return false;
+  if (!isWinterPairSeason(now)) return false;
+  if (hiddenPath(pathname)) return false;
+  return true;
+}
+
+export function markWinterPromoBannerDismissed() {
+  dismissedThisLoad = true;
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.winterBannerDismissed = "1";
+  }
+}
+
 /**
- * Slim, text-only Winter announcement bar (desktop).
- * No photo modal — a large seasonal <img> was hijacking LCP even when delayed.
- * Cart discount still auto-applies on desktop and mobile via writeWinterPairOptIn().
+ * Slim, text-only Winter announcement bar — lives inside the fixed header stack
+ * so it stays 100% visible above the nav on desktop and mobile.
+ * No photo — a seasonal <img> was hijacking LCP.
+ * Cart discount still auto-applies via writeWinterPairOptIn().
  */
-export default function WinterPairPopup() {
+export default function WinterPairPopup({
+  onVisibilityChange,
+}: {
+  onVisibilityChange?: (visible: boolean) => void;
+} = {}) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [visible, setVisible] = useState(() =>
+    shouldShowWinterPromoBanner(pathname),
+  );
 
   useEffect(() => {
-    if (!isWinterPairSeason() || hiddenPath(pathname)) return;
-
-    // Cart discount auto-applies identically on desktop and mobile — opt in
-    // immediately so /cart math never waits on a Continue tap.
-    writeWinterPairOptIn();
-
-    // Mobile never shows the seasonal banner (keeps the header clean).
-    const mq = window.matchMedia("(max-width: 767.98px)");
-    if (mq.matches) return;
-    if (shownThisLoad) return;
-
-    shownThisLoad = true;
-    setOpen(true);
+    const next = shouldShowWinterPromoBanner(pathname);
+    setVisible(next);
+    if (next) writeWinterPairOptIn();
   }, [pathname]);
 
-  // Never keep the seasonal banner open under the mobile breakpoint.
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767.98px)");
-    const sync = () => {
-      if (mq.matches) setOpen(false);
-    };
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
+    onVisibilityChange?.(visible);
+  }, [visible, onVisibilityChange]);
 
   function dismiss() {
-    setOpen(false);
+    markWinterPromoBannerDismissed();
+    setVisible(false);
   }
 
-  if (!open) return null;
+  if (!visible) return null;
 
   return (
     <div
-      className="relative z-[45] hidden border-b border-[#111111] bg-[#111111] text-[#FFFFFF] md:block"
+      className={`${WINTER_PROMO_BANNER_HEIGHT_CLASS} relative flex shrink-0 items-center border-b border-[#111111] bg-[#111111] text-[#FFFFFF]`}
       role="region"
       aria-label="Winter promotion"
       data-winter-promo-banner=""
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-center gap-3 px-4 py-2.5 sm:px-6">
-        <p className="text-center text-xs font-medium tracking-wide text-[#FFFFFF] sm:text-sm">
-          <span className="font-semibold uppercase tracking-[0.16em]">Winter</span>
-          <span className="mx-1.5 text-white/50">·</span>
-          <span>Half off the second item</span>
+      <div className="relative mx-auto flex w-full max-w-7xl items-center justify-center px-10 sm:px-12">
+        <p className="text-center text-[11px] font-medium uppercase tracking-[0.14em] text-[#FFFFFF] sm:text-xs sm:tracking-[0.16em]">
+          <span className="md:hidden">WINTER · 50% OFF 2ND ITEM</span>
+          <span className="hidden md:inline">
+            <span className="font-semibold">Winter</span>
+            <span className="mx-1.5 text-white/50">·</span>
+            <span className="normal-case tracking-wide">
+              Half off the second item
+            </span>
+          </span>
         </p>
         <button
           type="button"
           onClick={dismiss}
-          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-[2px] px-2 py-1 text-xs font-medium uppercase tracking-[0.12em] text-white/70 transition hover:bg-white/10 hover:text-white sm:right-5"
+          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[2px] text-base font-medium leading-none text-white/75 transition hover:bg-white/10 hover:text-white sm:right-3"
           aria-label="Dismiss winter promotion"
         >
-          Close
+          ×
         </button>
       </div>
     </div>

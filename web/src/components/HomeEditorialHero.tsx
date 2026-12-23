@@ -24,7 +24,9 @@ export default function HomeEditorialHero() {
               alt="Voronyz athlete sprinting down a San Francisco street in Dragonflies"
               fill
               priority
-              sizes="(max-width: 640px) 100vw, (max-width: 1200px) 92vw, 1100px"
+              fetchPriority="high"
+              quality={75}
+              sizes="(max-width: 768px) 92vw, 720px"
               className="home-editorial-hero__photo-img"
             />
           </div>

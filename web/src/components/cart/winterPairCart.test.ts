@@ -15,17 +15,22 @@ const cartSource = readFileSync(
   join(process.cwd(), "src/components/cart/CartClient.tsx"),
   "utf8"
 );
+const headerSource = readFileSync(
+  join(process.cwd(), "src/components/Header.tsx"),
+  "utf8"
+);
 
-test("mobile winter pair silently opts in (no Continue modal required)", () => {
-  assert.match(popupSource, /max-width:\s*767\.98px/);
+test("Winter promo banner opts in immediately on desktop + mobile (no Continue modal)", () => {
   assert.match(popupSource, /writeWinterPairOptIn\(\)/);
-  // Discount auto-applies on desktop + mobile before any banner interaction.
-  const optInIdx = popupSource.indexOf("writeWinterPairOptIn()");
-  const mobileReturnIdx = popupSource.indexOf("if (mq.matches) return");
-  assert.ok(optInIdx >= 0 && mobileReturnIdx > optInIdx);
+  assert.match(popupSource, /data-winter-promo-banner/);
+  // Visible on both breakpoints — no desktop-only gate.
+  assert.doesNotMatch(popupSource, /hidden md:block/);
+  assert.doesNotMatch(popupSource, /if \(mq\.matches\) return/);
   assert.doesNotMatch(popupSource, /setTimeout\([^,]+,\s*900\)/);
   assert.doesNotMatch(popupSource, /winter-jump-snow\.jpg/);
-  assert.match(popupSource, /data-winter-promo-banner/);
+  // Banner is integrated into the fixed header stack.
+  assert.match(headerSource, /WinterPairPopup/);
+  assert.match(headerSource, /data-site-header-spacer/);
 });
 
 test("CartClient uses isWinterPairEnabled so mobile widths get the same discount", () => {
