@@ -497,6 +497,314 @@ html.site-dark main .footwear-pdp-surface .text-neutral-500 {
   isolation: isolate;
 }
 
+/*
+  Light studio PDPs (footwear + apparel) keep solid black CTAs / chips even in
+  site-dark — never invert to pale grey on a white buy box.
+*/
+html.site-dark main .footwear-pdp-surface button.bg-black,
+html.site-dark main .footwear-pdp-surface a.bg-black,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900,
+html.site-dark main .footwear-pdp-surface a.bg-neutral-900 {
+  background-color: #0b0b0d !important;
+  color: #ffffff !important;
+}
+
+html.site-dark main .footwear-pdp-surface button.bg-black:hover,
+html.site-dark main .footwear-pdp-surface a.bg-black:hover,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900:hover,
+html.site-dark main .footwear-pdp-surface a.bg-neutral-900:hover,
+html.site-dark main .footwear-pdp-surface button.bg-black.hover\:bg-neutral-800:hover,
+html.site-dark main .footwear-pdp-surface a.bg-black.hover\:bg-neutral-800:hover {
+  background-color: #17171a !important;
+  color: #ffffff !important;
+}
+
+html.site-dark main .footwear-pdp-surface button.bg-black:disabled,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900:disabled {
+  background-color: #d4d4d4 !important;
+  color: #525252 !important;
+}
+
+html.site-dark main .footwear-pdp-surface button.bg-black .text-white\/80,
+html.site-dark main .footwear-pdp-surface button.bg-black .text-white\/75,
+html.site-dark main .footwear-pdp-surface button.bg-black .text-white\/70,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900 .text-white\/80,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900 .text-white\/75,
+html.site-dark main .footwear-pdp-surface button.bg-neutral-900 .text-white\/70 {
+  color: rgb(255 255 255 / 0.8) !important;
+}
+
+html.site-dark main .footwear-pdp-surface button.bg-black .border-white {
+  border-color: rgb(255 255 255 / 0.85) !important;
+}
+
+/* Emerald shipping pill — readable emerald on mint, never mint-on-grey-green. */
+html.site-dark main .footwear-pdp-surface .bg-emerald-50 {
+  background-color: #ecfdf5 !important;
+}
+html.site-dark main .footwear-pdp-surface .border-emerald-200,
+html.site-dark main .footwear-pdp-surface .border-green-200 {
+  border-color: #a7f3d0 !important;
+}
+html.site-dark main .footwear-pdp-surface .text-emerald-900,
+html.site-dark main .footwear-pdp-surface .text-emerald-800,
+html.site-dark main .footwear-pdp-surface .text-emerald-800\/80,
+html.site-dark main .footwear-pdp-surface .text-emerald-700,
+html.site-dark main .footwear-pdp-surface .text-emerald-700\/80,
+html.site-dark main .footwear-pdp-surface .text-emerald-600,
+html.site-dark main .footwear-pdp-surface .text-green-700 {
+  color: #047857 !important;
+}
+
+/* Selected black color chip stays solid black + white label on studio PDPs. */
+html.site-dark main .footwear-pdp-surface .pdp-color-chip[aria-pressed="true"],
+html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="true"] {
+  background-color: #0b0b0d !important;
+  color: #ffffff !important;
+  border-color: #0b0b0d !important;
+}
+
+/* ── Apparel PDP gallery — above-the-fold studio frame ── */
+.pdp-gallery {
+  --pdp-gallery-h: min(calc(100svh - 200px), 760px);
+  width: 100%;
+}
+
+.pdp-gallery__frame {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  align-items: stretch;
+  background: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .pdp-gallery__frame {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+}
+
+.pdp-gallery__stage {
+  position: relative;
+  width: 100%;
+  height: var(--pdp-gallery-h);
+  max-height: var(--pdp-gallery-h);
+  overflow: hidden;
+  background: #ffffff !important;
+  border-radius: 0;
+  /* No vignette / right-edge seam — pure studio white. */
+  box-shadow: none;
+  filter: none;
+}
+
+.pdp-gallery__stage.v3-gallery-white-stage,
+.pdp-gallery__stage[data-footwear-white-stage] {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+.pdp-gallery__stage img,
+.pdp-gallery__stage .soft-image,
+.pdp-gallery__stage [data-soft-image] {
+  object-fit: contain !important;
+  object-position: center center;
+}
+
+/* Kill silhouette halos that read as a grey right-edge seam on apparel. */
+.pdp-gallery__stage .v3-gallery-white-silhouette,
+.pdp-gallery .v3-gallery-white-silhouette {
+  filter: none !important;
+}
+
+.pdp-gallery__thumbs {
+  display: none;
+  flex-direction: column;
+  gap: 0.55rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: var(--pdp-gallery-h);
+  padding: 0.15rem 0.1rem;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 640px) {
+  .pdp-gallery__thumbs {
+    display: flex;
+  }
+}
+
+.pdp-gallery__thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 4.25rem;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ffffff;
+  border: 1px solid rgba(18, 18, 18, 0.12);
+  cursor: pointer;
+  padding: 0;
+}
+
+.pdp-gallery__thumb[aria-pressed="true"],
+.pdp-gallery__thumb.is-active {
+  border-color: #0b0b0d;
+  box-shadow: inset 0 0 0 1px #0b0b0d;
+}
+
+/* Square FRONT | BACK toggle — visible on mobile + desktop */
+.pdp-gallery__view-toggle {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  width: min(100%, 16rem);
+  margin: 0.65rem auto 0;
+  border: 1px solid rgba(18, 18, 18, 0.22);
+  border-radius: 2px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.pdp-gallery__view-toggle button {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
+  background: #ffffff;
+  color: #121212;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pdp-gallery__view-toggle button + button {
+  border-left: 1px solid rgba(18, 18, 18, 0.22);
+}
+
+.pdp-gallery__view-toggle button[aria-pressed="true"] {
+  background: #0b0b0d;
+  color: #ffffff;
+}
+
+.pdp-gallery__view-toggle button:focus-visible {
+  outline: 2px solid #0b0b0d;
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+/* Apparel buy-box — Zellerfeld crisp squares (never pills) */
+.pdp-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 2px !important;
+  border: 1px solid rgba(18, 18, 18, 0.18);
+  background: #ffffff;
+  color: #121212;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pdp-color-chip[aria-pressed="true"] {
+  background: #0b0b0d;
+  border-color: #0b0b0d;
+  color: #ffffff;
+}
+
+.pdp-color-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pdp-color-chip__swatch {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+
+.pdp-color-chip[aria-pressed="true"] .pdp-color-chip__swatch {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.footwear-pdp-surface .pdp-size-btn {
+  border-radius: 2px;
+  min-height: 3.5rem; /* 56px */
+  min-width: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .footwear-pdp-surface .pdp-size-btn {
+    min-height: 3rem;
+    min-width: 3rem;
+  }
+}
+
+.pdp-qty-input {
+  width: 3.5rem;
+  height: 3.25rem; /* 52px */
+  border-radius: 2px !important;
+  border: 1px solid rgba(18, 18, 18, 0.18);
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pdp-atc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 3.25rem; /* 52px */
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  border-radius: 2px !important;
+  border: 1px solid #0b0b0d;
+  background: #0b0b0d;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pdp-atc-btn:hover:not(:disabled) {
+  background: #17171a;
+  border-color: #17171a;
+}
+
+.pdp-atc-btn:disabled {
+  background: #d4d4d4;
+  border-color: #d4d4d4;
+  color: #525252;
+  cursor: not-allowed;
+}
+
+.footwear-pdp-surface h1,
+.footwear-pdp-surface .pdp-product-title {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* R&D lab metric cards — pure white, elevated, thin top accent bars. */
 .tech-spec-card {
   position: relative;

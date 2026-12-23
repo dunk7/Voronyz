@@ -312,6 +312,8 @@ export default function AddToCart({
     !hasFlavorOptions &&
     !hasFilamentMaterials;
   const useSquareSizes = isFootwearBuyBox || useSquareSizeButtons;
+  /** Apparel PDPs: crisp Zellerfeld squares for color chips, qty, and ATC. */
+  const useApparelSquares = useSquareSizeButtons;
   const oneSizeLabel = sizes[0] || "One Size";
   const catalogSizes = useMemo(
     () => (sizes.length > 0 ? sizes : ["S", "M", "L", "XL"]),
@@ -927,13 +929,39 @@ export default function AddToCart({
         /* Primary Color */
         <div className="grid gap-2">
           <label className="text-sm font-medium text-neutral-800">
-            {isFootwearBuyBox ? "Color" : "Primary Color"}
+            {isFootwearBuyBox || useApparelSquares ? "Color" : "Primary Color"}
           </label>
           <div className="flex flex-wrap gap-2">
             {sortedPrimaryColors.map((color) => {
               const isSelected = selectedPrimary === color;
               const available = isPrimaryAvailable(color);
               const canPreview = available || previewOutOfStockColors;
+              if (useApparelSquares) {
+                return (
+                  <button
+                    key={`primary-${color}`}
+                    type="button"
+                    onClick={() => canPreview && setSelectedPrimary(color)}
+                    disabled={!canPreview}
+                    aria-pressed={isSelected}
+                    className={`pdp-color-chip${
+                      !available && canPreview ? " opacity-70" : ""
+                    }`}
+                  >
+                    <span
+                      className="pdp-color-chip__swatch"
+                      style={{ backgroundColor: colorSwatch(color) }}
+                      aria-hidden
+                    />
+                    <span>{colorDisplayName(color)}</span>
+                    {!available ? (
+                      <span className="text-[10px] font-semibold tracking-wide opacity-70">
+                        Sold Out
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              }
               return (
                 <button
                   key={`primary-${color}`}
@@ -1234,7 +1262,11 @@ export default function AddToCart({
             min={1}
             value={quantity}
             onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-            className="w-20 h-[48px] rounded-md border border-black/10 px-3 py-2 text-sm text-neutral-900"
+            className={
+              useApparelSquares
+                ? "pdp-qty-input text-sm text-neutral-900"
+                : "w-20 h-[48px] rounded-md border border-black/10 px-3 py-2 text-sm text-neutral-900"
+            }
           />
           {!apparelOffer && !(typeof compareAtCents === "number" && compareAtCents > priceCents) ? (
             <div className="flex items-center">
@@ -1247,7 +1279,9 @@ export default function AddToCart({
                 <button 
                   disabled
                   aria-label="Added to cart"
-                  className="button-slide-left rounded-full h-[48px] w-[48px] bg-green-600 text-white flex items-center justify-center"
+                  className={`button-slide-left h-[52px] w-[52px] bg-green-600 text-white flex items-center justify-center ${
+                    useApparelSquares ? "rounded-[2px]" : "rounded-full h-[48px] w-[48px]"
+                  }`}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -1255,7 +1289,11 @@ export default function AddToCart({
                 </button>
                 <Link
                   href="/cart"
-                  className="button-pop-right rounded-full px-6 py-3 text-sm font-medium h-[48px] flex-1 bg-black text-white hover:bg-neutral-800 flex items-center justify-center transition-colors"
+                  className={`button-pop-right px-6 py-3 text-sm font-medium h-[52px] flex-1 bg-black text-white hover:bg-neutral-800 flex items-center justify-center transition-colors ${
+                    useApparelSquares
+                      ? "rounded-[2px] font-bold uppercase tracking-[0.14em] text-[0.72rem]"
+                      : "rounded-full h-[48px]"
+                  }`}
                 >
                   View Cart
                 </Link>
@@ -1264,11 +1302,17 @@ export default function AddToCart({
               <button 
                 onClick={add} 
                 disabled={loading || !canAdd} 
-                className={`rounded-full px-6 py-3 text-sm font-medium h-[48px] w-full transition-all duration-300 ease-out ${
-                  loading || !canAdd
-                    ? "bg-neutral-300 text-neutral-500 cursor-not-allowed" 
-                    : "bg-black text-white hover:bg-neutral-800"
-                } flex items-center justify-center gap-2`}
+                className={
+                  useApparelSquares
+                    ? `pdp-atc-btn bg-black text-white ${
+                        loading || !canAdd ? "opacity-70" : ""
+                      }`
+                    : `rounded-full px-6 py-3 text-sm font-medium h-[48px] w-full transition-all duration-300 ease-out ${
+                        loading || !canAdd
+                          ? "bg-neutral-300 text-neutral-500 cursor-not-allowed" 
+                          : "bg-black text-white hover:bg-neutral-800"
+                      } flex items-center justify-center gap-2`
+                }
               >
                 {loading
                   ? "Adding…"

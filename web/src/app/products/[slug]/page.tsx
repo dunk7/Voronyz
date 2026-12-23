@@ -519,7 +519,16 @@ export default async function ProductDetailPage({
           Pre-order
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-medium text-emerald-700">
+        <span
+          className={`inline-flex items-center gap-1.5 border px-3 py-1 text-xs font-medium bg-emerald-50 border-emerald-200 text-emerald-700 ${
+            isApparel ? "rounded-[2px]" : "rounded-full"
+          }`}
+          style={
+            isApparel
+              ? { backgroundColor: "#ecfdf5", borderColor: "#a7f3d0", color: "#047857" }
+              : undefined
+          }
+        >
           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0H21M3.375 14.25V3.375c0-.621.504-1.125 1.125-1.125h9.75c.621 0 1.125.504 1.125 1.125v3.026M14.25 6.375h3.223c.398 0 .78.158 1.061.44l2.777 2.778a1.5 1.5 0 01.44 1.06V14.25m-8.25 0h8.25" />
           </svg>
@@ -747,7 +756,13 @@ export default async function ProductDetailPage({
           }
         >
           <div className="space-y-3">
-            <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900 tracking-tight leading-tight">
+            <h1
+              className={
+                isApparel
+                  ? "pdp-product-title text-2xl sm:text-3xl text-neutral-900 leading-tight"
+                  : "text-2xl sm:text-3xl font-semibold text-neutral-900 tracking-tight leading-tight"
+              }
+            >
               {displayName}
             </h1>
             {productBadges}

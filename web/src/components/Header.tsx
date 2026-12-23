@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { getProductThumbnail } from "@/lib/productImages";
 import { apparelCoverObjectPositionClass } from "@/lib/apparel";
-import { isAccessorySlug } from "@/lib/productCategories";
+import { isAccessorySlug, isApparelSlug } from "@/lib/productCategories";
 import LogoLoader, { LogoMark } from "@/components/ui/LogoLoader";
 
 type SearchProductResult = {
@@ -93,7 +93,14 @@ export default function Header() {
   const searchString = searchParams?.toString() ?? "";
   const currentRouteKey = `${pathname}${searchString ? `?${searchString}` : ""}`;
 
-  const apparelActive = Boolean(pathname?.startsWith("/apparel"));
+  const productSlug = pathname?.startsWith("/products/")
+    ? pathname.slice("/products/".length).split("/")[0] ?? ""
+    : "";
+  const apparelProductActive = Boolean(productSlug && isApparelSlug(productSlug));
+  const apparelActive =
+    Boolean(pathname?.startsWith("/apparel")) || apparelProductActive;
+  const footwearNavActive =
+    Boolean(pathname?.startsWith("/products")) && !apparelProductActive;
 
   const navigateTo = (href: string) => {
     if (href === currentRouteKey) return;
@@ -298,10 +305,10 @@ export default function Header() {
             <nav className="hidden xl:flex items-center gap-1 ml-2 min-w-0">
               <Link
                 href="/products"
-                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${pathname?.startsWith("/products") ? "text-white" : "text-white/70"}`}
+                className={`relative shrink-0 whitespace-nowrap uppercase tracking-[0.2em] text-[11px] xl:text-[12px] rounded-full px-3.5 py-2 ring-1 ring-transparent transition hover:ring-white/15 hover:text-white hover:bg-white/[.06] ${footwearNavActive ? "text-white" : "text-white/70"}`}
               >
                 <span>All Footwear</span>
-                <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${pathname?.startsWith("/products") ? "opacity-100" : "opacity-0"}`} aria-hidden />
+                <span className={`pointer-events-none absolute left-3.5 right-3.5 -bottom-[2px] h-[2px] rounded-full bg-white/70 transition-opacity ${footwearNavActive ? "opacity-100" : "opacity-0"}`} aria-hidden />
               </Link>
               <Link
                 href="/apparel"
@@ -669,7 +676,7 @@ export default function Header() {
               <div className="my-2 h-px bg-white/10" />
               {(
                 [
-                  { href: "/products", label: "All Footwear", active: Boolean(pathname?.startsWith("/products")) },
+                  { href: "/products", label: "All Footwear", active: footwearNavActive },
                   { href: "/apparel", label: "Apparel", active: apparelActive },
                   { href: "/accessories", label: "Engineering", active: Boolean(pathname?.startsWith("/accessories")) },
                   { href: "/health", label: "Collaborative", active: Boolean(pathname?.startsWith("/health")) },

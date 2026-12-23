@@ -834,11 +834,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  font-size: 0.68rem;
-  font-weight: 560;
-  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(18, 18, 18, 0.55);
+  color: rgba(18, 18, 18, 0.62);
 }
 
 .thrifting-kicker__sep {
@@ -849,7 +849,7 @@
 .thrifting-stage {
   position: relative;
   flex: 0 1 auto;
-  min-height: min(58svh, 34rem);
+  min-height: auto;
   /* Pure white studio surface — grid stays on outer page chrome only. */
   background: #ffffff;
   isolation: isolate;
@@ -903,16 +903,32 @@
 .thrifting-scroll {
   width: 100%;
   height: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
+  overflow: hidden;
   cursor: grab;
-  touch-action: pan-x pan-y;
-  padding: 1.25rem 0 1.5rem;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 50%;
+  touch-action: pan-y;
+  padding: 0.85rem 0 1.35rem;
+  /* Soft horizontal edge fade on narrow viewports instead of harsh clip. */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+}
+
+@media (min-width: 640px) {
+  .thrifting-scroll {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 .thrifting-scroll:active { cursor: grabbing; }
@@ -920,12 +936,11 @@
 
 .thrifting-track {
   position: relative;
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  width: max-content;
+  width: 100%;
   min-width: 100%;
-  /* Side padding ≈ half viewport so edge pieces can snap to center. */
-  padding: 0 max(42vw, 12rem);
+  padding: 0;
   box-sizing: border-box;
 }
 
@@ -934,40 +949,38 @@
 .thrifting-pieces {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: clamp(0.35rem, 1.2vw, 0.9rem);
-  width: max-content;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: end center;
+  width: 100%;
   min-width: 100%;
-  padding: 0.85rem 0.25rem 0.5rem;
-  /* Perspective on the list — pieces use flat stacking + translate3d only. */
-  perspective: 1400px;
-  perspective-origin: 50% 35%;
-  transform-style: flat;
+  min-height: clamp(22rem, 52svh, 32rem);
+  padding: 1.1rem 1.25rem 1.65rem;
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
+  transform-style: preserve-3d;
 }
 
 .thrifting-piece {
   position: relative;
-  flex: 0 0 auto;
-  width: clamp(10rem, 13.5vw, 12.75rem);
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
+  grid-area: 1 / 1;
+  width: clamp(9.5rem, 12.5vw, 12.25rem);
   /* Avoid Safari preserve-3d z-fighting — zIndex is set from JS. */
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
 }
 
-/* Shared garment seat — tees & hoodies share the same vertical frame. */
+/* Shared garment seat — tees & hoodies share the same vertical frame / hem line. */
 .thrifting-piece--tee .thrifting-garment,
 .thrifting-piece--hoodie .thrifting-garment {
-  aspect-ratio: 3 / 4.15;
+  aspect-ratio: 3 / 4.05;
+  height: auto;
 }
 
 .thrifting-piece--tee .thrifting-garment img,
 .thrifting-piece--hoodie .thrifting-garment img {
   object-fit: contain;
-  object-position: top center;
+  object-position: center bottom;
 }
 
 .thrifting-piece__hit {
@@ -987,9 +1000,8 @@
   position: relative;
   display: block;
   width: 100%;
-  /* Flat compositing — no preserve-3d (Safari flicker). */
-  transform-style: flat;
-  transform-origin: 50% 45%;
+  transform-style: preserve-3d;
+  transform-origin: 50% 88%;
   will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -1002,27 +1014,37 @@
   z-index: 3;
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4.15;
+  aspect-ratio: 3 / 4.05;
   height: auto;
   contain: layout paint;
 }
 
-.thrifting-wall-shadow {
+/* Soft studio floor shadow under the hem — no grey wall halo. */
+.thrifting-floor-shadow {
   position: absolute;
   left: 12%;
   right: 12%;
-  top: 18%;
-  bottom: 6%;
+  bottom: -0.15rem;
+  height: 26px;
   z-index: 0;
-  border-radius: 42% / 36%;
+  border-radius: 50%;
   background: radial-gradient(
-    ellipse at 50% 55%,
-    rgba(0, 0, 0, 0.16) 0%,
-    rgba(0, 0, 0, 0.06) 45%,
-    transparent 72%
+    ellipse at 50% 50%,
+    rgba(0, 0, 0, 0.2) 0%,
+    transparent 70%
   );
-  filter: blur(14px);
-  opacity: 0.55;
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.thrifting-contact-shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 0;
+  height: 1px;
+  z-index: 0;
+  background: rgba(0, 0, 0, 0.14);
   pointer-events: none;
 }
 
@@ -1032,24 +1054,24 @@
   display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 3 / 4.15;
+  aspect-ratio: 3 / 4.05;
   object-fit: contain;
-  object-position: top center;
+  object-position: center bottom;
   background: transparent !important;
   user-select: none;
   -webkit-user-drag: none;
   border-radius: 0;
   pointer-events: none;
-  filter:
-    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1))
-    drop-shadow(0 16px 28px rgba(0, 0, 0, 0.13));
+  filter: none;
 }
 
 .thrifting-garment--light img {
-  filter:
-    drop-shadow(0 0 0.55px rgba(0, 0, 0, 0.28))
-    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12))
-    drop-shadow(0 18px 30px rgba(0, 0, 0, 0.12));
+  filter: none;
+}
+
+/* Crisp white tee — lift brightness so it reads pure white, not grey. */
+.thrifting-piece--white-tee .thrifting-garment img {
+  filter: brightness(1.04) contrast(1.03);
 }
 
 .thrifting-caption {
@@ -1057,22 +1079,24 @@
   flex-direction: column;
   align-items: center;
   gap: 0.85rem;
-  padding: 0.25rem 1.25rem 0.85rem;
+  margin-top: 28px;
+  padding: 0 1.25rem 0.85rem;
   text-align: center;
   min-height: 4.5rem;
 }
 
 .thrifting-caption__name {
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: rgba(18, 18, 18, 0.62);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(18, 18, 18, 0.78);
 }
 
 .thrifting-caption__price {
-  font-weight: 620;
-  color: rgba(18, 18, 18, 0.78);
+  font-weight: 700;
+  color: rgba(18, 18, 18, 0.88);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1082,12 +1106,12 @@
   justify-content: center;
   min-height: 2.35rem;
   padding: 0.55rem 1.35rem;
-  border-radius: 999px;
+  border-radius: 2px;
   border: 1.5px solid rgba(18, 18, 18, 0.88);
   background: #fff;
   color: #121212;
   font-size: 0.68rem;
-  font-weight: 620;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
@@ -1117,19 +1141,28 @@
 }
 
 .thrifting-shop {
-  font-size: 0.78rem;
-  font-weight: 620;
-  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.35rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 2px;
+  border: 1.5px solid rgba(18, 18, 18, 0.88);
+  background: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--tr-ink);
   text-decoration: none;
-  border-bottom: 1px solid rgba(18, 18, 18, 0.28);
-  padding-bottom: 0.08rem;
-  transition: border-color 0.25s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
   white-space: nowrap;
 }
 
 .thrifting-shop:hover {
-  border-color: rgba(18, 18, 18, 0.7);
+  background: #121212;
+  border-color: #121212;
+  color: #fff;
 }
 
 @media (max-width: 720px) {
@@ -1138,19 +1171,20 @@
   }
 
   .thrifting-stage {
-    min-height: min(52svh, 28rem);
-  }
-
-  .thrifting-track {
-    padding-inline: max(38vw, 6.5rem);
+    min-height: auto;
   }
 
   .thrifting-pieces {
-    gap: 0.2rem;
+    min-height: clamp(19rem, 48svh, 26rem);
+    padding-inline: 0.35rem;
   }
 
   .thrifting-piece {
-    width: clamp(8.75rem, 36vw, 11rem);
+    width: clamp(7.75rem, 34vw, 10.25rem);
+  }
+
+  .thrifting-caption {
+    margin-top: 22px;
   }
 
   .thrifting-bar {
