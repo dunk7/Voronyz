@@ -856,19 +856,19 @@ export default async function ProductDetailPage({
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : isApparel && !apparelItem?.comingSoon ? [
               { q: "What sizes are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
-                ? "The Heavyweight Tee ships in XS, S, M, L, XL, and XXL. Smaller sizes cost less than Medium; larger sizes cost more."
+                ? "The Heavyweight Tee ships in XS, S, M, L, XL, and XXL — same $20 price for every size."
                 : apparelItem?.slug === "voronyz-core-hoodie"
-                  ? "XS–XXL. Large is priced under Medium — the deal size on this hoodie."
+                  ? "XS–XXL — same $20 price for every size."
                 : "This piece runs XS–XXL." },
               { q: "What colors are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
                 ? "Black, white, and grey are in stock. Pick a color to see the matching front and back shots."
                 : apparelItem?.slug === "voronyz-core-hoodie"
-                  ? "Black, grey, and white. Black uses the original hoodie photo; grey costs a little more, and white is the most expensive. The gallery updates to the selected color, with the back of the same hoodie on the second photo."
+                  ? "Black, grey, and white — same $20 price for every color. The gallery updates to the selected color, with the back of the same hoodie on the second photo."
                   : apparelItem?.outOfStockColors?.includes("grey")
                   ? "Grey is currently out of stock. Choose another listed color."
                   : "Pick any listed color that is in stock." },
-              ...(apparelItem?.slug === "voronyz-core-hoodie"
-                ? [{ q: "How much does it cost?", a: "Price depends on size and color. Each hoodie is marked down about 60% from the listed compare-at — sale prices run from $72 (XS) to $85 (White XXL), never under $70 or over $85." }]
+              ...(apparelItem?.slug === "voronyz-core-hoodie" || apparelItem?.slug === "voronyz-oversized-tee"
+                ? [{ q: "How much does it cost?", a: "$20 each — flat price for every size and color." }]
                 : []),
               { q: "When will my order ship?", a: "Orders typically ship within a few business days. You'll get updates by email." },
               { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more." },
@@ -923,7 +923,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pdpMetadata({
       titleName: "Dragonflies",
       description:
-        "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $85.",
+        "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $55.",
       images: ["/images/showroom/dragonflies/black/hero.webp"],
       slug,
     });

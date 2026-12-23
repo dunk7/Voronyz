@@ -14,10 +14,10 @@ import {
 import { FOOTWEAR_PRIMARY_COLORS } from "./footwearColors";
 
 const sample = [
-  { slug: "v3-slides", priceCents: 5500 },
-  { slug: "slip-ons", priceCents: 6500 },
+  { slug: "v3-slides", priceCents: 5000 },
+  { slug: "slip-ons", priceCents: 4500 },
   { slug: "gators", priceCents: 8500 },
-  { slug: "dragonfly", priceCents: 8500 },
+  { slug: "dragonfly", priceCents: 5500 },
 ];
 
 test("trending keeps catalog order", () => {
@@ -31,7 +31,8 @@ test("trending keeps catalog order", () => {
 test("all-time ranks by price descending", () => {
   const ranked = sortFootwearForTab(sample, "all-time");
   assert.equal(ranked[0]?.slug, "dragonfly");
-  assert.equal(ranked[1]?.slug, "slip-ons");
+  assert.equal(ranked[1]?.slug, "v3-slides");
+  assert.equal(ranked[2]?.slug, "slip-ons");
   assert.equal(ranked.at(-1)?.slug, "gators");
 });
 

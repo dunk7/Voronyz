@@ -106,6 +106,16 @@ test("pink2 prices any quantity of slides at $60 each", () => {
     8500
   );
 
+  // Never charge above the live list price when the deal floor is higher.
+  assert.equal(
+    getDiscountedUnitPriceCents(5000, "pink2", {
+      productSlug: "v3-slides",
+      productName: "Recovery Air Slides",
+      slidesQuantityInCart: 1,
+    }),
+    5000
+  );
+
   assert.equal(
     countSlidesQuantityInCart([
       { productSlug: "v3-slides", quantity: 1 },
@@ -268,17 +278,17 @@ test("tonight10 prices exactly one slides unit $10 off (qty split)", () => {
   assert.equal(total, 7500 + 6500 + 12000);
 });
 
-test("tonight10 on a single $55 slides pair becomes $45", () => {
+test("tonight10 on a single $50 slides pair becomes $40", () => {
   const lines = [
     {
       productSlug: "v3-slides",
       quantity: 1,
-      unitCents: 5500,
+      unitCents: 5000,
     },
   ];
   applyTonight10ToQuantityPricedLines(lines);
   assert.equal(lines.length, 1);
-  assert.equal(lines[0]!.unitCents, 4500);
+  assert.equal(lines[0]!.unitCents, 4000);
 });
 
 test("tonight10 does not alter non-slides carts", () => {

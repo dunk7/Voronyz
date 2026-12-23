@@ -43,15 +43,16 @@ export const PINK2_SLIDES_UNIT_CENTS = 6000;
 
 const validDiscountCodeSet = new Set<string>(VALID_DISCOUNT_CODES);
 
+/**
+ * Coupon unit prices used only by the legacy cart-repair heuristic.
+ * Omit any value that is also a live catalog list price (boots $60, slides $50,
+ * clogs $45, apparel $20) so restoring a coupon never overwrites real bases.
+ */
 export const KNOWN_DISCOUNTED_UNIT_PRICES = new Set<number>([
-  6000,
-  5000,
-  4500,
   3500,
   3200,
   3000,
   2500,
-  2000,
   1000,
 ]);
 
@@ -197,13 +198,13 @@ export function getDiscountedUnitPriceCents(
 
   if (normalizedCode === "emptyaus" && productSlug === "dragonfly") return 2000;
   if (normalizedCode === "aryan10" && isSlidesProduct(productSlug, productName)) return 1000;
-  // pink2: any quantity of slides at $60 each.
+  // pink2: any quantity of slides at the deal unit price (never above list).
   if (
     normalizedCode === "pink2" &&
     isSlidesProduct(productSlug, productName) &&
     (context.slidesQuantityInCart ?? 0) >= PINK2_MIN_SLIDES_PAIRS
   ) {
-    return PINK2_SLIDES_UNIT_CENTS;
+    return Math.min(PINK2_SLIDES_UNIT_CENTS, baseUnitPriceCents);
   }
   // Aryan50 / Arabella50: $5 off any item (per unit).
   if (normalizedCode === "aryan50" || normalizedCode === "arabella50") {
