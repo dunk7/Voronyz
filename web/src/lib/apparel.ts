@@ -10,6 +10,9 @@ import {
 export const APPAREL_SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 export const APPAREL_ONE_SIZE = ["One Size"] as const;
 
+/** Flat volume-first price for every live tee / hoodie SKU. */
+export const APPAREL_PRICE_CENTS = 2000; // $20
+
 /**
  * Apparel sub-sections.
  * - `collection`: multi-product listing pages (shirts, sweaters, …) —
@@ -214,17 +217,9 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
     subcategory: "shirts",
     name: "Heavyweight Tee",
     description: "Built big on purpose — soft, roomy, and easy to wear.",
-    priceCents: 4800,
+    priceCents: APPAREL_PRICE_CENTS,
     colors: ["black", "white", "grey"],
     sizes: [...APPAREL_SIZES],
-    sizePriceCents: {
-      XS: 4200,
-      S: 4500,
-      M: 4800,
-      L: 5100,
-      XL: 5400,
-      XXL: 5700,
-    },
     image: "/products/apparel/shirt-front-v3.jpg",
     images: [
       "/products/apparel/shirt-front-v3.jpg",
@@ -253,32 +248,9 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
     subcategory: "sweaters",
     name: "The Atelier Hoodie",
     description: "Heavyweight fleece hoodie with a clean, modern cut.",
-    priceCents: 7800,
+    priceCents: APPAREL_PRICE_CENTS,
     colors: ["black", "grey", "white"],
     sizes: [...APPAREL_SIZES],
-    // Color ladder capped so no SKU exceeds the site $85 max.
-    colorPriceCents: {
-      black: 7800,
-      grey: 8000,
-      white: 8200,
-    },
-    // Large is below Medium (and below the size average) so it reads as the deal.
-    sizePriceCents: {
-      XS: 7200,
-      S: 7500,
-      M: 7800,
-      L: 7400,
-      XL: 8000,
-      XXL: 8100,
-    },
-    sizeCompareAtCents: {
-      XS: 18000, // 60% off → $72
-      S: 18750, // 60% off → $75
-      M: 19500, // 60% off → $78
-      L: 18500, // 60% off → $74 (deal vs Medium)
-      XL: 20000, // 60% off → $80
-      XXL: 20250, // 60% off → $81
-    },
     image: "/products/apparel/hoodie-atelier-black-front-logo.jpg",
     images: [
       "/products/apparel/hoodie-atelier-black-front-logo.jpg",
@@ -506,7 +478,8 @@ export function apparelPriceCentsForSelection(
   return sizePrice;
 }
 
-export const HOODIE_MIN_SALE_CENTS = 7000;
+/** Floor kept for sale helpers; volume-first apparel has no compare-at sale. */
+export const HOODIE_MIN_SALE_CENTS = APPAREL_PRICE_CENTS;
 
 export type ApparelPriceOffer = {
   priceCents: number;

@@ -13,13 +13,13 @@ import { getProductThumbnail } from "@/lib/productImages";
 import { catalogSeedListedAt } from "@/lib/newListing";
 
 /** Site-wide ceiling — no catalog SKU may exceed this (volume-first ladder). */
-export const SITE_MAX_PRICE_CENTS = 8500; // $85
+export const SITE_MAX_PRICE_CENTS = 8500; // $85 (Gators)
 
-export const RECOVERY_AIR_SLIDES_PRICE_CENTS = 5500; // $55
-export const SLIP_ONS_PRICE_CENTS = 6500; // $65
-export const DRAGONFLY_PRICE_CENTS = 8500; // $85
-export const APOCALYPSE_BOOTS_PRICE_CENTS = 8500; // $85
-export const ALIEN_RUNNERS_PRICE_CENTS = 7500; // $75
+export const RECOVERY_AIR_SLIDES_PRICE_CENTS = 5000; // $50
+export const SLIP_ONS_PRICE_CENTS = 4500; // $45
+export const DRAGONFLY_PRICE_CENTS = 5500; // $55
+export const APOCALYPSE_BOOTS_PRICE_CENTS = 6000; // $60
+export const ALIEN_RUNNERS_PRICE_CENTS = 5500; // $55
 
 /** White Sport Clogs product photo — only shown when White is selected. */
 export const SLIP_ONS_WHITE_AD_IMAGE = "/products/slip-ons/white-ad.jpg";
@@ -144,7 +144,7 @@ export const APOCALYPSE_BOOTS_DESCRIPTION =
   "Apocalypse Boots — scale-textured 3D-printed boots with a bold stance and durable TPU structure engineered for hard miles.";
 
 export const APOCALYPSE_BOOTS_META_DESCRIPTION =
-  "Voronyz Apocalypse Boots — next-generation scale-textured 3D-printed boots in Black, Alien Green, and White. Durable TPU structure for hard miles. $85 at voronyz.com.";
+  "Voronyz Apocalypse Boots — next-generation scale-textured 3D-printed boots in Black, Alien Green, and White. Durable TPU structure for hard miles. $60 at voronyz.com.";
 
 export const ALIEN_RUNNERS_DESCRIPTION =
   "Alien Runners — smooth clog-inspired 3D-printed runners with a clean side profile and soft lattice underfoot, engineered for all-day glide.";
@@ -250,7 +250,7 @@ export const V3_SLIDES_DESCRIPTION =
   "Precision Voronoi lattice underfoot. Breathable upper. Engineered for everyday comfort, durability, and futuristic design.";
 
 export const V3_SLIDES_META_DESCRIPTION =
-  "Voronyz Recovery Air Slides — next-generation 3D-printed Voronoi lattice slides with foamed TPU cushioning. Shop at voronyz.com. $55.";
+  "Voronyz Recovery Air Slides — next-generation 3D-printed Voronoi lattice slides with foamed TPU cushioning. Shop at voronyz.com. $50.";
 
 export const V3_SLIDES_HOW_ITS_MADE =
   "Each pair is 3D-printed in foamed TPU AIR — soft underfoot, light on the foot, and engineered for everyday performance.";
