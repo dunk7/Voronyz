@@ -29,7 +29,7 @@ export default function HomeStlListing() {
 
       <div className="stl-portal__grid" role="list">
         {STL_SHOE_FILES.map((shoe, index) => {
-          const href = `${libraryHref}?primary=${encodeURIComponent(shoe.id)}`;
+          const href = `${libraryHref}?primary=${encodeURIComponent(shoe.id)}#stl-detail`;
           return (
             <Link
               key={shoe.id}

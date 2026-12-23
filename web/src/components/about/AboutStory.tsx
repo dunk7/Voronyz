@@ -21,10 +21,15 @@ export default function AboutStory({ priority = false }: AboutStoryProps) {
 
       <div className="prose prose-lg text-neutral-700 leading-relaxed space-y-5">
         <p>
-          We&apos;ve spent years perfecting 3D-printed footwear — the materials, the fit, the way a pair should feel when you actually wear it. Foamed TPU, lattice construction, and finishing that turns a print into a shoe. That work is how we got here.
+          Voronyz is a next-generation 3D-printed footwear brand. We engineer
+          precision Voronoi lattice shoes, Recovery Air Slides, Sport Clogs,
+          Dragonflies, Alien Runners, and Apocalypse Boots for unmatched comfort,
+          durability, and futuristic design.
         </p>
         <p>
-          Voronyz makes footwear meant for everyday life: light, cushioned, and built to last. Recyclable where it counts, designed around the foot, and finished to the standard of a real shoe company.
+          Foamed TPU, lattice construction, and production finishing turn advanced
+          manufacturing into footwear built for everyday life — light, cushioned,
+          recyclable where it counts, and designed around the foot.
         </p>
         <p>
           Follow along on{" "}
@@ -36,7 +41,7 @@ export default function AboutStory({ priority = false }: AboutStoryProps) {
           >
             Instagram @voronyz
           </a>{" "}
-          for new designs and what we&apos;re working on next.
+          for new designs and what we&apos;re building next.
         </p>
       </div>
     </div>

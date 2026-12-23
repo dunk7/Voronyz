@@ -50,8 +50,8 @@ async function createTestOrder() {
           orderNumber,
           lineItems: [
             {
-              name: "Voronyz V3 Slides",
-              productName: "Voronyz V3 Slides",
+              name: "Voronyz Recovery Air Slides",
+              productName: "Voronyz Recovery Air Slides",
               variantId: "test-variant-id",
               variantName: "Black",
               baseColor: "black",

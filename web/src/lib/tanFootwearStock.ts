@@ -53,7 +53,7 @@ export function extractLineItemColor(raw: Record<string, unknown>): string {
     }
   }
 
-  // Stripe description fallback: "V3 Slides - Bisque size 10 (Men's)" (or legacy Tan)
+  // Stripe description fallback: "Recovery Air Slides - Bisque size 10 (Men's)" (or legacy Tan / V3)
   if (typeof raw.name === "string") {
     const match = raw.name.match(/\s-\s+([A-Za-z#][A-Za-z0-9#-]*)\b/);
     if (match?.[1]) return match[1].trim().toLowerCase();

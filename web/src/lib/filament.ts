@@ -129,7 +129,7 @@ export const FILAMENT_MATERIALS = [
     id: FILAMENT_MATERIAL_PLA,
     label: "PLA",
     description:
-      "Rigid everyday filament — currently sold out. It holds fine detail, prints faster than either TPU, and stays firm — the spool for shells, jigs, and prototypes that should not flex. 1.75mm, 1kg, white. Free US shipping.",
+      "Rigid everyday filament — currently sold out. It holds fine detail, prints faster than either TPU, and stays firm — the spool for shells, jigs, and production parts that should not flex. 1.75mm, 1kg, white. Free US shipping.",
     summary:
       "Stiff PLA — sold out right now. It does not flex like TPU and it does not foam. Use it when the part should keep its shape. 1.75mm, 1kg, white.",
     printNotes: [

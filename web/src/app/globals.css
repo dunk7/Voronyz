@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 @theme {
+  /* Sitewide type = Space Grotesk (same face as "3D-PRINTED FOOTWEAR").
+     font-sans / font-mono both resolve here so utility classes can't escape it.
+     font-logo stays Geist Sans for the top-left VORONYZ navbar wordmark only. */
   --font-sans: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-mono: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-logo: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -64,11 +67,23 @@ body {
   -webkit-touch-callout: none;
 }
 
+/* Force Space Grotesk everywhere — only .font-logo (navbar VORONYZ) may opt out. */
+html,
+body,
 button,
 input,
 textarea,
-select {
-  font-family: inherit;
+select,
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* Top-left VORONYZ navbar wordmark keeps its own logo face. */
+.font-logo {
+  font-family: var(--font-logo) !important;
 }
 
 input,
@@ -252,7 +267,7 @@ video {
 
 .tech-eyebrow {
   margin: 0;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -459,6 +474,27 @@ html.site-dark main .footwear-pdp-surface .bg-neutral-100,
 html.site-dark main .footwear-pdp-surface [data-footwear-white-stage] {
   background-color: #ffffff !important;
   color: #121212;
+}
+
+/* Keep studio PDP copy dark on white (footwear + apparel), even in site-dark. */
+html.site-dark main .footwear-pdp-surface .text-neutral-900,
+html.site-dark main .footwear-pdp-surface .text-neutral-800,
+html.site-dark main .footwear-pdp-surface .text-neutral-700,
+html.site-dark main .footwear-pdp-surface .text-neutral-600,
+html.site-dark main .footwear-pdp-surface .text-neutral-500,
+html.site-dark main .footwear-pdp-surface .footwear-description {
+  color: #121212;
+}
+
+html.site-dark main .footwear-pdp-surface .text-neutral-500 {
+  color: #525252;
+}
+
+/* Gallery / garment stage stays opaque white so the arch grid never cuts behind product photos. */
+.footwear-pdp-surface .v3-gallery-white-stage,
+.footwear-pdp-surface [data-footwear-white-stage] {
+  background-color: #ffffff;
+  isolation: isolate;
 }
 
 /* R&D lab metric cards — pure white, elevated, thin top accent bars. */
@@ -691,7 +727,7 @@ html.site-dark main .footwear-pdp-surface [data-footwear-white-stage] {
 
 .home-editorial-hero__eyebrow {
   margin: 0 0 0.65rem;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif;
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -702,6 +738,7 @@ html.site-dark main .footwear-pdp-surface [data-footwear-white-stage] {
 .home-editorial-hero__title {
   margin: 0;
   max-width: 14ch;
+  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif;
   font-size: clamp(2.55rem, 9vw, 5.4rem);
   font-weight: 700;
   line-height: 0.92;
@@ -714,7 +751,7 @@ html.site-dark main .footwear-pdp-surface [data-footwear-white-stage] {
 .home-editorial-hero__sub {
   margin: 1rem 0 0;
   max-width: 36rem;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif;
   font-size: clamp(0.68rem, 1.7vw, 0.78rem);
   font-weight: 500;
   line-height: 1.55;

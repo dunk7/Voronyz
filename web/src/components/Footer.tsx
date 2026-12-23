@@ -28,7 +28,7 @@ export default function Footer() {
     <footer className={`border-t ${isHome ? "border-white/10 bg-black" : "border-black/5 bg-white"}`}>
       <div className={`container py-10 grid gap-8 md:grid-cols-4 ${bodyClass}`}>
         <div className="space-y-3">
-          <div className={`font-logo font-semibold ${isHome ? "text-white" : "text-black"}`}>
+          <div className={`font-semibold tracking-[0.2em] ${isHome ? "text-white" : "text-black"}`}>
             Voronyz
           </div>
           <p>Built for unmatched comfort, durability, and fit.</p>

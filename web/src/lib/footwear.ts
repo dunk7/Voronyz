@@ -131,19 +131,19 @@ export const SPORT_CLOGS_NAME = "Sport Clogs";
 
 /** PDP / listing copy — colors live on the swatches, not in this paragraph. */
 export const SLIP_ONS_DESCRIPTION =
-  "Engineered for easy everyday wear. Minimal 3D-printed sport clogs with a flexible lattice sole, clean silhouette, and all-day comfort.";
+  "Next-generation 3D-printed Sport Clogs with a flexible Voronoi lattice sole, clean silhouette, and all-day comfort engineered for everyday performance.";
 
 export const DRAGONFLY_DESCRIPTION =
-  "Engineered for walking and active days. Lightweight, breathable 3D-printed sneakers with a custom lattice sole for cushioning, fit, and style.";
+  "Dragonflies — lightweight, breathable 3D-printed sneakers with a precision lattice sole engineered for walking, active days, cushioning, fit, and style.";
 
 export const APOCALYPSE_BOOTS_DESCRIPTION =
-  "Scale-textured 3D-printed boots with a bold stance and durable TPU structure — comfort and presence for hard miles.";
+  "Apocalypse Boots — scale-textured 3D-printed boots with a bold stance and durable TPU structure engineered for hard miles.";
 
 export const APOCALYPSE_BOOTS_META_DESCRIPTION =
-  "Apocalypse Boots — scale-textured 3D-printed boots in Black, Alien Green, and White. Durable TPU structure for hard miles. $180 at voronyz.com.";
+  "Voronyz Apocalypse Boots — next-generation scale-textured 3D-printed boots in Black, Alien Green, and White. Durable TPU structure for hard miles. $180 at voronyz.com.";
 
 export const ALIEN_RUNNERS_DESCRIPTION =
-  "Smooth clog-inspired runners with a clean side profile and soft lattice underfoot — easy on, built for all-day glide.";
+  "Alien Runners — smooth clog-inspired 3D-printed runners with a clean side profile and soft lattice underfoot, engineered for all-day glide.";
 
 /**
  * Visible Nike-style product name (no “Voronyz” prefix).
@@ -243,13 +243,13 @@ export function footwearShowroomImageAlt(
 }
 
 export const V3_SLIDES_DESCRIPTION =
-  "Soft lattice underfoot. Breathable upper. Dialed for everyday comfort, durability, and fit.";
+  "Precision Voronoi lattice underfoot. Breathable upper. Engineered for everyday comfort, durability, and futuristic design.";
 
 export const V3_SLIDES_META_DESCRIPTION =
-  "Voronyz Recovery Air Slides — 3D-printed lattice slides with foamed TPU cushioning. Shop 3D-printed footwear at voronyz.com. $75.";
+  "Voronyz Recovery Air Slides — next-generation 3D-printed Voronoi lattice slides with foamed TPU cushioning. Shop at voronyz.com. $75.";
 
 export const V3_SLIDES_HOW_ITS_MADE =
-  "Each pair is 3D-printed in foamed TPU AIR — soft underfoot, light on the foot, and ready for everyday wear.";
+  "Each pair is 3D-printed in foamed TPU AIR — soft underfoot, light on the foot, and engineered for everyday performance.";
 
 /** Core footwear catalog — used as an immediate client seed when /api/search is slow or down. */
 export type FootwearCatalogItem = {

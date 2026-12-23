@@ -33,7 +33,7 @@ export default function V3Gallery({
   /**
    * Cover crops to fill the frame (apparel / default).
    * Contain shows the full photo — footwear listings use this so tightly
-   * framed shots (e.g. the first V3 Slides image) aren't clipped on the sides.
+   * framed shots (e.g. the first Recovery Air Slides image) aren't clipped on the sides.
    * Contain slides also get a modest inner inset so the photo corners clear the
    * rounded frame without looking zoomed out. Padding lives on the inner box —
    * percentage padding on the 300%-wide track would triple the inset.
