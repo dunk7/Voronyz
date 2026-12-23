@@ -4,6 +4,7 @@ import { Suspense, useMemo, useState, type ReactNode } from "react";
 import AddToCart, { type AddToCartProps } from "@/components/cart/AddToCart";
 import V3Gallery from "@/components/V3Gallery";
 import LogoLoader from "@/components/ui/LogoLoader";
+import { apparelImageAlt, isApparelSlug } from "@/lib/apparel";
 import {
   footwearShowroomImageAlt,
   slipOnsImagesForColor,
@@ -94,14 +95,18 @@ export default function PdpGalleryBuyBox({
         const shots = colorImages[key];
         if (shots && shots.length > 0) {
           const productName =
+            addToCartProps.productName?.replace(/^Voronyz\s+/i, "").trim() ||
             media[0]?.alt?.replace(/^Voronyz\s+/i, "").split("—")[0]?.trim() ||
-            "footwear";
+            "product";
+          const apparelProduct = isApparelSlug(addToCartProps.productSlug);
           const imageMedia = shots.map((src) => {
-            const matched = media.find((item) => item.src === src)?.alt;
+            const apparel = apparelProduct || /\/products\/apparel\//.test(src);
             return {
               type: "image" as const,
               src,
-              alt: matched || footwearShowroomImageAlt(src, productName),
+              alt: apparel
+                ? apparelImageAlt(src, productName, key)
+                : footwearShowroomImageAlt(src, productName),
             };
           });
           // Sport Clogs black multi-shot gallery keeps the motion clip near the end.
@@ -139,7 +144,15 @@ export default function PdpGalleryBuyBox({
       }
     }
     return applyV3SpinColorway(next, color);
-  }, [color, colorImages, colorMedia, leadWhiteSlipOns, media]);
+  }, [
+    addToCartProps.productName,
+    addToCartProps.productSlug,
+    color,
+    colorImages,
+    colorMedia,
+    leadWhiteSlipOns,
+    media,
+  ]);
 
   // Prefer a real product photo (never the 360 frame) for cart / share cover.
   const coverImage =

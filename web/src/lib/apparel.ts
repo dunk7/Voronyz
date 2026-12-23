@@ -155,6 +155,26 @@ export function apparelCoverObjectPositionClass(src: string): string {
   return APPAREL_COVER_OBJECT_TOP.has(src) ? "object-top" : "object-center";
 }
 
+/** Gallery view label from apparel asset path — Front / Back for PDP thumbs. */
+export function apparelGalleryViewLabel(src: string): "Front" | "Back" | "Studio" {
+  const file = src.split("/").pop()?.toLowerCase() ?? "";
+  if (/back/.test(file)) return "Back";
+  if (/front|logo/.test(file)) return "Front";
+  return "Studio";
+}
+
+/** Accessible PDP alt for an apparel colorway shot. */
+export function apparelImageAlt(
+  src: string,
+  productName: string,
+  color?: string | null,
+): string {
+  const view = apparelGalleryViewLabel(src);
+  const colorLabel = (color || "").trim();
+  const colorBit = colorLabel ? ` ${colorLabel}` : "";
+  return `Voronyz ${productName}${colorBit} — ${view}`;
+}
+
 /** Slugs removed from the live apparel catalog (cleaned up on ensure). */
 export const OBSOLETE_APPAREL_SLUGS = [
   "voronyz-technical-pants",

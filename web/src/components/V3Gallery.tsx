@@ -11,7 +11,10 @@ import {
   useCallback,
   useLayoutEffect,
 } from "react";
-import { apparelCoverObjectPositionClass } from "@/lib/apparel";
+import {
+  apparelCoverObjectPositionClass,
+  apparelGalleryViewLabel,
+} from "@/lib/apparel";
 import type { FootwearImageRecolor } from "@/lib/footwearRanking";
 import { SLIP_ONS_WHITE_AD_IMAGE } from "@/lib/footwear";
 import type { Spin360Config } from "@/lib/spin360";
@@ -434,6 +437,7 @@ export default function V3Gallery({
           className={`${imageFitClass(m.src)} pointer-events-none${whiteClass}`}
           priority={index <= 1}
           loading={index <= 2 ? "eager" : "lazy"}
+          decoding={index <= 2 ? "sync" : "async"}
           sizes="(max-width: 1024px) 100vw, 75vw"
           draggable={false}
         />
@@ -618,17 +622,29 @@ export default function V3Gallery({
       {/* Thumbnail strip — desktop only */}
       {media.length > 1 && (
         <div className="mt-3 hidden sm:flex flex-row overflow-x-auto gap-2.5 px-0.5 py-2 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-transparent">
-          {media.map((m, i) => (
+          {media.map((m, i) => {
+            const apparelView =
+              m.type === "image" && /\/products\/apparel\//.test(m.src)
+                ? apparelGalleryViewLabel(m.src)
+                : null;
+            const thumbFitContain = fit === "contain" || m.type === "spin360";
+            return (
             <button
               key={`thumb-${m.type}-${m.src}`}
               onClick={() => goTo(i)}
-              className={`group/thumb relative aspect-square w-20 rounded-xl overflow-hidden ring-1 transition-all duration-200 flex-shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2 ${
+              className={`group/thumb relative aspect-square w-20 overflow-hidden ring-1 transition-all duration-200 flex-shrink-0 focus:outline-none focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2 ${
+                fit === "contain" ? "rounded-[2px] bg-white" : "rounded-xl"
+              } ${
                 i === activeIndex
                   ? "ring-2 ring-black shadow-sm"
                   : "ring-black/10 hover:ring-black/30"
               }`}
               aria-label={
-                m.type === "spin360" ? "Show 360 degree view" : `Show media ${i + 1}`
+                m.type === "spin360"
+                  ? "Show 360 degree view"
+                  : apparelView
+                    ? `Show ${apparelView} view`
+                    : `Show media ${i + 1}`
               }
             >
               {m.type === "image" || m.type === "spin360" ? (
@@ -641,7 +657,11 @@ export default function V3Gallery({
                       alt={m.alt || "Thumb"}
                       color={recolorHex}
                       fill
-                      className={`object-cover ${apparelCoverObjectPositionClass(m.src)} transition-transform duration-200 group-hover/thumb:scale-105`}
+                      className={`${
+                        thumbFitContain
+                          ? "object-contain object-center bg-white"
+                          : `object-cover ${apparelCoverObjectPositionClass(m.src)}`
+                      } transition-transform duration-200 group-hover/thumb:scale-105`}
                       draggable={false}
                     />
                   ) : m.type === "spin360" && spinRecolorHex ? (
@@ -659,11 +679,12 @@ export default function V3Gallery({
                       alt={m.alt || "Thumb"}
                       fill
                       className={`${
-                        m.type === "spin360"
+                        thumbFitContain
                           ? "object-contain object-center bg-white"
                           : `object-cover ${apparelCoverObjectPositionClass(m.src)}`
                       } transition-transform duration-200 group-hover/thumb:scale-105`}
                       loading={i < 4 ? "eager" : "lazy"}
+                      decoding={i < 4 ? "sync" : "async"}
                       sizes="80px"
                       draggable={false}
                     />
@@ -672,6 +693,12 @@ export default function V3Gallery({
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex justify-center bg-gradient-to-t from-black/55 to-transparent pb-1.5 pt-4">
                       <span className="rounded bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-neutral-900">
                         360°
+                      </span>
+                    </div>
+                  ) : apparelView ? (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex justify-center bg-gradient-to-t from-black/45 to-transparent pb-1.5 pt-4">
+                      <span className="rounded-[2px] bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.12em] uppercase text-neutral-900">
+                        {apparelView}
                       </span>
                     </div>
                   ) : null}
@@ -706,7 +733,8 @@ export default function V3Gallery({
                 </div>
               )}
             </button>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

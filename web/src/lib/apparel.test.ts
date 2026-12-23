@@ -4,6 +4,8 @@ import {
   APPAREL_SIZES,
   HOODIE_MIN_SALE_CENTS,
   apparelCatalogProduct,
+  apparelGalleryViewLabel,
+  apparelImageAlt,
   apparelProductShopHref,
   apparelProductShopLabel,
   apparelUnavailableSizes,
@@ -122,6 +124,25 @@ test("flat-lay tee photos keep a centered square crop", () => {
   assert.equal(
     apparelCoverObjectPositionClass("/products/apparel/shirt-front-v3.jpg"),
     "object-center",
+  );
+});
+
+test("apparel gallery alts label Front and Back for PDP thumbs", () => {
+  assert.equal(
+    apparelGalleryViewLabel("/products/apparel/hoodie-atelier-black-front-logo.jpg"),
+    "Front",
+  );
+  assert.equal(
+    apparelGalleryViewLabel("/products/apparel/shirt-back-grey-voronyz.jpg"),
+    "Back",
+  );
+  assert.equal(
+    apparelImageAlt(
+      "/products/apparel/hoodie-atelier-grey-front-logo.jpg",
+      "The Atelier Hoodie",
+      "grey",
+    ),
+    "Voronyz The Atelier Hoodie grey — Front",
   );
 });
 

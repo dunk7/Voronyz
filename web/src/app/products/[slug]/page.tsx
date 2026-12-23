@@ -100,6 +100,7 @@ import {
 } from "@/lib/tanFootwearStock";
 import {
   apparelCatalogProduct,
+  apparelImageAlt,
   apparelProductShopHref,
   apparelProductShopLabel,
   apparelUnavailableSizes,
@@ -389,17 +390,18 @@ export default async function ProductDetailPage({
     initialColor && pdpColorImages?.[initialColor]?.length
       ? [...pdpColorImages[initialColor]!]
       : baseImages;
+  const galleryProductName =
+    slug === "v3-slides"
+      ? RECOVERY_AIR_SLIDES_NAME
+      : slug === "slip-ons"
+        ? SPORT_CLOGS_NAME
+        : product.name.replace(/^Voronyz\s+/i, "");
   const galleryMedia: Media[] = images.map((src) => ({
     type: "image" as const,
     src,
-    alt: footwearShowroomImageAlt(
-      src,
-      slug === "v3-slides"
-        ? RECOVERY_AIR_SLIDES_NAME
-        : slug === "slip-ons"
-          ? SPORT_CLOGS_NAME
-          : product.name.replace(/^Voronyz\s+/i, ""),
-    ),
+    alt: isApparel
+      ? apparelImageAlt(src, galleryProductName, initialColor)
+      : footwearShowroomImageAlt(src, galleryProductName),
   }));
   if (slug === "slip-ons") {
     galleryMedia.push({
