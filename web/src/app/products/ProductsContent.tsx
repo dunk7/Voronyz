@@ -619,7 +619,7 @@ export default function ProductsContent({
                   return p ? [p] : [];
                 }).map((p) => {
                   const slugKey = (p.slug || "").trim().toLowerCase();
-                  // Full-color bottle only — never hover-swap to black lifestyle.webp.
+                  // Full-color bottle only — never hover-swap to black studio lifestyle shots.
                   const { cover } = getImages(p);
                   const isNavigating = navigatingSlug === p.slug;
                   // Compact teaser label: scent name only (full title lives on the PDP).

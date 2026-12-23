@@ -187,8 +187,9 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
     homeSource.indexOf('id="engineering"'),
   );
   assert.doesNotMatch(celticBlock, /from-black\/60|bg-neutral-950|brightness-90/);
-  // Teaser cards stay on the white-bg bottle — never hover-swap to lifestyle.webp.
-  assert.doesNotMatch(celticBlock, /lifestyle\.webp|group-hover:opacity-0/);
+  // Teaser cards stay on the white-bg bottle — never hover-swap to black lifestyle shots.
+  assert.doesNotMatch(celticBlock, /lifestyle\.webp/);
+  assert.doesNotMatch(celticBlock, /group-hover:opacity-0/);
   assert.match(celticBlock, /Full-color bottle only/);
   // Homepage Apparel Rack lives above ProductsContent; Celtic Mist stays in this file.
   // Duplicate apparel teasers are omitted on home via omitHomeApparelTeaser.
