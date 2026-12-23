@@ -19,8 +19,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1] / "public" / "images" / "showroom"
-MAX_EDGE = 800
-WEBP_QUALITY = 78
+MAX_EDGE = 1200
+WEBP_QUALITY = 82
 
 FOLDERS: dict[str, list[str]] = {
     "slides": [
@@ -47,6 +47,10 @@ FOLDERS: dict[str, list[str]] = {
         "angle-03.webp",
         "angle-04.webp",
         "angle-05.webp",
+    ],
+    "alien-runners": [
+        "hero.webp",
+        "side.webp",
     ],
 }
 
