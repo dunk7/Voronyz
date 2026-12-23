@@ -178,6 +178,7 @@ export default function PdpGalleryBuyBox({
     : footwearImageRecolor(color);
 
   const forceWhiteStage = fit === "contain";
+  const apparelStudio = isApparelSlug(addToCartProps.productSlug);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-start">
@@ -194,9 +195,16 @@ export default function PdpGalleryBuyBox({
             imageRecolor={imageRecolor}
             spinRecolor={spinRecolor}
             whiteStudioContrast={
-              forceWhiteStage || color?.trim().toLowerCase() === "white"
+              apparelStudio
+                ? false
+                : forceWhiteStage || color?.trim().toLowerCase() === "white"
             }
-            className={galleryClassName}
+            apparelStudio={apparelStudio}
+            className={
+              apparelStudio
+                ? undefined
+                : galleryClassName
+            }
           />
         </div>
       </div>

@@ -23,14 +23,11 @@ type Props = {
   active: boolean;
 };
 
-/** Coverflow geometry — GPU-only, no hangers / rail / clips. */
-const RACK_ANGLE = 48;
-const CENTER_SCALE = 1.22;
-const SIDE_SCALE = 0.88;
-const CENTER_Z = 40;
-const SIDE_Z = -56;
-/** Lerp factor per frame (~smooth on 60fps without overshoot). */
-const LERP = 0.22;
+/** Spring / damped motion toward a fractional active index. */
+const SPRING = 0.14;
+const DAMPING = 0.78;
+const SETTLE_EPS = 0.0012;
+const VELOCITY_SNAP = 0.55;
 
 function tagPrice(cents: number) {
   return formatCentsAsCurrency(cents).replace(/\.00$/, "");
@@ -40,60 +37,66 @@ function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
 }
 
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
+function isMobileViewport() {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(max-width: 639px)").matches;
 }
 
-function styleFromOffset(offset: number) {
-  const t = clamp(Math.abs(offset), 0, 1.25);
-  const blend = clamp(t, 0, 1);
-  const side = offset < -0.02 ? -1 : offset > 0.02 ? 1 : 0;
-  const rotateY = side === 0 ? 0 : -side * RACK_ANGLE * blend;
-  const scale = CENTER_SCALE - (CENTER_SCALE - SIDE_SCALE) * blend;
-  const translateZ = CENTER_Z - (CENTER_Z - SIDE_Z) * blend;
-  const opacity = 1 - Math.max(0, t - 1) * 0.18;
-  // Deterministic zIndex with wide gaps — no Safari preserve-3d z-fighting.
-  const zIndex = Math.round(100 - Math.abs(offset) * 12);
-  return { rotateY, scale, translateZ, opacity, zIndex };
+/** SNUG-style coverflow from fractional offset `o` from the active index. */
+function styleFromOffset(o: number, mobile: boolean) {
+  const angle = mobile ? 22 : 26;
+  const slot = mobile ? 108 : 148;
+  const rotateY = clamp(o, -2.2, 2.2) * -angle;
+  const abs = Math.abs(o);
+  const translateX = o * slot;
+  const translateZ = -abs * 90;
+  const scale =
+    abs < 0.001
+      ? 1.18
+      : Math.max(0.72, 0.94 - 0.08 * Math.max(0, abs - 1));
+  const opacity = Math.max(0.55, 1 - 0.12 * abs);
+  const zIndex = Math.round(100 - abs * 12);
+  return { rotateY, scale, translateX, translateZ, opacity, zIndex };
 }
-
-type PieceMotion = {
-  rotateY: number;
-  scale: number;
-  translateZ: number;
-  opacity: number;
-  zIndex: number;
-};
 
 export default function ApparelRack({ active }: Props) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const stageRef = useRef<HTMLDivElement>(null);
   const visualRefs = useRef<Map<string, HTMLSpanElement>>(new Map());
-  const motionRef = useRef<Map<string, PieceMotion>>(new Map());
-  const targetRef = useRef<Map<string, PieceMotion>>(new Map());
+  const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const initialIndex = Math.max(
+    0,
+    Math.min(
+      Math.floor((SHOWROOM_APPAREL_RAIL.length - 1) / 2),
+      SHOWROOM_APPAREL_RAIL.length - 1,
+    ),
+  );
+  const indexRef = useRef(initialIndex);
+  const velocityRef = useRef(0);
+  const targetIndexRef = useRef(initialIndex);
+  const draggingRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
-    startScroll: number;
+    startIndex: number;
+    lastX: number;
+    lastT: number;
     moved: boolean;
   } | null>(null);
   const suppressClickRef = useRef(false);
   const rafRef = useRef(0);
   const loopingRef = useRef(false);
-  const focusIdRef = useRef(
-    SHOWROOM_APPAREL_RAIL[Math.min(1, SHOWROOM_APPAREL_RAIL.length - 1)]?.id ??
-      "",
-  );
-  const captionTimerRef = useRef(0);
+  const mobileRef = useRef(false);
+  const focusIdRef = useRef(SHOWROOM_APPAREL_RAIL[initialIndex]?.id ?? "");
 
   const [focusId, setFocusId] = useState<string>(
-    SHOWROOM_APPAREL_RAIL[Math.min(1, SHOWROOM_APPAREL_RAIL.length - 1)]?.id ??
+    SHOWROOM_APPAREL_RAIL[initialIndex]?.id ??
       SHOWROOM_APPAREL_RAIL[0]?.id ??
       "",
   );
 
   const pieces = SHOWROOM_APPAREL_RAIL;
   const focused = showroomApparelRailById(focusId) ?? pieces[0] ?? null;
+  const maxIndex = Math.max(0, pieces.length - 1);
 
   const setItemRef = useCallback((id: string, node: HTMLDivElement | null) => {
     if (node) itemRefs.current.set(id, node);
@@ -105,162 +108,127 @@ export default function ApparelRack({ active }: Props) {
     else visualRefs.current.delete(id);
   }, []);
 
-  const applyMotion = useCallback((id: string, m: PieceMotion) => {
-    const visual = visualRefs.current.get(id);
-    const node = itemRefs.current.get(id);
-    if (visual) {
-      visual.style.transform = `translate3d(0,0,${m.translateZ}px) rotateY(${m.rotateY}deg) scale(${m.scale})`;
-      visual.style.opacity = String(m.opacity);
-    }
-    if (node) {
-      node.style.zIndex = String(m.zIndex);
-    }
-  }, []);
+  const applyAll = useCallback(
+    (frac: number) => {
+      const mobile = mobileRef.current;
+      pieces.forEach((piece, i) => {
+        const o = i - frac;
+        const m = styleFromOffset(o, mobile);
+        const visual = visualRefs.current.get(piece.id);
+        const node = itemRefs.current.get(piece.id);
+        if (visual) {
+          visual.style.transform = `translate3d(${m.translateX}px,0,${m.translateZ}px) rotateY(${m.rotateY}deg) scale(${m.scale})`;
+          visual.style.opacity = String(m.opacity);
+        }
+        if (node) {
+          node.style.zIndex = String(m.zIndex);
+        }
+      });
 
-  /** Sample scroll → write targets only (no React). */
-  const sampleTargets = useCallback(() => {
-    const root = scrollRef.current;
-    if (!root) return "";
-
-    const rootRect = root.getBoundingClientRect();
-    const centerX = rootRect.left + rootRect.width / 2;
-    let bestId = "";
-    let bestDist = Number.POSITIVE_INFINITY;
-    const slot = Math.max(root.clientWidth * 0.22, 110);
-
-    for (const [id, node] of itemRefs.current) {
-      const rect = node.getBoundingClientRect();
-      const mid = rect.left + rect.width / 2;
-      const dist = Math.abs(mid - centerX);
-      const offset = (mid - centerX) / slot;
-      const style = styleFromOffset(offset);
-      targetRef.current.set(id, style);
-      if (!motionRef.current.has(id)) {
-        motionRef.current.set(id, { ...style });
-        applyMotion(id, style);
+      // Caption syncs to nearest center piece — no debounce lag.
+      const nearest = clamp(Math.round(frac), 0, maxIndex);
+      const nearestId = pieces[nearest]?.id ?? "";
+      if (nearestId && nearestId !== focusIdRef.current) {
+        focusIdRef.current = nearestId;
+        setFocusId(nearestId);
       }
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestId = id;
-      }
-    }
-    return bestId;
-  }, [applyMotion]);
+    },
+    [maxIndex, pieces],
+  );
 
-  /** Continuous rAF loop: lerp motion → DOM. Caption state is debounced. */
   const tick = useCallback(() => {
     loopingRef.current = true;
-    const bestId = sampleTargets();
 
-    let moving = false;
-    for (const [id, target] of targetRef.current) {
-      const cur = motionRef.current.get(id) ?? { ...target };
-      const next: PieceMotion = {
-        rotateY: lerp(cur.rotateY, target.rotateY, LERP),
-        scale: lerp(cur.scale, target.scale, LERP),
-        translateZ: lerp(cur.translateZ, target.translateZ, LERP),
-        opacity: lerp(cur.opacity, target.opacity, LERP),
-        zIndex: target.zIndex,
-      };
+    if (!draggingRef.current) {
+      const target = targetIndexRef.current;
+      const cur = indexRef.current;
+      const force = (target - cur) * SPRING;
+      velocityRef.current = (velocityRef.current + force) * DAMPING;
+      indexRef.current = cur + velocityRef.current;
+
       if (
-        Math.abs(next.rotateY - target.rotateY) > 0.05 ||
-        Math.abs(next.scale - target.scale) > 0.002 ||
-        Math.abs(next.translateZ - target.translateZ) > 0.15 ||
-        Math.abs(next.opacity - target.opacity) > 0.005
+        Math.abs(target - indexRef.current) < SETTLE_EPS &&
+        Math.abs(velocityRef.current) < SETTLE_EPS
       ) {
-        moving = true;
-      } else {
-        next.rotateY = target.rotateY;
-        next.scale = target.scale;
-        next.translateZ = target.translateZ;
-        next.opacity = target.opacity;
+        indexRef.current = target;
+        velocityRef.current = 0;
       }
-      motionRef.current.set(id, next);
-      applyMotion(id, next);
     }
 
-    if (bestId && bestId !== focusIdRef.current) {
-      focusIdRef.current = bestId;
-      // Debounce React caption update — never on every scroll frame.
-      if (captionTimerRef.current) window.clearTimeout(captionTimerRef.current);
-      captionTimerRef.current = window.setTimeout(() => {
-        setFocusId(bestId);
-      }, 90);
-    }
+    indexRef.current = clamp(indexRef.current, 0, maxIndex);
+    applyAll(indexRef.current);
 
-    if (moving || dragRef.current) {
+    const settling =
+      Math.abs(targetIndexRef.current - indexRef.current) > SETTLE_EPS ||
+      Math.abs(velocityRef.current) > SETTLE_EPS ||
+      draggingRef.current;
+
+    if (settling) {
       rafRef.current = requestAnimationFrame(tick);
     } else {
       loopingRef.current = false;
       rafRef.current = 0;
     }
-  }, [applyMotion, sampleTargets]);
+  }, [applyAll, maxIndex]);
 
   const kickLoop = useCallback(() => {
     if (loopingRef.current) return;
     rafRef.current = requestAnimationFrame(tick);
   }, [tick]);
 
-  useEffect(() => {
-    if (!active) return;
-    const id = pieces[Math.min(1, pieces.length - 1)]?.id;
-    if (!id) return;
-    requestAnimationFrame(() => {
-      const node = itemRefs.current.get(id);
-      node?.scrollIntoView({
-        inline: "center",
-        block: "nearest",
-        behavior: "auto",
-      });
-      focusIdRef.current = id;
-      setFocusId(id);
-      sampleTargets();
-      for (const [pid, target] of targetRef.current) {
-        motionRef.current.set(pid, { ...target });
-        applyMotion(pid, target);
+  const snapTo = useCallback(
+    (index: number, withVelocity = false) => {
+      const next = clamp(Math.round(index), 0, maxIndex);
+      targetIndexRef.current = next;
+      if (!withVelocity) {
+        // Keep current velocity for natural settle; only clear when hard-jumping.
       }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount/active centering only
-  }, [active]);
+      kickLoop();
+    },
+    [kickLoop, maxIndex],
+  );
 
   useEffect(() => {
     if (!active) return;
-    const root = scrollRef.current;
-    if (!root) return;
+    mobileRef.current = isMobileViewport();
+    const idx = clamp(
+      Math.floor((pieces.length - 1) / 2),
+      0,
+      Math.max(0, pieces.length - 1),
+    );
+    const id = pieces[idx]?.id;
+    if (!id) return;
+    focusIdRef.current = id;
+    setFocusId(id);
+    indexRef.current = idx;
+    targetIndexRef.current = idx;
+    velocityRef.current = 0;
+    // Apply immediately + next frame so first paint isn't an untransformed stack.
+    applyAll(idx);
+    requestAnimationFrame(() => applyAll(idx));
+  }, [active, applyAll, pieces]);
 
-    const onScroll = () => kickLoop();
+  useEffect(() => {
+    if (!active) return;
     const onResize = () => {
-      sampleTargets();
+      mobileRef.current = isMobileViewport();
+      applyAll(indexRef.current);
       kickLoop();
     };
-    sampleTargets();
-    kickLoop();
-    root.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
-
+    kickLoop();
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       loopingRef.current = false;
-      if (captionTimerRef.current) window.clearTimeout(captionTimerRef.current);
-      root.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
-  }, [active, kickLoop, sampleTargets]);
-
-  const scrollToId = useCallback((id: string, behavior: ScrollBehavior = "smooth") => {
-    const node = itemRefs.current.get(id);
-    node?.scrollIntoView({ inline: "center", block: "nearest", behavior });
-    kickLoop();
-  }, [kickLoop]);
+  }, [active, applyAll, kickLoop]);
 
   const scrollByDir = useCallback(
     (dir: -1 | 1) => {
-      const ids = pieces.map((p) => p.id);
-      const current = Math.max(0, ids.indexOf(focusIdRef.current));
-      const nextIndex = Math.max(0, Math.min(ids.length - 1, current + dir));
-      scrollToId(ids[nextIndex]!);
+      snapTo(targetIndexRef.current + dir);
     },
-    [pieces, scrollToId],
+    [snapTo],
   );
 
   useEffect(() => {
@@ -280,78 +248,93 @@ export default function ApparelRack({ active }: Props) {
 
   const onWheel = useCallback(
     (e: ReactWheelEvent<HTMLDivElement>) => {
-      const root = scrollRef.current;
-      if (!root) return;
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      if (Math.abs(e.deltaY) > 2) {
-        e.preventDefault();
-        root.scrollLeft += e.deltaY;
-        kickLoop();
-      }
+      if (Math.abs(e.deltaY) < 2 && Math.abs(e.deltaX) < 2) return;
+      e.preventDefault();
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      // Nudge fractional index; spring snaps after brief settle.
+      indexRef.current = clamp(indexRef.current + delta * 0.0045, 0, maxIndex);
+      targetIndexRef.current = clamp(
+        Math.round(indexRef.current + Math.sign(delta) * 0.15),
+        0,
+        maxIndex,
+      );
+      velocityRef.current = delta * 0.0008;
+      kickLoop();
     },
-    [kickLoop],
+    [kickLoop, maxIndex],
   );
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    if (e.button !== 0) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest(".thrifting-nav, .thrifting-cta, .thrifting-shop")) return;
-    const root = scrollRef.current;
-    if (!root) return;
+    draggingRef.current = true;
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
-      startScroll: root.scrollLeft,
+      startIndex: indexRef.current,
+      lastX: e.clientX,
+      lastT: performance.now(),
       moved: false,
     };
+    velocityRef.current = 0;
+    try {
+      stageRef.current?.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
-    const root = scrollRef.current;
-    if (!drag || !root || drag.pointerId !== e.pointerId) return;
-    if (e.pointerType !== "mouse") return;
+    if (!drag || drag.pointerId !== e.pointerId) return;
     const dx = e.clientX - drag.startX;
-    if (!drag.moved && Math.abs(dx) > 6) {
-      drag.moved = true;
-      try {
-        root.setPointerCapture(e.pointerId);
-      } catch {
-        // ignore
-      }
-    }
+    if (!drag.moved && Math.abs(dx) > 6) drag.moved = true;
     if (!drag.moved) return;
-    root.scrollLeft = drag.startScroll - dx;
+
+    const width = stageRef.current?.clientWidth || 360;
+    const slot = Math.max(width * 0.22, 96);
+    const next = clamp(drag.startIndex - dx / slot, 0, maxIndex);
+    indexRef.current = next;
+
+    const now = performance.now();
+    const dt = Math.max(8, now - drag.lastT);
+    const vx = (e.clientX - drag.lastX) / dt;
+    velocityRef.current = -vx * (slot / 16);
+    drag.lastX = e.clientX;
+    drag.lastT = now;
+    applyAll(next);
     kickLoop();
   };
 
-  const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+  const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
-    const root = scrollRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
-    if (root?.hasPointerCapture?.(e.pointerId)) {
-      root.releasePointerCapture(e.pointerId);
+    if (stageRef.current?.hasPointerCapture?.(e.pointerId)) {
+      stageRef.current.releasePointerCapture(e.pointerId);
     }
+    draggingRef.current = false;
     if (drag.moved) {
       suppressClickRef.current = true;
       window.setTimeout(() => {
         suppressClickRef.current = false;
       }, 0);
-      const id = focusIdRef.current;
-      if (id) scrollToId(id, "smooth");
+      const projected = indexRef.current + velocityRef.current * VELOCITY_SNAP;
+      snapTo(projected, true);
     }
     dragRef.current = null;
     kickLoop();
   };
 
-  function onPieceClick(e: ReactMouseEvent<HTMLAnchorElement>, id: string) {
+  function onPieceClick(e: ReactMouseEvent<HTMLAnchorElement>, index: number) {
     if (suppressClickRef.current || dragRef.current?.moved) {
       e.preventDefault();
       return;
     }
-    if (id !== focusIdRef.current) {
+    const id = pieces[index]?.id;
+    if (id && id !== focusIdRef.current) {
       e.preventDefault();
-      scrollToId(id, "smooth");
+      snapTo(index);
     }
   }
 
@@ -369,7 +352,7 @@ export default function ApparelRack({ active }: Props) {
         </p>
       </header>
 
-      <div className="thrifting-stage" data-apparel-white-stage="">
+      <div className="thrifting-stage" data-apparel-white-stage="" ref={stageRef}>
         <button
           type="button"
           className="thrifting-nav thrifting-nav--prev"
@@ -389,12 +372,11 @@ export default function ApparelRack({ active }: Props) {
 
         <div
           className="thrifting-scroll"
-          ref={scrollRef}
           onWheel={onWheel}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
         >
           <div className="thrifting-track">
             <div
@@ -402,11 +384,15 @@ export default function ApparelRack({ active }: Props) {
               role="list"
               aria-label="Apparel collection"
             >
-              {pieces.map((piece) => {
+              {pieces.map((piece, index) => {
                 const light =
                   piece.color === "white" ||
                   piece.color === "grey" ||
                   piece.color === "gray";
+                const whiteTee =
+                  piece.color === "white" &&
+                  !piece.productSlug.includes("hoodie") &&
+                  !/hoodie|sweater|fleece/i.test(piece.name);
                 const href = showroomApparelHref(piece);
                 const hoodie =
                   piece.productSlug.includes("hoodie") ||
@@ -420,6 +406,7 @@ export default function ApparelRack({ active }: Props) {
                     className={[
                       "thrifting-piece",
                       hoodie ? "thrifting-piece--hoodie" : "thrifting-piece--tee",
+                      whiteTee ? "thrifting-piece--white-tee" : "",
                     ]
                       .filter(Boolean)
                       .join(" ")}
@@ -427,7 +414,7 @@ export default function ApparelRack({ active }: Props) {
                     <Link
                       href={href}
                       className="thrifting-piece__hit"
-                      onClick={(e) => onPieceClick(e, piece.id)}
+                      onClick={(e) => onPieceClick(e, index)}
                       aria-label={`Shop ${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}`}
                     >
                       <span
@@ -437,7 +424,6 @@ export default function ApparelRack({ active }: Props) {
                         <span
                           className={`thrifting-garment${light ? " thrifting-garment--light" : ""}`}
                         >
-                          <span className="thrifting-wall-shadow" aria-hidden />
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={piece.frontImage}
@@ -449,6 +435,8 @@ export default function ApparelRack({ active }: Props) {
                             decoding="sync"
                             fetchPriority="high"
                           />
+                          <span className="thrifting-floor-shadow" aria-hidden />
+                          <span className="thrifting-contact-shadow" aria-hidden />
                         </span>
                       </span>
                     </Link>
