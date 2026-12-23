@@ -71,6 +71,8 @@ import { showroomColorImagesForProduct } from "@/lib/showroom";
 import {
   ALIEN_RUNNERS_DESCRIPTION,
   APOCALYPSE_BOOTS_DESCRIPTION,
+  APOCALYPSE_BOOTS_META_DESCRIPTION,
+  APOCALYPSE_BOOTS_SHOWROOM_IMAGES,
   DRAGONFLY_DESCRIPTION,
   DRAGONFLY_SHOWROOM_IMAGES,
   RECOVERY_AIR_SLIDES_NAME,
@@ -355,9 +357,7 @@ export default async function ProductDetailPage({
   const defaultImages = [...V3_SLIDES_IMAGES];
   const dragonflyImages = [...DRAGONFLY_SHOWROOM_IMAGES];
   const slipOnsImages = [...SLIP_ONS_SHOWROOM_IMAGES];
-  const apocalypseBootsImages = [
-    "/images/showroom/apocalypse-boots/black/hero.webp",
-  ];
+  const apocalypseBootsImages = [...APOCALYPSE_BOOTS_SHOWROOM_IMAGES];
   const alienRunnersImages = [
     "/images/showroom/alien-runners/black/hero.webp",
   ];
@@ -488,7 +488,11 @@ export default async function ProductDetailPage({
     product.variants[0]?.sku ||
     slug;
   const productSchema = productJsonLd({
-    name: isSlipOns ? `Voronyz ${SPORT_CLOGS_NAME}` : displayName,
+    name: isSlipOns
+      ? `Voronyz ${SPORT_CLOGS_NAME}`
+      : isApocalypseBoots
+        ? "Voronyz Apocalypse Boots"
+        : displayName,
     description:
       displayDescription ||
       product.description ||
@@ -926,8 +930,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (slug === "apocalypse-boots") {
     return pdpMetadata({
       titleName: "Apocalypse Boots",
-      description: APOCALYPSE_BOOTS_DESCRIPTION,
-      images: ["/images/showroom/apocalypse-boots/black/hero.webp"],
+      description: APOCALYPSE_BOOTS_META_DESCRIPTION,
+      images: [...APOCALYPSE_BOOTS_SHOWROOM_IMAGES],
       slug,
     });
   }

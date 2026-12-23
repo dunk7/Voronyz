@@ -57,7 +57,7 @@ test("swatches map named colors including Alien Green", () => {
   assert.equal(colorToCss("bisque"), "#d6b698");
   assert.equal(colorToCss("tan"), "#d6b698");
   assert.equal(colorToCss("orange"), "#cc763a");
-  assert.equal(colorToCss("green"), "#39C94A");
+  assert.equal(colorToCss("green"), "#26a83e");
   assert.equal(colorToCss("white"), "#f3f1ee");
   assert.equal(colorToCss("#007FFF"), "#007FFF");
 });
@@ -95,7 +95,7 @@ test("live footwear selectors only expose Black, White, and Alien Green", () => 
   assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("pink" as never), false);
   assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("bisque" as never), false);
   assert.equal(FOOTWEAR_PRIMARY_COLORS.includes("tan" as never), false);
-  assert.equal(colorToCss("green"), "#39C94A");
+  assert.equal(colorToCss("green"), "#26a83e");
   const pdp = readFileSync(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(pdp, /FOOTWEAR_PRIMARY_COLORS/);
   assert.doesNotMatch(pdp, /FOOTWEAR_SOLD_OUT_COLORS/);

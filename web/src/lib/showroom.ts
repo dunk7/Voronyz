@@ -271,6 +271,18 @@ const MULTI_ANGLE_PDP_FRAMES = [
   "angle-05",
 ] as const;
 
+/** Apocalypse Boots c7h-ab Size 11 studio cutouts — locked camera across colorways. */
+const APOCALYPSE_BOOTS_PDP_FRAMES = [
+  "hero",
+  "front_34",
+  "front",
+  "rear_34",
+  "heel",
+  "side_medial",
+  "top",
+  "sole",
+] as const;
+
 function showroomPdpFrames(
   folder: string,
   color: string,
@@ -310,7 +322,9 @@ export function showroomColorImagesForProduct(
       ? SLIDES_PDP_FRAMES
       : folder === "slip-ons" || folder === "dragonflies"
         ? MULTI_ANGLE_PDP_FRAMES
-        : (["hero"] as const);
+        : folder === "apocalypse-boots"
+          ? APOCALYPSE_BOOTS_PDP_FRAMES
+          : (["hero"] as const);
 
   const map: Record<string, string[]> = {};
   for (const color of item.colors) {

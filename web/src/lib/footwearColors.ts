@@ -11,10 +11,10 @@ export const FOOTWEAR_PRIMARY_COLORS = ["black", "green", "white"] as const;
 export type FootwearPrimaryColor = (typeof FOOTWEAR_PRIMARY_COLORS)[number];
 
 /**
- * Vibrant Alien Green swatch — matches the locked showroom green renders.
+ * True rich Alien Green swatch — matches locked showroom green renders (#26a83e).
  * Mid-tone kept for canvas recolor blends on legacy studio masters.
  */
-export const ALIEN_NEON_GREEN_SWATCH = "#39C94A";
+export const ALIEN_NEON_GREEN_SWATCH = "#26a83e";
 export const ALIEN_GREEN_MID_SWATCH = "#B2ED6F";
 export const ALIEN_NEON_GREEN_LABEL = "Alien Green";
 
@@ -60,6 +60,7 @@ export function footwearColorLabel(color: string): string {
   if (FOOTWEAR_COLOR_LABELS[key]) return FOOTWEAR_COLOR_LABELS[key];
   if (key.startsWith("#")) {
     if (
+      key === "#26a83e" ||
       key === "#39c94a" ||
       key === "#c0ea57" ||
       key === "#b2ed6f" ||

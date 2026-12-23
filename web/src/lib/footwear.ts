@@ -39,6 +39,18 @@ export const DRAGONFLY_SHOWROOM_IMAGES = [
   "/images/showroom/dragonflies/black/angle-05.webp",
 ] as const;
 
+/** Apocalypse Boots c7h-ab Size 11 — locked toe-RIGHT showroom cutouts. */
+export const APOCALYPSE_BOOTS_SHOWROOM_IMAGES = [
+  "/images/showroom/apocalypse-boots/black/hero.webp",
+  "/images/showroom/apocalypse-boots/black/front_34.webp",
+  "/images/showroom/apocalypse-boots/black/front.webp",
+  "/images/showroom/apocalypse-boots/black/rear_34.webp",
+  "/images/showroom/apocalypse-boots/black/heel.webp",
+  "/images/showroom/apocalypse-boots/black/side_medial.webp",
+  "/images/showroom/apocalypse-boots/black/top.webp",
+  "/images/showroom/apocalypse-boots/black/sole.webp",
+] as const;
+
 /**
  * One strong hero per Sport Clog body color. Live Black / White / Alien Green use
  * locked-camera showroom heroes (no rotation jump). Legacy grey / orange / pink
@@ -127,6 +139,9 @@ export const DRAGONFLY_DESCRIPTION =
 export const APOCALYPSE_BOOTS_DESCRIPTION =
   "Scale-textured 3D-printed boots with a bold stance and durable TPU structure — comfort and presence for hard miles.";
 
+export const APOCALYPSE_BOOTS_META_DESCRIPTION =
+  "Apocalypse Boots — scale-textured 3D-printed boots in Black, Alien Green, and White. Durable TPU structure for hard miles. $180 at voronyz.com.";
+
 export const ALIEN_RUNNERS_DESCRIPTION =
   "Smooth clog-inspired runners with a clean side profile and soft lattice underfoot — easy on, built for all-day glide.";
 
@@ -184,7 +199,12 @@ const SHOWROOM_FRAME_ALT: Record<string, string> = {
   hero: "side view, toe right",
   front: "front view",
   back: "heel view",
+  heel: "heel view",
   top: "top view",
+  sole: "sole view",
+  "front_34": "front three-quarter view",
+  "rear_34": "rear three-quarter view",
+  side_medial: "medial side view, toe right",
   "top-threequarter": "high three-quarter view",
   "rear-threequarter": "rear three-quarter view",
   "angle-01": "three-quarter view",
@@ -273,11 +293,7 @@ export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
     name: "Apocalypse Boots",
     description: APOCALYPSE_BOOTS_DESCRIPTION,
     priceCents: APOCALYPSE_BOOTS_PRICE_CENTS,
-    images: [
-      "/images/showroom/apocalypse-boots/black/hero.webp",
-      "/images/showroom/apocalypse-boots/green/hero.webp",
-      "/images/showroom/apocalypse-boots/white/hero.webp",
-    ],
+    images: [...APOCALYPSE_BOOTS_SHOWROOM_IMAGES],
   },
   {
     slug: "alien-runners",
