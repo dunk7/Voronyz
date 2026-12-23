@@ -19,11 +19,13 @@ const cartSource = readFileSync(
 test("mobile winter pair silently opts in (no Continue modal required)", () => {
   assert.match(popupSource, /max-width:\s*767\.98px/);
   assert.match(popupSource, /writeWinterPairOptIn\(\)/);
-  // Discount auto-applies on desktop + mobile before any modal Continue (Pass #8).
+  // Discount auto-applies on desktop + mobile before any banner interaction.
   const optInIdx = popupSource.indexOf("writeWinterPairOptIn()");
   const mobileReturnIdx = popupSource.indexOf("if (mq.matches) return");
   assert.ok(optInIdx >= 0 && mobileReturnIdx > optInIdx);
   assert.doesNotMatch(popupSource, /setTimeout\([^,]+,\s*900\)/);
+  assert.doesNotMatch(popupSource, /winter-jump-snow\.jpg/);
+  assert.match(popupSource, /data-winter-promo-banner/);
 });
 
 test("CartClient uses isWinterPairEnabled so mobile widths get the same discount", () => {

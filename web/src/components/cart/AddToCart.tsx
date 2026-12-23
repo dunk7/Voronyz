@@ -29,6 +29,7 @@ import {
 } from "@/lib/footwearSizing";
 import { useFilamentSelection } from "@/components/products/FilamentSelection";
 import ShareProductButton from "@/components/products/ShareProductButton";
+import { shouldShowMobileStickyAtc } from "@/lib/pdpMobileStickyAtc";
 import {
   FILAMENT_BULK_PRICE_CENTS,
   FILAMENT_BULK_QTY_THRESHOLD,
@@ -582,8 +583,8 @@ export default function AddToCart({
   }, [selectedPrimary, onPrimaryColorChange]);
 
   // Mobile sticky ATC: reveal after the inline ATC scrolls above the fold;
-  // hide when <footer> enters the viewport OR when FAQ intersects only the
-  // sticky bar's bottom ~80px band (so mid-scroll FAQ never blocks the bar).
+  // hide when <footer> enters the viewport. Do NOT gate on FAQ — FAQ uses
+  // mobile bottom padding / scroll-margin so rows stay clear of the bar.
   useEffect(() => {
     if (!isFootwearBuyBox) {
       setStickyAtcVisible(false);
@@ -593,17 +594,15 @@ export default function AddToCart({
     if (!node) return;
 
     let footerInView = false;
-    let faqInStickyBand = false;
     const footer = document.querySelector("footer");
-    const faq = document.querySelector("[data-pdp-faq]");
-    /** Matches .pdp-mobile-sticky-atc height (py-3 + button + safe-area). */
-    const STICKY_BAND_PX = 80;
 
     const syncSticky = () => {
       const rect = node.getBoundingClientRect();
-      const inlineScrolledPast = rect.bottom < 0;
       setStickyAtcVisible(
-        inlineScrolledPast && !footerInView && !faqInStickyBand,
+        shouldShowMobileStickyAtc({
+          inlineAtcBottom: rect.bottom,
+          footerInView,
+        }),
       );
     };
 
@@ -612,28 +611,6 @@ export default function AddToCart({
     window.addEventListener("resize", syncSticky);
 
     const observers: IntersectionObserver[] = [];
-    let faqIo: IntersectionObserver | null = null;
-
-    const stickyBandMargin = () =>
-      `-${Math.max(0, window.innerHeight - STICKY_BAND_PX)}px 0px 0px 0px`;
-
-    const observeFaqBand = () => {
-      if (!faq || typeof IntersectionObserver === "undefined") return;
-      faqIo?.disconnect();
-      faqIo = new IntersectionObserver(
-        (entries) => {
-          faqInStickyBand = entries.some((entry) => entry.isIntersecting);
-          syncSticky();
-        },
-        {
-          root: null,
-          threshold: 0,
-          // Bottom-band only — FAQ mid-viewport must not hide the sticky bar.
-          rootMargin: stickyBandMargin(),
-        },
-      );
-      faqIo.observe(faq);
-    };
 
     if (typeof IntersectionObserver !== "undefined") {
       const inlineIo = new IntersectionObserver(() => syncSticky(), {
@@ -655,22 +632,12 @@ export default function AddToCart({
         footerIo.observe(footer);
         observers.push(footerIo);
       }
-
-      observeFaqBand();
     }
-
-    const onResizeFaqBand = () => {
-      observeFaqBand();
-      syncSticky();
-    };
-    window.addEventListener("resize", onResizeFaqBand);
 
     return () => {
       window.removeEventListener("scroll", syncSticky);
       window.removeEventListener("resize", syncSticky);
-      window.removeEventListener("resize", onResizeFaqBand);
       observers.forEach((io) => io.disconnect());
-      faqIo?.disconnect();
     };
   }, [isFootwearBuyBox]);
 

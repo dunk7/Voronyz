@@ -684,7 +684,7 @@ export default async function ProductDetailPage({
               ? "contain"
               : "cover"
           }
-          galleryClassName="[&>div:first-of-type]:rounded-none sm:[&>div:first-of-type]:rounded-2xl lg:[&>div:first-of-type]:rounded-3xl [&>div:first-of-type]:ring-0 sm:[&>div:first-of-type]:ring-1"
+          galleryClassName="[&>div:first-of-type]:rounded-[2px] [&>div:first-of-type]:ring-1 [&>div:first-of-type]:ring-black/5"
           addToCartProps={{
             variants: product.variants,
             primaryColors: isFilament
@@ -752,7 +752,7 @@ export default async function ProductDetailPage({
             productSlug: slug,
           }}
           footer={
-            <div className="flex items-center gap-4 text-xs text-neutral-500">
+            <div className="flex min-h-5 items-center gap-4 text-xs text-neutral-500">
               <Link href={shopHref} className="underline hover:no-underline">← {shopLabel}</Link>
               {!isTrailMix && !(isApparel && apparelItem?.comingSoon) && (
                 <span className="inline-flex items-center gap-1 text-emerald-600 font-medium">
@@ -770,7 +770,7 @@ export default async function ProductDetailPage({
             </div>
           }
         >
-          <div className="space-y-3">
+          <div className="min-h-[5.5rem] space-y-3">
             <h1
               className={
                 isApparel
@@ -868,7 +868,7 @@ export default async function ProductDetailPage({
 
         {!isFilament && (
         <div
-          className="mt-12 max-md:scroll-mt-[5.5rem] max-md:pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))]"
+          className="mt-12 max-md:scroll-mt-24 max-md:pb-24"
           data-pdp-faq=""
         >
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">FAQs</h2>

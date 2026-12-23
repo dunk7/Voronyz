@@ -183,8 +183,17 @@ export default function PdpGalleryBuyBox({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-start">
       <div className="lg:col-span-8">
+        {/*
+          Reserve square stage height (+ desktop thumb strip min-height inside
+          V3Gallery) so Slow 4G hydration cannot collapse the gallery column.
+        */}
         <div
-          className="lg:rounded-none -mx-0 sm:mx-0 bg-white"
+          className={`relative -mx-0 w-full bg-white sm:mx-0${
+            apparelStudio
+              ? ""
+              : " min-h-[min(100vw,42rem)] sm:min-h-[calc(min(100vw,48rem)+5.5rem)] lg:min-h-[calc(min(52rem,100%)+5.5rem)]"
+          }`}
+          data-pdp-gallery-shell=""
           data-footwear-white-stage={forceWhiteStage ? "" : undefined}
         >
           <V3Gallery
@@ -213,7 +222,7 @@ export default function PdpGalleryBuyBox({
           {children}
           <Suspense
             fallback={
-              <div className="h-[48px] rounded-full bg-neutral-100 flex items-center justify-center">
+              <div className="flex min-h-[22rem] items-center justify-center rounded-[2px] bg-neutral-100">
                 <LogoLoader size="sm" showBar={false} className="!gap-0 scale-75" />
               </div>
             }

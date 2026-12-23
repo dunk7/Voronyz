@@ -654,7 +654,7 @@ export default function Header() {
             <div className="flex flex-col gap-1">
               <Link
                 href="/cart"
-                className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-bold uppercase tracking-[0.2em] transition-all duration-200 ${
+                className={`flex items-center gap-3 rounded-[2px] px-4 py-3.5 text-[15px] font-bold uppercase tracking-[0.2em] transition-all duration-200 ${
                   pathname === "/cart"
                     ? "bg-white/10 text-white"
                     : "text-white/70 hover:bg-white/[.06] hover:text-white"
@@ -689,7 +689,7 @@ export default function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-[15px] font-bold uppercase tracking-[0.2em] transition-all duration-200 ${
+                  className={`flex items-center gap-3 rounded-[2px] px-4 py-3.5 text-[15px] font-bold uppercase tracking-[0.2em] transition-all duration-200 ${
                     item.active
                       ? "bg-white/10 text-white"
                       : "text-white/70 hover:bg-white/[.06] hover:text-white"

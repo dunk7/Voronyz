@@ -64,7 +64,7 @@ function productCardImageFitClass(slug: string, src: string): string {
 
 /** Shop-all CTA under the home Footwear and Apparel teasers — shared width so both match. */
 const SHOP_ALL_CTA_CLASS =
-  "inline-flex h-11 w-60 items-center justify-center whitespace-nowrap rounded-md bg-neutral-900 px-7 text-sm font-bold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2";
+  "inline-flex h-11 w-60 items-center justify-center whitespace-nowrap rounded-[2px] bg-neutral-900 px-7 text-sm font-bold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2";
 
 type Product = FootwearListProduct;
 
@@ -321,9 +321,7 @@ export default function ProductsContent({
     : useFootwearBrowse || isEngineeringCatalog
       ? "studio-white-page min-h-[80vh] bg-[#FFFFFF]"
       : "min-h-[80vh] bg-[#F6F5F1]";
-  const engineeringCardRadius = isEngineeringCatalog
-    ? "rounded-[2px]"
-    : "rounded-2xl";
+  const engineeringCardRadius = "rounded-[2px]";
 
   /* ── Logo loader only when we have nothing to show yet ── */
   if (loading && products.length === 0) {
@@ -728,7 +726,7 @@ export default function ProductsContent({
                   No mystery third-party foam. Material science, end to end.
                 </p>
               </div>
-              <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-2xl bg-[#FFFFFF] ring-1 ring-black/5 sm:mb-10 sm:rounded-3xl">
+              <div className="mx-auto mb-8 max-w-3xl overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/5 sm:mb-10">
                 <div className="relative aspect-[4/3] w-full bg-[#FFFFFF]">
                   <SoftImage
                     src="/images/extruder-real.jpg"
@@ -757,7 +755,7 @@ export default function ProductsContent({
                         }`}
                       >
                         <div
-                          className={`relative aspect-square w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-[0_10px_28px_rgba(18,18,20,0.05)] transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
+                          className={`relative aspect-square w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5 shadow-[0_10px_28px_rgba(18,18,20,0.05)] transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
                             isNavigating ? "ring-black/10 shadow-xl" : ""
                           }`}
                         >
@@ -791,7 +789,7 @@ export default function ProductsContent({
                             </div>
                           )}
                           {isNavigating && (
-                            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-black/20 backdrop-blur-[2px]">
+                            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[2px] bg-black/20 backdrop-blur-[2px]">
                               <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
                             </div>
                           )}
