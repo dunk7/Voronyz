@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  /* Sitewide type = Space Grotesk (same face as "3D-PRINTED FOOTWEAR").
-     font-sans / font-mono both resolve here so utility classes can't escape it.
+  /* Sitewide type = Space Grotesk (exact face on "3D-PRINTED FOOTWEAR").
+     font-sans / font-mono / font-display all resolve here so utility classes can't escape it.
      font-logo stays Geist Sans for the top-left VORONYZ navbar wordmark only. */
-  --font-sans: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-mono: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-sans: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-display: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-logo: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -61,13 +62,16 @@ body {
   background: #000000;
   background-color: #000000;
   color: var(--foreground);
-  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
-/* Force Space Grotesk everywhere — only .font-logo (navbar VORONYZ) may opt out. */
+/*
+  Lock literally all text to the "3D-PRINTED FOOTWEAR" face (Space Grotesk).
+  The ONLY exception is .font-logo on the top-left VORONYZ header wordmark.
+*/
 html,
 body,
 button,
@@ -77,12 +81,23 @@ select,
 code,
 pre,
 kbd,
-samp {
-  font-family: var(--font-space), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+samp,
+*,
+*::before,
+*::after {
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+.font-sans,
+.font-mono,
+.font-display {
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji" !important;
 }
 
 /* Top-left VORONYZ navbar wordmark keeps its own logo face. */
-.font-logo {
+.font-logo,
+.voronyz-header-logo,
+header a[aria-label="Voronyz home"] .font-logo {
   font-family: var(--font-logo) !important;
 }
 
@@ -230,13 +245,15 @@ video {
   margin-left: -50vw;
   margin-right: -50vw;
   isolation: isolate;
-  overflow: hidden;
+  /* clip (not hidden) — overflow:hidden on ancestors breaks position:sticky. */
+  overflow-x: clip;
+  overflow-y: visible;
   background: #ffffff;
   color: #121214;
   padding: 0;
 }
 
-/* Apparel 3D rack needs visible overflow for rotateY / translateZ depth. */
+/* Apparel 3D rack needs visible overflow for rotateY / translateZ depth + sticky. */
 .home-arch-section--apparel {
   overflow: visible;
 }
@@ -880,7 +897,8 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
   margin-left: -50vw;
   margin-right: -50vw;
   isolation: isolate;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   background: #ffffff;
   color: var(--tech-lab-ink);
   padding: 3.25rem 0 3.75rem;
@@ -903,6 +921,57 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
   .home-lab-section__inner {
     padding: 0 1.75rem;
   }
+}
+
+/*
+  Celtic Mist + other white lab sections must stay crisp studio-white even when
+  site-dark remaps Tailwind neutrals to pale ink on charcoal. Without this,
+  scent names go #f5f5f5 on #ffffff and read as "greyed out".
+*/
+html.site-dark main .home-lab-section,
+html.site-dark main .home-arch-section {
+  background-color: #ffffff !important;
+  color: #121214;
+  --color-neutral-50: #ffffff;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #e5e5e5;
+}
+
+html.site-dark main .home-lab-section .bg-white,
+html.site-dark main .home-lab-section .bg-neutral-50,
+html.site-dark main .home-arch-section .bg-white {
+  background-color: #ffffff !important;
+}
+
+html.site-dark main .home-lab-section .text-neutral-900,
+html.site-dark main .home-lab-section .text-neutral-800,
+html.site-dark main .home-lab-section .text-black,
+html.site-dark main .home-lab-section .celtic-mist-card__name,
+html.site-dark main .home-lab-section #home-celtic-mist-heading,
+html.site-dark main .home-lab-section #home-stl-heading,
+html.site-dark main .home-lab-section #home-engineering-heading {
+  color: #121214 !important;
+}
+
+html.site-dark main .home-lab-section .text-neutral-700,
+html.site-dark main .home-lab-section .text-neutral-600,
+html.site-dark main .home-lab-section .text-neutral-500,
+html.site-dark main .home-lab-section .celtic-mist-copy,
+html.site-dark main .home-lab-section .celtic-mist-card__price {
+  color: #4a4a4c !important;
+}
+
+/* Full-color Celtic Mist photos — never grayscale / brightness wash. */
+.celtic-mist-section .celtic-mist-photo,
+.celtic-mist-section img {
+  filter: none !important;
+  opacity: 1 !important;
+  -webkit-filter: none !important;
+}
+
+.celtic-mist-section .celtic-mist-hero,
+.celtic-mist-section .celtic-mist-card > div {
+  background-color: #ffffff !important;
 }
 
 /* Flagship homepage hero — framed SF runner photo on technical obsidian grid.

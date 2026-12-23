@@ -300,7 +300,7 @@ export default function Header() {
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-3" aria-label="Voronyz home">
               <LogoMark size={40} tone="light" animate={false} priority />
-              <span className="font-logo text-lg sm:text-xl font-semibold tracking-[0.2em] text-white">VORONYZ</span>
+              <span className="font-logo voronyz-header-logo text-lg sm:text-xl font-semibold tracking-[0.2em] text-white">VORONYZ</span>
             </Link>
             <nav className="hidden xl:flex items-center gap-1 ml-2 min-w-0">
               <Link
@@ -519,7 +519,7 @@ export default function Header() {
           aria-label="Site menu"
         >
           <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-5">
-            <span className="font-logo text-sm font-semibold tracking-[0.2em]">
+            <span className="text-sm font-semibold tracking-[0.2em]">
               MENU
             </span>
             <button

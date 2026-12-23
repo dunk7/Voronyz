@@ -553,7 +553,7 @@ export default function ProductsContent({
           <section
             id="celtic-mist"
             aria-labelledby="home-celtic-mist-heading"
-            className="home-lab-section"
+            className="home-lab-section celtic-mist-section"
           >
             <div className="tech-grid tech-grid--arch" aria-hidden />
             {/* Legacy hash target so /#aine-fern still lands on this partner block. */}
@@ -566,10 +566,10 @@ export default function ProductsContent({
               >
                 Celtic Mist
               </h2>
-              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-600">
+              <p className="celtic-mist-copy mt-3 text-sm sm:text-[15px] leading-relaxed text-[#3a3a3c]">
                 {CELTIC_MIST_PARTNER_LEDE}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+              <p className="celtic-mist-copy mt-2 text-sm leading-relaxed text-[#4a4a4c]">
                 {CELTIC_MIST_PARTNER_SUPPORT}
               </p>
             </div>
@@ -578,14 +578,14 @@ export default function ProductsContent({
               <Link
                 href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
                 onClick={(e) => handleCardClick(e, HOME_CELTIC_MIST_TEASER_SLUGS[0])}
-                className="group relative block w-full overflow-hidden rounded-2xl bg-neutral-950 ring-1 ring-white/10 transition-all duration-300 hover:shadow-xl hover:ring-white/20 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
+                className="celtic-mist-hero group relative block w-full overflow-hidden rounded-2xl bg-white ring-1 ring-black/10 transition-all duration-300 hover:shadow-xl hover:ring-black/15 sm:rounded-3xl aspect-[16/9] sm:aspect-[21/9]"
               >
                 {/* Mobile 16:9 — Celtic Mist spray hero. */}
                 <SoftImage
                   src={CELTIC_MIST_LIFESTYLE_SHOES}
                   alt="Celtic Mist freshening spray — keep every Voronyz pair fresh"
                   fill
-                  className="object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:hidden"
+                  className="celtic-mist-photo object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:hidden"
                   sizes="100vw"
                 />
                 {/* Desktop 21:9 — same spray hero, wide crop. */}
@@ -593,15 +593,16 @@ export default function ProductsContent({
                   src={CELTIC_MIST_LIFESTYLE_SHOES_WIDE}
                   alt="Celtic Mist freshening spray — keep every Voronyz pair fresh"
                   fill
-                  className="hidden object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:block"
+                  className="celtic-mist-photo hidden object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] sm:block"
                   sizes="64rem"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent" />
+                {/* Light caption scrim only — never a grey/black wash over the product. */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/35 via-black/10 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 text-white">
-                  <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/80">
+                  <p className="text-xs font-medium uppercase tracking-[0.18em] text-white">
                     {CELTIC_MIST_HERO_EYEBROW}
                   </p>
-                  <p className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight">
+                  <p className="mt-1 text-lg sm:text-2xl font-semibold tracking-tight text-white">
                     {CELTIC_MIST_HERO_LINE}
                   </p>
                 </div>
@@ -623,24 +624,24 @@ export default function ProductsContent({
                       key={p.id}
                       href={`/products/${p.slug}`}
                       onClick={(e) => handleCardClick(e, p.slug)}
-                      className={`group block w-full min-w-0 outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
+                      className={`celtic-mist-card group block w-full min-w-0 outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
                         isNavigating ? "pointer-events-none" : ""
                       }`}
                     >
                       <div
-                        className={`relative aspect-square w-full overflow-hidden rounded-xl bg-neutral-50 ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 sm:rounded-3xl ${
-                          isNavigating ? "ring-black/10 shadow-xl" : ""
+                        className={`relative aspect-square w-full overflow-hidden rounded-xl bg-white ring-1 ring-black/8 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/12 sm:rounded-3xl ${
+                          isNavigating ? "ring-black/12 shadow-xl" : ""
                         }`}
                       >
-                        <div className="absolute inset-0">
+                        <div className="absolute inset-0 bg-white">
                           <SoftImage
                             key={cover}
                             src={cover}
                             alt={p.name}
                             fill
-                            className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
+                            className={`celtic-mist-photo ${productCardImageFitClass(slugKey, cover)} transition-transform duration-500 ${
                               alt ? "group-hover:opacity-0" : "group-hover:scale-105"
-                            } ${isNavigating ? "scale-105 brightness-90" : ""}`}
+                            }`}
                             sizes="(max-width: 640px) 33vw, 20rem"
                           />
                           {alt && (
@@ -650,23 +651,23 @@ export default function ProductsContent({
                               alt={`${p.name} – alternate view`}
                               fill
                               showLogoPlaceholder={false}
-                              className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
+                              className={`celtic-mist-photo ${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
                               sizes="(max-width: 640px) 33vw, 20rem"
                               loading="lazy"
                             />
                           )}
                         </div>
                         {isNavigating && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-black/20 backdrop-blur-[2px] sm:rounded-2xl">
-                            <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
+                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-black/10 sm:rounded-2xl">
+                            <LogoLoader size="sm" tone="dark" showBar={false} className="!gap-0" />
                           </div>
                         )}
                       </div>
                       <div className="mt-2 px-0.5 text-center sm:mt-4">
-                        <h3 className="text-[11px] leading-snug font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2 sm:text-[15px] sm:leading-normal">
+                        <h3 className="celtic-mist-card__name text-[11px] leading-snug font-semibold text-[#121214] transition-colors group-hover:text-black line-clamp-2 sm:text-[15px] sm:leading-normal">
                           {scentLabel}
                         </h3>
-                        <p className="mt-0.5 text-[11px] text-neutral-500 sm:mt-1 sm:text-sm">
+                        <p className="celtic-mist-card__price mt-0.5 text-[11px] text-[#4a4a4c] sm:mt-1 sm:text-sm">
                           From $9.50
                         </p>
                       </div>

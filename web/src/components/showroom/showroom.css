@@ -417,7 +417,10 @@
 
 .showroom-carousel__nav {
   position: absolute;
-  top: 42%;
+  /* Sit on the shoe-name text row — never over the white studio photo. */
+  top: auto;
+  /* Chrome (dots+counter) + swatches sit below the name; clear that stack. */
+  bottom: 7.55rem;
   z-index: 6;
   display: grid;
   place-items: center;
@@ -437,6 +440,18 @@
     color 0.15s ease,
     border-color 0.15s ease,
     opacity 0.15s ease;
+}
+
+@media (max-width: 639px) {
+  .showroom-carousel__nav {
+    bottom: 7.05rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .showroom-carousel__nav {
+    bottom: 7.85rem;
+  }
 }
 
 .showroom-carousel__nav:hover:not(:disabled) {
@@ -810,6 +825,23 @@
 }
 
 /* ── Thrifting Rack — true 3D coverflow apparel (reference-matched) ── */
+.thrifting-sticky-spacer {
+  position: relative;
+  width: 100%;
+  /* Tall runway so vertical page-scroll drives garment progression. */
+}
+
+.thrifting-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  background: #ffffff;
+}
+
 .thrifting {
   --tr-ink: #121212;
   --tr-muted: rgba(18, 18, 18, 0.48);
@@ -819,8 +851,10 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  width: 100%;
   padding: 1.35rem 0 1rem;
   color: var(--tr-ink);
+  background: #ffffff;
 }
 
 .thrifting-header {
@@ -856,6 +890,13 @@
   /* Promote a dedicated compositor layer so coverflow never flickers on iOS. */
   transform: translateZ(0);
   -webkit-transform: translateZ(0);
+  /* Vertical page-scroll drives the sticky rack; horizontal is our pointer drag. */
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+
+.thrifting-stage:active {
+  cursor: grabbing;
 }
 
 .thrifting-stage[data-apparel-white-stage] {
@@ -864,12 +905,12 @@
 
 .thrifting-nav {
   position: absolute;
-  top: 42%;
+  top: 46%;
   z-index: 8;
   display: grid;
   place-items: center;
-  width: 2.35rem;
-  height: 2.35rem;
+  width: 2.45rem;
+  height: 2.45rem;
   padding: 0;
   border-radius: 2px;
   border: 1px solid #e5e5e5;
@@ -903,32 +944,15 @@
 .thrifting-scroll {
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  /* clip (not hidden) so sticky page-scroll ancestors keep working in WebKit. */
+  overflow-x: clip;
+  overflow-y: visible;
   cursor: grab;
-  touch-action: pan-y;
+  /* Pointer drag owns horizontal motion; page still scrolls vertically outside. */
+  touch-action: pan-y pinch-zoom;
   padding: 0.85rem 0 1.35rem;
-  /* Soft horizontal edge fade on narrow viewports instead of harsh clip. */
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 6%,
-    #000 94%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    #000 6%,
-    #000 94%,
-    transparent 100%
-  );
-}
-
-@media (min-width: 640px) {
-  .thrifting-scroll {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .thrifting-scroll:active { cursor: grabbing; }
@@ -965,9 +989,13 @@
   position: relative;
   grid-area: 1 / 1;
   width: clamp(9.5rem, 12.5vw, 12.25rem);
-  /* Avoid Safari preserve-3d z-fighting — zIndex is set from JS. */
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
+  /* translateX is written from JS so hit boxes travel with the garment. */
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* Shared garment seat — tees & hoodies share the same vertical frame / hem line. */
@@ -990,10 +1018,12 @@
   background: transparent;
   color: inherit;
   padding: 0;
-  cursor: pointer;
+  cursor: grab;
   text-align: left;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .thrifting-piece__visual {
