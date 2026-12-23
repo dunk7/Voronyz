@@ -24,57 +24,128 @@
   /* No isolation/overflow trap — detail overlay portals to document.body. */
 }
 
-/* Architectural grid frames the outer page only — never behind the shoes. */
+/*
+ * Architectural grid frames ONLY the outer page margins.
+ * Center studio surface stays pure #FFFFFF — zero grid lines behind shoes/shelves.
+ * Implemented as four edge bands (not a faded full-bleed mask) so the middle
+ * never receives a grid pixel.
+ */
 .fsw__grid-frame {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  /* Transparent — bands paint the grid */
+  background: transparent;
+}
+
+.fsw__grid-frame::before,
+.fsw__grid-frame::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
   background-image:
     linear-gradient(to right, rgba(0, 0, 0, 0.055) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.055) 1px, transparent 1px);
   background-size: 80px 80px;
-  -webkit-mask-image:
-    linear-gradient(
+}
+
+/* Left + right vertical margin bands */
+.fsw__grid-frame::before {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 2.75rem,
+    transparent 2.75rem,
+    transparent calc(100% - 2.75rem),
+    #000 calc(100% - 2.75rem),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 2.75rem,
+    transparent 2.75rem,
+    transparent calc(100% - 2.75rem),
+    #000 calc(100% - 2.75rem),
+    #000 100%
+  );
+}
+
+/* Top + bottom horizontal margin bands (excluding corners already covered) */
+.fsw__grid-frame::after {
+  top: 0;
+  bottom: 0;
+  left: 2.75rem;
+  right: 2.75rem;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 2.5rem,
+    transparent 2.5rem,
+    transparent calc(100% - 2.5rem),
+    #000 calc(100% - 2.5rem),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 2.5rem,
+    transparent 2.5rem,
+    transparent calc(100% - 2.5rem),
+    #000 calc(100% - 2.5rem),
+    #000 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .fsw__grid-frame::before {
+    -webkit-mask-image: linear-gradient(
       to right,
-      #000 0%,
-      #000 4.5%,
-      transparent 12%,
-      transparent 88%,
-      #000 95.5%,
-      #000 100%
-    ),
-    linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 5%,
-      transparent 14%,
-      transparent 86%,
-      #000 95%,
+      #000 0,
+      #000 3.5rem,
+      transparent 3.5rem,
+      transparent calc(100% - 3.5rem),
+      #000 calc(100% - 3.5rem),
       #000 100%
     );
-  mask-image:
-    linear-gradient(
+    mask-image: linear-gradient(
       to right,
-      #000 0%,
-      #000 4.5%,
-      transparent 12%,
-      transparent 88%,
-      #000 95.5%,
-      #000 100%
-    ),
-    linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 5%,
-      transparent 14%,
-      transparent 86%,
-      #000 95%,
+      #000 0,
+      #000 3.5rem,
+      transparent 3.5rem,
+      transparent calc(100% - 3.5rem),
+      #000 calc(100% - 3.5rem),
       #000 100%
     );
-  -webkit-mask-composite: source-over;
-  mask-composite: add;
-  opacity: 0.9;
+  }
+
+  .fsw__grid-frame::after {
+    left: 3.5rem;
+    right: 3.5rem;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 3rem,
+      transparent 3rem,
+      transparent calc(100% - 3rem),
+      #000 calc(100% - 3rem),
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 3rem,
+      transparent 3rem,
+      transparent calc(100% - 3rem),
+      #000 calc(100% - 3rem),
+      #000 100%
+    );
+  }
 }
 
 .fsw__inner {
@@ -525,22 +596,68 @@
   pointer-events: auto;
 }
 
+/* Detail overlay: same outer-margin-only grid — pure white behind the hero shoe. */
 .fsw__detail-grid-frame {
   position: absolute;
   inset: 0;
+  pointer-events: none;
+  background: transparent;
+}
+
+.fsw__detail-grid-frame::before,
+.fsw__detail-grid-frame::after {
+  content: "";
+  position: absolute;
   pointer-events: none;
   background-image:
     linear-gradient(to right, rgba(0, 0, 0, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
   background-size: 80px 80px;
-  -webkit-mask-image: radial-gradient(
-    ellipse 55% 50% at 50% 45%,
-    transparent 35%,
+}
+
+.fsw__detail-grid-frame::before {
+  inset: 0;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 2.5rem,
+    transparent 2.5rem,
+    transparent calc(100% - 2.5rem),
+    #000 calc(100% - 2.5rem),
     #000 100%
   );
-  mask-image: radial-gradient(
-    ellipse 55% 50% at 50% 45%,
-    transparent 35%,
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 2.5rem,
+    transparent 2.5rem,
+    transparent calc(100% - 2.5rem),
+    #000 calc(100% - 2.5rem),
+    #000 100%
+  );
+}
+
+.fsw__detail-grid-frame::after {
+  top: 0;
+  bottom: 0;
+  left: 2.5rem;
+  right: 2.5rem;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 2.25rem,
+    transparent 2.25rem,
+    transparent calc(100% - 2.25rem),
+    #000 calc(100% - 2.25rem),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 2.25rem,
+    transparent 2.25rem,
+    transparent calc(100% - 2.25rem),
+    #000 calc(100% - 2.25rem),
     #000 100%
   );
 }

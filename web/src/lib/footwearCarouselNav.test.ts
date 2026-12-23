@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const css = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "../components/showroom/showroom.css"),
+  "utf8",
+);
+
+test("homepage footwear carousel arrows sit on the shoe-name row, not over the photo", () => {
+  assert.match(css, /\.showroom-carousel__nav\s*\{[^}]*top:\s*auto/s);
+  assert.match(css, /\.showroom-carousel__nav\s*\{[^}]*bottom:\s*(?:var\([^)]+,\s*)?calc/s);
+  assert.match(css, /--showroom-nav-bottom/);
+  assert.doesNotMatch(css, /\.showroom-carousel__nav\s*\{[^}]*top:\s*42%/s);
+
+  const showroom = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../components/showroom/FootwearShowroom.tsx"),
+    "utf8",
+  );
+  assert.match(showroom, /showroom-label__name/);
+  assert.match(showroom, /--showroom-nav-bottom/);
+});

@@ -49,6 +49,8 @@ test("All Footwear /products uses the glass shelf wall — not stacked dark card
   assert.match(wallCss, /fsw__dock/);
   assert.doesNotMatch(wall, /small-batch|small batch/i);
   assert.match(wallCss, /--fsw-wall:\s*#ffffff/);
+  assert.match(wallCss, /fsw__grid-frame::before/);
+  assert.match(wallCss, /zero grid lines behind shoes/i);
   assert.doesNotMatch(wallCss, /background:\s*#0a0a0b|background:\s*#3a3633|background:\s*#121214/);
   assert.doesNotMatch(wall, /rounded-\[1\.75rem\].*bg-neutral-950/);
 });

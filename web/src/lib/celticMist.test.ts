@@ -179,6 +179,18 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
   assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-\[#121214\]/);
   assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
+  // Full-color studio — no grey wash / dark overlay / brightness mute on Celtic Mist.
+  assert.match(homeSource, /celtic-mist-section/);
+  assert.match(homeSource, /celtic-mist-photo/);
+  const celticBlock = homeSource.slice(
+    homeSource.indexOf('id="celtic-mist"'),
+    homeSource.indexOf('id="engineering"'),
+  );
+  assert.doesNotMatch(celticBlock, /from-black\/60|bg-neutral-950|brightness-90/);
+  // Teaser cards stay on the white-bg bottle — never hover-swap to black lifestyle shots.
+  assert.doesNotMatch(celticBlock, /lifestyle\.webp/);
+  assert.doesNotMatch(celticBlock, /group-hover:opacity-0/);
+  assert.match(celticBlock, /Full-color bottle only/);
   // Homepage Apparel Rack lives above ProductsContent; Celtic Mist stays in this file.
   // Duplicate apparel teasers are omitted on home via omitHomeApparelTeaser.
   assert.match(homeSource, /omitHomeApparelTeaser/);
