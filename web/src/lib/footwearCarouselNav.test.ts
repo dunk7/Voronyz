@@ -34,8 +34,16 @@ test("homepage footwear carousel Prev and Next share identical square button chr
     css,
     /\.showroom-carousel__nav--next\s*\{[^}]*background:\s*#0b0b0d/s,
   );
-  // Hover is pointer-only; focus/focus-visible keep white fill so click never sticks black.
+  // Hover keeps white fill + border shift (never black invert that sticks after click).
   assert.match(css, /@media \(hover:\s*hover\) and \(pointer:\s*fine\)/);
+  assert.match(
+    css,
+    /\.showroom-carousel__nav:hover:not\(:disabled\)\s*\{[^}]*background:\s*#ffffff/s,
+  );
+  assert.doesNotMatch(
+    css,
+    /\.showroom-carousel__nav:hover:not\(:disabled\)[^{]*\{[^}]*background:\s*#0b0b0d/s,
+  );
   assert.match(
     css,
     /\.showroom-carousel__nav:focus-visible:not\(:disabled\)\s*\{[^}]*background:\s*#ffffff/s,

@@ -582,8 +582,8 @@ export default function AddToCart({
   }, [selectedPrimary, onPrimaryColorChange]);
 
   // Mobile sticky ATC: reveal after the inline ATC scrolls above the fold,
-  // but hide whenever the global <footer> enters the viewport so copyright
-  // and footer links stay fully visible / clickable.
+  // hide when FAQ is in view (so accordion rows stay readable) or when the
+  // global <footer> enters the viewport.
   useEffect(() => {
     if (!isFootwearBuyBox) {
       setStickyAtcVisible(false);
@@ -593,12 +593,14 @@ export default function AddToCart({
     if (!node) return;
 
     let footerInView = false;
+    let faqInView = false;
     const footer = document.querySelector("footer");
+    const faq = document.querySelector("[data-pdp-faq]");
 
     const syncSticky = () => {
       const rect = node.getBoundingClientRect();
       const inlineScrolledPast = rect.bottom < 0;
-      setStickyAtcVisible(inlineScrolledPast && !footerInView);
+      setStickyAtcVisible(inlineScrolledPast && !footerInView && !faqInView);
     };
 
     syncSticky();
@@ -625,6 +627,23 @@ export default function AddToCart({
         );
         footerIo.observe(footer);
         observers.push(footerIo);
+      }
+
+      if (faq) {
+        const faqIo = new IntersectionObserver(
+          (entries) => {
+            faqInView = entries.some((entry) => entry.isIntersecting);
+            syncSticky();
+          },
+          {
+            root: null,
+            threshold: 0,
+            // Hide a bit early so the sticky bar never covers the first FAQ row.
+            rootMargin: "0px 0px -12% 0px",
+          },
+        );
+        faqIo.observe(faq);
+        observers.push(faqIo);
       }
     }
 
@@ -960,7 +979,7 @@ export default function AddToCart({
                     type="button"
                     onClick={() => available && setSelectedPrimary(flavor.id)}
                     disabled={!available || soldOut}
-                    className={`flex flex-col items-start rounded-2xl px-4 py-3 text-left ring-1 transition ${
+                    className={`flex flex-col items-start rounded-[2px] px-4 py-3 text-left ring-1 transition ${
                       isSelected
                         ? "bg-black text-white ring-black"
                         : available
@@ -973,7 +992,11 @@ export default function AddToCart({
                       {!available || soldOut ? ` — ${soldOutLabel}` : ""}
                     </span>
                     {flavor.description && (
-                      <span className={`text-xs mt-0.5 ${isSelected ? "text-white/80" : "text-neutral-500"}`}>
+                      <span
+                        className={`text-xs mt-0.5 ${
+                          isSelected ? "text-white" : "text-[#374151]"
+                        }`}
+                      >
                         {flavor.description}
                       </span>
                     )}

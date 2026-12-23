@@ -11,7 +11,7 @@
 }
 
 :root {
-  --background: #000000;
+  --background: #ffffff;
   --foreground: #171717;
   --brand: #0e0e0e;
   --muted: #7a7a7a;
@@ -22,9 +22,9 @@
   Form fields, messenger copy, and .prose / .selectable stay selectable.
 */
 html {
-  background: #000000;
-  background-color: #000000;
-  color-scheme: dark;
+  background: #ffffff;
+  background-color: #ffffff;
+  color-scheme: light;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -59,8 +59,8 @@ html {
 }
 
 body {
-  background: #000000;
-  background-color: #000000;
+  background: #ffffff;
+  background-color: #ffffff;
   color: var(--foreground);
   font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   font-weight: 500;
@@ -396,14 +396,14 @@ video {
     drop-shadow(0 16px 34px rgba(15, 23, 42, 0.14));
 }
 
-/* Homepage Shop Footwear — high-contrast obsidian pill on white. */
+/* Homepage Shop Footwear — high-contrast square CTA on white. */
 .shop-footwear-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 3.15rem;
   padding: 0.9rem 2.35rem;
-  border-radius: 999px;
+  border-radius: 2px;
   background: #0b0b0d !important;
   color: #ffffff !important;
   font-size: 0.72rem;
@@ -1434,7 +1434,7 @@ html.site-dark main .home-lab-section {
   justify-content: center;
   min-height: 2.95rem;
   padding: 0.75rem 1.7rem;
-  border-radius: 999px;
+  border-radius: 2px;
   background: #0b0b0d;
   color: #ffffff;
   font-size: 0.68rem;

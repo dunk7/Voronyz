@@ -112,7 +112,7 @@ export default function ApparelHubContent() {
                 aria-expanded={filtersOpen}
                 aria-controls="apparel-listings-filters"
                 onClick={() => setFiltersOpen((open) => !open)}
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full ring-1 transition ${
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-[2px] ring-1 transition ${
                   filtersOpen
                     ? "bg-neutral-900 text-white ring-neutral-900"
                     : "text-neutral-500 ring-black/10 hover:bg-neutral-900 hover:text-white hover:ring-neutral-900"
@@ -130,7 +130,7 @@ export default function ApparelHubContent() {
                     : "pointer-events-none invisible scale-95 opacity-0"
                 }`}
               >
-                <div className="min-w-[12rem] rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-black/10">
+                <div className="min-w-[12rem] rounded-[2px] bg-white p-1.5 shadow-lg ring-1 ring-black/10">
                   {APPAREL_COLLECTION_SUBCATEGORIES.map((sub) => (
                     <Link
                       key={sub.id}
@@ -141,7 +141,7 @@ export default function ApparelHubContent() {
                         setFiltersOpen(false);
                         go(e, `/apparel/${sub.id}`);
                       }}
-                      className={`block rounded-xl px-3 py-2 text-[13px] font-medium text-neutral-700 transition hover:bg-neutral-900 hover:text-white ${
+                      className={`block rounded-[2px] px-3 py-2 text-[13px] font-medium text-neutral-700 transition hover:bg-neutral-900 hover:text-white ${
                         navigatingHref === `/apparel/${sub.id}`
                           ? "pointer-events-none opacity-60"
                           : ""

@@ -907,7 +907,7 @@ export default function CartClient() {
         <p>Your cart is empty.</p>
         <Link
           href="/products"
-          className="inline-flex rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800"
+          className="inline-flex rounded-[2px] bg-black px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800"
         >
           Shop footwear
         </Link>

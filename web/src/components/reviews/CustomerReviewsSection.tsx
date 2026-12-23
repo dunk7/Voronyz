@@ -191,8 +191,8 @@ export default function CustomerReviewsSection({
     : "text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-neutral-900 text-center";
   const mutedClass = dark ? "text-neutral-400" : "text-neutral-500";
   const cardClass = dark
-    ? "rounded-2xl border border-white/10 bg-white/5 p-5"
-    : "rounded-2xl border border-neutral-200 bg-white p-5";
+    ? "rounded-[2px] border border-white/10 bg-white/5 p-5"
+    : "rounded-[2px] border border-neutral-200 bg-white p-5";
   const inputClass = dark
     ? "w-full rounded-[2px] border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/30"
     : "w-full rounded-[2px] border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20";

@@ -28,7 +28,7 @@ export default function AllFootwearStudioRender() {
             lattice footwear we print on demand.
           </p>
         </div>
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#FFFFFF] ring-1 ring-black/[0.04] sm:rounded-3xl">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/[0.04]">
           <SoftImage
             src={TPU_AIR_SRC}
             alt="Voronyz in-house stainless-steel TPU pellet-to-filament extruder in the workshop"

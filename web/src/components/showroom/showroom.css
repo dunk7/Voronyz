@@ -38,6 +38,12 @@
   /* No hard bottom rule — page must flow cleanly into the next section. */
   border-bottom: 0;
   box-shadow: none;
+  /* Avoid 100vw scrollbar gutters shifting the rack off true center. */
+  left: 0;
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 .showroom-stage {
@@ -495,12 +501,16 @@
   color: #121212;
 }
 
-/* Pointer hover only while the cursor is actively over the control. */
+/*
+ * Pointer hover — keep white fill + crisp hairline; only tighten the border /
+ * icon. Never invert to black fill (mouse click leaves :hover+:focus and
+ * would sticky-mismatch Prev vs Next).
+ */
 @media (hover: hover) and (pointer: fine) {
-  .showroom-carousel__nav:hover:not(:disabled):not(:focus-visible) {
-    background: #0b0b0d;
-    border-color: #0b0b0d;
-    color: #ffffff;
+  .showroom-carousel__nav:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: #121212;
+    color: #0b0b0d;
   }
 }
 
@@ -514,9 +524,9 @@
 }
 
 .showroom-carousel__nav:active:not(:disabled) {
-  background: #17171a;
-  border-color: #17171a;
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #0b0b0d;
+  color: #0b0b0d;
 }
 
 .showroom-carousel__nav:disabled {
@@ -946,9 +956,9 @@
 
 @media (min-width: 721px) {
   .thrifting-sticky {
-    /* Shorter sticky stage — less empty air above the centered rack. */
-    min-height: min(88svh, 52rem);
-    height: min(88svh, 52rem);
+    /* Compact sticky stage — rack centered, LISTINGS follows without void. */
+    min-height: min(78svh, 46rem);
+    height: min(78svh, 46rem);
     justify-content: center;
   }
 }
@@ -1118,6 +1128,8 @@
   perspective: 1100px;
   perspective-origin: 50% 40%;
   transform-style: preserve-3d;
+  /* Nudge the coverflow group to true viewport center on desktop. */
+  margin-inline: auto;
 }
 
 .thrifting-piece {

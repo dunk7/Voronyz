@@ -802,8 +802,18 @@ export default async function ProductDetailPage({
       <div className="container pb-12">
         {isFilament ? <FilamentPrintSettings /> : null}
         {!isFilament && (
-        <div className="mt-10 overflow-hidden rounded-3xl ring-1 ring-black/5 bg-white">
-          <div className="bg-black text-white px-6 py-4 text-sm font-medium">
+        <div
+          className={`mt-10 overflow-hidden rounded-[2px] ring-1 ring-black/10 bg-[#FFFFFF] ${
+            isCelticMist ? "border border-neutral-200" : ""
+          }`}
+        >
+          <div
+            className={`px-6 py-4 text-sm font-medium ${
+              isCelticMist
+                ? "bg-[#FFFFFF] text-[#111111] border-b border-neutral-200"
+                : "bg-black text-white"
+            }`}
+          >
             {isDragonfly
               ? "Crafted for you"
               : isSlipOns
@@ -811,7 +821,7 @@ export default async function ProductDetailPage({
                 : isTrailMix
                     ? "Collaborative"
                     : isCelticMist
-                      ? CELTIC_MIST_BRAND
+                      ? `${CELTIC_MIST_BRAND} — From our partner`
                     : isApparel
                       ? "Apparel"
                       : isGators
@@ -822,7 +832,11 @@ export default async function ProductDetailPage({
                             ? "STL file"
                           : "How it's made"}
           </div>
-          <div className="px-6 py-5 text-neutral-700 leading-relaxed">
+          <div
+            className={`px-6 py-5 leading-relaxed ${
+              isCelticMist ? "text-[#111111]" : "text-neutral-700"
+            }`}
+          >
             {(isDragonfly
               ? "3D-printed with our TPU lattice for a springy feel, a breathable upper, and your choice of lace color."
               : isSlipOns
@@ -853,7 +867,7 @@ export default async function ProductDetailPage({
         )}
 
         {!isFilament && (
-        <div className="mt-12">
+        <div className="mt-12" data-pdp-faq="">
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">FAQs</h2>
           <FAQ
             items={isStlFiles ? [

@@ -28,8 +28,12 @@ const SPRING = 0.16;
 const DAMPING = 0.78;
 const SETTLE_EPS = 0.0012;
 const VELOCITY_SNAP = 0.55;
-/** Vertical scrub distance (px) per garment step while sticky (~60svh desktop). */
-const SCRUB_PX_PER_STEP = 560;
+/**
+ * Vertical scrub distance (px) per garment step while sticky.
+ * Keep tight so LISTINGS follows without a multi-viewport blank void
+ * (~800px scrub for 6 pieces instead of ~2800px).
+ */
+const SCRUB_PX_PER_STEP = 160;
 /** Sticky offset under the site header. */
 const STICKY_TOP_PX = 0;
 
@@ -58,9 +62,11 @@ function styleFromOffset(o: number, mobile: boolean) {
     abs < 0.001
       ? 1.18
       : Math.max(0.72, 0.94 - 0.08 * Math.max(0, abs - 1));
-  const opacity = Math.max(0.55, 1 - 0.12 * abs);
+  /* Hide far side pieces so the visible fan stays balanced around center. */
+  const opacity = abs > 2.15 ? 0 : Math.max(0.55, 1 - 0.12 * abs);
   const zIndex = Math.round(100 - abs * 12);
-  return { rotateY, scale, translateX, translateZ, opacity, zIndex };
+  const pointerEvents = abs > 2.15 ? "none" : "auto";
+  return { rotateY, scale, translateX, translateZ, opacity, zIndex, pointerEvents };
 }
 
 export default function ApparelRack({ active }: Props) {
@@ -133,6 +139,7 @@ export default function ApparelRack({ active }: Props) {
           node.style.transform = `translate3d(${m.translateX}px,0,${m.translateZ}px) rotateY(${m.rotateY}deg) scale(${m.scale})`;
           node.style.opacity = String(m.opacity);
           node.style.zIndex = String(m.zIndex);
+          node.style.pointerEvents = m.pointerEvents;
         }
       });
 

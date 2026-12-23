@@ -11,14 +11,13 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="studio-white-page bg-[#FFFFFF]">
-      {/* Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-neutral-50 to-neutral-100">
-        <div className="absolute inset-0 bg-black/[0.02]" />
+      {/* Hero — pure white studio */}
+      <div className="relative overflow-hidden bg-[#FFFFFF]">
         <div className="relative container py-24 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold text-neutral-900 mb-6">
+          <h1 className="text-4xl md:text-6xl font-bold text-[#111111] mb-6">
             Get In Touch
           </h1>
-          <p className="text-xl text-neutral-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-xl text-[#374151] max-w-2xl mx-auto leading-relaxed">
             Ready to step into the future of footwear? We&apos;d love to hear from you.
             Whether you&apos;re interested in our products, partnership opportunities, or joining our team.
           </p>
@@ -30,39 +29,39 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           {/* Contact Form Section */}
           <div>
-            <h2 className="text-2xl font-bold text-neutral-900 mb-6">Send us a message</h2>
+            <h2 className="text-2xl font-bold text-[#111111] mb-6">Send us a message</h2>
             <form className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-2">First name</label>
+                  <label className="block text-sm font-medium text-[#374151] mb-2">First name</label>
                   <input
                     type="text"
-                    className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
+                    className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-[#111111]"
                     placeholder="John"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-2">Last name</label>
+                  <label className="block text-sm font-medium text-[#374151] mb-2">Last name</label>
                   <input
                     type="text"
-                    className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
+                    className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-[#111111]"
                     placeholder="Doe"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-2">Email</label>
+                <label className="block text-sm font-medium text-[#374151] mb-2">Email</label>
                 <input
                   type="email"
-                  className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900"
+                  className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-[#111111]"
                   placeholder="john@example.com"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-2">Subject</label>
-                <select className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-neutral-900">
+                <label className="block text-sm font-medium text-[#374151] mb-2">Subject</label>
+                <select className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent text-[#111111]">
                   <option>General Inquiry</option>
                   <option>Product Questions</option>
                   <option>Partnership Opportunities</option>
@@ -74,10 +73,10 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-2">Message</label>
+                <label className="block text-sm font-medium text-[#374151] mb-2">Message</label>
                 <textarea
                   rows={6}
-                  className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent resize-none text-neutral-900"
+                  className="w-full px-4 py-3 border border-neutral-500 rounded-[2px] focus:ring-2 focus:ring-black focus:border-transparent resize-none text-[#111111]"
                   placeholder="Tell us what's on your mind..."
                 />
               </div>
@@ -94,20 +93,22 @@ export default function ContactPage() {
           {/* Contact Info & Social */}
           <div className="space-y-8">
             <div>
-              <h2 className="text-2xl font-bold text-neutral-900 mb-6">Contact Information</h2>
+              <h2 className="text-2xl font-bold text-[#111111] mb-6">Contact Information</h2>
 
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 bg-neutral-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-sm">📧</span>
+                  <div className="w-7 h-7 border border-neutral-300 rounded-[2px] flex items-center justify-center flex-shrink-0 mt-0.5 bg-[#FFFFFF] text-[#111111]">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24" aria-hidden>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
                   </div>
                   <div>
-                    <div className="font-medium text-neutral-900">Email</div>
+                    <div className="font-medium text-[#111111]">Email</div>
                     <div className="flex flex-col gap-1">
-                      <a href="mailto:maximus.chapman.23@gmail.com" className="text-neutral-600 hover:text-black transition-colors">
+                      <a href="mailto:maximus.chapman.23@gmail.com" className="text-[#374151] hover:text-black transition-colors">
                         maximus.chapman.23@gmail.com
                       </a>
-                      <a href="mailto:voronyzfootwear@gmail.com" className="text-neutral-600 hover:text-black transition-colors">
+                      <a href="mailto:voronyzfootwear@gmail.com" className="text-[#374151] hover:text-black transition-colors">
                         voronyzfootwear@gmail.com
                       </a>
                     </div>
@@ -115,12 +116,14 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 bg-neutral-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-sm">📞</span>
+                  <div className="w-7 h-7 border border-neutral-300 rounded-[2px] flex items-center justify-center flex-shrink-0 mt-0.5 bg-[#FFFFFF] text-[#111111]">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24" aria-hidden>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
                   </div>
                   <div>
-                    <div className="font-medium text-neutral-900">Phone</div>
-                    <a href="tel:+12066788381" className="text-neutral-600 hover:text-black transition-colors">
+                    <div className="font-medium text-[#111111]">Phone</div>
+                    <a href="tel:+12066788381" className="text-[#374151] hover:text-black transition-colors">
                       206 678 8381
                     </a>
                   </div>
@@ -130,8 +133,8 @@ export default function ContactPage() {
 
             {/* Social Media */}
             <div>
-              <h3 className="text-xl font-bold text-neutral-900 mb-4">Follow Us</h3>
-              <p className="text-neutral-600 mb-6">
+              <h3 className="text-xl font-bold text-[#111111] mb-4">Follow Us</h3>
+              <p className="text-[#374151] mb-6">
                 Stay updated with our latest innovations, behind-the-scenes content, and footwear insights.
               </p>
 
@@ -177,11 +180,11 @@ export default function ContactPage() {
       </div>
 
       {/* FAQ Section */}
-      <div className="bg-neutral-50 py-20">
+      <div className="bg-[#FFFFFF] py-20 border-t border-neutral-200">
         <div className="container">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-neutral-900 mb-4">Frequently Asked Questions</h2>
-            <p className="text-neutral-600 max-w-2xl mx-auto">
+            <h2 className="text-3xl font-bold text-[#111111] mb-4">Frequently Asked Questions</h2>
+            <p className="text-[#374151] max-w-2xl mx-auto">
               Quick answers to common questions about our products and services.
             </p>
           </div>
@@ -207,16 +210,16 @@ export default function ContactPage() {
         </div>
       </div>
 
-      {/* CTA Section */}
-      <div className="bg-black text-white py-16">
+      {/* Bottom CTA — pure white studio */}
+      <div className="bg-[#FFFFFF] py-16 border-t border-neutral-200">
         <div className="container text-center">
-          <h2 className="text-2xl font-bold mb-4">Ready to Get Started?</h2>
-          <p className="text-neutral-300 mb-6 max-w-xl mx-auto">
+          <h2 className="text-2xl font-bold text-[#111111] mb-4">Ready to Get Started?</h2>
+          <p className="text-[#374151] mb-6 max-w-xl mx-auto">
             Join thousands of satisfied customers who&apos;ve discovered the perfect fit for their feet.
           </p>
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-black rounded-[2px] hover:bg-neutral-100 transition-colors font-medium"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-black text-white rounded-[2px] hover:bg-neutral-800 transition-colors font-medium"
           >
             Shop Our Products
             <span>→</span>
@@ -242,13 +245,13 @@ function SocialCard({ platform, handle, url, icon, description }: {
       className="block p-4 bg-white rounded-[2px] border border-neutral-200 hover:shadow-md transition-shadow"
     >
       <div className="flex items-center gap-3 mb-2">
-        <div className="text-neutral-900">{icon}</div>
+        <div className="text-[#111111]">{icon}</div>
         <div>
-          <div className="font-medium text-neutral-900">{platform}</div>
-          <div className="text-sm text-neutral-600">{handle}</div>
+          <div className="font-medium text-[#111111]">{platform}</div>
+          <div className="text-sm text-[#374151]">{handle}</div>
         </div>
       </div>
-      <p className="text-sm text-neutral-600">{description}</p>
+      <p className="text-sm text-[#374151]">{description}</p>
     </a>
   );
 }
@@ -256,8 +259,8 @@ function SocialCard({ platform, handle, url, icon, description }: {
 function FAQItem({ question, answer }: { question: string; answer: string }) {
   return (
     <div className="bg-white p-6 rounded-[2px] border border-neutral-200">
-      <h3 className="font-medium text-neutral-900 mb-2">{question}</h3>
-      <p className="text-sm text-neutral-600">{answer}</p>
+      <h3 className="font-medium text-[#111111] mb-2">{question}</h3>
+      <p className="text-sm text-[#374151]">{answer}</p>
     </div>
   );
 }
