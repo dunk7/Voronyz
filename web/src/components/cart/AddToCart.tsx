@@ -581,9 +581,9 @@ export default function AddToCart({
     onPrimaryColorChange?.(selectedPrimary);
   }, [selectedPrimary, onPrimaryColorChange]);
 
-  // Mobile sticky ATC: reveal after the inline ATC scrolls above the fold,
-  // hide when FAQ is in view (so accordion rows stay readable) or when the
-  // global <footer> enters the viewport.
+  // Mobile sticky ATC: reveal after the inline ATC scrolls above the fold;
+  // hide when <footer> enters the viewport OR when FAQ intersects only the
+  // sticky bar's bottom ~80px band (so mid-scroll FAQ never blocks the bar).
   useEffect(() => {
     if (!isFootwearBuyBox) {
       setStickyAtcVisible(false);
@@ -593,14 +593,18 @@ export default function AddToCart({
     if (!node) return;
 
     let footerInView = false;
-    let faqInView = false;
+    let faqInStickyBand = false;
     const footer = document.querySelector("footer");
     const faq = document.querySelector("[data-pdp-faq]");
+    /** Matches .pdp-mobile-sticky-atc height (py-3 + button + safe-area). */
+    const STICKY_BAND_PX = 80;
 
     const syncSticky = () => {
       const rect = node.getBoundingClientRect();
       const inlineScrolledPast = rect.bottom < 0;
-      setStickyAtcVisible(inlineScrolledPast && !footerInView && !faqInView);
+      setStickyAtcVisible(
+        inlineScrolledPast && !footerInView && !faqInStickyBand,
+      );
     };
 
     syncSticky();
@@ -608,6 +612,29 @@ export default function AddToCart({
     window.addEventListener("resize", syncSticky);
 
     const observers: IntersectionObserver[] = [];
+    let faqIo: IntersectionObserver | null = null;
+
+    const stickyBandMargin = () =>
+      `-${Math.max(0, window.innerHeight - STICKY_BAND_PX)}px 0px 0px 0px`;
+
+    const observeFaqBand = () => {
+      if (!faq || typeof IntersectionObserver === "undefined") return;
+      faqIo?.disconnect();
+      faqIo = new IntersectionObserver(
+        (entries) => {
+          faqInStickyBand = entries.some((entry) => entry.isIntersecting);
+          syncSticky();
+        },
+        {
+          root: null,
+          threshold: 0,
+          // Bottom-band only — FAQ mid-viewport must not hide the sticky bar.
+          rootMargin: stickyBandMargin(),
+        },
+      );
+      faqIo.observe(faq);
+    };
+
     if (typeof IntersectionObserver !== "undefined") {
       const inlineIo = new IntersectionObserver(() => syncSticky(), {
         root: null,
@@ -629,28 +656,21 @@ export default function AddToCart({
         observers.push(footerIo);
       }
 
-      if (faq) {
-        const faqIo = new IntersectionObserver(
-          (entries) => {
-            faqInView = entries.some((entry) => entry.isIntersecting);
-            syncSticky();
-          },
-          {
-            root: null,
-            threshold: 0,
-            // Hide a bit early so the sticky bar never covers the first FAQ row.
-            rootMargin: "0px 0px -12% 0px",
-          },
-        );
-        faqIo.observe(faq);
-        observers.push(faqIo);
-      }
+      observeFaqBand();
     }
+
+    const onResizeFaqBand = () => {
+      observeFaqBand();
+      syncSticky();
+    };
+    window.addEventListener("resize", onResizeFaqBand);
 
     return () => {
       window.removeEventListener("scroll", syncSticky);
       window.removeEventListener("resize", syncSticky);
+      window.removeEventListener("resize", onResizeFaqBand);
       observers.forEach((io) => io.disconnect());
+      faqIo?.disconnect();
     };
   }, [isFootwearBuyBox]);
 
@@ -952,12 +972,12 @@ export default function AddToCart({
         }
       >
         {soldOut && (
-          <div className="rounded-2xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white">
+          <div className="rounded-[2px] bg-neutral-900 px-4 py-3 text-sm font-semibold text-white">
             {soldOutLabel}
           </div>
         )}
         {preOrder && !soldOut && (
-          <div className="rounded-2xl bg-neutral-900 px-4 py-3 space-y-1">
+          <div className="rounded-[2px] bg-neutral-900 px-4 py-3 space-y-1">
             <div className="text-sm font-semibold text-white">Pre-order — pay now, ship later</div>
             <p className="text-xs leading-relaxed text-white/75">
               Join the waitlist with a paid reservation. We&apos;ll make and ship your piece when this drop arrives — that could be a day or much longer.
@@ -994,7 +1014,9 @@ export default function AddToCart({
                     {flavor.description && (
                       <span
                         className={`text-xs mt-0.5 ${
-                          isSelected ? "text-white" : "text-[#374151]"
+                          isSelected && !soldOut && available
+                            ? "text-white"
+                            : "text-[#111111]"
                         }`}
                       >
                         {flavor.description}

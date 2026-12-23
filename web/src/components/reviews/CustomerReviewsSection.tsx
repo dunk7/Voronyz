@@ -314,7 +314,7 @@ export default function CustomerReviewsSection({
                 key={value}
                 type="button"
                 onClick={() => setRating(value)}
-                className="rounded p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+                className="rounded-[2px] p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
                 aria-label={`${value} star${value === 1 ? "" : "s"}`}
                 aria-pressed={rating === value}
               >

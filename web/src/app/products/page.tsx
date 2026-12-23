@@ -34,30 +34,44 @@ export const metadata: Metadata = {
   },
 };
 
-/** SSR/Suspense shell matching FootwearShelfWall intrinsic height to avoid CLS. */
+/**
+ * SSR/Suspense shell matching FootwearShelfWall + AllFootwearStudioRender
+ * intrinsic heights (desktop one-row wall, not a full-viewport stub) to avoid CLS.
+ */
 function ProductsShelfFallback() {
   return (
-    <div
-      className="studio-white-page bg-[#FFFFFF]"
-      style={{ minHeight: "min(100svh, 52rem)" }}
-      aria-hidden
-    >
+    <div className="studio-white-page bg-[#FFFFFF]" aria-hidden>
       <div className="px-5 pt-5 pb-2 max-w-xl">
         <div className="h-3 w-28 bg-neutral-200 rounded-[2px]" />
         <div className="mt-3 h-10 w-72 max-w-full bg-neutral-200 rounded-[2px]" />
         <div className="mt-3 h-3 w-48 bg-neutral-100 rounded-[2px]" />
       </div>
+      {/* Match .fsw__wall padding-bottom (3.35rem) + .fsw__cell min-height */}
       <div
-        className="grid grid-cols-2 md:grid-cols-5 gap-4 px-4 pt-4 pb-16"
-        style={{ minHeight: "clamp(16.5rem, 42vh, 26rem)" }}
+        className="grid grid-cols-2 md:grid-cols-5 gap-4 px-4 pt-4"
+        style={{
+          minHeight: "calc(clamp(16.5rem, 42vh, 26rem) + 3.35rem)",
+          paddingBottom: "3.35rem",
+        }}
       >
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
             className="rounded-[2px] bg-neutral-100"
-            style={{ minHeight: "clamp(14rem, 36vh, 22rem)" }}
+            style={{ minHeight: "clamp(16.5rem, 42vh, 26rem)" }}
           />
         ))}
+      </div>
+      {/* Reserve the TPU AIR studio block so MAIN/FOOTER do not jump on resolve */}
+      <div className="bg-[#FFFFFF] px-4 py-10 sm:px-8 sm:py-14">
+        <div className="mx-auto w-full max-w-5xl">
+          <div className="mb-6 flex flex-col items-center gap-3 sm:mb-8">
+            <div className="h-8 w-64 max-w-full bg-neutral-200 rounded-[2px]" />
+            <div className="h-3 w-80 max-w-full bg-neutral-100 rounded-[2px]" />
+            <div className="h-3 w-72 max-w-full bg-neutral-100 rounded-[2px]" />
+          </div>
+          <div className="aspect-[4/3] w-full rounded-[2px] bg-neutral-100" />
+        </div>
       </div>
     </div>
   );
