@@ -1099,7 +1099,11 @@ export default function AddToCart({
                     ? "Kids' size"
                     : "Men's size"}
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div
+              className={
+                isFootwearBuyBox ? "pdp-size-grid" : "flex flex-wrap gap-2"
+              }
+            >
               {displaySizes.map((displaySize) => {
                 const isSelected = selectedSize === displaySize;
                 const available = isSizeAvailable(displaySize);
@@ -1141,19 +1145,29 @@ export default function AddToCart({
                         : `${genderPrefix}${displaySize} out of stock`
                     }
                     aria-pressed={isSelected}
-                    className={`rounded-full ${
-                      sizePriceLabel || isFootwearBuyBox ? "h-12 min-w-12 px-2.5 py-1" : "h-10 min-w-10 px-2"
-                    } text-sm ring-1 transition flex flex-col items-center justify-center leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
-                      isSelected
-                        ? "bg-black text-white ring-2 ring-black ring-offset-2"
-                        : available
-                          ? "text-neutral-900 ring-black/10 hover:bg-black/5"
-                          : "bg-neutral-50 text-neutral-400 ring-neutral-200 cursor-not-allowed opacity-60 line-through"
-                    }`}
+                    className={
+                      isFootwearBuyBox
+                        ? "pdp-size-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                        : `rounded-full ${
+                            sizePriceLabel ? "h-12 min-w-12 px-2.5 py-1" : "h-10 min-w-10 px-2"
+                          } text-sm ring-1 transition flex flex-col items-center justify-center leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
+                            isSelected
+                              ? "bg-black text-white ring-2 ring-black ring-offset-2"
+                              : available
+                                ? "text-neutral-900 ring-black/10 hover:bg-black/5"
+                                : "bg-neutral-50 text-neutral-400 ring-neutral-200 cursor-not-allowed opacity-60 line-through"
+                          }`
+                    }
                   >
                     <span>{displaySize}</span>
                     {sizePriceLabel ? (
-                      <span className={`text-[10px] tabular-nums ${isSelected ? "text-white/80" : "text-neutral-500"}`}>
+                      <span
+                        className={
+                          isFootwearBuyBox
+                            ? "pdp-size-btn__price"
+                            : `text-[10px] tabular-nums ${isSelected ? "text-white/80" : "text-neutral-500"}`
+                        }
+                      >
                         {sizePriceLabel}
                       </span>
                     ) : null}

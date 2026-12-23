@@ -572,9 +572,19 @@ export default async function ProductDetailPage({
 
   return (
     <FilamentPageFrame enabled={isFilament} initialKey={FILAMENT_DEFAULT_COLOR}>
-    <div className="bg-texture-white">
+    <div
+      className={`bg-texture-white relative${
+        isFootwearSlug(slug) || isStlFiles ? " footwear-pdp-surface" : ""
+      }`}
+      {...(isFootwearSlug(slug) || isStlFiles
+        ? { "data-footwear-white-stage": "" }
+        : {})}
+    >
+      {(isFootwearSlug(slug) || isStlFiles) ? (
+        <div className="tech-grid tech-grid--arch pointer-events-none absolute inset-0" aria-hidden />
+      ) : null}
       <JsonLd data={productSchema} />
-      <div className="mx-auto w-full max-w-[1500px] pt-3 pb-12 lg:pt-5 lg:px-6">
+      <div className="relative z-[1] mx-auto w-full max-w-[1500px] pt-3 pb-12 lg:pt-5 lg:px-6">
         <div className="mb-3 lg:mb-5 px-4 sm:px-6 lg:px-0">
           <Link
             href={shopHref}

@@ -73,6 +73,7 @@ const productMeta: Record<string, {
 }> = {
   "v3-slides": {
     altImage: "/images/showroom/slides/black/front.webp",
+    // Cover always comes from pure side.webp via V3_SLIDES_HERO_IMAGE / showroom.
   },
   dragonfly: {
     altImage: "/images/showroom/dragonflies/black/angle-01.webp",
@@ -353,11 +354,11 @@ export default function ProductsContent({
       : celticMistThumb
       ? celticMistThumb
       : isV3
-      ? "/products/v3-slides/studio-hero.jpg"
+      ? "/images/showroom/slides/black/side.webp"
       : (p.thumbnail || images[0]);
 
     const alt = meta?.altImage ?? (images[1] ? (
-      isV3 ? "/products/v3-slides/studio-side.jpg" : images[1]
+      isV3 ? "/images/showroom/slides/black/front.webp" : images[1]
     ) : undefined);
 
     return { cover, alt };
@@ -533,10 +534,10 @@ export default function ProductsContent({
             aria-labelledby="home-stl-heading"
             className="home-lab-section"
           >
-            <div className="tech-grid tech-grid--lab" aria-hidden />
+            <div className="tech-grid tech-grid--arch" aria-hidden />
             <div className="home-lab-section__inner">
               <h2 id="home-stl-heading" className="sr-only">
-                $1 STL printable files
+                Digital Files
               </h2>
               <HomeStlListing />
             </div>
@@ -549,7 +550,7 @@ export default function ProductsContent({
             aria-labelledby="home-celtic-mist-heading"
             className="home-lab-section"
           >
-            <div className="tech-grid tech-grid--lab" aria-hidden />
+            <div className="tech-grid tech-grid--arch" aria-hidden />
             {/* Legacy hash target so /#aine-fern still lands on this partner block. */}
             <span id="aine-fern" className="sr-only" aria-hidden="true" />
             <div className="home-lab-section__inner">
@@ -679,7 +680,7 @@ export default function ProductsContent({
             aria-labelledby="home-engineering-heading"
             className="home-lab-section"
           >
-            <div className="tech-grid tech-grid--lab" aria-hidden />
+            <div className="tech-grid tech-grid--arch" aria-hidden />
             <div className="home-lab-section__inner">
               <div className="mb-8 sm:mb-10 text-center">
                 <h2

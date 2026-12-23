@@ -45,8 +45,8 @@
 
 
 .showroom-stage--footwear {
-  /* Clean white studio surface — black footwear reads clearly. */
-  background: #ffffff;
+  /* Transparent so the architectural gray grid shows through. */
+  background: transparent;
   color: #121212;
 }
 
@@ -56,10 +56,8 @@
 }
 
 .showroom-stage--apparel {
-  --sr-apparel-bg: #f6f5f2;
-  background:
-    radial-gradient(ellipse 80% 50% at 50% 12%, #fbfaf8 0%, transparent 70%),
-    linear-gradient(180deg, #f7f6f3 0%, #f6f5f2 55%, #f1efe9 100%);
+  --sr-apparel-bg: #ffffff;
+  background: transparent;
   color: var(--sr-apparel-ink);
 }
 
@@ -121,9 +119,10 @@
 }
 
 .showroom-shelf .showroom-product {
-  transform: translateY(0) scale(0.96);
-  opacity: 0.72;
-  filter: saturate(0.92);
+  transform: translateY(0) scale(0.98);
+  /* Keep every model fully readable off-center — never washed/blank. */
+  opacity: 0.92;
+  filter: none;
   transition:
     transform 0.45s var(--sr-ease),
     opacity 0.35s ease,
@@ -133,7 +132,7 @@
 .showroom-shelf:hover .showroom-product,
 .showroom-shelf--lit .showroom-product,
 .showroom-shelf--active .showroom-product {
-  transform: translateY(-10px) scale(1);
+  transform: translateY(-8px) scale(1);
   opacity: 1;
   filter: none;
 }
@@ -141,21 +140,30 @@
 .showroom-product img,
 .showroom-product canvas,
 .showroom-product .showroom-product__img {
-  width: 94%;
-  height: 94%;
+  /*
+   * Uniform visual footprint across all 5 models (slides → boots → runners →
+   * dragonflies → clogs). Bound both axes so taller boots and flatter slides
+   * share the same stage presence — never oversized Recovery Air Slides.
+   */
+  width: 86%;
+  height: 58%;
+  max-width: 86%;
+  max-height: 58%;
   object-fit: contain;
+  object-position: center 55%;
   background: transparent !important;
-  /* Soft airy studio lift — never a hard glued-to-floor shadow. */
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.1));
+  /* Single composited shadow — avoid multi-layer filter repaints while scrolling. */
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.12));
   user-select: none;
   pointer-events: none;
-  transition: filter 0.35s ease;
+  content-visibility: visible;
+  transition: opacity 0.25s ease;
 }
 
 .showroom-shelf--active .showroom-product__img,
 .showroom-shelf--lit .showroom-product__img,
 .showroom-shelf:hover .showroom-product__img {
-  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.16));
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.14));
 }
 
 .showroom-product__img--mirror {
@@ -413,13 +421,13 @@
   height: 2.55rem;
   border-radius: 999px;
   border: 1px solid rgba(0, 0, 0, 0.1);
-  background: rgba(255, 255, 255, 0.92);
+  background: #ffffff;
   color: rgba(18, 18, 18, 0.88);
   font-size: 1.55rem;
   line-height: 1;
   cursor: pointer;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  /* No backdrop-filter — expensive paint during carousel scroll. */
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
   transition: background 0.2s ease, opacity 0.2s ease, color 0.2s ease;
 }
 
@@ -845,12 +853,11 @@
   height: 2.35rem;
   border-radius: 999px;
   border: 1px solid rgba(18, 18, 18, 0.12);
-  background: rgba(255, 255, 255, 0.72);
+  background: #ffffff;
   color: rgba(18, 18, 18, 0.7);
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
-  backdrop-filter: blur(8px);
   transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
 }
 
@@ -1003,10 +1010,21 @@
   position: relative;
   display: block;
   width: 100%;
+  perspective: 1600px;
+  perspective-origin: 50% 20%;
   transform-style: preserve-3d;
   transform-origin: 50% 0;
   will-change: transform;
   /* No filter here — filter flattens preserve-3d and would skew the price tag. */
+}
+
+.handrail-piece__visual-inner {
+  display: block;
+  width: 100%;
+  transform-style: preserve-3d;
+  transform-origin: 50% 12%;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .handrail-wire {

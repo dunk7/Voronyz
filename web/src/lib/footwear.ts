@@ -139,11 +139,12 @@ export const RECOVERY_AIR_SLIDES_NAME = "Recovery Air Slides";
 export const RECOVERY_AIR_SLIDES_SEO_NAME = `Voronyz ${RECOVERY_AIR_SLIDES_NAME}`;
 
 /**
- * Recovery Air Slides listing set — pure side-view hero first, then vibrant
+ * Recovery Air Slides listing set — pure eye-level side view first, then vibrant
  * multi-angle showroom renders. The PDP appends the 360 viewer at the end.
  * Never use `V3_SLIDES_DETAIL_LATTICE_IMAGE` as the main/thumbnail — it is full-bleed.
+ * Never lead with `.../hero.webp` — that framing reads diagonal vs true `side.webp`.
  */
-export const V3_SLIDES_HERO_IMAGE = "/images/showroom/slides/black/hero.webp";
+export const V3_SLIDES_HERO_IMAGE = "/images/showroom/slides/black/side.webp";
 /** Distinct second angle (front) — never another copy of the side-view hero. */
 export const V3_SLIDES_HOVER_IMAGE = "/images/showroom/slides/black/front.webp";
 export const V3_SLIDES_DETAIL_LATTICE_IMAGE =

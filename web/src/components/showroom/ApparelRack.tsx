@@ -24,9 +24,10 @@ type Props = {
   active: boolean;
 };
 
-/** Sideways profile until focused — then opens to face you. */
-const PROFILE_ROTATE = 38;
-const PROFILE_SCALE = 0.94;
+/** True 3D side-view until focused — then opens to face you (no CSS skew). */
+const PROFILE_ROTATE = 42;
+const PROFILE_DEPTH = 28;
+const PROFILE_SCALE = 0.92;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 function isHoodiePiece(piece: { productSlug: string; name: string }) {
@@ -354,9 +355,9 @@ export default function ApparelRack({ active }: Props) {
                 const dist = Math.abs(index - activeIndex);
                 const spread =
                   hoverId && dist === 1 ? 18 : hoverId && dist === 0 ? 8 : 0;
-                const rotateY = isActive
-                  ? 0
-                  : PROFILE_ROTATE * (index < activeIndex ? -1 : 1);
+                const side = index < activeIndex ? -1 : 1;
+                const rotateY = isActive ? 0 : PROFILE_ROTATE * side;
+                const translateZ = isActive ? 0 : -PROFILE_DEPTH;
                 const scale = isActive ? 1 : PROFILE_SCALE;
                 const light =
                   piece.color === "white" ||
@@ -393,26 +394,32 @@ export default function ApparelRack({ active }: Props) {
                       aria-label={`Shop ${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}`}
                     >
                       <span className="handrail-piece__stack">
-                        <span
-                          className="handrail-piece__visual"
-                          style={{
-                            transform: `translateX(${index < activeIndex ? -spread : spread}px) perspective(1400px) rotateY(${rotateY}deg) scale(${scale})`,
-                            transition: `transform 0.7s ${EASE}`,
-                          }}
-                        >
-                          <span className="handrail-wire" aria-hidden />
-                          <span className="handrail-hanger" aria-hidden>
-                            <BoutiqueHanger />
-                          </span>
+                        <span className="handrail-piece__visual">
                           <span
-                            className={`handrail-garment${light ? " handrail-garment--light" : ""}`}
+                            className="handrail-piece__visual-inner"
+                            style={{
+                              transform: `translateX(${
+                                index < activeIndex ? -spread : spread
+                              }px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                              transition: `transform 0.7s ${EASE}`,
+                            }}
                           >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={piece.frontImage}
-                              alt=""
-                              draggable={false}
-                            />
+                            <span className="handrail-wire" aria-hidden />
+                            <span className="handrail-hanger" aria-hidden>
+                              <BoutiqueHanger />
+                            </span>
+                            <span
+                              className={`handrail-garment${light ? " handrail-garment--light" : ""}`}
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={piece.frontImage}
+                                alt=""
+                                draggable={false}
+                                loading="eager"
+                                decoding="async"
+                              />
+                            </span>
                           </span>
                         </span>
                         <span

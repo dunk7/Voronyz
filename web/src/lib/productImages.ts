@@ -34,7 +34,7 @@ import { STL_FILES_SLUG, STL_FILES_THUMBNAIL_URL } from "@/lib/stlFiles";
 import { getApparelItem } from "@/lib/apparel";
 
 /** Matches footwear showroom heroes — string literals avoid a footwear↔productImages cycle. */
-const V3_SLIDES_HERO = "/images/showroom/slides/black/hero.webp";
+const V3_SLIDES_HERO = "/images/showroom/slides/black/side.webp";
 const V3_SLIDES_DETAIL_LATTICE = "/products/v3-slides/studio-detail-lattice.jpg";
 
 export function getProductThumbnail(input: { slug?: string; images?: unknown }): string {

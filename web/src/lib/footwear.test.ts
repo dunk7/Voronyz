@@ -53,7 +53,7 @@ test("v3-slides visible name is Recovery Air Slides (Nike-style, no Voronyz pref
 
 test("showroom gallery alts stay frame-specific across colorways", () => {
   const side = footwearShowroomImageAlt(
-    "/images/showroom/slides/green/hero.webp",
+    "/images/showroom/slides/green/side.webp",
     RECOVERY_AIR_SLIDES_NAME,
   );
   const front = footwearShowroomImageAlt(

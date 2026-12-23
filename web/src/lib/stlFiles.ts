@@ -4,19 +4,20 @@ import type { Spin360Config } from "@/lib/spin360";
 
 export const STL_FILES_SLUG = "super-high-tech-stl";
 /** Visible Nike-style name — keep "Voronyz" in SEO titles/alts only. */
-export const STL_FILES_NAME = "Printable Files";
+export const STL_FILES_NAME = "Digital Files";
 /** Each shoe file is $1. Buying another shoe is another dollar. */
 export const STL_FILES_PRICE_CENTS = 100;
 
 /**
- * Full-color showroom studio renders — real Voronyz lattice textures.
+ * Full-color showroom studio renders — same locked camera as All Footwear.
  * Never use the old grayscale /products/stl-files/textured/* previews.
+ * Recovery Air Slides use pure eye-level `side.webp` (not diagonal hero).
  * Gators stay excluded from this digital files listing.
  */
 export const STL_FILES_THUMBNAIL_URL =
-  "/images/showroom/slides/green/hero.webp";
+  "/images/showroom/slides/black/side.webp";
 export const STL_FILES_ALT_IMAGE_URL =
-  "/images/showroom/slip-ons/green/hero.webp";
+  "/images/showroom/slip-ons/black/hero.webp";
 
 /** Fallback gallery when no shoe is selected yet. */
 export const STL_FILES_IMAGES = [
@@ -25,17 +26,17 @@ export const STL_FILES_IMAGES = [
 ] as const;
 
 export const STL_FILES_DESCRIPTION_SHORT =
-  "Printable footwear STL files for Voronyz shoes. Pick a shoe — each file is $1.";
+  "Voronyz STL files for every footwear model. One dollar each.";
 
 export const STL_FILES_DESCRIPTION =
-  "3D printed shoes STL files from Voronyz. Choose the shoe you want to print — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, or Alien Runners. Each printable footwear STL file is $1 after checkout. Slice it and print lattice-engineered TPU footwear.";
+  "Digital STL files for Voronyz footwear — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, and Alien Runners. Each file is $1 after checkout.";
 
 export const STL_FILES_HOW_ITS_MADE =
-  "One listing for every Voronyz shoe file. Select the shoe, pay $1 for that 3D printed shoes STL, then download it after checkout.";
+  "Select a model, pay $1, download the STL after checkout. Slice and print in TPU 90A.";
 
 /** Homepage Engineering blurb — why we sell files at $1. */
 export const STL_FILES_WHY_ONE_DOLLAR =
-  "Most footwear brands lock their engineering away. We'd rather open the files, learn in public, and let anyone with a printer test real TPU lattice shoes for a buck. More builders printing means better 3D printed footwear for everyone.";
+  "Open engineering. Real lattice files. One dollar per model.";
 
 export type StlShoeMedia = {
   images: string[];
@@ -81,31 +82,40 @@ export type StlShoeId = (typeof STL_SHOE_FILES)[number]["id"];
 
 /**
  * Per-shoe full-color studio side renders (heel-left / toe-right).
- * Alien Green reads clearly as full color; black/white stay available on PDPs.
+ * Match All Footwear locked cameras — Black lead, then Alien Green + White.
  */
 const STL_TEXTURED = {
-  "v3-slides": "/images/showroom/slides/green/hero.webp",
-  "slip-ons": "/images/showroom/slip-ons/green/hero.webp",
-  dragonfly: "/images/showroom/dragonflies/green/hero.webp",
-  "apocalypse-boots": "/images/showroom/apocalypse-boots/green/hero.webp",
-  "alien-runners": "/images/showroom/alien-runners/green/hero.webp",
-} as const satisfies Record<StlShoeId, string>;
-
-/** Black studio hero fallback for each shoe (same locked camera). */
-const STL_TEXTURED_BLACK = {
-  "v3-slides": "/images/showroom/slides/black/hero.webp",
+  "v3-slides": "/images/showroom/slides/black/side.webp",
   "slip-ons": "/images/showroom/slip-ons/black/hero.webp",
   dragonfly: "/images/showroom/dragonflies/black/hero.webp",
   "apocalypse-boots": "/images/showroom/apocalypse-boots/black/hero.webp",
   "alien-runners": "/images/showroom/alien-runners/black/hero.webp",
 } as const satisfies Record<StlShoeId, string>;
 
+const STL_TEXTURED_GREEN = {
+  "v3-slides": "/images/showroom/slides/green/side.webp",
+  "slip-ons": "/images/showroom/slip-ons/green/hero.webp",
+  dragonfly: "/images/showroom/dragonflies/green/hero.webp",
+  "apocalypse-boots": "/images/showroom/apocalypse-boots/green/hero.webp",
+  "alien-runners": "/images/showroom/alien-runners/green/hero.webp",
+} as const satisfies Record<StlShoeId, string>;
+
+const STL_TEXTURED_WHITE = {
+  "v3-slides": "/images/showroom/slides/white/side.webp",
+  "slip-ons": "/images/showroom/slip-ons/white/hero.webp",
+  dragonfly: "/images/showroom/dragonflies/white/hero.webp",
+  "apocalypse-boots": "/images/showroom/apocalypse-boots/white/hero.webp",
+  "alien-runners": "/images/showroom/alien-runners/white/hero.webp",
+} as const satisfies Record<StlShoeId, string>;
+
 /** Per-shoe PDP gallery media — swaps when the flavor/shoe selector changes. */
 export const STL_SHOE_MEDIA: Record<StlShoeId, StlShoeMedia> = {
   "v3-slides": {
-    images: [STL_TEXTURED["v3-slides"], STL_TEXTURED_BLACK["v3-slides"]],
-    // Keep the 360° spin video only — do not also append an interactive spin360
-    // viewer (that duplicated the end of the Recovery Air Slides gallery).
+    images: [
+      STL_TEXTURED["v3-slides"],
+      STL_TEXTURED_GREEN["v3-slides"],
+      STL_TEXTURED_WHITE["v3-slides"],
+    ],
     videos: [
       {
         src: "/products/stl-files/slides/voronyz_slide_360_1x1.mp4",
@@ -114,7 +124,11 @@ export const STL_SHOE_MEDIA: Record<StlShoeId, StlShoeMedia> = {
     ],
   },
   "slip-ons": {
-    images: [STL_TEXTURED["slip-ons"], STL_TEXTURED_BLACK["slip-ons"]],
+    images: [
+      STL_TEXTURED["slip-ons"],
+      STL_TEXTURED_GREEN["slip-ons"],
+      STL_TEXTURED_WHITE["slip-ons"],
+    ],
     videos: [
       {
         src: "/products/stl-files/slip-ons/C1150.mp4",
@@ -123,14 +137,25 @@ export const STL_SHOE_MEDIA: Record<StlShoeId, StlShoeMedia> = {
     ],
   },
   dragonfly: {
-    images: [STL_TEXTURED.dragonfly, STL_TEXTURED_BLACK.dragonfly],
+    images: [
+      STL_TEXTURED.dragonfly,
+      STL_TEXTURED_GREEN.dragonfly,
+      STL_TEXTURED_WHITE.dragonfly,
+    ],
   },
   "apocalypse-boots": {
-    // No Apocalypse Boot time-lapse — Max removed it from the site.
-    images: [STL_TEXTURED["apocalypse-boots"], STL_TEXTURED_BLACK["apocalypse-boots"]],
+    images: [
+      STL_TEXTURED["apocalypse-boots"],
+      STL_TEXTURED_GREEN["apocalypse-boots"],
+      STL_TEXTURED_WHITE["apocalypse-boots"],
+    ],
   },
   "alien-runners": {
-    images: [STL_TEXTURED["alien-runners"], STL_TEXTURED_BLACK["alien-runners"]],
+    images: [
+      STL_TEXTURED["alien-runners"],
+      STL_TEXTURED_GREEN["alien-runners"],
+      STL_TEXTURED_WHITE["alien-runners"],
+    ],
   },
 };
 

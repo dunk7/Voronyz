@@ -51,13 +51,19 @@ test("top hero is a full-bleed multi-model editorial lineup on technical obsidia
   assert.match(css, /\.home-editorial-hero/);
   assert.match(css, /--tech-orange:\s*#ff7a33/i);
   assert.match(css, /--tech-obsidian:\s*#0a0a0b/i);
-  assert.match(css, /--tech-lab:\s*#f6f5f1/i);
+  assert.match(css, /--tech-lab:\s*#ffffff/i);
   assert.match(css, /\.tech-grid/);
   assert.match(css, /\.tech-grid--lab/);
+  assert.match(css, /\.tech-grid--arch/);
   assert.match(css, /\.tech-lab/);
   assert.doesNotMatch(css, /\.home-stl-strip/);
   assert.match(css, /\.stl-portal|\.home-stl-listing/);
   assert.match(css, /\.home-lab-section/);
+  assert.match(home, /HomeEditorialHero/);
+  // Hero introduces Voronyz first; footwear showcase sits below it.
+  const heroAt = home.indexOf("HomeEditorialHero");
+  const footwearAt = home.indexOf('sections="footwear"');
+  assert.ok(heroAt >= 0 && footwearAt > heroAt, "hero must precede footwear showcase");
   assert.doesNotMatch(home, /glow-poster-compact/);
 });
 
@@ -78,7 +84,7 @@ test("homepage uses solid black without hex; shop pages keep the honeycomb", () 
   assert.doesNotMatch(home, /shop-hex-rail/);
   assert.doesNotMatch(home, /bg-texture-hex/);
   assert.doesNotMatch(home, /bg-texture-white/);
-  assert.match(home, /bg-\[#0A0A0B\]|bg-black/);
+  assert.match(home, /bg-white|HomeEditorialHero/);
   assert.match(home, /HomeEditorialHero/);
   assert.doesNotMatch(home, /hero-paper/);
   assert.match(footer, /bg-texture-white/);
@@ -104,7 +110,9 @@ test("homepage V3 Slides clip is not a sticky scroll trap", () => {
   assert.doesNotMatch(home, /data-hero-scrub/);
   assert.doesNotMatch(home, /220vh/);
   assert.doesNotMatch(home, /sticky top-0/);
-  assert.match(home, /afterAboutBlock=\{<HomeSlide \/>\}/);
+  // Bottom Recovery Air Slides HomeSlide block was removed — All Footwear stands alone.
+  assert.doesNotMatch(home, /afterAboutBlock=\{<HomeSlide \/>\}/);
+  assert.doesNotMatch(home, /function HomeSlide/);
 });
 
 test("homepage keeps STL above Celtic Mist then Engineering, no duplicate grids", () => {

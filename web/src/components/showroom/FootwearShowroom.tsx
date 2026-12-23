@@ -19,17 +19,20 @@ import {
   footwearColorSwatch,
 } from "@/lib/footwearColors";
 
-/** Three copies → seamless infinite loop (jump stays in the middle set). */
+/** Three copies → seamless infinite loop (teleport stays in the middle set). */
 const LOOP_COPIES = 3;
 
 function ShelfVisual({
   item,
   color,
   onColorChange,
+  eager,
 }: {
   item: ShowroomFootwearItem;
   color: string;
   onColorChange: (next: string) => void;
+  /** All five models must paint on first load — never lazy-blank in the rail. */
+  eager?: boolean;
 }) {
   const hero = showroomHeroForColor(item, color);
   const switchable = item.colors.length > 1;
@@ -64,6 +67,9 @@ function ShelfVisual({
               item.mirrorX ? " showroom-product__img--mirror" : ""
             }${isWhite ? " showroom-product__img--white" : ""}`}
             draggable={false}
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            fetchPriority={eager ? "high" : "low"}
           />
           <span className="showroom-contact-shadow" aria-hidden />
         </div>
@@ -128,6 +134,8 @@ export default function FootwearShowroom({ active }: Props) {
   );
   const trackRef = useRef<HTMLDivElement>(null);
   const loopingRef = useRef(false);
+  const scrollRafRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -168,12 +176,40 @@ export default function FootwearShowroom({ active }: Props) {
     []
   );
 
-  const syncFromScroll = useCallback(() => {
-    const el = trackRef.current;
-    if (!el || loopingRef.current || total === 0) return;
-    const slides = Array.from(el.children) as HTMLElement[];
-    if (slides.length === 0) return;
+  /** Instant teleport into the middle copy — snap off to avoid flicker. */
+  const teleportToMiddle = useCallback(
+    (logical: number) => {
+      const el = trackRef.current;
+      if (!el || total === 0) return;
+      const slides = Array.from(el.children) as HTMLElement[];
+      const targetIndex = total + (((logical % total) + total) % total);
+      const target = slides[targetIndex];
+      if (!target) return;
 
+      loopingRef.current = true;
+      const prevSnap = el.style.scrollSnapType;
+      el.style.scrollSnapType = "none";
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      const delta =
+        target.offsetLeft + target.offsetWidth / 2 - mid;
+      el.scrollLeft += delta;
+      // Force layout, then restore snap on the next frame.
+      void el.offsetWidth;
+      requestAnimationFrame(() => {
+        el.style.scrollSnapType = prevSnap;
+        requestAnimationFrame(() => {
+          loopingRef.current = false;
+        });
+      });
+    },
+    [total]
+  );
+
+  const closestSlideIndex = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return total; // middle copy of first
+    const slides = Array.from(el.children) as HTMLElement[];
+    if (slides.length === 0) return total;
     const mid = el.scrollLeft + el.clientWidth / 2;
     let best = 0;
     let bestDist = Number.POSITIVE_INFINITY;
@@ -185,26 +221,39 @@ export default function FootwearShowroom({ active }: Props) {
         best = i;
       }
     });
+    return best;
+  }, [total]);
 
-    const logical = ((best % total) + total) % total;
-    setCarouselIndex(logical);
+  const syncFromScroll = useCallback(() => {
+    const el = trackRef.current;
+    if (!el || loopingRef.current || total === 0) return;
 
-    // Keep the viewport inside the middle copy so looping never hits a hard edge.
-    if (best < total || best >= total * 2) {
-      const targetIndex = total + logical;
-      const target = slides[targetIndex];
-      if (!target) return;
-      loopingRef.current = true;
-      const delta =
-        target.offsetLeft +
-        target.offsetWidth / 2 -
-        mid;
-      el.scrollLeft += delta;
-      requestAnimationFrame(() => {
-        loopingRef.current = false;
+    // rAF-coalesce index updates — never setState on every wheel/touch tick.
+    if (scrollRafRef.current == null) {
+      scrollRafRef.current = window.requestAnimationFrame(() => {
+        scrollRafRef.current = null;
+        if (loopingRef.current) return;
+        const best = closestSlideIndex();
+        const logical = ((best % total) + total) % total;
+        setCarouselIndex((prev) => (prev === logical ? prev : logical));
       });
     }
-  }, [total]);
+
+    // Single settle timer for loop teleports (reset while scrolling).
+    if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = window.setTimeout(() => {
+      settleTimerRef.current = null;
+      if (loopingRef.current) return;
+      const settled = closestSlideIndex();
+      const settledLogical = ((settled % total) + total) % total;
+      setCarouselIndex((prev) =>
+        prev === settledLogical ? prev : settledLogical
+      );
+      if (settled < total || settled >= total * 2) {
+        teleportToMiddle(settledLogical);
+      }
+    }, 140);
+  }, [closestSlideIndex, teleportToMiddle, total]);
 
   const scrollToLogical = useCallback(
     (logicalIndex: number, behavior: ScrollBehavior = "smooth") => {
@@ -216,23 +265,50 @@ export default function FootwearShowroom({ active }: Props) {
     [scrollSlideIntoView, total]
   );
 
+  /**
+   * Directional nav — always step to the adjacent physical slide so wrapping
+   * 5→1 and 1→5 animates forward/back into the neighboring copy, then teleports.
+   */
   const scrollByDir = useCallback(
     (dir: -1 | 1) => {
-      scrollToLogical(carouselIndex + dir, "smooth");
+      if (total === 0) return;
+      const current = closestSlideIndex();
+      const next = current + dir;
+      const max = total * LOOP_COPIES - 1;
+      if (next < 0 || next > max) return;
+      scrollSlideIntoView(next, "smooth");
+      setCarouselIndex(((next % total) + total) % total);
     },
-    [carouselIndex, scrollToLogical]
+    [closestSlideIndex, scrollSlideIntoView, total]
   );
 
   // Land on the middle copy of the first model when the section activates.
   useEffect(() => {
     if (!active || total === 0) return;
     const id = window.requestAnimationFrame(() => {
-      scrollSlideIntoView(total, "auto");
+      teleportToMiddle(0);
       setCarouselIndex(0);
-      syncFromScroll();
     });
     return () => window.cancelAnimationFrame(id);
-  }, [active, scrollSlideIntoView, syncFromScroll, total]);
+  }, [active, teleportToMiddle, total]);
+
+  // Warm-decode the 5 default (black) heroes only — enough for first paint + scroll.
+  // Extra colorways decode on swatch change; avoid decoding 15×3 huge frames up front.
+  useEffect(() => {
+    if (!active) return;
+    const hrefs = items.map((item) => showroomHeroForColor(item, "black"));
+    const imgs = hrefs.map((href) => {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = href;
+      return img;
+    });
+    return () => {
+      imgs.forEach((img) => {
+        img.src = "";
+      });
+    };
+  }, [active, items]);
 
   useEffect(() => {
     if (!active) return;
@@ -248,6 +324,17 @@ export default function FootwearShowroom({ active }: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [active, scrollByDir]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current != null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+      if (settleTimerRef.current != null) {
+        window.clearTimeout(settleTimerRef.current);
+      }
+    };
+  }, []);
 
   /** Mouse-only drag. Touch uses native pan-x + mandatory snap. */
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
@@ -353,6 +440,8 @@ export default function FootwearShowroom({ active }: Props) {
                 item={item}
                 color={color}
                 onColorChange={(next) => setColor(item, next)}
+                /* Middle copy paints first; clones can lazy-decode. */
+                eager={copy === 1}
               />
             </div>
           );

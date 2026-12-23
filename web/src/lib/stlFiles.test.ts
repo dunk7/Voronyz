@@ -17,9 +17,9 @@ import {
   stlShoeHasFile,
 } from "./stlFiles";
 
-test("STL listing is Printable Files at $1 per shoe file", () => {
+test("STL listing is Digital Files at $1 per shoe file", () => {
   assert.equal(STL_FILES_SLUG, "super-high-tech-stl");
-  assert.equal(STL_FILES_NAME, "Printable Files");
+  assert.equal(STL_FILES_NAME, "Digital Files");
   assert.equal(STL_FILES_PRICE_CENTS, 100);
   assert.equal(isDigitalProductSlug(STL_FILES_SLUG), true);
   assert.equal(isDigitalProductSlug("slip-ons"), false);
