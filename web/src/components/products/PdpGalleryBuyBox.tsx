@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useMemo, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import AddToCart, { type AddToCartProps } from "@/components/cart/AddToCart";
 import V3Gallery from "@/components/V3Gallery";
 import LogoLoader from "@/components/ui/LogoLoader";
@@ -60,7 +61,10 @@ export default function PdpGalleryBuyBox({
   colorImages?: Record<string, string[]>;
   /** Full per-flavor galleries (images + video + 360). Wins over colorImages. */
   colorMedia?: Record<string, Media[]>;
-  /** Deep-link color from `?color=` / `?primary=` so SSR + first paint match. */
+  /**
+   * Optional server hint. Prefer `?color=` / `?primary=` from the URL on the
+   * client so the PDP can stay statically generated (no server searchParams).
+   */
   initialColor?: string;
   /** When true (Sport Clogs), fall back to per-color hero logic if colorImages is unset. */
   leadWhiteSlipOns?: boolean;
@@ -70,9 +74,22 @@ export default function PdpGalleryBuyBox({
   footer?: ReactNode;
   children: ReactNode;
 }) {
-  const [color, setColor] = useState<string | undefined>(
-    initialColor?.trim().toLowerCase() || undefined,
-  );
+  const searchParams = useSearchParams();
+  const urlColor = (
+    searchParams.get("color") ||
+    searchParams.get("primary") ||
+    ""
+  )
+    .trim()
+    .toLowerCase();
+  const deepLinkColor = urlColor || initialColor?.trim().toLowerCase() || undefined;
+
+  const [color, setColor] = useState<string | undefined>(deepLinkColor);
+
+  useEffect(() => {
+    if (!deepLinkColor) return;
+    setColor((prev) => (prev === deepLinkColor ? prev : deepLinkColor));
+  }, [deepLinkColor]);
 
   const galleryMedia = useMemo(() => {
     const key = color?.trim().toLowerCase();

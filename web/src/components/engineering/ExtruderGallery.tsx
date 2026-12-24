@@ -6,19 +6,19 @@ import SoftImage from "@/components/ui/SoftImage";
 export const EXTRUDER_GALLERY_FRAMES = [
   {
     src: "/images/extruder-real.jpg",
-    alt: "Voronyz in-house stainless-steel TPU pellet-to-filament extruder — pure white studio",
+    alt: "Voronyz extrusion die and nozzle — TPU filament macro close-up",
   },
   {
     src: "/images/extruder/detail-hopper-pellets.webp",
-    alt: "Voronyz filament extruder hopper filled with TPU pellets — pure white studio detail",
+    alt: "Voronyz pellet hopper filled with TPU pellets — macro close-up",
   },
   {
     src: "/images/extruder/detail-gauge-barrel-nozzle.webp",
-    alt: "Voronyz filament extruder barrel, gauge, and nozzle — pure white studio detail",
+    alt: "Voronyz laser diameter gauge — filament precision macro close-up",
   },
   {
     src: "/images/extruder/detail-spool-filament.webp",
-    alt: "Voronyz filament extruder winding fresh TPU filament onto a spool — pure white studio detail",
+    alt: "Voronyz precision spool winder — filament winding macro close-up",
   },
 ] as const;
 

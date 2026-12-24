@@ -49,10 +49,10 @@ test("mobile sticky ATC hides when footer intersects", () => {
   assert.match(pdp, /data-pdp-faq/);
 });
 
-test("apparel listings show prices on cards", () => {
+test("apparel listings hide prices on cards", () => {
   const grid = read("components/apparel/ApparelProductGrid.tsx");
-  assert.match(grid, /formatCentsAsCurrency\(product\.priceCents/);
-  assert.match(grid, /SHOP_PRICE_CLASS/);
+  assert.doesNotMatch(grid, /formatCentsAsCurrency/);
+  assert.doesNotMatch(grid, /SHOP_PRICE_CLASS/);
 });
 
 test("products footwear breadcrumb is monochrome dark, not orange", () => {

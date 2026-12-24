@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   SHOWROOM_FOOTWEAR,
   showroomFootwearHref,
@@ -43,7 +44,7 @@ function ShelfVisual({
     <>
       <Link
         href={showroomFootwearHref(item, color)}
-        prefetch
+        prefetch={true}
         className="showroom-shelf__hit cursor-pointer"
         aria-label={`Shop ${item.name}${color ? ` in ${footwearColorLabel(color)}` : ""}`}
         onClick={(e) => {
@@ -131,6 +132,7 @@ type Props = {
  * Mobile: native scroll-snap. Desktop: mouse-drag assist + chevrons.
  */
 export default function FootwearShowroom({ active }: Props) {
+  const router = useRouter();
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [colorsById, setColorsById] = useState<Record<string, string>>(() =>
     Object.fromEntries(
@@ -150,6 +152,19 @@ export default function FootwearShowroom({ active }: Props) {
 
   const items = SHOWROOM_FOOTWEAR;
   const total = items.length;
+
+  // Warm-prefetch every footwear PDP so clicks navigate instantly.
+  useEffect(() => {
+    if (!active) return;
+    for (const item of items) {
+      const color = item.colors[0] ?? "black";
+      try {
+        router.prefetch(showroomFootwearHref(item, color));
+      } catch {
+        // ignore
+      }
+    }
+  }, [active, items, router]);
 
   const loopSlides = useMemo(
     () =>

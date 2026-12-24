@@ -8,9 +8,9 @@ import {
 } from "@/components/products/FilamentSelection";
 import FAQ from "@/components/FAQ";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { ensureCatalogProducts } from "@/lib/ensureCatalogProducts";
 import {
   TRAIL_MIX_DESCRIPTION,
   TRAIL_MIX_FLAVORS,
@@ -24,6 +24,7 @@ import {
   CELTIC_MIST_BRAND,
   CELTIC_MIST_LIFESTYLE_SHOES,
   CELTIC_MIST_SIZE_PRICE_CENTS,
+  CELTIC_MIST_SLUGS,
   celticMistCatalogProduct,
   getCelticMistProduct,
   isCelticMistSlug,
@@ -91,16 +92,13 @@ import {
   alienRunnersCatalogProduct,
   apocalypseBootsCatalogProduct,
   dragonflyCatalogProduct,
+  FOOTWEAR_SLUGS,
   slipOnsCatalogProduct,
   slipOnsColorImages,
   v3SlidesCatalogProduct,
 } from "@/lib/footwear";
 import {
-  applyTanFootwearRemainingToVariants,
-  getTanFootwearRemaining,
-  isTanFootwearSlug,
-} from "@/lib/tanFootwearStock";
-import {
+  APPAREL_CATALOG,
   apparelCatalogProduct,
   apparelImageAlt,
   apparelProductShopHref,
@@ -121,9 +119,25 @@ import {
   type Spin360Config,
 } from "@/lib/spin360";
 
-// Avoid build-time database access (SSG) in environments where the DB may not be reachable.
-// This page is rendered on-demand.
-export const dynamic = "force-dynamic";
+/**
+ * Statically generate every known PDP so client navigations from showroom /
+ * footwear / apparel cards are instant (prefetched RSC payloads). Live stock
+ * still refreshes via ISR — never block the first paint on ensureCatalogProducts.
+ */
+export const revalidate = 60;
+
+export function generateStaticParams() {
+  const slugs = new Set<string>([
+    ...FOOTWEAR_SLUGS,
+    ...APPAREL_CATALOG.map((item) => item.slug),
+    ...CELTIC_MIST_SLUGS,
+    FILAMENT_SLUG,
+    STL_FILES_SLUG,
+    GATORS_SLUG,
+    TRAIL_MIX_SLUG,
+  ]);
+  return Array.from(slugs).map((slug) => ({ slug }));
+}
 
 function pdpMetadata(args: {
   titleName: string;
@@ -216,22 +230,12 @@ type ProductWithVariants = {
 
 export default async function ProductDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ color?: string | string[]; primary?: string | string[] }>;
 }) {
   const { slug } = await params;
-  const query = await searchParams;
-  const rawColorParam = Array.isArray(query.color)
-    ? query.color[0]
-    : query.color;
-  const rawPrimaryParam = Array.isArray(query.primary)
-    ? query.primary[0]
-    : query.primary;
-  const requestedColor = (rawColorParam || rawPrimaryParam || "")
-    .trim()
-    .toLowerCase();
+  // Color/primary deep-links are read client-side in PdpGalleryBuyBox so this
+  // route stays statically generated + prefetchable (no server searchParams).
   const key = slug.trim().toLowerCase();
   if (key === "voronyz-lattice-insoles") {
     notFound();
@@ -243,12 +247,30 @@ export default async function ProductDetailPage({
   if (obsoleteRedirect || isObsoleteApparelSlug(slug)) {
     redirect(obsoleteRedirect ?? "/apparel");
   }
-  let product: ProductWithVariants | null = null;
+  // Catalog-first: never block navigation on ensureCatalogProducts / DB seed.
+  // Prisma enrich is best-effort for live stock; ISR refreshes within revalidate.
+  function catalogProductForSlug(productSlug: string): ProductWithVariants | null {
+    const apparel = getApparelItem(productSlug);
+    if (apparel) return apparelCatalogProduct(apparel);
+    if (productSlug === "v3-slides") return v3SlidesCatalogProduct();
+    if (productSlug === "slip-ons") return slipOnsCatalogProduct();
+    if (productSlug === "dragonfly") return dragonflyCatalogProduct();
+    if (productSlug === "apocalypse-boots") return apocalypseBootsCatalogProduct();
+    if (productSlug === "alien-runners") return alienRunnersCatalogProduct();
+    if (productSlug === STL_FILES_SLUG) return stlFilesCatalogProduct();
+    if (productSlug === GATORS_SLUG) return gatorsCatalogProduct();
+    if (isCelticMistSlug(productSlug)) {
+      return celticMistCatalogProduct(productSlug as CelticMistSlug);
+    }
+    if (productSlug === FILAMENT_SLUG) return filamentCatalogProduct();
+    return null;
+  }
+
+  let product: ProductWithVariants | null = catalogProductForSlug(slug);
   try {
-    await ensureCatalogProducts();
-    product = await prisma.product.findUnique({ 
-      where: { slug }, 
-      include: { 
+    const dbProduct = (await prisma.product.findUnique({
+      where: { slug },
+      include: {
         variants: {
           select: {
             id: true,
@@ -256,75 +278,31 @@ export default async function ProductDetailPage({
             stock: true,
             sku: true,
             priceCents: true,
-          }
-        }
-      } 
-    }) as ProductWithVariants;
+          },
+        },
+      },
+    })) as ProductWithVariants | null;
+    if (dbProduct) product = dbProduct;
   } catch (error) {
-    console.error(`Failed to load product "${slug}":`, error);
-    const catalogFallback = getApparelItem(slug);
-    if (catalogFallback) {
-      product = apparelCatalogProduct(catalogFallback);
-    } else if (slug === "v3-slides") {
-      product = v3SlidesCatalogProduct();
-    } else if (slug === "slip-ons") {
-      product = slipOnsCatalogProduct();
-    } else if (slug === "dragonfly") {
-      product = dragonflyCatalogProduct();
-    } else if (slug === "apocalypse-boots") {
-      product = apocalypseBootsCatalogProduct();
-    } else if (slug === "alien-runners") {
-      product = alienRunnersCatalogProduct();
-    } else if (slug === STL_FILES_SLUG) {
-      product = stlFilesCatalogProduct();
-    } else if (slug === GATORS_SLUG) {
-      product = gatorsCatalogProduct();
-    } else if (isCelticMistSlug(slug)) {
-      product = celticMistCatalogProduct(slug as CelticMistSlug);
-    } else if (slug === FILAMENT_SLUG) {
-      product = filamentCatalogProduct();
-    } else {
-      return (
-        <div className="studio-white-page bg-[#FFFFFF]">
-          <div className="container py-12 text-center">
-            <h1 className="text-2xl font-semibold text-neutral-900 mb-4">Something went wrong</h1>
-            <p className="text-neutral-600 mb-6">We couldn&apos;t load this product right now. Please try again later.</p>
-            <Link href="/products" className="inline-flex items-center justify-center rounded-[2px] bg-black text-white px-6 py-3 text-sm font-medium hover:bg-neutral-800">
-              Back to Shop
-            </Link>
-          </div>
-        </div>
-      );
-    }
+    console.error(`Failed to load product "${slug}" from DB (using catalog):`, error);
   }
   if (!product) {
-    const catalogFallback = getApparelItem(slug);
-    if (catalogFallback) product = apparelCatalogProduct(catalogFallback);
-    else if (slug === "v3-slides") product = v3SlidesCatalogProduct();
-    else if (slug === "slip-ons") product = slipOnsCatalogProduct();
-    else if (slug === "dragonfly") product = dragonflyCatalogProduct();
-    else if (slug === "apocalypse-boots") product = apocalypseBootsCatalogProduct();
-    else if (slug === "alien-runners") product = alienRunnersCatalogProduct();
-    else if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
-    else if (slug === GATORS_SLUG) product = gatorsCatalogProduct();
-    else if (slug === FILAMENT_SLUG) product = filamentCatalogProduct();
-    else if (isCelticMistSlug(slug)) product = celticMistCatalogProduct(slug as CelticMistSlug);
+    return (
+      <div className="studio-white-page bg-[#FFFFFF]">
+        <div className="container py-12 text-center">
+          <h1 className="text-2xl font-semibold text-neutral-900 mb-4">Something went wrong</h1>
+          <p className="text-neutral-600 mb-6">We couldn&apos;t load this product right now. Please try again later.</p>
+          <Link href="/products" className="inline-flex items-center justify-center rounded-[2px] bg-black text-white px-6 py-3 text-sm font-medium hover:bg-neutral-800">
+            Back to Shop
+          </Link>
+        </div>
+      </div>
+    );
   }
-  if (!product) return <div className="container py-12 text-neutral-900">Not found.</div>;
   if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
 
-  // Shared sitewide Bisque pool: show remaining across all footwear, not per-SKU stock.
-  if (isTanFootwearSlug(slug)) {
-    try {
-      const bisqueRemaining = await getTanFootwearRemaining();
-      product = {
-        ...product,
-        variants: applyTanFootwearRemainingToVariants(product.variants, bisqueRemaining),
-      };
-    } catch (error) {
-      console.error("Failed to load shared Bisque footwear stock:", error);
-    }
-  }
+  // Bisque is hidden on live footwear chips — skip the order-scan stock pass
+  // so PDP clicks never wait on getTanFootwearRemaining.
 
   const isDragonfly = slug === "dragonfly";
   const isSlipOns = slug === "slip-ons";
@@ -351,12 +329,8 @@ export default async function ProductDetailPage({
         ? stlFilesColorImages()
         : showroomColorImages ??
           (isSlipOns ? slipOnsColorImages() : apparelColorImages);
-  const initialColor =
-    requestedColor && pdpColorImages?.[requestedColor]?.length
-      ? requestedColor
-      : undefined;
-
   // Recovery Air Slides: side-view hero first; 360 viewer is appended at the end.
+  // Color deep-links are applied client-side from ?color= / ?primary=.
   const defaultImages = [...V3_SLIDES_IMAGES];
   const dragonflyImages = [...DRAGONFLY_SHOWROOM_IMAGES];
   const slipOnsImages = [...SLIP_ONS_SHOWROOM_IMAGES];
@@ -364,7 +338,7 @@ export default async function ProductDetailPage({
   const alienRunnersImages = [
     "/images/showroom/alien-runners/black/hero.webp",
   ];
-  const baseImages = slug === "v3-slides"
+  const images = slug === "v3-slides"
     ? defaultImages
     : slug === "dragonfly"
     ? dragonflyImages
@@ -387,11 +361,6 @@ export default async function ProductDetailPage({
     : getApparelItem(slug)
     ? getApparelImages(getApparelItem(slug)!)
     : ((product.images as string[] | null) ?? defaultImages);
-  // SSR deep-link: open on the requested colorway hero instead of black-then-swap.
-  const images =
-    initialColor && pdpColorImages?.[initialColor]?.length
-      ? [...pdpColorImages[initialColor]!]
-      : baseImages;
   const galleryProductName =
     slug === "v3-slides"
       ? RECOVERY_AIR_SLIDES_NAME
@@ -402,7 +371,7 @@ export default async function ProductDetailPage({
     type: "image" as const,
     src,
     alt: isApparel
-      ? apparelImageAlt(src, galleryProductName, initialColor)
+      ? apparelImageAlt(src, galleryProductName)
       : footwearShowroomImageAlt(src, galleryProductName),
   }));
   // Sport Clogs stay pure white studio stills only — no beige lifestyle video.
@@ -414,7 +383,7 @@ export default async function ProductDetailPage({
       alt: "Celtic Mist Emerald Rain mist bottle spraying Voronyz Dragonflies — full uncropped scene",
     });
     // Last gallery slot — side-lateral hero leads; 24-frame turntable closes the set.
-    const spinConfig = dragonflies360ForColor(initialColor);
+    const spinConfig = dragonflies360ForColor(undefined);
     galleryMedia.push({
       type: "spin360",
       src: spin360FrameSrc(spinConfig, 0),
@@ -639,12 +608,18 @@ export default async function ProductDetailPage({
         {isFilament ? <FilamentMaterialFilters /> : null}
 
         {/* Gallery-first retail layout: large photos lead, buy box sits beside.
-            STL: detail mounts first so card deep-links (#stl-detail) land in view. */}
+            STL: detail mounts first so card deep-links (#stl-detail) land in view.
+            Suspense: PdpGalleryBuyBox reads ?color= / ?primary= via useSearchParams. */}
         <div id={isStlFiles ? "stl-detail" : undefined}>
+        <Suspense
+          fallback={
+            <div className="grid min-h-[28rem] place-items-center rounded-[2px] bg-white ring-1 ring-black/10">
+              <span className="text-sm text-neutral-500">Loading product…</span>
+            </div>
+          }
+        >
         <PdpGalleryBuyBox
-          key={isStlFiles ? `stl-${initialColor || "default"}` : undefined}
           media={galleryMedia}
-          initialColor={initialColor}
           colorImages={pdpColorImages}
           colorMedia={
             isStlFiles
@@ -797,11 +772,14 @@ export default async function ProductDetailPage({
             ) : null}
           </div>
         </PdpGalleryBuyBox>
+        </Suspense>
         </div>
 
         {isStlFiles ? (
           <div className="mt-10 px-4 sm:px-6 lg:mt-12 lg:px-0">
-            <StlMakerLibrary activeShoeId={initialColor} />
+            <Suspense fallback={null}>
+              <StlMakerLibrary />
+            </Suspense>
           </div>
         ) : null}
       </div>

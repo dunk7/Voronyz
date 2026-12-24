@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: absoluteUrl("/images/extruder-real.jpg"),
-        alt: "Voronyz in-house stainless-steel TPU pellet-to-filament extruder",
+        alt: "Voronyz extrusion die and nozzle — TPU filament macro close-up",
       },
     ],
   },

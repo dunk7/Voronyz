@@ -402,41 +402,61 @@ export const SHOWROOM_APPAREL: ShowroomApparelItem[] = APPAREL_CATALOG.map((item
 });
 
 /**
- * Hand Rail Pro gallery — every tee & hoodie colorway hangs as its own piece
- * (Black / White / Grey), using showroom cutouts + catalog back prints.
+ * Apparel showcase rail — every tee & hoodie colorway as its own piece,
+ * using showroom cutouts + catalog back prints.
+ *
+ * Locked left→right order (alternating tee / hoodie):
+ * Black Tee → Grey Hoodie → White Tee → Black Hoodie → Grey Tee → White Hoodie
  */
-export const SHOWROOM_APPAREL_RAIL: ShowroomApparelRailPiece[] =
-  APPAREL_CATALOG.flatMap((item) => {
-    const displayName = apparelDisplayName(item.slug, item.name);
-    const cutouts = APPAREL_CUTOUTS[item.slug] ?? {};
-    const railSizes = HAND_RAIL_SIZES.filter((size) => item.sizes.includes(size));
+const APPAREL_RAIL_ORDER: Array<{ productSlug: string; color: string }> = [
+  { productSlug: "voronyz-oversized-tee", color: "black" },
+  { productSlug: "voronyz-core-hoodie", color: "grey" },
+  { productSlug: "voronyz-oversized-tee", color: "white" },
+  { productSlug: "voronyz-core-hoodie", color: "black" },
+  { productSlug: "voronyz-oversized-tee", color: "grey" },
+  { productSlug: "voronyz-core-hoodie", color: "white" },
+];
 
-    return item.colors.map((color) => {
-      const key = normalizeApparelColorKey(color);
-      const gallery = getApparelImagesForColor(item, key);
-      const frontImage = cutouts[key] ?? cutouts.black ?? gallery[0] ?? item.image;
-      const backImage =
-        gallery.find((src) => /back/i.test(src)) ?? gallery[1] ?? gallery[0] ?? frontImage;
-      const priceCents = apparelPriceCentsForSelection(item, {
-        size: "M",
-        color: key,
-      });
+function buildApparelRailPiece(
+  productSlug: string,
+  color: string,
+): ShowroomApparelRailPiece | null {
+  const item = APPAREL_CATALOG.find((entry) => entry.slug === productSlug);
+  if (!item) return null;
+  const key = normalizeApparelColorKey(color);
+  if (!item.colors.map(normalizeApparelColorKey).includes(key)) return null;
 
-      return {
-        id: `${item.slug}-${key}`,
-        productSlug: item.slug,
-        name: displayName,
-        description: item.description,
-        color: key,
-        priceCents,
-        colors: item.colors.map(normalizeApparelColorKey),
-        sizes: railSizes.length > 0 ? railSizes : [...HAND_RAIL_SIZES],
-        frontImage,
-        backImage,
-        alt: `Voronyz ${displayName} — ${key}`,
-      };
-    });
+  const displayName = apparelDisplayName(item.slug, item.name);
+  const cutouts = APPAREL_CUTOUTS[item.slug] ?? {};
+  const railSizes = HAND_RAIL_SIZES.filter((size) => item.sizes.includes(size));
+  const gallery = getApparelImagesForColor(item, key);
+  const frontImage = cutouts[key] ?? cutouts.black ?? gallery[0] ?? item.image;
+  const backImage =
+    gallery.find((src) => /back/i.test(src)) ?? gallery[1] ?? gallery[0] ?? frontImage;
+  const priceCents = apparelPriceCentsForSelection(item, {
+    size: "M",
+    color: key,
   });
+
+  return {
+    id: `${item.slug}-${key}`,
+    productSlug: item.slug,
+    name: displayName,
+    description: item.description,
+    color: key,
+    priceCents,
+    colors: item.colors.map(normalizeApparelColorKey),
+    sizes: railSizes.length > 0 ? railSizes : [...HAND_RAIL_SIZES],
+    frontImage,
+    backImage,
+    alt: `Voronyz ${displayName} — ${key}`,
+  };
+}
+
+export const SHOWROOM_APPAREL_RAIL: ShowroomApparelRailPiece[] =
+  APPAREL_RAIL_ORDER.map(({ productSlug, color }) =>
+    buildApparelRailPiece(productSlug, color),
+  ).filter((piece): piece is ShowroomApparelRailPiece => piece != null);
 
 export function showroomFootwearById(id: string | null | undefined) {
   if (!id) return null;

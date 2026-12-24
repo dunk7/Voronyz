@@ -1,27 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import SoftImage from "@/components/ui/SoftImage";
 import {
-  STL_FILES_PRICE_CENTS,
   STL_FILES_SLUG,
   STL_SHOE_FILES,
   stlShoeCover,
   stlShoeHasFile,
   type StlShoeId,
 } from "@/lib/stlFiles";
-import { formatCentsAsCurrency } from "@/lib/money";
 
 /**
- * Blueprints library for the $1 maker PDP.
+ * Blueprints library for the maker PDP.
  * Full-color studio thumbs matching All Footwear — Gators never appear.
+ * Active shoe comes from `?primary=` so the parent PDP can stay static.
  */
 export default function StlMakerLibrary({
   activeShoeId,
 }: {
   activeShoeId?: string | null;
-}) {
-  const price = formatCentsAsCurrency(STL_FILES_PRICE_CENTS);
+} = {}) {
+  const searchParams = useSearchParams();
+  const urlPrimary = (searchParams.get("primary") || "").trim().toLowerCase();
+  const activeId = (activeShoeId || urlPrimary || null) as StlShoeId | null;
   const libraryBase = `/products/${STL_FILES_SLUG}`;
 
   return (
@@ -32,7 +34,7 @@ export default function StlMakerLibrary({
           Blueprints
         </h2>
         <p className="stl-library__lede">
-          Raw 3D geometry only — $1 each. Finished footwear is engineered separately.
+          Raw 3D geometry only. Finished footwear is engineered separately.
         </p>
       </div>
 
@@ -40,14 +42,14 @@ export default function StlMakerLibrary({
         {STL_SHOE_FILES.map((shoe, index) => {
           const inStock = stlShoeHasFile(shoe);
           const href = `${libraryBase}?primary=${encodeURIComponent(shoe.id)}#stl-detail`;
-          const active = shoe.id === (activeShoeId as StlShoeId);
+          const active = shoe.id === activeId;
           return (
             <Link
               key={shoe.id}
               href={href}
               role="listitem"
               className={`stl-library__card group${active ? " stl-library__card--active" : ""}`}
-              aria-label={`${shoe.name} — ${inStock ? price : "Out of stock"}`}
+              aria-label={inStock ? shoe.name : `${shoe.name} — Out of stock`}
               aria-current={active ? "page" : undefined}
             >
               <div className="stl-library__card-media" data-footwear-white-stage="">
@@ -63,9 +65,9 @@ export default function StlMakerLibrary({
               <div className="stl-library__card-body">
                 <div className="stl-library__card-top">
                   <h3 className="stl-library__card-name">{shoe.name}</h3>
-                  <span className="stl-library__card-price">
-                    {inStock ? price : "Sold out"}
-                  </span>
+                  {!inStock ? (
+                    <span className="stl-library__card-price">Sold out</span>
+                  ) : null}
                 </div>
               </div>
             </Link>

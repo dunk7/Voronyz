@@ -88,7 +88,7 @@ test("Homepage horizontal footwear showcase stays untouched by the shelf wall", 
   assert.match(showroom, /cursor-pointer/);
 });
 
-test("Desktop shelf shoes are enlarged and always show name + price", () => {
+test("Desktop shelf shoes are enlarged and always show name only", () => {
   assert.match(wallCss, /max-width:\s*min\(22rem,\s*100%\)/);
   assert.match(wallCss, /min-height:\s*clamp\(16\.5rem,\s*42vh,\s*26rem\)/);
   const labelRule = wallCss.match(/\.fsw__label\s*\{([^{}]*)\}/);
@@ -96,5 +96,5 @@ test("Desktop shelf shoes are enlarged and always show name + price", () => {
   assert.match(labelRule![1]!, /opacity:\s*1/);
   assert.doesNotMatch(labelRule![1]!, /opacity:\s*0/);
   assert.match(wall, /fsw__label-name/);
-  assert.match(wall, /fsw__label-price/);
+  assert.doesNotMatch(wall, /fsw__label-price/);
 });

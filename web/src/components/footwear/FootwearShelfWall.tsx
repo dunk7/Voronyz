@@ -2,17 +2,12 @@
 
 import Link from "next/link";
 import SoftImage from "@/components/ui/SoftImage";
-import { formatCentsAsCurrency } from "@/lib/money";
 import {
   SHOWROOM_FOOTWEAR,
   showroomFootwearHref,
   showroomHeroForColor,
 } from "@/lib/showroom";
 import "./footwear-shelf-wall.css";
-
-function priceLabel(cents: number) {
-  return formatCentsAsCurrency(cents).replace(/\.00$/, "");
-}
 
 /**
  * All Footwear display wall — pure white studio with floating shadows.
@@ -47,7 +42,7 @@ export default function FootwearShelfWall() {
                   prefetch
                   role="listitem"
                   className="fsw__cell cursor-pointer"
-                  aria-label={`${item.name}, ${priceLabel(item.priceCents)}`}
+                  aria-label={item.name}
                 >
                   <div
                     className={`fsw__shoe${
@@ -66,9 +61,6 @@ export default function FootwearShelfWall() {
                   </div>
                   <div className="fsw__label">
                     <p className="fsw__label-name">{item.name}</p>
-                    <p className="fsw__label-price">
-                      {priceLabel(item.priceCents)}
-                    </p>
                   </div>
                 </Link>
               );
@@ -88,7 +80,7 @@ export default function FootwearShelfWall() {
                   prefetch
                   role="listitem"
                   className="fsw__m-cell cursor-pointer"
-                  aria-label={`${item.name}, ${priceLabel(item.priceCents)}`}
+                  aria-label={item.name}
                 >
                   <div
                     className={`fsw__m-shoe${
@@ -107,9 +99,6 @@ export default function FootwearShelfWall() {
                   </div>
                   <div className="fsw__m-meta">
                     <p className="fsw__m-name">{item.name}</p>
-                    <p className="fsw__m-price">
-                      {priceLabel(item.priceCents)}
-                    </p>
                   </div>
                 </Link>
               );

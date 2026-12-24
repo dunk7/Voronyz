@@ -14,8 +14,8 @@ type Props = {
 
 /**
  * Shared showcase for homepage + /apparel.
- * White-studio footwear rail + hanger clothes-rack apparel
- * (horizontal browse only — no vertical scroll-hijack).
+ * White-studio footwear rail + apparel horizontal browse
+ * (no hangers, infinite wrap — no vertical scroll-hijack).
  */
 export default function ShowroomExperience({
   includeSeoHeading = true,
