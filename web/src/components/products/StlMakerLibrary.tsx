@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import SoftImage from "@/components/ui/SoftImage";
 import {
   STL_FILES_SLUG,
@@ -13,12 +14,16 @@ import {
 /**
  * Blueprints library for the maker PDP.
  * Full-color studio thumbs matching All Footwear — Gators never appear.
+ * Active shoe comes from `?primary=` so the parent PDP can stay static.
  */
 export default function StlMakerLibrary({
   activeShoeId,
 }: {
   activeShoeId?: string | null;
-}) {
+} = {}) {
+  const searchParams = useSearchParams();
+  const urlPrimary = (searchParams.get("primary") || "").trim().toLowerCase();
+  const activeId = (activeShoeId || urlPrimary || null) as StlShoeId | null;
   const libraryBase = `/products/${STL_FILES_SLUG}`;
 
   return (
@@ -37,7 +42,7 @@ export default function StlMakerLibrary({
         {STL_SHOE_FILES.map((shoe, index) => {
           const inStock = stlShoeHasFile(shoe);
           const href = `${libraryBase}?primary=${encodeURIComponent(shoe.id)}#stl-detail`;
-          const active = shoe.id === (activeShoeId as StlShoeId);
+          const active = shoe.id === activeId;
           return (
             <Link
               key={shoe.id}

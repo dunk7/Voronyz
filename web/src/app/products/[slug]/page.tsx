@@ -8,6 +8,7 @@ import {
 } from "@/components/products/FilamentSelection";
 import FAQ from "@/components/FAQ";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import {
@@ -96,11 +97,6 @@ import {
   slipOnsColorImages,
   v3SlidesCatalogProduct,
 } from "@/lib/footwear";
-import {
-  applyTanFootwearRemainingToVariants,
-  getTanFootwearRemaining,
-  isTanFootwearSlug,
-} from "@/lib/tanFootwearStock";
 import {
   APPAREL_CATALOG,
   apparelCatalogProduct,
@@ -234,22 +230,12 @@ type ProductWithVariants = {
 
 export default async function ProductDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ color?: string | string[]; primary?: string | string[] }>;
 }) {
   const { slug } = await params;
-  const query = await searchParams;
-  const rawColorParam = Array.isArray(query.color)
-    ? query.color[0]
-    : query.color;
-  const rawPrimaryParam = Array.isArray(query.primary)
-    ? query.primary[0]
-    : query.primary;
-  const requestedColor = (rawColorParam || rawPrimaryParam || "")
-    .trim()
-    .toLowerCase();
+  // Color/primary deep-links are read client-side in PdpGalleryBuyBox so this
+  // route stays statically generated + prefetchable (no server searchParams).
   const key = slug.trim().toLowerCase();
   if (key === "voronyz-lattice-insoles") {
     notFound();
@@ -315,18 +301,8 @@ export default async function ProductDetailPage({
   }
   if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
 
-  // Shared sitewide Bisque pool: show remaining across all footwear, not per-SKU stock.
-  if (isTanFootwearSlug(slug)) {
-    try {
-      const bisqueRemaining = await getTanFootwearRemaining();
-      product = {
-        ...product,
-        variants: applyTanFootwearRemainingToVariants(product.variants, bisqueRemaining),
-      };
-    } catch (error) {
-      console.error("Failed to load shared Bisque footwear stock:", error);
-    }
-  }
+  // Bisque is hidden on live footwear chips — skip the order-scan stock pass
+  // so PDP clicks never wait on getTanFootwearRemaining.
 
   const isDragonfly = slug === "dragonfly";
   const isSlipOns = slug === "slip-ons";
@@ -353,12 +329,8 @@ export default async function ProductDetailPage({
         ? stlFilesColorImages()
         : showroomColorImages ??
           (isSlipOns ? slipOnsColorImages() : apparelColorImages);
-  const initialColor =
-    requestedColor && pdpColorImages?.[requestedColor]?.length
-      ? requestedColor
-      : undefined;
-
   // Recovery Air Slides: side-view hero first; 360 viewer is appended at the end.
+  // Color deep-links are applied client-side from ?color= / ?primary=.
   const defaultImages = [...V3_SLIDES_IMAGES];
   const dragonflyImages = [...DRAGONFLY_SHOWROOM_IMAGES];
   const slipOnsImages = [...SLIP_ONS_SHOWROOM_IMAGES];
@@ -366,7 +338,7 @@ export default async function ProductDetailPage({
   const alienRunnersImages = [
     "/images/showroom/alien-runners/black/hero.webp",
   ];
-  const baseImages = slug === "v3-slides"
+  const images = slug === "v3-slides"
     ? defaultImages
     : slug === "dragonfly"
     ? dragonflyImages
@@ -389,11 +361,6 @@ export default async function ProductDetailPage({
     : getApparelItem(slug)
     ? getApparelImages(getApparelItem(slug)!)
     : ((product.images as string[] | null) ?? defaultImages);
-  // SSR deep-link: open on the requested colorway hero instead of black-then-swap.
-  const images =
-    initialColor && pdpColorImages?.[initialColor]?.length
-      ? [...pdpColorImages[initialColor]!]
-      : baseImages;
   const galleryProductName =
     slug === "v3-slides"
       ? RECOVERY_AIR_SLIDES_NAME
@@ -404,7 +371,7 @@ export default async function ProductDetailPage({
     type: "image" as const,
     src,
     alt: isApparel
-      ? apparelImageAlt(src, galleryProductName, initialColor)
+      ? apparelImageAlt(src, galleryProductName)
       : footwearShowroomImageAlt(src, galleryProductName),
   }));
   // Sport Clogs stay pure white studio stills only — no beige lifestyle video.
@@ -416,7 +383,7 @@ export default async function ProductDetailPage({
       alt: "Celtic Mist Emerald Rain mist bottle spraying Voronyz Dragonflies — full uncropped scene",
     });
     // Last gallery slot — side-lateral hero leads; 24-frame turntable closes the set.
-    const spinConfig = dragonflies360ForColor(initialColor);
+    const spinConfig = dragonflies360ForColor(undefined);
     galleryMedia.push({
       type: "spin360",
       src: spin360FrameSrc(spinConfig, 0),
@@ -641,12 +608,18 @@ export default async function ProductDetailPage({
         {isFilament ? <FilamentMaterialFilters /> : null}
 
         {/* Gallery-first retail layout: large photos lead, buy box sits beside.
-            STL: detail mounts first so card deep-links (#stl-detail) land in view. */}
+            STL: detail mounts first so card deep-links (#stl-detail) land in view.
+            Suspense: PdpGalleryBuyBox reads ?color= / ?primary= via useSearchParams. */}
         <div id={isStlFiles ? "stl-detail" : undefined}>
+        <Suspense
+          fallback={
+            <div className="grid min-h-[28rem] place-items-center rounded-[2px] bg-white ring-1 ring-black/10">
+              <span className="text-sm text-neutral-500">Loading product…</span>
+            </div>
+          }
+        >
         <PdpGalleryBuyBox
-          key={isStlFiles ? `stl-${initialColor || "default"}` : undefined}
           media={galleryMedia}
-          initialColor={initialColor}
           colorImages={pdpColorImages}
           colorMedia={
             isStlFiles
@@ -799,11 +772,14 @@ export default async function ProductDetailPage({
             ) : null}
           </div>
         </PdpGalleryBuyBox>
+        </Suspense>
         </div>
 
         {isStlFiles ? (
           <div className="mt-10 px-4 sm:px-6 lg:mt-12 lg:px-0">
-            <StlMakerLibrary activeShoeId={initialColor} />
+            <Suspense fallback={null}>
+              <StlMakerLibrary />
+            </Suspense>
           </div>
         ) : null}
       </div>
