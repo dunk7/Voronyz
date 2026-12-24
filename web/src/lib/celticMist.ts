@@ -54,14 +54,16 @@ export type CelticMistProduct = {
 const brandFolder = "/products/celtic-mist";
 
 /**
- * Homepage / Collaborative lead — GB-91 Celtic Mist spray hero (1280×720).
+ * Homepage / Collaborative / Dragonflies lifestyle — GB-91 Celtic Mist spray
+ * hero (1280×720): full mist bottle spraying Dragonflies. Always display with
+ * object-contain so the bottle + spray are never cropped.
  * Cache-bust when the composite is replaced.
  */
 export const CELTIC_MIST_LIFESTYLE_SHOES =
-  "/images/celtic-mist-spray.webp?v=20261221";
-/** Desktop crop uses the same spray hero (object-cover into 21:9). */
+  "/images/celtic-mist-spray.webp?v=20261223";
+/** Same full spray hero for desktop — object-contain (never object-cover crop). */
 export const CELTIC_MIST_LIFESTYLE_SHOES_WIDE =
-  "/images/celtic-mist-spray.webp?v=20261221";
+  "/images/celtic-mist-spray.webp?v=20261223";
 export const CELTIC_MIST_LIFESTYLE_GYM_BAG = `${brandFolder}/use-gym-bag.jpg`;
 export const CELTIC_MIST_LIFESTYLE_ON_THE_GO = `${brandFolder}/use-on-the-go.jpg`;
 /** Studio trio still available for gallery/PDP — homepage no longer shows it. */

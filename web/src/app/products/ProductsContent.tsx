@@ -593,16 +593,16 @@ export default function ProductsContent({
                   <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
                   <SoftImage
                     src={CELTIC_MIST_LIFESTYLE_SHOES}
-                    alt="Celtic Mist freshening spray with Voronyz footwear — shoes fully visible"
+                    alt="Celtic Mist Emerald Rain mist bottle spraying Voronyz Dragonflies — full uncropped scene"
                     fill
-                    className="celtic-mist-photo object-cover object-left transition-transform duration-500 group-hover:scale-[1.02] sm:hidden"
+                    className="celtic-mist-photo object-contain object-center transition-transform duration-500 group-hover:scale-[1.02] sm:hidden"
                     sizes="100vw"
                   />
                   <SoftImage
                     src={CELTIC_MIST_LIFESTYLE_SHOES_WIDE}
-                    alt="Celtic Mist freshening spray with Voronyz footwear — shoes fully visible"
+                    alt="Celtic Mist Emerald Rain mist bottle spraying Voronyz Dragonflies — full uncropped scene"
                     fill
-                    className="celtic-mist-photo hidden object-cover object-left transition-transform duration-500 group-hover:scale-[1.02] sm:block"
+                    className="celtic-mist-photo hidden object-contain object-center transition-transform duration-500 group-hover:scale-[1.02] sm:block"
                     sizes="40rem"
                   />
                 </Link>

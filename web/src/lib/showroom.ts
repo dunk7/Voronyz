@@ -117,13 +117,14 @@ const LOCKED_CUTOUTS = {
     white: "/images/showroom/slip-ons/white/cutout/hero.webp",
   },
   /**
-   * Pure-white studio side profile (heel-LEFT / toe-RIGHT) — same primary
-   * frame as the Dragonflies PDP. Never the legacy black-bg hero.webp.
+   * Transparent side-profile cutouts for the homepage rail (architectural grid).
+   * PDP / shelf / OG keep the pure-white studio `side_lateral.webp` stills.
+   * Assets are heel-LEFT / toe-RIGHT (never mirrorX).
    */
   dragonflies: {
-    black: "/images/showroom/dragonflies/black/side_lateral.webp",
-    green: "/images/showroom/dragonflies/green/side_lateral.webp",
-    white: "/images/showroom/dragonflies/white/side_lateral.webp",
+    black: "/images/showroom/dragonflies/black/cutout/side.webp",
+    green: "/images/showroom/dragonflies/green/cutout/side.webp",
+    white: "/images/showroom/dragonflies/white/cutout/side.webp",
   },
   "apocalypse-boots": {
     black: "/images/showroom/apocalypse-boots/black/hero.webp",
