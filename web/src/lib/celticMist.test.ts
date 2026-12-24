@@ -66,6 +66,11 @@ test("Celtic Mist catalog matches shopcelticmist.com prices and footwear-first o
   );
   assert.match(CELTIC_MIST_LIFESTYLE_SHOES, /celtic-mist-spray\.webp\?v=/);
   assert.match(CELTIC_MIST_LIFESTYLE_SHOES_WIDE, /celtic-mist-spray\.webp\?v=/);
+  // Homepage must object-contain the full mist-bottle spray (never cover-crop the bottle).
+  assert.match(
+    readFileSync(new URL("../app/products/ProductsContent.tsx", import.meta.url), "utf8"),
+    /celtic-mist-photo[\s\S]*?object-contain object-center/,
+  );
   assert.match(CELTIC_MIST_BOTTLES_TRIO, /bottles-trio\.jpg\?v=/);
 });
 
@@ -174,7 +179,15 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES_WIDE/);
   // Homepage drops the bottles-trio block — individual scent cards only.
   assert.doesNotMatch(homeSource, /CELTIC_MIST_BOTTLES_TRIO|bottles-trio/);
-  assert.match(homeSource, /Celtic Mist freshening spray|celtic-mist-spray/i);
+  assert.match(homeSource, /Celtic Mist|celtic-mist-spray|mist bottle spraying/i);
+  assert.match(homeSource, /object-contain object-center/);
+  assert.doesNotMatch(
+    homeSource.slice(
+      homeSource.indexOf('id="celtic-mist"'),
+      homeSource.indexOf('id="engineering"'),
+    ),
+    /celtic-mist-photo[^"]*object-cover/,
+  );
   assert.doesNotMatch(homeSource, /sneakers/);
   assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
   assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-\[#121214\]/);

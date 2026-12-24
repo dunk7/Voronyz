@@ -82,6 +82,16 @@ export default function PdpGalleryBuyBox({
     } else {
       const videos = media.filter((item) => item.type === "video");
       const spins = media.filter((item) => item.type === "spin360");
+      /** Lifestyle stills (e.g. mist bottle spraying Dragonflies) live on `media`, not in colorMaps. */
+      const colorSrcSet = new Set(
+        Object.values(colorImages ?? {}).flatMap((shots) => shots ?? []),
+      );
+      const lifestyleExtras = media.filter(
+        (item) =>
+          item.type === "image" &&
+          !colorSrcSet.has(item.src) &&
+          !/\/images\/showroom\//.test(item.src),
+      );
       /** Keep 360 in the gallery so color swaps still show a live spin viewer. */
       const withSpin = (items: Media[]) => {
         if (spins.length === 0) return items;
@@ -112,10 +122,10 @@ export default function PdpGalleryBuyBox({
           // Sport Clogs black multi-shot gallery keeps the motion clip near the end.
           // Single-frame color heroes stay image-only so they don't scroll.
           if (leadWhiteSlipOns && imageMedia.length > 1 && videos.length > 0) {
-            next = withSpin([...imageMedia, ...videos]);
+            next = withSpin([...imageMedia, ...videos, ...lifestyleExtras]);
           } else if (!leadWhiteSlipOns || imageMedia.length > 1) {
-            // Dedicated color heroes: keep 360 when the product has one.
-            next = withSpin(imageMedia);
+            // Dedicated color heroes: keep lifestyle + 360 when the product has them.
+            next = withSpin([...imageMedia, ...lifestyleExtras]);
           } else {
             next = imageMedia;
           }

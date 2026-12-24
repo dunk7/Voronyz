@@ -93,3 +93,17 @@ test("Recovery Air Slides ship 8-angle studio stills + transparent rail cutouts"
   assert.doesNotMatch(showroomHeroForColor(slides!, "green"), /side_medial/);
   assert.equal(slides!.priceCents, 5000);
 });
+
+test("Dragonflies homepage rail uses transparent cutouts (not opaque side_lateral studio)", () => {
+  const dragonfly = SHOWROOM_FOOTWEAR.find((item) => item.id === "dragonfly");
+  assert.ok(dragonfly);
+  for (const color of ["black", "green", "white"] as const) {
+    const hero = showroomHeroForColor(dragonfly!, color);
+    assert.match(hero, /\/dragonflies\/\w+\/cutout\/side\.webp$/);
+    assert.ok(existsSync(join(publicRoot, hero.slice(1))), hero);
+  }
+  assert.doesNotMatch(
+    showroomHeroForColor(dragonfly!, "black"),
+    /side_lateral\.webp$/,
+  );
+});

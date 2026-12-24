@@ -22,6 +22,7 @@ import {
 } from "@/lib/trailMix";
 import {
   CELTIC_MIST_BRAND,
+  CELTIC_MIST_LIFESTYLE_SHOES,
   CELTIC_MIST_SIZE_PRICE_CENTS,
   celticMistCatalogProduct,
   getCelticMistProduct,
@@ -406,6 +407,12 @@ export default async function ProductDetailPage({
   }));
   // Sport Clogs stay pure white studio stills only — no beige lifestyle video.
   if (slug === "dragonfly") {
+    // Lifestyle: full uncropped mist bottle spraying Dragonflies (object-contain).
+    galleryMedia.push({
+      type: "image",
+      src: CELTIC_MIST_LIFESTYLE_SHOES.split("?")[0]!,
+      alt: "Celtic Mist Emerald Rain mist bottle spraying Voronyz Dragonflies — full uncropped scene",
+    });
     // Last gallery slot — side-lateral hero leads; 24-frame turntable closes the set.
     const spinConfig = dragonflies360ForColor(initialColor);
     galleryMedia.push({

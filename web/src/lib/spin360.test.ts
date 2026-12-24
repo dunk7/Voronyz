@@ -109,13 +109,14 @@ test("shipped Dragonflies 360 frames exist on disk for all colorways", () => {
   }
 });
 
-test("dragonfly PDP appends 360 as the last gallery item after stills", () => {
+test("dragonfly PDP appends mist lifestyle then 360 as the last gallery items after stills", () => {
   const page = readFileSync(
     join(process.cwd(), "src", "app", "products", "[slug]", "page.tsx"),
     "utf8",
   );
-  assert.match(page, /slug === "dragonfly"[\s\S]*?type:\s*"spin360"/);
+  assert.match(page, /slug === "dragonfly"[\s\S]*?CELTIC_MIST_LIFESTYLE_SHOES[\s\S]*?type:\s*"spin360"/);
   assert.match(page, /dragonflies360ForColor/);
+  assert.match(page, /mist bottle spraying Voronyz Dragonflies/);
 });
 
 test("shipped green/white V3 slides 360 colorway frames exist on disk", () => {
