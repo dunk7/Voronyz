@@ -19,7 +19,6 @@ import {
   colorToCss,
   footwearImageRecolor,
   footwearSwatches,
-  formatUsdFromCents,
 } from "@/lib/footwearRanking";
 
 type HomeProductSpotlightProps = {
@@ -143,22 +142,17 @@ export default function HomeProductSpotlight({
         </div>
 
         <div className="mt-5 px-0.5 sm:mt-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2
-              id={`spotlight-${item.slug}-heading`}
-              className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-[1.75rem]"
+          <h2
+            id={`spotlight-${item.slug}-heading`}
+            className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-[1.75rem]"
+          >
+            <Link
+              href={href}
+              className="rounded-sm text-inherit no-underline transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
             >
-              <Link
-                href={href}
-                className="rounded-sm text-inherit no-underline transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2"
-              >
-                {item.name}
-              </Link>
-            </h2>
-            <p className="text-sm font-medium text-neutral-500 tabular-nums">
-              {formatUsdFromCents(item.priceCents)}
-            </p>
-          </div>
+              {item.name}
+            </Link>
+          </h2>
 
           <p className="mt-2 max-w-xl text-base leading-relaxed text-neutral-600">
             {item.description}

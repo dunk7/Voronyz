@@ -10,7 +10,6 @@ import FAQ from "@/components/FAQ";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import { ensureCatalogProducts } from "@/lib/ensureCatalogProducts";
 import {
   TRAIL_MIX_DESCRIPTION,
   TRAIL_MIX_FLAVORS,
@@ -24,6 +23,7 @@ import {
   CELTIC_MIST_BRAND,
   CELTIC_MIST_LIFESTYLE_SHOES,
   CELTIC_MIST_SIZE_PRICE_CENTS,
+  CELTIC_MIST_SLUGS,
   celticMistCatalogProduct,
   getCelticMistProduct,
   isCelticMistSlug,
@@ -91,6 +91,7 @@ import {
   alienRunnersCatalogProduct,
   apocalypseBootsCatalogProduct,
   dragonflyCatalogProduct,
+  FOOTWEAR_SLUGS,
   slipOnsCatalogProduct,
   slipOnsColorImages,
   v3SlidesCatalogProduct,
@@ -101,6 +102,7 @@ import {
   isTanFootwearSlug,
 } from "@/lib/tanFootwearStock";
 import {
+  APPAREL_CATALOG,
   apparelCatalogProduct,
   apparelImageAlt,
   apparelProductShopHref,
@@ -121,9 +123,25 @@ import {
   type Spin360Config,
 } from "@/lib/spin360";
 
-// Avoid build-time database access (SSG) in environments where the DB may not be reachable.
-// This page is rendered on-demand.
-export const dynamic = "force-dynamic";
+/**
+ * Statically generate every known PDP so client navigations from showroom /
+ * footwear / apparel cards are instant (prefetched RSC payloads). Live stock
+ * still refreshes via ISR — never block the first paint on ensureCatalogProducts.
+ */
+export const revalidate = 60;
+
+export function generateStaticParams() {
+  const slugs = new Set<string>([
+    ...FOOTWEAR_SLUGS,
+    ...APPAREL_CATALOG.map((item) => item.slug),
+    ...CELTIC_MIST_SLUGS,
+    FILAMENT_SLUG,
+    STL_FILES_SLUG,
+    GATORS_SLUG,
+    TRAIL_MIX_SLUG,
+  ]);
+  return Array.from(slugs).map((slug) => ({ slug }));
+}
 
 function pdpMetadata(args: {
   titleName: string;
@@ -243,12 +261,30 @@ export default async function ProductDetailPage({
   if (obsoleteRedirect || isObsoleteApparelSlug(slug)) {
     redirect(obsoleteRedirect ?? "/apparel");
   }
-  let product: ProductWithVariants | null = null;
+  // Catalog-first: never block navigation on ensureCatalogProducts / DB seed.
+  // Prisma enrich is best-effort for live stock; ISR refreshes within revalidate.
+  function catalogProductForSlug(productSlug: string): ProductWithVariants | null {
+    const apparel = getApparelItem(productSlug);
+    if (apparel) return apparelCatalogProduct(apparel);
+    if (productSlug === "v3-slides") return v3SlidesCatalogProduct();
+    if (productSlug === "slip-ons") return slipOnsCatalogProduct();
+    if (productSlug === "dragonfly") return dragonflyCatalogProduct();
+    if (productSlug === "apocalypse-boots") return apocalypseBootsCatalogProduct();
+    if (productSlug === "alien-runners") return alienRunnersCatalogProduct();
+    if (productSlug === STL_FILES_SLUG) return stlFilesCatalogProduct();
+    if (productSlug === GATORS_SLUG) return gatorsCatalogProduct();
+    if (isCelticMistSlug(productSlug)) {
+      return celticMistCatalogProduct(productSlug as CelticMistSlug);
+    }
+    if (productSlug === FILAMENT_SLUG) return filamentCatalogProduct();
+    return null;
+  }
+
+  let product: ProductWithVariants | null = catalogProductForSlug(slug);
   try {
-    await ensureCatalogProducts();
-    product = await prisma.product.findUnique({ 
-      where: { slug }, 
-      include: { 
+    const dbProduct = (await prisma.product.findUnique({
+      where: { slug },
+      include: {
         variants: {
           select: {
             id: true,
@@ -256,61 +292,27 @@ export default async function ProductDetailPage({
             stock: true,
             sku: true,
             priceCents: true,
-          }
-        }
-      } 
-    }) as ProductWithVariants;
+          },
+        },
+      },
+    })) as ProductWithVariants | null;
+    if (dbProduct) product = dbProduct;
   } catch (error) {
-    console.error(`Failed to load product "${slug}":`, error);
-    const catalogFallback = getApparelItem(slug);
-    if (catalogFallback) {
-      product = apparelCatalogProduct(catalogFallback);
-    } else if (slug === "v3-slides") {
-      product = v3SlidesCatalogProduct();
-    } else if (slug === "slip-ons") {
-      product = slipOnsCatalogProduct();
-    } else if (slug === "dragonfly") {
-      product = dragonflyCatalogProduct();
-    } else if (slug === "apocalypse-boots") {
-      product = apocalypseBootsCatalogProduct();
-    } else if (slug === "alien-runners") {
-      product = alienRunnersCatalogProduct();
-    } else if (slug === STL_FILES_SLUG) {
-      product = stlFilesCatalogProduct();
-    } else if (slug === GATORS_SLUG) {
-      product = gatorsCatalogProduct();
-    } else if (isCelticMistSlug(slug)) {
-      product = celticMistCatalogProduct(slug as CelticMistSlug);
-    } else if (slug === FILAMENT_SLUG) {
-      product = filamentCatalogProduct();
-    } else {
-      return (
-        <div className="studio-white-page bg-[#FFFFFF]">
-          <div className="container py-12 text-center">
-            <h1 className="text-2xl font-semibold text-neutral-900 mb-4">Something went wrong</h1>
-            <p className="text-neutral-600 mb-6">We couldn&apos;t load this product right now. Please try again later.</p>
-            <Link href="/products" className="inline-flex items-center justify-center rounded-[2px] bg-black text-white px-6 py-3 text-sm font-medium hover:bg-neutral-800">
-              Back to Shop
-            </Link>
-          </div>
-        </div>
-      );
-    }
+    console.error(`Failed to load product "${slug}" from DB (using catalog):`, error);
   }
   if (!product) {
-    const catalogFallback = getApparelItem(slug);
-    if (catalogFallback) product = apparelCatalogProduct(catalogFallback);
-    else if (slug === "v3-slides") product = v3SlidesCatalogProduct();
-    else if (slug === "slip-ons") product = slipOnsCatalogProduct();
-    else if (slug === "dragonfly") product = dragonflyCatalogProduct();
-    else if (slug === "apocalypse-boots") product = apocalypseBootsCatalogProduct();
-    else if (slug === "alien-runners") product = alienRunnersCatalogProduct();
-    else if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
-    else if (slug === GATORS_SLUG) product = gatorsCatalogProduct();
-    else if (slug === FILAMENT_SLUG) product = filamentCatalogProduct();
-    else if (isCelticMistSlug(slug)) product = celticMistCatalogProduct(slug as CelticMistSlug);
+    return (
+      <div className="studio-white-page bg-[#FFFFFF]">
+        <div className="container py-12 text-center">
+          <h1 className="text-2xl font-semibold text-neutral-900 mb-4">Something went wrong</h1>
+          <p className="text-neutral-600 mb-6">We couldn&apos;t load this product right now. Please try again later.</p>
+          <Link href="/products" className="inline-flex items-center justify-center rounded-[2px] bg-black text-white px-6 py-3 text-sm font-medium hover:bg-neutral-800">
+            Back to Shop
+          </Link>
+        </div>
+      </div>
+    );
   }
-  if (!product) return <div className="container py-12 text-neutral-900">Not found.</div>;
   if (slug === STL_FILES_SLUG) product = stlFilesCatalogProduct();
 
   // Shared sitewide Bisque pool: show remaining across all footwear, not per-SKU stock.

@@ -9,22 +9,39 @@ const rackSrc = readFileSync(join(root, "ApparelRack.tsx"), "utf8");
 const experienceSrc = readFileSync(join(root, "ShowroomExperience.tsx"), "utf8");
 const footwearSrc = readFileSync(join(root, "FootwearShowroom.tsx"), "utf8");
 const cssSrc = readFileSync(join(root, "showroom.css"), "utf8");
+const showroomLib = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "../../lib/showroom.ts"),
+  "utf8",
+);
 
-describe("ApparelRack hanger clothes-rack — no vertical scroll-hijack", () => {
+describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
   test("ShowroomExperience mounts ApparelRack (not studio grid)", () => {
     assert.match(experienceSrc, /ApparelRack/);
     assert.doesNotMatch(experienceSrc, /ApparelStudioGrid/);
     assert.ok(existsSync(join(root, "ApparelRack.tsx")));
   });
 
-  test("garments hang on a metal rail with boutique hangers", () => {
-    assert.match(rackSrc, /BoutiqueHanger/);
-    assert.match(rackSrc, /StraightRail/);
-    assert.match(rackSrc, /handrail-hanger/);
-    assert.match(rackSrc, /\/apparel\/hanger\.webp/);
-    assert.match(rackSrc, /handrail-rail-wrap/);
-    assert.match(cssSrc, /\.handrail-rail-wrap\s*\{/);
-    assert.match(cssSrc, /\.handrail-hanger\s*\{/);
+  test("hangers and boutique hanger assets are gone", () => {
+    assert.doesNotMatch(rackSrc, /BoutiqueHanger/);
+    assert.doesNotMatch(rackSrc, /StraightRail/);
+    assert.doesNotMatch(rackSrc, /handrail-hanger/);
+    assert.doesNotMatch(rackSrc, /\/apparel\/hanger\.webp/);
+    assert.doesNotMatch(rackSrc, /handrail-wire/);
+    assert.doesNotMatch(rackSrc, /handrail-price-tag/);
+    assert.match(cssSrc, /clip-path:\s*none/);
+    assert.doesNotMatch(cssSrc, /clip-path:\s*inset\(4\.5%/);
+  });
+
+  test("rail order is locked alternating tee/hoodie sequence", () => {
+    assert.match(showroomLib, /APPAREL_RAIL_ORDER/);
+    assert.match(showroomLib, /voronyz-oversized-tee[\s\S]*black/);
+    assert.match(showroomLib, /voronyz-core-hoodie[\s\S]*grey/);
+  });
+
+  test("infinite wrap-around matches footwear LOOP_COPIES pattern", () => {
+    assert.match(rackSrc, /LOOP_COPIES\s*=\s*3/);
+    assert.match(rackSrc, /teleportToMiddle/);
+    assert.match(rackSrc, /loopSlides/);
   });
 
   test("uses horizontal overflow scroll + snap — no sticky scrub track", () => {
@@ -32,7 +49,6 @@ describe("ApparelRack hanger clothes-rack — no vertical scroll-hijack", () => 
     assert.match(cssSrc, /overflow-x:\s*auto/);
     assert.match(cssSrc, /scroll-snap-type:\s*x\s+mandatory/);
     assert.doesNotMatch(rackSrc, /thrifting-scroll-track|progressFromScroll|SCRUB_PX/);
-    // Horizontal scroller only — never window scroll driving the rack.
     assert.match(rackSrc, /root\.addEventListener\("scroll"/);
     assert.doesNotMatch(rackSrc, /window\.addEventListener\("scroll"/);
     assert.doesNotMatch(cssSrc, /\.thrifting-scroll-track\s*\{/);
@@ -56,9 +72,10 @@ describe("ApparelRack hanger clothes-rack — no vertical scroll-hijack", () => 
     assert.match(rackSrc, /prefetch/);
     assert.match(rackSrc, /showroomApparelHref/);
     assert.match(rackSrc, /from "next\/image"/);
+    assert.match(rackSrc, /router\.prefetch/);
   });
 
-  test("ArrowLeft/ArrowRight only when rack ≥50% in view; ends fade chevron", () => {
+  test("ArrowLeft/ArrowRight only when rack ≥50% in view", () => {
     assert.match(rackSrc, /stageRef/);
     assert.match(rackSrc, /io\.observe\(stage\)/);
     assert.match(rackSrc, /intersectionRatio\s*>=\s*0\.5/);
@@ -66,15 +83,13 @@ describe("ApparelRack hanger clothes-rack — no vertical scroll-hijack", () => 
     assert.match(footwearSrc, /dataset\.apparelRackActive\s*===\s*"1"/);
     assert.match(rackSrc, /ArrowLeft/);
     assert.match(rackSrc, /ArrowRight/);
-    assert.match(rackSrc, /data-at-end/);
-    assert.match(cssSrc, /\.handrail-nav\[data-at-end="true"\]/);
-    assert.match(cssSrc, /opacity:\s*0\.35/);
   });
 
-  test("pure white studio framing behind garments", () => {
+  test("pure white studio framing behind garments + no browse prices", () => {
     assert.match(rackSrc, /data-apparel-white-stage/);
     assert.match(cssSrc, /\.handrail\s*\{[^}]*background:\s*#ffffff/s);
     assert.match(cssSrc, /\.handrail-stage\s*\{[^}]*background:\s*#ffffff/s);
     assert.match(cssSrc, /\.showroom-stage--apparel\s*\{[^}]*background:\s*#ffffff/s);
+    assert.doesNotMatch(rackSrc, /tagPrice|handrail-caption__price|handrail-price-tag/);
   });
 });

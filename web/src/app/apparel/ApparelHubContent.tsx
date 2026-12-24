@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ListFilter } from "lucide-react";
 import {
@@ -32,8 +31,6 @@ function toGridProduct(
 }
 
 export default function ApparelHubContent() {
-  const router = useRouter();
-  const [navigatingHref, setNavigatingHref] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
 
@@ -70,12 +67,6 @@ export default function ApparelHubContent() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [filtersOpen]);
-
-  function go(e: React.MouseEvent, href: string) {
-    e.preventDefault();
-    setNavigatingHref(href);
-    router.push(href);
-  }
 
   return (
     <div className="studio-white-page min-h-[80vh] bg-[#FFFFFF]">
@@ -137,15 +128,9 @@ export default function ApparelHubContent() {
                       role="menuitem"
                       href={`/apparel/${sub.id}`}
                       tabIndex={filtersOpen ? 0 : -1}
-                      onClick={(e) => {
-                        setFiltersOpen(false);
-                        go(e, `/apparel/${sub.id}`);
-                      }}
-                      className={`block rounded-[2px] px-3 py-2 text-[13px] font-medium text-neutral-700 transition hover:bg-neutral-900 hover:text-white ${
-                        navigatingHref === `/apparel/${sub.id}`
-                          ? "pointer-events-none opacity-60"
-                          : ""
-                      }`}
+                      prefetch
+                      onClick={() => setFiltersOpen(false)}
+                      className="block rounded-[2px] px-3 py-2 text-[13px] font-medium text-neutral-700 transition hover:bg-neutral-900 hover:text-white"
                     >
                       {sub.label}
                     </Link>

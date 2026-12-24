@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatCentsAsCurrency } from "@/lib/money";
 import type { ComplementaryRecommendation } from "@/lib/complementaryRecommendations";
 
 type ComplementaryRecsProps = {
@@ -38,10 +37,7 @@ export default function ComplementaryRecs({
             <div className="min-w-0 flex-1">
               <div className="font-medium text-black truncate">{rec.name}</div>
               <p className="mt-0.5 text-xs text-neutral-600 leading-snug">{rec.reason}</p>
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="text-sm tabular-nums text-neutral-700">
-                  {formatCentsAsCurrency(rec.priceCents)}
-                </span>
+              <div className="mt-2 flex items-center justify-end gap-2">
                 <span className="inline-flex items-center rounded-full bg-black px-3 py-1 text-xs font-medium text-white">
                   {ctaLabel}
                 </span>

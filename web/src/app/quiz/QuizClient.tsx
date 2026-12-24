@@ -4,9 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { formatCentsAsCurrency, SHOP_PRICE_CLASS } from "@/lib/money";
-import { apparelPriceCentsForSelection, getApparelItem, getApparelSizeOffer } from "@/lib/apparel";
-import SalePrice from "@/components/ui/SalePrice";
+import { apparelPriceCentsForSelection, getApparelItem } from "@/lib/apparel";
 import {
   QUIZ_QUESTIONS,
   type QuizAnswers,
@@ -457,44 +455,15 @@ export default function QuizClient() {
                   />
                 </Link>
                 <div className="p-5 space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-lg font-semibold text-neutral-900">
-                        <Link href={`/products/${product.slug}`} className="hover:underline">
-                          {product.name}
-                        </Link>
-                      </h3>
-                      <p className="mt-1 text-sm text-[#374151] line-clamp-2">
-                        {product.description}
-                      </p>
-                    </div>
-                    {(() => {
-                      const size =
-                        selection?.size ||
-                        defaultSizeForProduct(product.slug, product.sizes);
-                      const offer = getApparelSizeOffer(
-                        product.slug,
-                        size,
-                        selection?.color,
-                      );
-                      if (offer) {
-                        return (
-                          <div className="shrink-0">
-                            <SalePrice
-                              size="card"
-                              priceCents={offer.priceCents}
-                              compareAtCents={offer.compareAtCents}
-                              percentOff={offer.percentOff}
-                            />
-                          </div>
-                        );
-                      }
-                      return (
-                        <p className={`shrink-0 ${SHOP_PRICE_CLASS}`}>
-                          {formatCentsAsCurrency(product.priceCents, product.currency)}
-                        </p>
-                      );
-                    })()}
+                  <div>
+                    <h3 className="text-lg font-semibold text-neutral-900">
+                      <Link href={`/products/${product.slug}`} className="hover:underline">
+                        {product.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 text-sm text-[#374151] line-clamp-2">
+                      {product.description}
+                    </p>
                   </div>
 
                   {!soldOut ? (

@@ -7,16 +7,11 @@ import {
   SHOWROOM_APPAREL,
   showroomApparelHref,
 } from "@/lib/showroom";
-import { formatCentsAsCurrency } from "@/lib/money";
 import { getApparelImagesForColor, getApparelItem } from "@/lib/apparel";
 
 type Props = {
   active: boolean;
 };
-
-function priceLabel(cents: number) {
-  return formatCentsAsCurrency(cents).replace(/\.00$/, "");
-}
 
 /**
  * Clean white-studio apparel gallery — no scroll-hijack, no sticky scrub,
@@ -40,7 +35,7 @@ export default function ApparelStudioGrid({ active }: Props) {
         </p>
         <h2 className="apparel-studio__title">Apparel</h2>
         <p className="apparel-studio__lede">
-          Heavyweight Tee &amp; The Atelier Hoodie — $20.
+          Heavyweight Tee &amp; The Atelier Hoodie.
         </p>
       </header>
 
@@ -71,7 +66,7 @@ export default function ApparelStudioGrid({ active }: Props) {
                 href={href}
                 prefetch
                 className="apparel-studio__hit cursor-pointer"
-                aria-label={`Shop ${item.name} — ${priceLabel(item.priceCents)}`}
+                aria-label={`Shop ${item.name}`}
               >
                 <div
                   className={`apparel-studio__stage${
@@ -100,9 +95,6 @@ export default function ApparelStudioGrid({ active }: Props) {
                 </div>
                 <div className="apparel-studio__meta">
                   <p className="apparel-studio__name">{item.name}</p>
-                  <p className="apparel-studio__price">
-                    {priceLabel(item.priceCents)}
-                  </p>
                 </div>
               </Link>
               <button

@@ -55,13 +55,14 @@ test("blocking #voronyz-splash overlay is fully removed", () => {
   assert.match(globals, /html \{\s*background:\s*#ffffff/s);
 });
 
-test("apparel hanger rack restores horizontal browse without sticky scroll-hijack", () => {
+test("apparel rack restores horizontal browse without sticky scroll-hijack", () => {
   const rack = read("components/showroom/ApparelRack.tsx");
   const experience = read("components/showroom/ShowroomExperience.tsx");
   assert.match(experience, /ApparelRack/);
   assert.doesNotMatch(experience, /ApparelStudioGrid/);
   assert.match(rack, /prefetch/);
-  assert.match(rack, /BoutiqueHanger|StraightRail/);
+  assert.doesNotMatch(rack, /BoutiqueHanger|StraightRail|handrail-hanger/);
+  assert.match(rack, /LOOP_COPIES|teleportToMiddle/);
   assert.doesNotMatch(rack, /SCRUB_PX_PER_STEP|thrifting-scroll-track|progressFromScroll/);
   assert.doesNotMatch(rack, /onWheel|addEventListener\("wheel"/);
 });

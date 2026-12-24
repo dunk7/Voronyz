@@ -3,11 +3,10 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { filterAccessoryProducts, filterFootwearProducts, filterHealthProducts } from "@/lib/productCategories";
 import { getFootwearCatalogSeed, type FootwearListProduct } from "@/lib/footwear";
-import { useEffect, useMemo, useState, useCallback, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { getHealthCatalogSeed, TRAIL_MIX_SLUG } from "@/lib/trailMix";
 import SoftImage from "@/components/ui/SoftImage";
 import LogoLoader from "@/components/ui/LogoLoader";
-import { formatCentsAsCurrency } from "@/lib/money";
 import {
   FILAMENT_SLUG,
   FILAMENT_THUMBNAIL_URL,
@@ -21,7 +20,6 @@ import {
 } from "@/lib/stlFiles";
 import {
   APPAREL_CATALOG,
-  apparelCoverObjectPositionClass,
 } from "@/lib/apparel";
 import ApparelProductGrid, {
   type ApparelGridProduct,
@@ -53,18 +51,23 @@ const HOME_APPAREL_TEASER_SLUGS = [
 /** Homepage Celtic Mist teaser — footwear-first partner sprays (Collaborative /health). */
 const HOME_CELTIC_MIST_TEASER_SLUGS = [...CELTIC_MIST_SLUGS] as const;
 
-/** Keep framed product art fully visible — mist bottle + STL wireframe (no crop-zoom). */
-function productCardImageFitClass(slug: string, src: string): string {
+/** Keep framed product art fully visible — mist, STL, apparel (no crop-zoom). */
+function productCardImageFitClass(slug: string): string {
   const key = (slug || "").trim().toLowerCase();
-  if (isCelticMistSlug(key) || key === STL_FILES_SLUG) {
+  if (
+    isCelticMistSlug(key) ||
+    key === STL_FILES_SLUG ||
+    key === "voronyz-oversized-tee" ||
+    key === "voronyz-core-hoodie"
+  ) {
     return "object-contain object-center";
   }
-  return `object-cover ${apparelCoverObjectPositionClass(src)}`;
+  return "object-cover object-center";
 }
 
 /** Shop-all CTA under the home Footwear and Apparel teasers — shared width so both match. */
 const SHOP_ALL_CTA_CLASS =
-  "inline-flex h-11 w-60 items-center justify-center whitespace-nowrap rounded-[2px] bg-neutral-900 px-7 text-sm font-bold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2";
+  "inline-flex h-11 w-60 items-center justify-center whitespace-nowrap rounded-[2px] bg-neutral-900 px-7 text-sm font-bold text-white shadow-[inset_0_0_0_1px_rgba(255)] transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2";
 
 type Product = FootwearListProduct;
 
@@ -168,16 +171,18 @@ export default function ProductsContent({
     !searchQuery ? categorySeed(category) : [],
   );
   const [loading, setLoading] = useState(true);
-  const [navigatingSlug, setNavigatingSlug] = useState<string | null>(null);
 
-  const handleCardClick = useCallback(
-    (e: React.MouseEvent, slug: string) => {
-      e.preventDefault();
-      setNavigatingSlug(slug);
-      router.push(`/products/${slug}`);
-    },
-    [router],
-  );
+  // Warm-prefetch catalog PDPs so card clicks navigate instantly.
+  useEffect(() => {
+    for (const p of products) {
+      if (!p.slug) continue;
+      try {
+        router.prefetch(`/products/${p.slug}`);
+      } catch {
+        // ignore
+      }
+    }
+  }, [products, router]);
 
   useEffect(() => {
     let cancelled = false;
@@ -472,25 +477,16 @@ export default function ProductsContent({
               const slugKey = (p.slug || "").trim().toLowerCase();
               const { cover, alt } = getImages(p);
               const meta = cardMetaForSlug(slugKey);
-              const isNavigating = navigatingSlug === p.slug;
-              const priceLabel =
-                typeof p.priceCents === "number" && p.priceCents > 0
-                  ? formatCentsAsCurrency(p.priceCents)
-                  : null;
 
               return (
                 <Link
                   key={p.id}
                   href={`/products/${p.slug}`}
-                  onClick={(e) => handleCardClick(e, p.slug)}
-                  className={`group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-                    isNavigating ? "pointer-events-none" : ""
-                  }`}
+                  prefetch
+                  className="group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98]"
                 >
                   <div
-                    className={`relative aspect-square w-full overflow-hidden ${engineeringCardRadius} bg-[#FFFFFF] ring-1 ring-black/10 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/15 ${
-                      isNavigating ? "ring-black/15 shadow-xl" : ""
-                    }`}
+                    className={`relative aspect-square w-full overflow-hidden ${engineeringCardRadius} bg-[#FFFFFF] ring-1 ring-black/10 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/15`}
                   >
                     <div className="absolute inset-0">
                       <SoftImage
@@ -498,9 +494,9 @@ export default function ProductsContent({
                         src={cover}
                         alt={p.name}
                         fill
-                        className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
+                        className={`${productCardImageFitClass(slugKey)} transition-all duration-500 ${
                           alt ? "group-hover:opacity-0" : "group-hover:scale-105"
-                        } ${isNavigating ? "scale-105 brightness-90" : ""}`}
+                        }`}
                         sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
                       />
                       {alt && (
@@ -510,7 +506,7 @@ export default function ProductsContent({
                           alt={`${p.name} – alternate view`}
                           fill
                           showLogoPlaceholder={false}
-                          className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
+                          className={`${productCardImageFitClass(slugKey)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
                           sizes="(max-width: 640px) 50vw, (max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
                           loading="lazy"
                         />
@@ -533,21 +529,11 @@ export default function ProductsContent({
                         </div>
                       </div>
                     )}
-                    {isNavigating && (
-                      <div className={`absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px] ${engineeringCardRadius} animate-in fade-in duration-200 z-20`}>
-                        <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
-                      </div>
-                    )}
                   </div>
                   <div className="mt-4 px-0.5">
                     <h2 className="text-[15px] font-semibold text-[#111111] group-hover:text-black transition-colors line-clamp-2">
                       {p.name}
                     </h2>
-                    {priceLabel ? (
-                      <p className="mt-1 text-sm font-medium tabular-nums text-[#111111]">
-                        {priceLabel}
-                      </p>
-                    ) : null}
                   </div>
                 </Link>
               );
@@ -632,23 +618,16 @@ export default function ProductsContent({
                   const slugKey = (p.slug || "").trim().toLowerCase();
                   // Full-color bottle only — never hover-swap to black studio lifestyle shots.
                   const { cover } = getImages(p);
-                  const isNavigating = navigatingSlug === p.slug;
                   // Compact teaser label: scent name only (full title lives on the PDP).
                   const scentLabel = p.name.replace(/\s+Freshening Spray$/i, "");
                   return (
                     <Link
                       key={p.id}
                       href={`/products/${p.slug}`}
-                      onClick={(e) => handleCardClick(e, p.slug)}
-                      className={`celtic-mist-card group block w-full min-w-0 outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-                        isNavigating ? "pointer-events-none" : ""
-                      }`}
+                      prefetch
+                      className="celtic-mist-card group block w-full min-w-0 outline-none cursor-pointer transition-all duration-200 active:scale-[0.98]"
                     >
-                      <div
-                        className={`relative aspect-square w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
-                          isNavigating ? "ring-black/10 shadow-xl" : ""
-                        }`}
-                      >
+                      <div className="relative aspect-square w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10">
                         <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
                         <div className="absolute inset-0">
                           <SoftImage
@@ -656,23 +635,15 @@ export default function ProductsContent({
                             src={cover}
                             alt={p.name}
                             fill
-                            className={`celtic-mist-photo ${productCardImageFitClass(slugKey, cover)} transition-all duration-500 group-hover:scale-105`}
+                            className={`celtic-mist-photo ${productCardImageFitClass(slugKey)} transition-all duration-500 group-hover:scale-105`}
                             sizes="(max-width: 640px) 33vw, 20rem"
                           />
                         </div>
-                        {isNavigating && (
-                          <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[2px] bg-white/50">
-                            <LogoLoader size="sm" tone="dark" showBar={false} className="!gap-0" />
-                          </div>
-                        )}
                       </div>
                       <div className="mt-2 px-0.5 text-center sm:mt-4">
                         <h3 className="text-[11px] leading-snug font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2 sm:text-[15px] sm:leading-normal">
                           {scentLabel}
                         </h3>
-                        <p className="mt-0.5 text-[11px] text-neutral-500 sm:mt-1 sm:text-sm">
-                          From $9.50
-                        </p>
                       </div>
                     </Link>
                   );
@@ -713,29 +684,22 @@ export default function ProductsContent({
                   .map((p) => {
                     const slugKey = (p.slug || "").trim().toLowerCase();
                     const { cover, alt } = getImages(p);
-                    const isNavigating = navigatingSlug === p.slug;
                     return (
                       <Link
                         key={p.id}
                         href={`/products/${p.slug}`}
-                        onClick={(e) => handleCardClick(e, p.slug)}
-                        className={`group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-                          isNavigating ? "pointer-events-none" : ""
-                        }`}
+                        prefetch
+                        className="group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98]"
                       >
-                        <div
-                          className={`relative aspect-square w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5 shadow-[0_10px_28px_rgba(18,18,20,0.05)] transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10 ${
-                            isNavigating ? "ring-black/10 shadow-xl" : ""
-                          }`}
-                        >
+                        <div className="relative aspect-square w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5 shadow-[0_10px_28px_rgba(18,18,20,0.05)] transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10">
                           <SoftImage
                             key={cover}
                             src={cover}
                             alt={p.name}
                             fill
-                            className={`${productCardImageFitClass(slugKey, cover)} transition-all duration-500 ${
+                            className={`${productCardImageFitClass(slugKey)} transition-all duration-500 ${
                               alt ? "group-hover:opacity-0" : "group-hover:scale-105"
-                            } ${isNavigating ? "scale-105 brightness-90" : ""}`}
+                            }`}
                             sizes="(max-width: 768px) 80vw, 24rem"
                           />
                           {alt && (
@@ -745,7 +709,7 @@ export default function ProductsContent({
                               alt={`${p.name} – alternate view`}
                               fill
                               showLogoPlaceholder={false}
-                              className={`${productCardImageFitClass(slugKey, alt)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
+                              className={`${productCardImageFitClass(slugKey)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
                               sizes="(max-width: 768px) 80vw, 24rem"
                               loading="lazy"
                             />
@@ -755,11 +719,6 @@ export default function ProductsContent({
                               <span className="rounded-[2px] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider shadow-sm bg-neutral-900 text-white">
                                 Sold Out
                               </span>
-                            </div>
-                          )}
-                          {isNavigating && (
-                            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[2px] bg-black/20 backdrop-blur-[2px]">
-                              <LogoLoader size="sm" tone="light" showBar={false} className="!gap-0" />
                             </div>
                           )}
                         </div>

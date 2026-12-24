@@ -1,20 +1,17 @@
 import Link from "next/link";
 import SoftImage from "@/components/ui/SoftImage";
 import {
-  STL_FILES_PRICE_CENTS,
   STL_FILES_SLUG,
   STL_FILES_WHY_ONE_DOLLAR,
   STL_SHOE_FILES,
   stlShoeCover,
 } from "@/lib/stlFiles";
-import { formatCentsAsCurrency } from "@/lib/money";
 
 /**
- * Blueprints grid — raw 3D geometry files at $1.
+ * Blueprints grid — raw 3D geometry files.
  * Kept off the finished-footwear showcase; linked from footer / /blueprints.
  */
 export default function HomeStlListing() {
-  const price = formatCentsAsCurrency(STL_FILES_PRICE_CENTS);
   const libraryHref = `/products/${STL_FILES_SLUG}`;
 
   return (
@@ -23,7 +20,7 @@ export default function HomeStlListing() {
         <p className="stl-portal__eyebrow">Makers</p>
         <h3 className="stl-portal__title">Blueprints</h3>
         <p className="stl-portal__lede">
-          Raw 3D geometry files only — $1 each. Finished Voronyz footwear is
+          Raw 3D geometry files only. Finished Voronyz footwear is
           engineered with proprietary multi-density slicer profiles and foaming
           AIR TPU.
         </p>
@@ -39,7 +36,7 @@ export default function HomeStlListing() {
               prefetch
               role="listitem"
               className="stl-portal__card group cursor-pointer"
-              aria-label={`${shoe.name} Blueprint — ${price}`}
+              aria-label={`${shoe.name} Blueprint`}
             >
               <div className="stl-portal__card-media" data-footwear-white-stage="">
                 <SoftImage
@@ -53,7 +50,6 @@ export default function HomeStlListing() {
               </div>
               <div className="stl-portal__card-body">
                 <h4 className="stl-portal__card-name">{shoe.name}</h4>
-                <p className="stl-portal__card-price">{price}</p>
               </div>
             </Link>
           );

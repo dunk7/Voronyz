@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -12,12 +11,12 @@ import {
 } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   SHOWROOM_APPAREL_RAIL,
   showroomApparelHref,
   showroomApparelRailById,
 } from "@/lib/showroom";
-import { formatCentsAsCurrency } from "@/lib/money";
 import { footwearColorLabel } from "@/lib/footwearColors";
 import CarouselChevron from "@/components/icons/CarouselChevron";
 
@@ -25,179 +24,204 @@ type Props = {
   active: boolean;
 };
 
+/** Three copies → seamless infinite loop (teleport stays in the middle set). */
+const LOOP_COPIES = 3;
+
 /** Sideways profile until focused — then opens to face you. */
 const PROFILE_ROTATE = 52;
 const PROFILE_SCALE = 0.92;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-function tagPrice(cents: number) {
-  return formatCentsAsCurrency(cents).replace(/\.00$/, "");
-}
-
-/** Realistic dark walnut + brushed steel boutique hanger. */
-function BoutiqueHanger() {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- decorative hanger asset; next/image adds no benefit here
-    <img
-      className="handrail-hanger-img"
-      src="/apparel/hanger.webp"
-      alt=""
-      draggable={false}
-      aria-hidden
-    />
-  );
-}
-
-/** Completely straight brushed-metal boutique hanging bar. */
-function StraightRail({ width }: { width: number }) {
-  const uid = useId().replace(/:/g, "");
-  const w = Math.max(width, 800);
-  const y = 28;
-
-  return (
-    <svg
-      className="handrail-curve"
-      viewBox={`0 0 ${w} 56`}
-      width={w}
-      height={56}
-      preserveAspectRatio="none"
-      aria-hidden
-      focusable="false"
-    >
-      <defs>
-        <linearGradient id={`${uid}-metal`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f4f3ef" />
-          <stop offset="35%" stopColor="#c9c7c1" />
-          <stop offset="55%" stopColor="#8f8d87" />
-          <stop offset="78%" stopColor="#d2d0ca" />
-          <stop offset="100%" stopColor="#a8a69f" />
-        </linearGradient>
-        <filter id={`${uid}-soft`} x="-2%" y="-80%" width="104%" height="260%">
-          <feDropShadow
-            dx="0"
-            dy="3"
-            stdDeviation="2.5"
-            floodColor="#000"
-            floodOpacity="0.16"
-          />
-        </filter>
-      </defs>
-      <line
-        x1="4"
-        y1={y}
-        x2={w - 4}
-        y2={y}
-        stroke={`url(#${uid}-metal)`}
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        filter={`url(#${uid}-soft)`}
-      />
-      <line
-        x1="4"
-        y1={y - 1.1}
-        x2={w - 4}
-        y2={y - 1.1}
-        stroke="rgba(255,255,255,0.55)"
-        strokeWidth="1"
-        strokeLinecap="round"
-        opacity="0.85"
-      />
-    </svg>
-  );
-}
-
 /**
- * Clothes-rack apparel browse — hangers on a sleek metal bar with
- * horizontal scroll / drag / swipe / square arrow nav.
- * Vertical page scroll is never trapped (no sticky scrub, no wheel hijack).
+ * Apparel horizontal browse — clean white-studio garments, no hangers,
+ * no rail hooks, no price tags on the rack. Infinite wrap like footwear.
+ * Vertical page scroll is never trapped.
  */
 export default function ApparelRack({ active }: Props) {
+  const router = useRouter();
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const railWrapRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const loopingRef = useRef(false);
+  const scrollRafRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
     startScroll: number;
     moved: boolean;
   } | null>(null);
-  const suppressClickRef = useRef(false);
 
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string>(
     SHOWROOM_APPAREL_RAIL[0]?.id ?? "",
   );
-  const [trackWidth, setTrackWidth] = useState(1200);
   const [progress, setProgress] = useState(0);
 
   const pieces = SHOWROOM_APPAREL_RAIL;
+  const total = pieces.length;
+
+  const loopSlides = useMemo(
+    () =>
+      Array.from({ length: LOOP_COPIES }, (_, copy) =>
+        pieces.map((piece) => ({
+          piece,
+          copy,
+          key: `${copy}-${piece.id}`,
+        })),
+      ).flat(),
+    [pieces],
+  );
+
   const focused = useMemo(
     () => showroomApparelRailById(hoverId ?? focusId) ?? pieces[0] ?? null,
     [hoverId, focusId, pieces],
   );
   const activeId = hoverId ?? focusId;
   const activeIndex = Math.max(0, pieces.findIndex((p) => p.id === activeId));
-  const atStart = activeIndex <= 0;
-  const atEnd = activeIndex >= Math.max(0, pieces.length - 1);
 
-  const setItemRef = useCallback((id: string, node: HTMLDivElement | null) => {
-    if (node) itemRefs.current.set(id, node);
-    else itemRefs.current.delete(id);
+  // Warm-prefetch every apparel PDP so clicks navigate instantly.
+  useEffect(() => {
+    if (!active) return;
+    const hrefs = new Set(
+      pieces.map((piece) => showroomApparelHref(piece)),
+    );
+    hrefs.forEach((href) => {
+      try {
+        router.prefetch(href);
+      } catch {
+        // ignore
+      }
+    });
+  }, [active, pieces, router]);
+
+  const setItemRef = useCallback((key: string, node: HTMLDivElement | null) => {
+    if (node) itemRefs.current.set(key, node);
+    else itemRefs.current.delete(key);
   }, []);
 
-  const syncFromScroll = useCallback(() => {
-    const root = scrollRef.current;
-    if (!root) return;
+  const scrollSlideIntoView = useCallback(
+    (slideIndex: number, behavior: ScrollBehavior) => {
+      const el = scrollRef.current;
+      if (!el) return;
+      const slides = Array.from(
+        el.querySelectorAll<HTMLElement>("[data-apparel-slide]"),
+      );
+      const target = slides[slideIndex];
+      if (!target) return;
+      const elRect = el.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const delta =
+        targetRect.left +
+        targetRect.width / 2 -
+        (elRect.left + elRect.width / 2);
+      el.scrollTo({ left: el.scrollLeft + delta, behavior });
+    },
+    [],
+  );
 
-    const max = root.scrollWidth - root.clientWidth;
-    setProgress(max > 0 ? root.scrollLeft / max : 0);
+  const teleportToMiddle = useCallback(
+    (logical: number) => {
+      const el = scrollRef.current;
+      if (!el || total === 0) return;
+      const slides = Array.from(
+        el.querySelectorAll<HTMLElement>("[data-apparel-slide]"),
+      );
+      const targetIndex = total + (((logical % total) + total) % total);
+      const target = slides[targetIndex];
+      if (!target) return;
 
-    const rootRect = root.getBoundingClientRect();
-    const centerX = rootRect.left + rootRect.width / 2;
-    let bestId = "";
+      loopingRef.current = true;
+      const prevSnap = el.style.scrollSnapType;
+      el.style.scrollSnapType = "none";
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      const delta = target.offsetLeft + target.offsetWidth / 2 - mid;
+      el.scrollLeft += delta;
+      void el.offsetWidth;
+      requestAnimationFrame(() => {
+        el.style.scrollSnapType = prevSnap;
+        requestAnimationFrame(() => {
+          loopingRef.current = false;
+        });
+      });
+    },
+    [total],
+  );
+
+  const closestSlideIndex = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return total;
+    const slides = Array.from(
+      el.querySelectorAll<HTMLElement>("[data-apparel-slide]"),
+    );
+    if (slides.length === 0) return total;
+    const mid = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
     let bestDist = Number.POSITIVE_INFINITY;
-
-    for (const [id, node] of itemRefs.current) {
-      const rect = node.getBoundingClientRect();
-      const mid = rect.left + rect.width / 2;
-      const dist = Math.abs(mid - centerX);
+    slides.forEach((slide, i) => {
+      const center = slide.offsetLeft + slide.offsetWidth / 2;
+      const dist = Math.abs(center - mid);
       if (dist < bestDist) {
         bestDist = dist;
-        bestId = id;
+        best = i;
       }
-    }
-    if (bestId) setFocusId((prev) => (prev === bestId ? prev : bestId));
-  }, []);
-
-  // Center an early piece on mount / when the section becomes active.
-  useEffect(() => {
-    if (!active) return;
-    const id = pieces[Math.min(1, pieces.length - 1)]?.id;
-    if (!id) return;
-    const node = itemRefs.current.get(id);
-    node?.scrollIntoView({
-      inline: "center",
-      block: "nearest",
-      behavior: "auto",
     });
-    setFocusId(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount/active centering only
-  }, [active]);
+    return best;
+  }, [total]);
+
+  const syncFromScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || loopingRef.current || total === 0) return;
+
+    const max = el.scrollWidth - el.clientWidth;
+    setProgress(max > 0 ? el.scrollLeft / max : 0);
+
+    if (scrollRafRef.current == null) {
+      scrollRafRef.current = window.requestAnimationFrame(() => {
+        scrollRafRef.current = null;
+        if (loopingRef.current) return;
+        const best = closestSlideIndex();
+        const logical = ((best % total) + total) % total;
+        const id = pieces[logical]?.id;
+        if (id) setFocusId((prev) => (prev === id ? prev : id));
+      });
+    }
+
+    if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = window.setTimeout(() => {
+      settleTimerRef.current = null;
+      if (loopingRef.current) return;
+      const settled = closestSlideIndex();
+      const settledLogical = ((settled % total) + total) % total;
+      const id = pieces[settledLogical]?.id;
+      if (id) setFocusId((prev) => (prev === id ? prev : id));
+      if (settled < total || settled >= total * 2) {
+        teleportToMiddle(settledLogical);
+      }
+    }, 140);
+  }, [closestSlideIndex, pieces, teleportToMiddle, total]);
+
+  // Land on the middle copy before first paint.
+  useEffect(() => {
+    if (!active || total === 0) return;
+    let cancelled = false;
+    const run = () => {
+      if (cancelled) return;
+      teleportToMiddle(0);
+      setFocusId(pieces[0]?.id ?? "");
+    };
+    run();
+    const id = window.requestAnimationFrame(run);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(id);
+    };
+  }, [active, pieces, teleportToMiddle, total]);
 
   useEffect(() => {
     if (!active) return;
     const root = scrollRef.current;
-    const track = trackRef.current;
     if (!root) return;
-
-    const measure = () => {
-      const rail = railWrapRef.current;
-      const railW = rail?.clientWidth ?? track?.scrollWidth ?? root.scrollWidth;
-      setTrackWidth(Math.max(railW, 800));
-      syncFromScroll();
-    };
 
     let frame = 0;
     const onScroll = () => {
@@ -205,34 +229,34 @@ export default function ApparelRack({ active }: Props) {
       frame = requestAnimationFrame(syncFromScroll);
     };
 
-    measure();
+    syncFromScroll();
     root.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", measure);
-    const ro =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    if (track && ro) ro.observe(track);
+    window.addEventListener("resize", syncFromScroll);
 
     return () => {
       cancelAnimationFrame(frame);
       root.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
-      ro?.disconnect();
+      window.removeEventListener("resize", syncFromScroll);
+      if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+      if (scrollRafRef.current != null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
     };
   }, [active, syncFromScroll]);
 
   const scrollByDir = useCallback(
     (dir: -1 | 1) => {
-      const ids = pieces.map((p) => p.id);
-      const current = Math.max(0, ids.indexOf(focusId));
-      const nextIndex = Math.max(0, Math.min(ids.length - 1, current + dir));
-      const node = itemRefs.current.get(ids[nextIndex]!);
-      node?.scrollIntoView({
-        inline: "center",
-        block: "nearest",
-        behavior: "smooth",
-      });
+      if (total === 0) return;
+      const current = closestSlideIndex();
+      const next = current + dir;
+      const max = total * LOOP_COPIES - 1;
+      if (next < 0 || next > max) return;
+      scrollSlideIntoView(next, "smooth");
+      const logical = ((next % total) + total) % total;
+      const id = pieces[logical]?.id;
+      if (id) setFocusId(id);
     },
-    [focusId, pieces],
+    [closestSlideIndex, pieces, scrollSlideIntoView, total],
   );
 
   /** Arrow keys when the rack stage is ≥50% in view — never trap page scroll. */
@@ -294,6 +318,7 @@ export default function ApparelRack({ active }: Props) {
       startScroll: root.scrollLeft,
       moved: false,
     };
+    root.dataset.dragging = "0";
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -304,6 +329,7 @@ export default function ApparelRack({ active }: Props) {
     const dx = e.clientX - drag.startX;
     if (!drag.moved && Math.abs(dx) > 6) {
       drag.moved = true;
+      root.dataset.dragging = "1";
       try {
         root.setPointerCapture(e.pointerId);
       } catch {
@@ -321,17 +347,19 @@ export default function ApparelRack({ active }: Props) {
     if (root?.hasPointerCapture?.(e.pointerId)) {
       root.releasePointerCapture(e.pointerId);
     }
-    if (drag.moved) {
-      suppressClickRef.current = true;
-      window.setTimeout(() => {
-        suppressClickRef.current = false;
-      }, 0);
-    }
+    const wasDragging = drag.moved;
     dragRef.current = null;
+    window.setTimeout(() => {
+      if (root) root.dataset.dragging = "0";
+    }, 0);
+    if (wasDragging) syncFromScroll();
   };
 
   function onPieceNavigate(e: ReactMouseEvent<HTMLAnchorElement>) {
-    if (suppressClickRef.current || dragRef.current?.moved) {
+    // Only block navigation when the rail was actually dragged.
+    // Never wait on settle timers or router.push.
+    const root = scrollRef.current;
+    if (root?.dataset.dragging === "1") {
       e.preventDefault();
     }
   }
@@ -355,8 +383,6 @@ export default function ApparelRack({ active }: Props) {
           type="button"
           className="handrail-nav handrail-nav--prev"
           aria-label="Previous apparel"
-          aria-disabled={atStart}
-          data-at-end={atStart ? "true" : undefined}
           onClick={() => scrollByDir(-1)}
         >
           <CarouselChevron direction="prev" />
@@ -365,8 +391,6 @@ export default function ApparelRack({ active }: Props) {
           type="button"
           className="handrail-nav handrail-nav--next"
           aria-label="Next apparel"
-          aria-disabled={atEnd}
-          data-at-end={atEnd ? "true" : undefined}
           onClick={() => scrollByDir(1)}
         >
           <CarouselChevron direction="next" />
@@ -380,24 +404,21 @@ export default function ApparelRack({ active }: Props) {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         >
-          <div className="handrail-track" ref={trackRef}>
-            <div className="handrail-rail-wrap" ref={railWrapRef} aria-hidden>
-              <StraightRail width={trackWidth} />
-            </div>
-
+          <div className="handrail-track">
             <div
               className="handrail-pieces"
               role="list"
-              aria-label="Apparel clothes rack"
+              aria-label="Apparel collection"
             >
-              {pieces.map((piece, index) => {
-                const isActive = activeId === piece.id;
-                const dist = Math.abs(index - activeIndex);
+              {loopSlides.map(({ piece, key, copy }, slideIndex) => {
+                const logical = slideIndex % total;
+                const isActive = logical === activeIndex && copy === 1;
+                const dist = Math.abs(logical - activeIndex);
                 const spread =
                   hoverId && dist === 1 ? 18 : hoverId && dist === 0 ? 8 : 0;
                 const rotateY = isActive
                   ? 0
-                  : PROFILE_ROTATE * (index < activeIndex ? -1 : 1);
+                  : PROFILE_ROTATE * (logical < activeIndex ? -1 : 1);
                 const scale = isActive ? 1 : PROFILE_SCALE;
                 const light =
                   piece.color === "white" ||
@@ -410,8 +431,10 @@ export default function ApparelRack({ active }: Props) {
 
                 return (
                   <div
-                    key={piece.id}
-                    ref={(node) => setItemRef(piece.id, node)}
+                    key={key}
+                    data-apparel-slide=""
+                    data-copy={copy}
+                    ref={(node) => setItemRef(key, node)}
                     role="listitem"
                     className={[
                       "handrail-piece",
@@ -423,32 +446,43 @@ export default function ApparelRack({ active }: Props) {
                     style={{
                       ["--handrail-spread" as string]: `${spread}px`,
                     }}
-                    onMouseEnter={() => setHoverId(piece.id)}
-                    onMouseLeave={() => setHoverId(null)}
-                    onFocus={() => setHoverId(piece.id)}
-                    onBlur={() => setHoverId(null)}
+                    onMouseEnter={() => {
+                      if (copy === 1) setHoverId(piece.id);
+                    }}
+                    onMouseLeave={() => {
+                      if (copy === 1) setHoverId(null);
+                    }}
+                    onFocus={() => {
+                      if (copy === 1) setHoverId(piece.id);
+                    }}
+                    onBlur={() => {
+                      if (copy === 1) setHoverId(null);
+                    }}
                   >
                     <Link
                       href={href}
                       prefetch
                       className="handrail-piece__hit cursor-pointer"
                       onClick={onPieceNavigate}
-                      aria-label={`Shop ${piece.name} ${footwearColorLabel(piece.color)}, ${tagPrice(piece.priceCents)}`}
+                      onPointerEnter={() => {
+                        try {
+                          router.prefetch(href);
+                        } catch {
+                          // ignore
+                        }
+                      }}
+                      aria-label={`Shop ${piece.name} ${footwearColorLabel(piece.color)}`}
                     >
                       <span className="handrail-piece__stack">
                         <span
                           className="handrail-piece__visual"
                           style={{
                             transform: `translateX(${
-                              index < activeIndex ? -spread : spread
+                              logical < activeIndex ? -spread : spread
                             }px) perspective(1400px) rotateY(${rotateY}deg) scale(${scale})`,
                             transition: `transform 0.55s ${EASE}`,
                           }}
                         >
-                          <span className="handrail-wire" aria-hidden />
-                          <span className="handrail-hanger" aria-hidden>
-                            <BoutiqueHanger />
-                          </span>
                           <span
                             className={`handrail-garment${
                               light ? " handrail-garment--light" : ""
@@ -462,24 +496,9 @@ export default function ApparelRack({ active }: Props) {
                               draggable={false}
                               sizes="(max-width: 767px) 42vw, (max-width: 1280px) 18vw, 260px"
                               className="handrail-garment__img"
-                              priority={index < 3}
+                              priority={copy === 1 && logical < 3}
                             />
                           </span>
-                        </span>
-                        <span
-                          className={`handrail-price-tag${
-                            isActive ? " handrail-price-tag--active" : ""
-                          }`}
-                          style={{
-                            transform: `translateX(${
-                              index < activeIndex
-                                ? -spread * 0.35
-                                : spread * 0.35
-                            }px)`,
-                            transition: `transform 0.55s ${EASE}, opacity 0.3s ease`,
-                          }}
-                        >
-                          {tagPrice(piece.priceCents)}
                         </span>
                       </span>
                     </Link>
@@ -498,10 +517,6 @@ export default function ApparelRack({ active }: Props) {
               {focused.name}
               {" — "}
               {footwearColorLabel(focused.color)}
-              <span className="handrail-caption__price">
-                {" "}
-                {tagPrice(focused.priceCents)}
-              </span>
             </p>
             <Link href="/apparel" prefetch className="handrail-cta">
               View All Apparel

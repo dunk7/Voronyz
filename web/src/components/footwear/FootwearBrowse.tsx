@@ -8,7 +8,6 @@ import {
   footwearColorLabel,
   footwearColorSwatch,
 } from "@/lib/footwearColors";
-import { formatCentsAsCurrency } from "@/lib/money";
 import {
   SHOWROOM_FOOTWEAR,
   showroomColorImagesForProduct,
@@ -58,7 +57,6 @@ function FootwearShopCard({
   const [color, setColor] = useState(item.colors[0] ?? "black");
   const href = showroomFootwearHref(item, color);
   const displayName = DISPLAY_NAMES[item.id] ?? item.name;
-  const price = formatCentsAsCurrency(item.priceCents).replace(/\.00$/, "");
   const trackRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -193,9 +191,6 @@ function FootwearShopCard({
             <h2 className="text-[1.15rem] font-semibold leading-snug tracking-tight text-neutral-900 sm:text-[1.35rem]">
               {displayName}
             </h2>
-            <p className="mt-1 text-[15px] font-bold tabular-nums text-[#374151]">
-              {price}
-            </p>
           </div>
 
           <div
