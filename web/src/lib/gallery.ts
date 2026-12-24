@@ -8,120 +8,177 @@ export type GalleryPhoto = {
   caption?: string;
   /** Editorial grid hint — mix of larger featured tiles and supporting shots. */
   layout?: GalleryPhotoLayout;
+  /**
+   * How the image fills its tile.
+   * - contain (default): full product visible on pure white — never crop mist bottle / apparel.
+   * - cover: full-bleed lifestyle/hero only when the whole frame is intentional.
+   */
+  fit?: "contain" | "cover";
 };
 
 /**
- * Photo gallery catalog.
- * Real Voronyz product and brand photography already on disk — shown on /gallery unless hidden in admin.
+ * Photo gallery catalog — cohesive $50M white-studio renders matching live
+ * voronyz.com products (textured Dragonflies, Apocalypse Boots, lattice-heel
+ * Alien Runners, Recovery Air Slides, Sport Clogs, Atelier Hoodie, Heavyweight Tee).
+ *
+ * Never include slick-surface Dragonflies, raw lifestyle phone shots, or weak InShot crops.
  */
 export const GALLERY_PHOTOS: GalleryPhoto[] = [
+  // —— Dragonflies (textured lattice) + mist bottle hero ——
   {
-    id: "lifestyle-v3-slides-street",
-    src: "/lifestyle/v3-slides-street.jpg",
-    alt: "Person wearing black 3D-printed Voronyz Recovery Air Slides on a city sidewalk beside a green sports car",
-    caption: "Recovery Air Slides on the street",
+    id: "celtic-mist-spray-dragonflies",
+    src: "/images/celtic-mist-spray.webp",
+    alt: "Celtic Mist Emerald Rain mist sprayed onto textured lattice Voronyz Dragonflies with duffel bag in studio",
+    caption: "Dragonflies × Celtic Mist",
     layout: "featured",
+    fit: "contain",
   },
   {
-    id: "voronyz-01",
-    src: "/gallery/voronyz-01.jpg",
-    alt: "Person in grey Voronyz lattice slides standing beside a green sports car at dusk",
-    caption: "Evening wear",
-    layout: "tall",
-  },
-  {
-    id: "lifestyle-dragonfly-street",
-    src: "/lifestyle/dragonfly-street.jpg",
-    alt: "Model crouching in grey Voronyz Dragonfly 3D-printed sneakers on an asphalt path",
-    caption: "Dragonfly",
-    layout: "tall",
-  },
-  {
-    id: "voronyz-02",
-    src: "/gallery/voronyz-02.jpg",
-    alt: "Person on a boat holding up a pair of grey 3D-printed Voronyz lattice slides",
-    caption: "On the water",
-    layout: "square",
-  },
-  {
-    id: "celtic-mist-use-shoes",
-    src: "/products/celtic-mist/use-shoes.jpg",
-    alt: "Celtic Mist Emerald Rain sprayed onto matte black Voronyz Dragonflies on a gym bench",
-    caption: "Celtic Mist + Dragonflies",
-    layout: "wide",
-  },
-  {
-    id: "celtic-mist-bottles-trio",
-    src: "/products/celtic-mist/bottles-trio.jpg",
-    alt: "Celtic Mist freshening spray trio on Voronyz Collaborative — Amber Sunshower, Emerald Rain, Amethyst Starlight",
-    caption: "Celtic Mist trio",
-    layout: "wide",
-  },
-  {
-    id: "apparel-shirt-lifestyle",
-    src: "/products/apparel/shirt-lifestyle.jpg",
-    alt: "Driver wearing a black Voronyz tee and sunglasses in a black sports car by the coast",
-    caption: "Voronyz apparel",
-    layout: "wide",
-  },
-  {
-    id: "v3-studio-hero",
-    src: "/products/v3-slides/studio-hero.jpg",
-    alt: "Black Voronyz Recovery Air Slides, 3D-printed lattice footwear, studio three-quarter view",
-    layout: "square",
-  },
-  {
-    id: "v3-studio-pair",
-    src: "/products/v3-slides/studio-pair.jpg",
-    alt: "Pair of black Voronyz Recovery Air Slides with 3D-printed lattice uppers",
-    layout: "wide",
-  },
-  {
-    id: "v3-side-render",
-    src: "/products/v3-slides/side-render-of-both.jpg",
-    alt: "Side view of a pair of white Voronyz Recovery Air Slides showing the open lattice construction",
-    layout: "square",
-  },
-  {
-    id: "v3-lattice-detail",
-    src: "/products/v3-slides/studio-detail-lattice.jpg",
-    alt: "Close-up of the Voronyz V3 lattice strap and circular print details",
-    layout: "square",
-  },
-  {
-    id: "v3-inshot-pair",
-    src: "/products/v3-slides/InShot_20260212_195535113.jpg",
-    alt: "Top-down photo of a pair of black 3D-printed Voronyz Recovery Air Slides",
-    layout: "square",
-  },
-  {
-    id: "v3-inshot-side",
-    src: "/products/v3-slides/InShot_20260212_195217163.jpg",
-    alt: "Side profile of black Voronyz Recovery Air Slides on a white surface",
-    layout: "square",
-  },
-  {
-    id: "voronyz-03",
-    src: "/gallery/voronyz-03.jpg",
-    alt: "Pair of white Voronyz Sport Clogs on a black textured surface, top and side view",
-    layout: "square",
-  },
-  {
-    id: "slip-ons-listing",
-    src: "/products/slip-ons/listing-cover.jpg",
-    alt: "Black Voronyz Sport Clog in side profile on a warm studio background",
-    layout: "square",
-  },
-  {
-    id: "slip-ons-inshot",
-    src: "/images/showroom/slip-ons/black/hero.webp",
-    alt: "Side view of a black 3D-printed Voronyz Sport Clog, toe right",
-    layout: "square",
-  },
-  {
-    id: "dragonfly-studio",
+    id: "dragonflies-side-lateral",
     src: "/images/showroom/dragonflies/black/side_lateral.webp",
-    alt: "Black Voronyz Dragonflies 3D-printed sneaker with lattice upper, toe right",
+    alt: "Black Voronyz Dragonflies 3D-printed sneaker with textured lattice upper, lateral studio view",
+    caption: "Dragonflies",
+    layout: "tall",
+  },
+  {
+    id: "dragonflies-front-34",
+    src: "/images/showroom/dragonflies/black/front_34.webp",
+    alt: "Black Voronyz Dragonflies three-quarter studio render showing lattice mesh upper",
+    layout: "tall",
+  },
+  {
+    id: "dragonflies-heel",
+    src: "/images/showroom/dragonflies/black/heel.webp",
+    alt: "Heel view of black Voronyz Dragonflies with lattice mesh and VORONYZ heel stamp",
+    layout: "square",
+  },
+  {
+    id: "dragonflies-top",
+    src: "/images/showroom/dragonflies/black/top.webp",
+    alt: "Top-down studio render of black Voronyz Dragonflies lattice upper and laces",
+    layout: "square",
+  },
+
+  // —— Recovery Air Slides (sharp white-studio set, consistent framing) ——
+  {
+    id: "slides-studio-pair",
+    src: "/products/v3-slides/studio-pair.jpg",
+    alt: "Pair of black Voronyz Recovery Air Slides with 3D-printed lattice uppers on white studio",
+    caption: "Recovery Air Slides",
+    layout: "wide",
+  },
+  {
+    id: "slides-side",
+    src: "/images/showroom/slides/black/side.webp",
+    alt: "Black Voronyz Recovery Air Slides pure side-profile studio render on white",
+    layout: "square",
+  },
+  {
+    id: "slides-studio-hero",
+    src: "/products/v3-slides/studio-hero.jpg",
+    alt: "Black Voronyz Recovery Air Slides three-quarter studio render with lattice texture",
+    layout: "square",
+  },
+  {
+    id: "slides-top-threequarter",
+    src: "/images/showroom/slides/black/top-threequarter.webp",
+    alt: "Black Voronyz Recovery Air Slides top three-quarter studio angle on white",
+    layout: "square",
+  },
+  {
+    id: "slides-front",
+    src: "/images/showroom/slides/black/front.webp",
+    alt: "Front studio view of black Voronyz Recovery Air Slides lattice strap",
+    layout: "square",
+  },
+
+  // —— Apocalypse Boots (black-studio plates — cover fills the white grid tile) ——
+  {
+    id: "apocalypse-hero",
+    src: "/images/showroom/apocalypse-boots/black/hero.webp",
+    alt: "Black Voronyz Apocalypse Boots side-profile studio render with multi-zone lattice texture",
+    caption: "Apocalypse Boots",
+    layout: "wide",
+    fit: "cover",
+  },
+  {
+    id: "apocalypse-front-34",
+    src: "/images/showroom/apocalypse-boots/black/front_34.webp",
+    alt: "Black Voronyz Apocalypse Boots three-quarter studio render",
+    layout: "square",
+    fit: "cover",
+  },
+  {
+    id: "apocalypse-heel",
+    src: "/images/showroom/apocalypse-boots/black/heel.webp",
+    alt: "Heel view of black Voronyz Apocalypse Boots with diamond-grid collar mesh",
+    layout: "square",
+    fit: "cover",
+  },
+
+  // —— Alien Runners (lattice-heel clog runners — not Sport Clogs) ——
+  {
+    id: "alien-runners-hero",
+    src: "/images/showroom/alien-runners/black/hero.webp",
+    alt: "Black Voronyz Alien Runners side-profile studio render with lattice heel panel",
+    caption: "Alien Runners",
+    layout: "wide",
+    fit: "cover",
+  },
+  {
+    id: "alien-runners-green",
+    src: "/images/showroom/alien-runners/green/hero.webp",
+    alt: "Alien Green Voronyz Alien Runners studio render with lattice heel",
+    layout: "square",
+    fit: "cover",
+  },
+
+  // —— Sport Clogs (cleanest current studio set; real-STL upgrades arriving separately) ——
+  {
+    id: "sport-clogs-hero",
+    src: "/images/showroom/slip-ons/black/hero.webp",
+    alt: "Black Voronyz Sport Clogs dead-straight side-lateral studio render on white",
+    caption: "Sport Clogs",
+    layout: "square",
+  },
+  {
+    id: "sport-clogs-angle-01",
+    src: "/images/showroom/slip-ons/black/angle-01.webp",
+    alt: "Black Voronyz Sport Clogs three-quarter studio render on pure white",
+    layout: "square",
+  },
+  {
+    id: "sport-clogs-angle-02",
+    src: "/images/showroom/slip-ons/black/angle-02.webp",
+    alt: "Black Voronyz Sport Clogs alternate studio angle on white backdrop",
+    layout: "square",
+  },
+
+  // —— Apparel: Atelier Hoodie + Heavyweight Tee ——
+  {
+    id: "hoodie-atelier-front",
+    src: "/products/apparel/hoodie-atelier-black-front-logo.jpg",
+    alt: "Black Voronyz Atelier Hoodie front studio render with geometric chest mark",
+    caption: "Atelier Hoodie",
+    layout: "tall",
+  },
+  {
+    id: "hoodie-atelier-back",
+    src: "/products/apparel/hoodie-atelier-black-back-voronyz.jpg",
+    alt: "Black Voronyz Atelier Hoodie back studio render with VORONYZ stencil wordmark",
+    layout: "tall",
+  },
+  {
+    id: "tee-heavyweight-front",
+    src: "/products/apparel/shirt-front-v3.jpg",
+    alt: "Black Voronyz Heavyweight Tee front studio render with geometric chest mark",
+    caption: "Heavyweight Tee",
+    layout: "square",
+  },
+  {
+    id: "tee-heavyweight-back",
+    src: "/products/apparel/shirt-back-black-voronyz.jpg",
+    alt: "Black Voronyz Heavyweight Tee back studio render with VORONYZ stencil wordmark",
     layout: "square",
   },
 ];
@@ -130,4 +187,10 @@ export function galleryPhotoLayout(
   photo: Pick<GalleryPhoto, "layout">,
 ): GalleryPhotoLayout {
   return photo.layout ?? "square";
+}
+
+export function galleryPhotoFit(
+  photo: Pick<GalleryPhoto, "fit">,
+): "contain" | "cover" {
+  return photo.fit ?? "contain";
 }
