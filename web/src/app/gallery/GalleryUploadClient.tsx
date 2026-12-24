@@ -108,7 +108,7 @@ export default function GalleryUploadClient() {
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-black/5 sm:rounded-xl">
+    <div className="relative h-full w-full overflow-hidden bg-[#FFFFFF]">
       {TURNSTILE_SITE_KEY ? (
         <>
           <Script
@@ -122,7 +122,7 @@ export default function GalleryUploadClient() {
 
       <label
         className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 px-3 text-center transition ${
-          submitting ? "pointer-events-none opacity-70" : "hover:bg-neutral-200/60"
+          submitting ? "pointer-events-none opacity-70" : "hover:bg-neutral-50"
         }`}
       >
         {submitting ? (
@@ -132,7 +132,7 @@ export default function GalleryUploadClient() {
         ) : (
           <ImagePlus className="h-6 w-6 text-neutral-500" />
         )}
-        <span className="text-[11px] sm:text-xs font-medium tracking-wide text-neutral-700">
+        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-700 sm:text-[11px]">
           {submitting
             ? "Uploading…"
             : done

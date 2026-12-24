@@ -1,5 +1,6 @@
 import Image from "next/image";
 import {
+  galleryPhotoFit,
   galleryPhotoLayout,
   type GalleryPhotoLayout,
 } from "@/lib/gallery";
@@ -11,6 +12,7 @@ export type GalleryGridPhoto = {
   alt: string;
   caption?: string;
   layout?: GalleryPhotoLayout;
+  fit?: "contain" | "cover";
   unoptimized?: boolean;
 };
 
@@ -42,28 +44,29 @@ function imageSizes(layout: GalleryPhotoLayout): string {
 export default function GalleryGrid({ photos }: { photos: GalleryGridPhoto[] }) {
   return (
     <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4 lg:gap-4">
-      <div className="relative aspect-square overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-black/5 sm:rounded-xl">
+      <div className="relative aspect-square overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/5">
         <GalleryUploadClient />
       </div>
 
       {photos.map((photo, index) => {
         const layout = galleryPhotoLayout(photo);
+        const fit = galleryPhotoFit(photo);
         return (
           <figure
             key={photo.id}
-            className={`group relative overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-black/5 sm:rounded-xl ${tileClass(layout)}`}
+            className={`group relative overflow-hidden rounded-[2px] bg-[#FFFFFF] ring-1 ring-black/5 ${tileClass(layout)}`}
           >
             <Image
               src={photo.src}
               alt={photo.alt}
               fill
-              className="object-cover transition duration-500 group-hover:scale-[1.03]"
+              className={`${fit === "cover" ? "object-cover" : "object-contain"} p-0 transition duration-500 group-hover:scale-[1.02]`}
               sizes={imageSizes(layout)}
               priority={index < 2}
               unoptimized={photo.unoptimized}
             />
             {photo.caption ? (
-              <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent px-3 pb-3 pt-10 text-[11px] font-medium tracking-wide text-white sm:text-xs">
+              <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent px-3 pb-3 pt-10 text-[10px] font-bold uppercase tracking-[0.18em] text-white sm:text-[11px]">
                 {photo.caption}
               </figcaption>
             ) : null}

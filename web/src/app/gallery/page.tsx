@@ -10,7 +10,7 @@ import GalleryGrid from "./GalleryGrid";
 export const metadata: Metadata = {
   title: "Voronyz — Gallery",
   description:
-    "Voronyz gallery — moments with 3D-printed footwear, places, and people from voronyz.com.",
+    "Voronyz gallery — studio renders of 3D-printed footwear and apparel from voronyz.com.",
   alternates: { canonical: "/gallery" },
 };
 
@@ -28,6 +28,7 @@ export default async function GalleryPage() {
       alt: p.alt,
       caption: p.caption,
       layout: "square" as const,
+      fit: "cover" as const,
       unoptimized: true,
     })),
     ...listVisibleCatalogPhotos(hiddenIds).map((p) => ({
@@ -36,6 +37,7 @@ export default async function GalleryPage() {
       alt: p.alt,
       caption: p.caption,
       layout: p.layout,
+      fit: p.fit,
       unoptimized: false,
     })),
   ];
@@ -47,15 +49,18 @@ export default async function GalleryPage() {
         <div className="mb-8 lg:mb-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-[#111111]">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.28em] text-[#374151]">
+                Voronyz
+              </p>
+              <h1 className="text-3xl font-bold uppercase tracking-[0.14em] text-[#111111] sm:text-4xl">
                 Gallery
               </h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#374151]">
-                Real Voronyz footwear, apparel, and moments — studio shots and
-                wear in the world.
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#374151]">
+                Studio renders of Voronyz footwear and apparel — textured
+                Dragonflies, boots, runners, slides, clogs, and core pieces.
               </p>
             </div>
-            <span className="text-xs font-bold tabular-nums text-[#374151]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] tabular-nums text-[#374151]">
               {count} photo{count === 1 ? "" : "s"}
             </span>
           </div>
