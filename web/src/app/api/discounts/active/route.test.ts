@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { isWinterPairSeason, WINTER_PAIR_LABEL } from "@/lib/winterPair";
 
 const routeSource = readFileSync(
   join(process.cwd(), "src/app/api/discounts/active/route.ts"),
@@ -14,32 +13,21 @@ test("GET /api/discounts/active never enumerates private discount or affiliate c
   assert.doesNotMatch(routeSource, /listApprovedAffiliateDiscounts/);
   assert.doesNotMatch(routeSource, /affiliateCodes/);
   assert.doesNotMatch(routeSource, /NextResponse\.json\(\s*\{\s*codes/);
-  assert.match(routeSource, /winterPair/);
-  assert.match(routeSource, /percentOffSecondItem/);
-  assert.match(routeSource, /WINTER_PAIR_LABEL/);
+  assert.doesNotMatch(routeSource, /winterPair/);
+  assert.doesNotMatch(routeSource, /percentOffSecondItem/);
+  assert.doesNotMatch(routeSource, /winterPair|WINTER_PAIR/);
 });
 
-test("public winter pair promo metadata shape stays client-safe", () => {
-  const winterActive = isWinterPairSeason();
-  const payload = {
-    winterPair: {
-      active: winterActive,
-      label: WINTER_PAIR_LABEL,
-      percentOffSecondItem: winterActive ? 50 : 0,
-    },
-  };
-  assert.equal(typeof payload.winterPair.active, "boolean");
-  assert.equal(payload.winterPair.label, "Winter pair · 50% off");
-  assert.ok(
-    payload.winterPair.percentOffSecondItem === 0 ||
-      payload.winterPair.percentOffSecondItem === 50
-  );
+test("public promo metadata is an empty object after Winter sale removal", () => {
+  const payload = {};
+  assert.equal(Object.keys(payload).length, 0);
+  assert.equal(Object.prototype.hasOwnProperty.call(payload, "codes"), false);
   assert.equal(
-    Object.prototype.hasOwnProperty.call(payload, "codes"),
+    Object.prototype.hasOwnProperty.call(payload, "affiliateCodes"),
     false
   );
   assert.equal(
-    Object.prototype.hasOwnProperty.call(payload, "affiliateCodes"),
+    Object.prototype.hasOwnProperty.call(payload, "winterPair"),
     false
   );
 });

@@ -10,11 +10,6 @@ import {
   isTonight10DiscountCode,
 } from "@/lib/discountPricing";
 import { applyCelticMistBogoToQuantityPricedLines } from "@/lib/celticMist";
-import {
-  applyWinterPairToQuantityPricedLines,
-  isWinterPairSeason,
-  winterPairStacksWithDiscountCode,
-} from "@/lib/winterPair";
 import { resolveActiveDiscountCode } from "@/lib/discountDisabled";
 import { getOrderLevelDiscountCentsForCode } from "@/lib/affiliateDiscounts";
 import { applyOrderLevelDiscountCents } from "@/lib/affiliateApproveLogic";
@@ -67,7 +62,6 @@ export async function POST(request: NextRequest) {
       discountCode,
       shippingInsurance,
       shipping: rawShipping,
-      winterPair,
       trybeClick: rawTrybeClick,
       trybeVid: rawTrybeVid,
       analyticsVisitorId: rawAnalyticsVisitorId,
@@ -281,18 +275,6 @@ export async function POST(request: NextRequest) {
 
     if (isTonight10DiscountCode(normalizedDiscountCode)) {
       applyTonight10ToQuantityPricedLines(lineItems);
-      productSubtotalCents = lineItems.reduce(
-        (sum, line) => sum + line.unitCents * line.quantity,
-        0
-      );
-    }
-
-    if (
-      winterPair === true &&
-      isWinterPairSeason() &&
-      winterPairStacksWithDiscountCode(normalizedDiscountCode)
-    ) {
-      applyWinterPairToQuantityPricedLines(lineItems);
       productSubtotalCents = lineItems.reduce(
         (sum, line) => sum + line.unitCents * line.quantity,
         0
