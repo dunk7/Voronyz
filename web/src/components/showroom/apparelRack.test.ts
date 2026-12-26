@@ -132,4 +132,17 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
       );
     }
   });
+
+  test("white rack WebPs are not the over-keyed stubs from the Dec 26 polish", () => {
+    const apparelDir = join(
+      dirname(fileURLToPath(import.meta.url)),
+      "../../../public/images/showroom/apparel",
+    );
+    // Damaged bake was ~3KB (tee) / ~9KB (hoodie) with sleeves erased.
+    // Intact remattes land well above those floors while staying ≤60KB.
+    const tee = statSync(join(apparelDir, "tee-white.webp")).size;
+    const hoodie = statSync(join(apparelDir, "hoodie-white.webp")).size;
+    assert.ok(tee >= 5 * 1024, `tee-white.webp is only ${tee}B`);
+    assert.ok(hoodie >= 10 * 1024, `hoodie-white.webp is only ${hoodie}B`);
+  });
 });

@@ -50,6 +50,7 @@ import {
   APPAREL_CATALOG,
   APPAREL_CATEGORY,
   OBSOLETE_APPAREL_SLUGS,
+  apparelPriceCentsForSelection,
   apparelSku,
   apparelVariantStock,
   getApparelImages,
@@ -816,6 +817,7 @@ export async function ensureApparelProducts(): Promise<void> {
       sku: apparelSku(item.skuPrefix, color),
       // Live listings are buyable now; coming-soon and OOS colors stay at 0.
       stock: apparelVariantStock(item, color),
+      priceCents: apparelPriceCentsForSelection(item, { color }),
     }));
 
     if (!existing) {
@@ -858,12 +860,17 @@ export async function ensureApparelProducts(): Promise<void> {
     for (const variant of variants) {
       await prisma.variant.upsert({
         where: { sku: variant.sku },
-        update: { stock: variant.stock, color: variant.color },
+        update: {
+          stock: variant.stock,
+          color: variant.color,
+          priceCents: variant.priceCents,
+        },
         create: {
           product: { connect: { id: existing.id } },
           color: variant.color,
           sku: variant.sku,
           stock: variant.stock,
+          priceCents: variant.priceCents,
         },
       });
     }

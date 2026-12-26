@@ -321,6 +321,44 @@ export function apparelCatalogProduct(item: ApparelCatalogItem) {
   };
 }
 
+type CatalogPricedProduct<T extends { priceCents: number; variants: Array<{ color: string; priceCents: number | null }> }> = T;
+
+/**
+ * Prefer catalog list prices over a stale DB row.
+ * DB still wins for variant ids / stock (cart + checkout need live keys).
+ * Without this, PDP / JSON-LD keep serving old `product.priceCents` until
+ * `ensureApparelProducts` happens to run after a catalog price change.
+ */
+export function withCatalogListPrices<
+  T extends {
+    priceCents: number;
+    variants: Array<{ color: string; priceCents: number | null }>;
+  },
+>(dbProduct: T, catalogProduct: CatalogPricedProduct<T> | null | undefined): T {
+  if (!catalogProduct) return dbProduct;
+  const catalogByColor = new Map(
+    catalogProduct.variants.map((variant) => [
+      (variant.color || "").trim().toLowerCase(),
+      variant.priceCents,
+    ]),
+  );
+  return {
+    ...dbProduct,
+    priceCents: catalogProduct.priceCents,
+    variants: dbProduct.variants.map((variant) => {
+      const key = (variant.color || "").trim().toLowerCase();
+      const catalogCents = catalogByColor.get(key);
+      return {
+        ...variant,
+        priceCents:
+          typeof catalogCents === "number" && catalogCents > 0
+            ? catalogCents
+            : catalogProduct.priceCents,
+      };
+    }),
+  };
+}
+
 export function getApparelSubcategory(id: string | null | undefined) {
   return APPAREL_SUBCATEGORIES.find((item) => item.id === id) ?? null;
 }
