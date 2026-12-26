@@ -1,19 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import {
-  applyWinterPairToQuantityPricedLines,
-  getWinterPairTarget,
-  WINTER_PAIR_EVENT,
-  WINTER_PAIR_STORAGE_KEY,
-  writeWinterPairOptIn,
-} from "./winterPair";
-import {
-  WINTER_PROMO_BANNER_DISMISSED_KEY,
-  winterPromoBannerBootScript,
-} from "./winterPromoBanner";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -21,65 +10,11 @@ function read(rel: string) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-test("P1: mobile /cart winter-pair sync cannot recurse into call-stack overflow", () => {
+test("P1: Winter pair sync / opt-in code is gone from /cart", () => {
   const cart = read("components/cart/CartClient.tsx");
-  // Auto-enable runs once outside the event listener; sync only updates state.
-  assert.match(cart, /isWinterPairSeason\(\)/);
-  assert.match(cart, /writeWinterPairOptIn\(\)/);
-  assert.match(
-    cart,
-    /const sync = \(\) => \{\s*setWinterPair\(isWinterPairEnabled\(\)\);\s*\};/s,
-  );
-  assert.match(cart, /addEventListener\(WINTER_PAIR_EVENT,\s*sync\)/);
-  // The WINTER_PAIR_EVENT listener must not call writeWinterPairOptIn (that was the loop).
-  const syncBlock = cart.match(
-    /const sync = \(\) => \{[\s\S]*?\};\s*sync\(\);/,
-  )?.[0];
-  assert.ok(syncBlock, "expected sync() definition");
-  assert.doesNotMatch(syncBlock, /writeWinterPairOptIn/);
-
-  // Idempotent write: repeated calls under a fake window dispatch once.
-  const store = new Map<string, string>();
-  let dispatches = 0;
-  const originalWindow = globalThis.window;
-  // @ts-expect-error test stub
-  globalThis.window = {
-    localStorage: {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => {
-        store.set(k, v);
-      },
-    },
-    dispatchEvent: (event: Event) => {
-      if ((event as { type?: string }).type === WINTER_PAIR_EVENT) dispatches += 1;
-      return true;
-    },
-  };
-  try {
-    writeWinterPairOptIn();
-    writeWinterPairOptIn();
-    writeWinterPairOptIn();
-    // Simulate the old buggy listener: sync that writes again on every event.
-    const buggySync = () => {
-      writeWinterPairOptIn();
-    };
-    globalThis.window.dispatchEvent = (event: Event) => {
-      if ((event as { type?: string }).type === WINTER_PAIR_EVENT) {
-        dispatches += 1;
-        if (dispatches > 50) throw new Error("Maximum call stack size exceeded");
-        buggySync();
-      }
-      return true;
-    };
-    // Fresh key so the next write is a change — but memory/storage already "on",
-    // so writeWinterPairOptIn must no-op and the fake listener never re-enters.
-    store.set(WINTER_PAIR_STORAGE_KEY, "on");
-    assert.doesNotThrow(() => writeWinterPairOptIn());
-    assert.equal(store.get(WINTER_PAIR_STORAGE_KEY), "on");
-  } finally {
-    // @ts-expect-error restore
-    globalThis.window = originalWindow;
-  }
+  assert.doesNotMatch(cart, /isWinterPairSeason|writeWinterPairOptIn|WINTER_PAIR_EVENT/);
+  assert.doesNotMatch(cart, /setWinterPair|isWinterPairEnabled|winterPairStacksWithDiscountCode/);
+  assert.equal(existsSync(join(root, "lib/winterPair.ts")), false);
 });
 
 test("P1: /cart shipping notice is high-contrast (≥7:1) with ≤2px corners", () => {
@@ -105,30 +40,14 @@ test("P1: /cart shipping notice is high-contrast (≥7:1) with ≤2px corners", 
   );
 });
 
-test("P1: Winter announcement × dismissal persists in sessionStorage (CLS-safe)", () => {
-  const popup = read("components/season/WinterPairPopup.tsx");
-  const bannerLib = read("lib/winterPromoBanner.ts");
+test("P1: Winter announcement dismiss keys and CLS CSS are gone", () => {
+  assert.equal(existsSync(join(root, "components/season/WinterPairPopup.tsx")), false);
+  assert.equal(existsSync(join(root, "lib/winterPromoBanner.ts")), false);
   const layout = read("app/layout.tsx");
-
-  assert.match(bannerLib, /WINTER_PROMO_BANNER_DISMISSED_KEY/);
-  assert.equal(WINTER_PROMO_BANNER_DISMISSED_KEY, "voronyz-winter-promo-dismissed");
-  assert.match(popup, /sessionStorage\.setItem\(WINTER_PROMO_BANNER_DISMISSED_KEY/);
-  assert.match(popup, /markWinterPromoBannerDismissed/);
-  assert.match(popup, /readSession:\s*false/);
-  assert.match(popup, /data-winter-promo-banner/);
-
-  const boot = winterPromoBannerBootScript();
-  assert.match(boot, /sessionStorage\.getItem/);
-  assert.match(boot, /winterBannerDismissed/);
-  assert.match(layout, /winterPromoBannerBootScript/);
-  assert.match(
-    layout,
-    /html\[data-winter-banner-dismissed="1"\] \[data-winter-promo-banner\]/,
-  );
-  assert.match(
-    layout,
-    /html\[data-winter-banner-dismissed="1"\] \[data-site-header-spacer\]/,
-  );
+  assert.doesNotMatch(layout, /voronyz-winter-promo-dismissed/);
+  assert.doesNotMatch(layout, /winterPromoBannerBootScript/);
+  assert.doesNotMatch(layout, /data-winter-banner-dismissed/);
+  assert.doesNotMatch(layout, /data-winter-promo-banner/);
 });
 
 test("P1: header cart button is squared (≤2px), not pill-rounded", () => {
@@ -143,16 +62,9 @@ test("P1: header cart button is squared (≤2px), not pill-rounded", () => {
   );
 });
 
-test("P2: Winter pair cart math unchanged (Slides $50 + Tee $20 → $60)", () => {
-  const lines = applyWinterPairToQuantityPricedLines([
-    { quantity: 1, unitCents: 5000 },
-    { quantity: 1, unitCents: 2000 },
-  ]);
-  const total = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
-  assert.equal(total, 6000);
-  const target = getWinterPairTarget([
-    { quantity: 1, unitCents: 5000 },
-    { quantity: 1, unitCents: 2000 },
-  ]);
-  assert.equal(target?.savingsCents, 1000);
+test("P2: Winter pair cart math helpers are removed", () => {
+  assert.equal(existsSync(join(root, "lib/winterPair.ts")), false);
+  assert.equal(existsSync(join(root, "lib/winterPair.test.ts")), false);
+  const cart = read("components/cart/CartClient.tsx");
+  assert.doesNotMatch(cart, /getWinterPairTarget|winterOff|Winter pair/);
 });

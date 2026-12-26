@@ -1,13 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { shouldShowMobileStickyAtc } from "./pdpMobileStickyAtc";
-import {
-  applyWinterPairToQuantityPricedLines,
-  getWinterPairTarget,
-} from "./winterPair";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -47,39 +43,15 @@ test("P1: PDP gallery + meta row reserve height for Slow 4G CLS", () => {
   assert.match(pdp, /min-h-\[5\.5rem\] space-y-3/);
 });
 
-test("P2: Winter promo is a slim text banner — no LCP photo modal", () => {
-  const popup = read("components/season/WinterPairPopup.tsx");
-  assert.match(popup, /data-winter-promo-banner/);
-  assert.match(popup, /writeWinterPairOptIn\(\)/);
-  assert.match(popup, /Half off the second item/);
-  assert.match(popup, /rounded-\[2px\]/);
-  assert.doesNotMatch(popup, /winter-jump-snow\.jpg/);
-  assert.doesNotMatch(popup, /DESKTOP_MODAL_DELAY_MS/);
-  assert.doesNotMatch(popup, /aria-modal/);
-  assert.doesNotMatch(popup, /rounded-\[28px\]/);
-  assert.doesNotMatch(popup, /from "next\/image"/);
-  // Pass #10: visible on mobile + desktop inside the fixed header stack.
-  assert.doesNotMatch(popup, /hidden md:block/);
+test("P2: Winter pair promo is removed (no banner, popup, or cart discount)", () => {
+  assert.equal(existsSync(join(root, "components/season/WinterPairPopup.tsx")), false);
+  assert.equal(existsSync(join(root, "lib/winterPair.ts")), false);
+  assert.equal(existsSync(join(root, "lib/winterPromoBanner.ts")), false);
   const header = read("components/Header.tsx");
-  assert.match(header, /WinterPairPopup/);
-  assert.match(header, /data-site-header-spacer/);
-});
-
-test("P2: Winter cart discount still auto-applies (Slides $50 + Tee $20 → $60)", () => {
-  const lines = applyWinterPairToQuantityPricedLines([
-    { quantity: 1, unitCents: 5000 },
-    { quantity: 1, unitCents: 2000 },
-  ]);
-  const total = lines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
-  assert.equal(total, 6000);
-  const target = getWinterPairTarget([
-    { quantity: 1, unitCents: 5000 },
-    { quantity: 1, unitCents: 2000 },
-  ]);
-  assert.equal(target?.savingsCents, 1000);
-
   const cart = read("components/cart/CartClient.tsx");
-  assert.match(cart, /Winter pair · you save/);
+  assert.match(header, /data-site-header-spacer/);
+  assert.doesNotMatch(header, /WinterPairPopup|data-winter-banner|winterBannerVisible/);
+  assert.doesNotMatch(cart, /Winter pair · you save|winterPair|getWinterPairTarget/);
 });
 
 test("P2: leftover homepage / filament / mobile controls are ≤2px square", () => {

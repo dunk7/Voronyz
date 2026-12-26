@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { isWinterPairSeason } from "./winterPair";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -11,34 +10,20 @@ function read(rel: string) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-test("P1: Winter promo banner is in the fixed header stack on desktop + mobile", () => {
-  const popup = read("components/season/WinterPairPopup.tsx");
-  assert.match(popup, /data-winter-promo-banner/);
-  assert.match(popup, /bg-\[#111111\]/);
-  assert.match(popup, /text-\[#FFFFFF\]/);
-  assert.match(popup, /h-10/);
-  assert.match(popup, /WINTER · 50% OFF 2ND ITEM/);
-  assert.match(popup, /Half off the second item/);
-  assert.match(popup, /aria-label="Dismiss winter promotion"/);
-  assert.match(popup, />\s*×\s*</);
-  assert.doesNotMatch(popup, /hidden md:block/);
-  assert.doesNotMatch(popup, /winter-jump-snow\.jpg/);
-  assert.doesNotMatch(popup, /from "next\/image"/);
+test("P1: Winter promo banner is gone; header spacer is nav-height only", () => {
+  assert.equal(existsSync(join(root, "components/season/WinterPairPopup.tsx")), false);
+  assert.equal(existsSync(join(root, "lib/winterPair.ts")), false);
+  assert.equal(existsSync(join(root, "lib/winterPromoBanner.ts")), false);
 
   const header = read("components/Header.tsx");
-  assert.match(header, /WinterPairPopup/);
+  assert.doesNotMatch(header, /WinterPairPopup|winterBanner|data-winter-banner/);
   assert.match(header, /data-site-header-spacer/);
-  assert.match(header, /h-\[calc\(5rem\+2\.5rem\)\]/);
+  assert.doesNotMatch(header, /h-\[calc\(5rem\+2\.5rem\)\]/);
 
   const layout = read("app/layout.tsx");
-  assert.match(layout, /isWinterPairSeason/);
+  assert.doesNotMatch(layout, /isWinterPairSeason|winterPromoBanner|data-winter/);
   assert.match(layout, /data-site-header-spacer/);
-  assert.match(layout, /h-\[calc\(5rem\+2\.5rem\)\]/);
-  // Banner is no longer a sibling above the fixed header (that covered it).
-  assert.doesNotMatch(
-    layout,
-    /<WinterPairPopup \/>\s*<Suspense/,
-  );
+  assert.doesNotMatch(layout, /h-\[calc\(5rem\+2\.5rem\)\]/);
 });
 
 test("P1: mobile sticky ATC is a flush full-width white bar; FAQ clears it", () => {
@@ -81,10 +66,11 @@ test("P2: homepage hero Image is LCP-tuned (priority, sizes, quality, no opacity
   );
 });
 
-test("P2: Winter pair discount still auto-applies (Slides $50 + Tee $20 → $60)", () => {
-  assert.equal(typeof isWinterPairSeason(), "boolean");
+test("P2: cart and checkout no longer wire Winter pair discount", () => {
   const cart = read("components/cart/CartClient.tsx");
-  assert.match(cart, /Winter pair · you save/);
-  const popup = read("components/season/WinterPairPopup.tsx");
-  assert.match(popup, /writeWinterPairOptIn\(\)/);
+  assert.doesNotMatch(cart, /Winter pair · you save|winterPair|writeWinterPairOptIn/);
+  const stripe = read("app/api/checkout/route.ts");
+  const nano = read("app/api/checkout/nano/route.ts");
+  assert.doesNotMatch(stripe, /winterPair|applyWinterPair/);
+  assert.doesNotMatch(nano, /winterPair|applyWinterPair/);
 });

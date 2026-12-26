@@ -34,14 +34,6 @@ import {
   applyOrderLevelDiscountCents,
 } from "@/lib/affiliateApproveLogic";
 import { clearDiscountUrgencySession } from "@/lib/discountUrgencySession";
-import {
-  getWinterPairTarget,
-  isWinterPairEnabled,
-  isWinterPairSeason,
-  writeWinterPairOptIn,
-  winterPairStacksWithDiscountCode,
-  WINTER_PAIR_EVENT,
-} from "@/lib/winterPair";
 import { resolveIsPreOrder } from "@/lib/preorder";
 import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
 import {
@@ -107,7 +99,6 @@ const SHIPPING_STORAGE_KEY = "checkoutShipping";
 export default function CartClient() {
   const [items, setItems] = useState<CartItem[]>([]);
   const [discountCode, setDiscountCode] = useState<string | null>(null);
-  const [winterPair, setWinterPair] = useState(false);
   const [shippingInsurance, setShippingInsurance] = useState(false);
   const [shipping, setShipping] = useState<VerifiedShipping | null>(null);
   const [inputValue, setInputValue] = useState("");
@@ -445,48 +436,6 @@ export default function CartClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- import once after local cart load
   }, [isLoading]);
 
-  useEffect(() => {
-    // Auto-enable once on narrow viewports (no Continue modal). writeWinterPairOptIn
-    // is idempotent — must not sit inside the WINTER_PAIR_EVENT listener or mobile
-    // sync ↔ dispatch recurses into "Maximum call stack size exceeded".
-    try {
-      if (
-        isWinterPairSeason() &&
-        window.matchMedia("(max-width: 767.98px)").matches
-      ) {
-        writeWinterPairOptIn();
-      }
-    } catch {
-      /* private mode / matchMedia */
-    }
-    const sync = () => {
-      setWinterPair(isWinterPairEnabled());
-    };
-    sync();
-    window.addEventListener(WINTER_PAIR_EVENT, sync);
-    window.addEventListener("storage", sync);
-    const mq = window.matchMedia("(max-width: 767.98px)");
-    const onViewport = () => {
-      try {
-        if (
-          isWinterPairSeason() &&
-          window.matchMedia("(max-width: 767.98px)").matches
-        ) {
-          writeWinterPairOptIn();
-        }
-      } catch {
-        /* private mode */
-      }
-      sync();
-    };
-    mq.addEventListener("change", onViewport);
-    return () => {
-      window.removeEventListener(WINTER_PAIR_EVENT, sync);
-      window.removeEventListener("storage", sync);
-      mq.removeEventListener("change", onViewport);
-    };
-  }, []);
-
   const clearMessage = () => setMessage("");
   const saveCart = (cartData: CartData) => {
     setItems(cartData.items);
@@ -709,28 +658,14 @@ export default function CartClient() {
     tonight10Off -
     celticMistBogoOff -
     creatorDepositOff;
-  const winterPairApplies =
-    winterPair &&
-    !creatorCodeActive &&
-    winterPairStacksWithDiscountCode(pricingCode);
-  const winterTarget = winterPairApplies
-    ? getWinterPairTarget(
-        items.map((it) => ({
-          quantity: it.quantity,
-          unitCents: unitPriceForItem(it, pricingCode),
-        })),
-        freeItemLineIndex
-      )
-    : null;
-  const winterOff = winterTarget?.savingsCents ?? 0;
   const orderLevelOff =
     pricingCode && affiliateDiscountCodes.has(pricingCode)
       ? applyOrderLevelDiscountCents(
-          orderLevelBase - winterOff,
+          orderLevelBase,
           AFFILIATE_ORDER_DISCOUNT_CENTS
         )
       : 0;
-  const subtotal = orderLevelBase - winterOff - orderLevelOff;
+  const subtotal = orderLevelBase - orderLevelOff;
   const discountSavings = Math.max(0, subtotalBeforeDiscount - subtotal);
   const canOfferShippingInsurance = cartHasInsurableItems(items);
   const insuranceEnabled = canOfferShippingInsurance && shippingInsurance;
@@ -817,7 +752,6 @@ export default function CartClient() {
           paymentMethod: isInternational ? "card" : method,
           shippingInsurance: insuranceEnabled,
           shipping: shippingPayload,
-          winterPair: creatorCodeActive ? false : winterPair,
           ...trybeAttributionPayload(),
           ...analyticsAttributionPayload(),
           successUrl: `${process.env.NEXT_PUBLIC_SITE_URL || window.location.origin}/checkout/success`,
@@ -1072,9 +1006,6 @@ export default function CartClient() {
                   if (idx === tonight10LineIndex && tonight10Off > 0) {
                     discountedLine = Math.max(0, discountedLine - tonight10Off);
                   }
-                  if (winterTarget && idx === winterTarget.index) {
-                    discountedLine = Math.max(0, discountedLine - winterTarget.savingsCents);
-                  }
                   const size =
                     it.attributes?.size != null ? String(it.attributes.size) : undefined;
                   const offer = getApparelSizeOffer(it.productSlug, size, it.variant?.name);
@@ -1204,11 +1135,6 @@ export default function CartClient() {
                 }`}
               >
                 {message}
-              </div>
-            )}
-            {winterPairApplies && winterOff > 0 && (
-              <div className="mt-2 text-sm font-medium text-[#0b3d1f] bg-[#e8f5ec] p-2 rounded-[2px] border border-[#26a83e]/35">
-                Winter pair · you save {formatCentsAsCurrency(winterOff)}.
               </div>
             )}
             {celticMistBogoOff > 0 && (
@@ -1374,7 +1300,6 @@ export default function CartClient() {
                   discountCode: discountCode || "",
                   shippingInsurance: insuranceEnabled,
                   shipping: shippingPayload,
-                  winterPair: creatorCodeActive ? false : winterPair,
                   ...trybeAttributionPayload(),
                   ...analyticsAttributionPayload(),
                 }),

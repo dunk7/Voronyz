@@ -10,11 +10,6 @@ import {
   isTonight10DiscountCode,
 } from "@/lib/discountPricing";
 import { applyCelticMistBogoToStripeLineItems } from "@/lib/celticMist";
-import {
-  applyWinterPairToStripeLineItems,
-  isWinterPairSeason,
-  winterPairStacksWithDiscountCode,
-} from "@/lib/winterPair";
 import { resolveActiveDiscountCode } from "@/lib/discountDisabled";
 import { getOrderLevelDiscountCentsForCode } from "@/lib/affiliateDiscounts";
 import {
@@ -84,7 +79,6 @@ export async function POST(request: NextRequest) {
     successUrl,
     cancelUrl,
     paymentMethod: rawPaymentMethod,
-    winterPair,
     trybeClick: rawTrybeClick,
     trybeVid: rawTrybeVid,
     analyticsVisitorId: rawAnalyticsVisitorId,
@@ -396,14 +390,6 @@ export async function POST(request: NextRequest) {
 
     if (isTonight10DiscountCode(activeDiscountCode)) {
       applyTonight10ToStripeLineItems(lineItems);
-    }
-
-    if (
-      winterPair === true &&
-      isWinterPairSeason() &&
-      winterPairStacksWithDiscountCode(activeDiscountCode)
-    ) {
-      applyWinterPairToStripeLineItems(lineItems);
     }
 
     console.log('Creating Stripe session with line items:', lineItems);

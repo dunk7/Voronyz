@@ -86,20 +86,18 @@ test("square leftovers ≤2px: sold out, quiz, filament, reviews stars", () => {
   assert.doesNotMatch(reviews, /className="rounded p-1/);
 });
 
-test("Winter promo is a non-blocking text banner; discount auto-applies", () => {
-  const popup = read("components/season/WinterPairPopup.tsx");
-  assert.match(popup, /writeWinterPairOptIn\(\)/);
-  assert.match(popup, /data-winter-promo-banner/);
-  assert.doesNotMatch(popup, /winter-jump-snow\.jpg/);
-  assert.doesNotMatch(popup, /DESKTOP_MODAL_DELAY_MS/);
-  assert.doesNotMatch(popup, /setTimeout\([^,]+,\s*900\)/);
-  assert.doesNotMatch(popup, /aria-modal/);
-  assert.doesNotMatch(popup, /hidden md:block/);
+test("Winter pair promo files and banner hooks are fully removed", () => {
+  const header = read("components/Header.tsx");
+  const cart = read("components/cart/CartClient.tsx");
+  const layout = read("app/layout.tsx");
+  assert.doesNotMatch(header, /WinterPairPopup|winter-promo|winterBanner/);
+  assert.doesNotMatch(cart, /winterPair|Winter pair|getWinterPairTarget/);
+  assert.doesNotMatch(layout, /winterPromo|winterPair|data-winter/);
 });
 
 test("apparel hanger rack routes tee/hoodie WebP through next/image", () => {
   const rack = read("components/showroom/ApparelRack.tsx");
   assert.match(rack, /from "next\/image"/);
   assert.match(rack, /sizes="\(max-width: 767px\) 42vw/);
-  assert.match(rack, /priority=\{index < 3\}/);
+  assert.match(rack, /priority=\{copy === 1 && logical < 3\}/);
 });
