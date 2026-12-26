@@ -25,6 +25,7 @@ import {
   isApparelColorOutOfStock,
   isApparelSizeAvailable,
   isObsoleteApparelSlug,
+  withCatalogListPrices,
 } from "./apparel";
 import { isComingSoonPreOrderProduct } from "./preorder";
 
@@ -190,6 +191,31 @@ test("grey is in stock on tees and the hoodie; oversized tee sizes XS–XXL are 
   assert.equal(isApparelColorOutOfStock(hoodie, "white"), false);
   assert.equal(apparelVariantStock(hoodie, "grey"), 999);
   assert.equal(isApparelSizeAvailable(hoodie, "M"), true);
+});
+
+test("withCatalogListPrices overlays catalog cents onto a stale DB product", () => {
+  const hoodie = getApparelItem("voronyz-core-hoodie");
+  assert.ok(hoodie);
+  const catalog = apparelCatalogProduct(hoodie);
+  const staleDb = {
+    ...catalog,
+    id: "db-hoodie",
+    priceCents: 2000,
+    variants: catalog.variants.map((variant) => ({
+      ...variant,
+      id: `db-${variant.color}`,
+      priceCents: 2000 as number | null,
+      stock: 42,
+    })),
+  };
+  const merged = withCatalogListPrices(staleDb, catalog);
+  assert.equal(merged.id, "db-hoodie");
+  assert.equal(merged.priceCents, HOODIE_PRICE_CENTS);
+  assert.equal(merged.variants[0]?.stock, 42);
+  assert.equal(merged.variants[0]?.id, "db-black");
+  for (const variant of merged.variants) {
+    assert.equal(variant.priceCents, HOODIE_PRICE_CENTS);
+  }
 });
 
 test("apparel keeps brand-value list prices flat across size/color", () => {

@@ -108,6 +108,7 @@ import {
   getApparelImages,
   getApparelImagesForColor,
   isObsoleteApparelSlug,
+  withCatalogListPrices,
 } from "@/lib/apparel";
 import { redirect } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
@@ -282,7 +283,11 @@ export default async function ProductDetailPage({
         },
       },
     })) as ProductWithVariants | null;
-    if (dbProduct) product = dbProduct;
+    if (dbProduct) {
+      // Keep DB ids/stock, but catalog list price wins so PDP / JSON-LD never
+      // stick on a stale `product.priceCents` (apparel $20 after #647).
+      product = withCatalogListPrices(dbProduct, product);
+    }
   } catch (error) {
     console.error(`Failed to load product "${slug}" from DB (using catalog):`, error);
   }
