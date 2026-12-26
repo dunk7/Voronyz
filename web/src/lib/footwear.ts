@@ -12,13 +12,13 @@ import {
 import { getProductThumbnail } from "@/lib/productImages";
 import { catalogSeedListedAt } from "@/lib/newListing";
 
-/** Site-wide ceiling — no catalog SKU may exceed this (volume-first ladder). */
-export const SITE_MAX_PRICE_CENTS = 8500; // $85 (Gators)
+/** Site-wide ceiling — no catalog SKU may exceed this (brand-value ladder). */
+export const SITE_MAX_PRICE_CENTS = 13500; // $135 (Apocalypse Boots)
 
 export const RECOVERY_AIR_SLIDES_PRICE_CENTS = 5000; // $50
 export const SLIP_ONS_PRICE_CENTS = 4500; // $45
-export const DRAGONFLY_PRICE_CENTS = 5500; // $55
-export const APOCALYPSE_BOOTS_PRICE_CENTS = 6000; // $60
+export const DRAGONFLY_PRICE_CENTS = 9500; // $95
+export const APOCALYPSE_BOOTS_PRICE_CENTS = 13500; // $135
 export const ALIEN_RUNNERS_PRICE_CENTS = 5500; // $55
 
 /** White Sport Clogs product photo — only shown when White is selected. */
@@ -147,7 +147,7 @@ export const APOCALYPSE_BOOTS_DESCRIPTION =
   "Apocalypse Boots — scale-textured 3D-printed boots with a bold stance and durable TPU structure engineered for hard miles.";
 
 export const APOCALYPSE_BOOTS_META_DESCRIPTION =
-  "Voronyz Apocalypse Boots — next-generation scale-textured 3D-printed boots in Black, Alien Green, and White. Durable TPU structure for hard miles. $60 at voronyz.com.";
+  "Voronyz Apocalypse Boots — next-generation scale-textured 3D-printed boots in Black, Alien Green, and White. Durable TPU structure for hard miles. $135 at voronyz.com.";
 
 export const ALIEN_RUNNERS_DESCRIPTION =
   "Alien Runners — smooth clog-inspired 3D-printed runners with a clean side profile and soft lattice underfoot, engineered for all-day glide.";

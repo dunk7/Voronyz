@@ -17,7 +17,7 @@ const sample = [
   { slug: "v3-slides", priceCents: 5000 },
   { slug: "slip-ons", priceCents: 4500 },
   { slug: "gators", priceCents: 8500 },
-  { slug: "dragonfly", priceCents: 5500 },
+  { slug: "dragonfly", priceCents: 9500 },
 ];
 
 test("trending keeps catalog order", () => {

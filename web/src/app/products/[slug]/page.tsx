@@ -888,19 +888,21 @@ export default async function ProductDetailPage({
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : isApparel && !apparelItem?.comingSoon ? [
               { q: "What sizes are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
-                ? "The Heavyweight Tee ships in XS, S, M, L, XL, and XXL — same $20 price for every size."
+                ? "The Heavyweight Tee ships in XS, S, M, L, XL, and XXL — same $45 price for every size."
                 : apparelItem?.slug === "voronyz-core-hoodie"
-                  ? "XS–XXL — same $20 price for every size."
+                  ? "XS–XXL — same $75 price for every size."
                 : "This piece runs XS–XXL." },
               { q: "What colors are available?", a: apparelItem?.slug === "voronyz-oversized-tee"
                 ? "Black, white, and grey are in stock. Pick a color to see the matching front and back shots."
                 : apparelItem?.slug === "voronyz-core-hoodie"
-                  ? "Black, grey, and white — same $20 price for every color. The gallery updates to the selected color, with the back of the same hoodie on the second photo."
+                  ? "Black, grey, and white — same $75 price for every color. The gallery updates to the selected color, with the back of the same hoodie on the second photo."
                   : apparelItem?.outOfStockColors?.includes("grey")
                   ? "Grey is currently out of stock. Choose another listed color."
                   : "Pick any listed color that is in stock." },
-              ...(apparelItem?.slug === "voronyz-core-hoodie" || apparelItem?.slug === "voronyz-oversized-tee"
-                ? [{ q: "How much does it cost?", a: "$20 each — flat price for every size and color." }]
+              ...(apparelItem?.slug === "voronyz-oversized-tee"
+                ? [{ q: "How much does it cost?", a: "$45 — flat price for every size and color." }]
+                : apparelItem?.slug === "voronyz-core-hoodie"
+                ? [{ q: "How much does it cost?", a: "$75 — flat price for every size and color." }]
                 : []),
               { q: "When will my order ship?", a: "Orders typically ship within a few business days. You'll get updates by email." },
               { q: "Where can I browse the lineup?", a: "Open Apparel to browse by type — Shirts, Sweaters, and more." },
@@ -955,7 +957,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pdpMetadata({
       titleName: "Dragonflies",
       description:
-        "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $55.",
+        "Lightweight 3D-printed sneakers with custom lattice sole and interchangeable laces. $95.",
       images: ["/images/showroom/dragonflies/black/side_lateral.webp"],
       slug,
     });
