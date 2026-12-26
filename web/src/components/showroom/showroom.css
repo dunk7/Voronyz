@@ -1073,16 +1073,15 @@
 .handrail-piece {
   position: relative;
   flex: 0 0 auto;
-  width: clamp(10.5rem, 14vw, 13.25rem);
-  --hr-hanger-w: 7.4rem;
-  transition: width 0.55s var(--hr-ease);
+  /* Stable slot width — focus uses GPU transform only (no layout thrash). */
+  width: clamp(12.75rem, 17vw, 16.5rem);
+  --hr-hanger-w: 8.5rem;
   scroll-snap-align: center;
   scroll-snap-stop: always;
+  contain: layout style;
 }
 
 .handrail-piece--active {
-  width: clamp(15.5rem, 22vw, 20.5rem);
-  --hr-hanger-w: 10.25rem;
   z-index: 4;
 }
 
@@ -1109,9 +1108,9 @@
   position: relative;
   display: block;
   width: 100%;
-  transform-style: preserve-3d;
-  transform-origin: 50% 0;
+  transform-origin: 50% 55%;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .handrail-garment {
@@ -1121,47 +1120,63 @@
   width: 100%;
   aspect-ratio: 3 / 4.2;
   height: auto;
-  transform-style: preserve-3d;
   /* Studio breathing room so collars/hoods never flush-crop. */
   padding: 4% 2% 0;
   box-sizing: border-box;
-  filter:
-    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12))
-    drop-shadow(0 18px 28px rgba(0, 0, 0, 0.16))
-    drop-shadow(0 34px 48px rgba(0, 0, 0, 0.1));
+  /* Contact shadow via ::after — avoid expensive filter shadows while scrolling. */
+  filter: none;
+  transform: translateZ(0);
 }
 
-.handrail-piece--active .handrail-garment {
-  filter:
-    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.14))
-    drop-shadow(0 22px 34px rgba(0, 0, 0, 0.18))
-    drop-shadow(0 40px 56px rgba(0, 0, 0, 0.12));
+.handrail-garment::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 2%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.14),
+    transparent 72%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transform: translateZ(0);
+}
+
+.handrail-piece--active .handrail-garment::after {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.18),
+    transparent 74%
+  );
 }
 
 .handrail-garment img,
 .handrail-garment__img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center top;
-  background: transparent !important;
+  background: #ffffff !important;
   user-select: none;
   -webkit-user-drag: none;
   border-radius: 0;
-  transform: translateZ(8px);
   /* Keep full collar / shoulder / hood silhouette — never square-crop tops. */
   clip-path: none;
   -webkit-mask-image: none;
   mask-image: none;
   pointer-events: none;
+  content-visibility: auto;
 }
 
 .handrail-garment--light {
-  filter:
-    drop-shadow(0 0 0.55px rgba(0, 0, 0, 0.28))
-    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12))
-    drop-shadow(0 22px 34px rgba(0, 0, 0, 0.14));
+  filter: none;
 }
 
 .handrail-caption {
@@ -1270,7 +1285,8 @@
   height: 100%;
   border-radius: inherit;
   background: rgba(18, 18, 18, 0.55);
-  transition: width 0.25s var(--hr-ease);
+  /* Instant updates from scroll — no animated width thrash. */
+  transition: none;
 }
 
 .handrail-shop {
@@ -1317,13 +1333,8 @@
   }
 
   .handrail-piece {
-    width: clamp(8.25rem, 34vw, 10.25rem);
-    --hr-hanger-w: 6.1rem;
-  }
-
-  .handrail-piece--active {
-    width: clamp(12.5rem, 54vw, 16rem);
-    --hr-hanger-w: 8.6rem;
+    width: clamp(10.5rem, 42vw, 13.5rem);
+    --hr-hanger-w: 7.2rem;
   }
 
   .handrail-caption {

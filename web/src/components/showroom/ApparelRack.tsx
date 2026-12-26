@@ -27,9 +27,9 @@ type Props = {
 /** Three copies → seamless infinite loop (teleport stays in the middle set). */
 const LOOP_COPIES = 3;
 
-/** Sideways profile until focused — then opens to face you. */
-const PROFILE_ROTATE = 52;
-const PROFILE_SCALE = 0.92;
+/** Sideways profile until focused — then opens to face you (transform-only). */
+const PROFILE_ROTATE = 38;
+const PROFILE_SCALE = 0.94;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /**
@@ -45,6 +45,9 @@ export default function ApparelRack({ active }: Props) {
   const loopingRef = useRef(false);
   const scrollRafRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
+  const slidesCacheRef = useRef<HTMLElement[] | null>(null);
+  const progressFillRef = useRef<HTMLSpanElement>(null);
+  const lastProgressRef = useRef(-1);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -56,7 +59,6 @@ export default function ApparelRack({ active }: Props) {
   const [focusId, setFocusId] = useState<string>(
     SHOWROOM_APPAREL_RAIL[0]?.id ?? "",
   );
-  const [progress, setProgress] = useState(0);
 
   const pieces = SHOWROOM_APPAREL_RAIL;
   const total = pieces.length;
@@ -96,17 +98,27 @@ export default function ApparelRack({ active }: Props) {
   }, [active, pieces, router]);
 
   const setItemRef = useCallback((key: string, node: HTMLDivElement | null) => {
+    slidesCacheRef.current = null;
     if (node) itemRefs.current.set(key, node);
     else itemRefs.current.delete(key);
+  }, []);
+
+  const getSlides = useCallback(() => {
+    if (slidesCacheRef.current) return slidesCacheRef.current;
+    const el = scrollRef.current;
+    if (!el) return [];
+    const slides = Array.from(
+      el.querySelectorAll<HTMLElement>("[data-apparel-slide]"),
+    );
+    slidesCacheRef.current = slides;
+    return slides;
   }, []);
 
   const scrollSlideIntoView = useCallback(
     (slideIndex: number, behavior: ScrollBehavior) => {
       const el = scrollRef.current;
       if (!el) return;
-      const slides = Array.from(
-        el.querySelectorAll<HTMLElement>("[data-apparel-slide]"),
-      );
+      const slides = getSlides();
       const target = slides[slideIndex];
       if (!target) return;
       const elRect = el.getBoundingClientRect();
@@ -117,16 +129,14 @@ export default function ApparelRack({ active }: Props) {
         (elRect.left + elRect.width / 2);
       el.scrollTo({ left: el.scrollLeft + delta, behavior });
     },
-    [],
+    [getSlides],
   );
 
   const teleportToMiddle = useCallback(
     (logical: number) => {
       const el = scrollRef.current;
       if (!el || total === 0) return;
-      const slides = Array.from(
-        el.querySelectorAll<HTMLElement>("[data-apparel-slide]"),
-      );
+      const slides = getSlides();
       const targetIndex = total + (((logical % total) + total) % total);
       const target = slides[targetIndex];
       if (!target) return;
@@ -145,15 +155,13 @@ export default function ApparelRack({ active }: Props) {
         });
       });
     },
-    [total],
+    [getSlides, total],
   );
 
   const closestSlideIndex = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return total;
-    const slides = Array.from(
-      el.querySelectorAll<HTMLElement>("[data-apparel-slide]"),
-    );
+    const slides = getSlides();
     if (slides.length === 0) return total;
     const mid = el.scrollLeft + el.clientWidth / 2;
     let best = 0;
@@ -167,14 +175,26 @@ export default function ApparelRack({ active }: Props) {
       }
     });
     return best;
-  }, [total]);
+  }, [getSlides, total]);
 
   const syncFromScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el || loopingRef.current || total === 0) return;
 
+    // Drive progress bar via DOM — avoid React re-render every scroll frame.
     const max = el.scrollWidth - el.clientWidth;
-    setProgress(max > 0 ? el.scrollLeft / max : 0);
+    const next = max > 0 ? el.scrollLeft / max : 0;
+    if (Math.abs(next - lastProgressRef.current) > 0.004) {
+      lastProgressRef.current = next;
+      const fill = progressFillRef.current;
+      if (fill) {
+        fill.style.width = `${Math.max(12, next * 100)}%`;
+      }
+      const bar = fill?.parentElement;
+      if (bar) {
+        bar.setAttribute("aria-valuenow", String(Math.round(next * 100)));
+      }
+    }
 
     if (scrollRafRef.current == null) {
       scrollRafRef.current = window.requestAnimationFrame(() => {
@@ -477,10 +497,10 @@ export default function ApparelRack({ active }: Props) {
                         <span
                           className="handrail-piece__visual"
                           style={{
-                            transform: `translateX(${
+                            transform: `translate3d(${
                               logical < activeIndex ? -spread : spread
-                            }px) perspective(1400px) rotateY(${rotateY}deg) scale(${scale})`,
-                            transition: `transform 0.55s ${EASE}`,
+                            }px, 0, 0) rotateY(${rotateY}deg) scale(${scale})`,
+                            transition: `transform 0.45s ${EASE}`,
                           }}
                         >
                           <span
@@ -491,12 +511,16 @@ export default function ApparelRack({ active }: Props) {
                             <Image
                               src={piece.frontImage}
                               alt=""
-                              width={480}
-                              height={640}
+                              width={800}
+                              height={800}
                               draggable={false}
                               sizes="(max-width: 767px) 42vw, (max-width: 1280px) 18vw, 260px"
                               className="handrail-garment__img"
                               priority={copy === 1 && logical < 3}
+                              loading={
+                                copy === 1 && logical < 4 ? "eager" : "lazy"
+                              }
+                              decoding="async"
                             />
                           </span>
                         </span>
@@ -537,12 +561,13 @@ export default function ApparelRack({ active }: Props) {
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={Math.round(progress * 100)}
+            aria-valuenow={0}
             aria-label="Apparel rack scroll position"
           >
             <span
+              ref={progressFillRef}
               className="handrail-progress__fill"
-              style={{ width: `${Math.max(12, progress * 100)}%` }}
+              style={{ width: "12%" }}
             />
           </div>
         </div>
