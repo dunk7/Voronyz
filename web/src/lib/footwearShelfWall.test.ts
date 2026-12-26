@@ -61,20 +61,20 @@ test("All Footwear /products uses white studio wall with direct PDP Links", () =
   assert.doesNotMatch(wall, /small-batch|small batch/i);
 });
 
-test("All Footwear shelf wall keeps exact live volume-first prices", () => {
+test("All Footwear shelf wall keeps exact live brand-value prices", () => {
   assert.equal(RECOVERY_AIR_SLIDES_PRICE_CENTS, 5000);
-  assert.equal(APOCALYPSE_BOOTS_PRICE_CENTS, 6000);
+  assert.equal(APOCALYPSE_BOOTS_PRICE_CENTS, 13500);
   assert.equal(ALIEN_RUNNERS_PRICE_CENTS, 5500);
-  assert.equal(DRAGONFLY_PRICE_CENTS, 5500);
+  assert.equal(DRAGONFLY_PRICE_CENTS, 9500);
   assert.equal(SLIP_ONS_PRICE_CENTS, 4500);
 
   const bySlug = Object.fromEntries(
     SHOWROOM_FOOTWEAR.map((item) => [item.productSlug, item.priceCents]),
   );
   assert.equal(bySlug["v3-slides"], 5000);
-  assert.equal(bySlug["apocalypse-boots"], 6000);
+  assert.equal(bySlug["apocalypse-boots"], 13500);
   assert.equal(bySlug["alien-runners"], 5500);
-  assert.equal(bySlug.dragonfly, 5500);
+  assert.equal(bySlug.dragonfly, 9500);
   assert.equal(bySlug["slip-ons"], 4500);
   assert.equal(SHOWROOM_FOOTWEAR.length, 5);
 });

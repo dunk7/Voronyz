@@ -45,8 +45,8 @@ const validDiscountCodeSet = new Set<string>(VALID_DISCOUNT_CODES);
 
 /**
  * Coupon unit prices used only by the legacy cart-repair heuristic.
- * Omit any value that is also a live catalog list price (boots $60, slides $50,
- * clogs $45, apparel $20) so restoring a coupon never overwrites real bases.
+ * Omit any value that is also a live catalog list price (boots $135, slides $50,
+ * clogs $45, tee $45, hoodie $75) so restoring a coupon never overwrites real bases.
  */
 export const KNOWN_DISCOUNTED_UNIT_PRICES = new Set<number>([
   3500,

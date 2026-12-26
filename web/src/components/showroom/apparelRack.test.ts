@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -91,5 +91,45 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     assert.match(cssSrc, /\.handrail-stage\s*\{[^}]*background:\s*#ffffff/s);
     assert.match(cssSrc, /\.showroom-stage--apparel\s*\{[^}]*background:\s*#ffffff/s);
     assert.doesNotMatch(rackSrc, /tagPrice|handrail-caption__price|handrail-price-tag/);
+  });
+
+  test("rack stays GPU-composited — no multi drop-shadow or width thrash", () => {
+    assert.doesNotMatch(
+      cssSrc,
+      /\.handrail-garment\s*\{[^}]*filter:\s*drop-shadow/s,
+    );
+    assert.doesNotMatch(
+      cssSrc,
+      /\.handrail-piece\s*\{[^}]*transition:\s*width/s,
+    );
+    assert.match(cssSrc, /\.handrail-garment::after/);
+    assert.match(rackSrc, /will-change:\s*transform|handrail-piece__visual/);
+    assert.match(rackSrc, /translate3d\(/);
+    assert.match(rackSrc, /decoding="async"/);
+    assert.match(rackSrc, /progressFillRef/);
+    assert.doesNotMatch(rackSrc, /setProgress\(/);
+  });
+
+  test("rack apparel WebPs stay lightweight under 60KB", () => {
+    const apparelDir = join(
+      dirname(fileURLToPath(import.meta.url)),
+      "../../../public/images/showroom/apparel",
+    );
+    for (const name of [
+      "tee-black.webp",
+      "tee-white.webp",
+      "tee-grey.webp",
+      "hoodie-black.webp",
+      "hoodie-white.webp",
+      "hoodie-grey.webp",
+    ]) {
+      const file = join(apparelDir, name);
+      assert.ok(existsSync(file), name);
+      const { size } = statSync(file);
+      assert.ok(
+        size <= 60 * 1024,
+        `${name} is ${Math.round(size / 1024)}KB (want ≤60KB)`,
+      );
+    }
   });
 });

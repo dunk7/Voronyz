@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  APPAREL_PRICE_CENTS,
+  TEE_PRICE_CENTS,
+  HOODIE_PRICE_CENTS,
   APPAREL_SIZES,
   HOODIE_MIN_SALE_CENTS,
   apparelCatalogProduct,
@@ -191,36 +192,37 @@ test("grey is in stock on tees and the hoodie; oversized tee sizes XS–XXL are 
   assert.equal(isApparelSizeAvailable(hoodie, "M"), true);
 });
 
-test("apparel is a flat $20 for every tee and hoodie size/color", () => {
+test("apparel keeps brand-value list prices flat across size/color", () => {
   const tee = getApparelItem("voronyz-oversized-tee");
   const hoodie = getApparelItem("voronyz-core-hoodie");
   assert.ok(tee && hoodie);
-  assert.equal(APPAREL_PRICE_CENTS, 2000);
-  assert.equal(tee.priceCents, APPAREL_PRICE_CENTS);
-  assert.equal(hoodie.priceCents, APPAREL_PRICE_CENTS);
+  assert.equal(TEE_PRICE_CENTS, 4500);
+  assert.equal(HOODIE_PRICE_CENTS, 7500);
+  assert.equal(tee.priceCents, TEE_PRICE_CENTS);
+  assert.equal(hoodie.priceCents, HOODIE_PRICE_CENTS);
   for (const size of APPAREL_SIZES) {
-    assert.equal(apparelPriceCentsForSize(tee, size), APPAREL_PRICE_CENTS);
-    assert.equal(apparelPriceCentsForSize(hoodie, size), APPAREL_PRICE_CENTS);
+    assert.equal(apparelPriceCentsForSize(tee, size), TEE_PRICE_CENTS);
+    assert.equal(apparelPriceCentsForSize(hoodie, size), HOODIE_PRICE_CENTS);
   }
   assert.equal(
     apparelPriceCentsForSelection(hoodie, { size: "M", color: "black" }),
-    APPAREL_PRICE_CENTS,
+    HOODIE_PRICE_CENTS,
   );
   assert.equal(
     apparelPriceCentsForSelection(hoodie, { size: "XXL", color: "white" }),
-    APPAREL_PRICE_CENTS,
+    HOODIE_PRICE_CENTS,
   );
   assert.equal(catalogUnitPriceCents({
     productSlug: "voronyz-oversized-tee",
     size: "XL",
     fallbackCents: 9999,
-  }), APPAREL_PRICE_CENTS);
+  }), TEE_PRICE_CENTS);
   assert.equal(catalogUnitPriceCents({
     productSlug: "voronyz-core-hoodie",
     size: "XS",
     color: "black",
     fallbackCents: 9999,
-  }), APPAREL_PRICE_CENTS);
+  }), HOODIE_PRICE_CENTS);
   assert.equal(catalogUnitPriceCents({
     productSlug: "v3-slides",
     size: "9",
@@ -243,5 +245,5 @@ test("volume-first apparel has no compare-at sale offer", () => {
   assert.equal(getApparelSizeOffer("voronyz-core-hoodie", "L", "white"), null);
   assert.equal(getApparelListingOffer("voronyz-core-hoodie"), null);
   assert.equal(getApparelSizeOffer("voronyz-oversized-tee", "M"), null);
-  assert.equal(HOODIE_MIN_SALE_CENTS, APPAREL_PRICE_CENTS);
+  assert.equal(HOODIE_MIN_SALE_CENTS, HOODIE_PRICE_CENTS);
 });

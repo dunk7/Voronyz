@@ -48,17 +48,17 @@ test("merchant feed includes apparel and footwear item groups", () => {
   assert.ok(groups.has("voronyz-core-hoodie"));
 });
 
-test("merchant feed uses volume-first list prices for footwear and apparel", () => {
+test("merchant feed uses brand-value list prices for footwear and apparel", () => {
   const items = buildGoogleMerchantItems();
   const priceFor = (groupId: string) =>
     items.find((item) => item.item_group_id === groupId && item.availability === "in_stock")
       ?.price;
-  assert.equal(priceFor("apocalypse-boots"), "60.00 USD");
-  assert.equal(priceFor("dragonfly"), "55.00 USD");
+  assert.equal(priceFor("apocalypse-boots"), "135.00 USD");
+  assert.equal(priceFor("dragonfly"), "95.00 USD");
   assert.equal(priceFor("alien-runners"), "55.00 USD");
   assert.equal(priceFor("slip-ons"), "45.00 USD");
-  assert.equal(priceFor("voronyz-oversized-tee"), "20.00 USD");
-  assert.equal(priceFor("voronyz-core-hoodie"), "20.00 USD");
+  assert.equal(priceFor("voronyz-oversized-tee"), "45.00 USD");
+  assert.equal(priceFor("voronyz-core-hoodie"), "75.00 USD");
 });
 
 test("merchant feed lists Apocalypse Boots and Alien Runners with live colors", () => {
@@ -74,14 +74,14 @@ test("merchant feed lists Apocalypse Boots and Alien Runners with live colors", 
   assert.match(runners[0]!.image_link, /alien-runners/);
 });
 
-test("merchant feed lists Apocalypse Boots in stock at $60", () => {
+test("merchant feed lists Apocalypse Boots in stock at $135", () => {
   const boots = buildGoogleMerchantItems().filter(
     (item) => item.item_group_id === "apocalypse-boots",
   );
   assert.ok(boots.length > 0, "expected apocalypse-boots variants");
   for (const item of boots) {
     assert.equal(item.availability, "in_stock", `${item.id} must be in_stock`);
-    assert.equal(item.price, "60.00 USD");
+    assert.equal(item.price, "135.00 USD");
     assert.doesNotMatch(item.availability, /out_of_stock|preorder/);
   }
 });

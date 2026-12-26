@@ -10,8 +10,9 @@ import {
 export const APPAREL_SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
 export const APPAREL_ONE_SIZE = ["One Size"] as const;
 
-/** Flat volume-first price for every live tee / hoodie SKU. */
-export const APPAREL_PRICE_CENTS = 2000; // $20
+/** Brand-value list prices for live apparel SKUs. */
+export const TEE_PRICE_CENTS = 4500; // $45 — Heavyweight Tee
+export const HOODIE_PRICE_CENTS = 7500; // $75 — Atelier Hoodie
 
 /**
  * Apparel sub-sections.
@@ -217,7 +218,7 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
     subcategory: "shirts",
     name: "Heavyweight Tee",
     description: "Built big on purpose — soft, roomy, and easy to wear.",
-    priceCents: APPAREL_PRICE_CENTS,
+    priceCents: TEE_PRICE_CENTS,
     colors: ["black", "white", "grey"],
     sizes: [...APPAREL_SIZES],
     image: "/products/apparel/shirt-front-v3.jpg",
@@ -248,7 +249,7 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
     subcategory: "sweaters",
     name: "The Atelier Hoodie",
     description: "Heavyweight fleece hoodie with a clean, modern cut.",
-    priceCents: APPAREL_PRICE_CENTS,
+    priceCents: HOODIE_PRICE_CENTS,
     colors: ["black", "grey", "white"],
     sizes: [...APPAREL_SIZES],
     image: "/products/apparel/hoodie-atelier-black-front-logo.jpg",
@@ -478,8 +479,8 @@ export function apparelPriceCentsForSelection(
   return sizePrice;
 }
 
-/** Floor kept for sale helpers; volume-first apparel has no compare-at sale. */
-export const HOODIE_MIN_SALE_CENTS = APPAREL_PRICE_CENTS;
+/** Floor kept for sale helpers; brand-value apparel has no compare-at sale. */
+export const HOODIE_MIN_SALE_CENTS = HOODIE_PRICE_CENTS;
 
 export type ApparelPriceOffer = {
   priceCents: number;
