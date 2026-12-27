@@ -205,7 +205,7 @@ export default function PdpGalleryBuyBox({
     : footwearImageRecolor(color);
 
   const forceWhiteStage = fit === "contain";
-  const apparelStudio = isApparelSlug(addToCartProps.productSlug);
+  const isApparel = isApparelSlug(addToCartProps.productSlug);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-start">
@@ -213,13 +213,11 @@ export default function PdpGalleryBuyBox({
         {/*
           Reserve square stage height (+ desktop thumb strip min-height inside
           V3Gallery) so Slow 4G hydration cannot collapse the gallery column.
+          Apparel uses the same swipe / dots / thumb gallery as footwear —
+          no Front|Back toggle chrome.
         */}
         <div
-          className={`relative -mx-0 w-full bg-white sm:mx-0${
-            apparelStudio
-              ? ""
-              : " min-h-[min(100vw,42rem)] sm:min-h-[calc(min(100vw,48rem)+5.5rem)] lg:min-h-[calc(min(52rem,100%)+5.5rem)]"
-          }`}
+          className="relative -mx-0 w-full bg-white sm:mx-0 min-h-[min(100vw,42rem)] sm:min-h-[calc(min(100vw,48rem)+5.5rem)] lg:min-h-[calc(min(52rem,100%)+5.5rem)]"
           data-pdp-gallery-shell=""
           data-footwear-white-stage={forceWhiteStage ? "" : undefined}
         >
@@ -231,16 +229,12 @@ export default function PdpGalleryBuyBox({
             imageRecolor={imageRecolor}
             spinRecolor={spinRecolor}
             whiteStudioContrast={
-              apparelStudio
-                ? false
+              isApparel
+                ? color?.trim().toLowerCase() === "white"
                 : forceWhiteStage || color?.trim().toLowerCase() === "white"
             }
-            apparelStudio={apparelStudio}
-            className={
-              apparelStudio
-                ? undefined
-                : galleryClassName
-            }
+            apparelStudio={false}
+            className={galleryClassName}
           />
         </div>
       </div>

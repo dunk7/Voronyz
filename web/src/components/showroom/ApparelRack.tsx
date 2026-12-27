@@ -32,6 +32,9 @@ const PROFILE_ROTATE = 38;
 const PROFILE_SCALE = 0.94;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
+/** iOS momentum can pause scroll events briefly — wait longer before re-anchoring. */
+const SETTLE_MS = 320;
+
 /**
  * Apparel horizontal browse — clean white-studio garments, no hangers,
  * no rail hooks, no price tags on the rack. Infinite wrap like footwear.
@@ -43,6 +46,7 @@ export default function ApparelRack({ active }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const loopingRef = useRef(false);
+  const touchingRef = useRef(false);
   const scrollRafRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
   const slidesCacheRef = useRef<HTMLElement[] | null>(null);
@@ -56,7 +60,15 @@ export default function ApparelRack({ active }: Props) {
   } | null>(null);
 
   const [hoverId, setHoverId] = useState<string | null>(null);
+  /** Live index for caption / progress — safe to update while scrolling. */
   const [focusId, setFocusId] = useState<string>(
+    SHOWROOM_APPAREL_RAIL[0]?.id ?? "",
+  );
+  /**
+   * Settled index drives rotateY / scale. Updating transforms mid-momentum
+   * is a primary iOS Safari glitch source (snap + JS teleport + CSS transition).
+   */
+  const [settledId, setSettledId] = useState<string>(
     SHOWROOM_APPAREL_RAIL[0]?.id ?? "",
   );
 
@@ -79,8 +91,8 @@ export default function ApparelRack({ active }: Props) {
     () => showroomApparelRailById(hoverId ?? focusId) ?? pieces[0] ?? null,
     [hoverId, focusId, pieces],
   );
-  const activeId = hoverId ?? focusId;
-  const activeIndex = Math.max(0, pieces.findIndex((p) => p.id === activeId));
+  const visualId = hoverId ?? settledId;
+  const activeIndex = Math.max(0, pieces.findIndex((p) => p.id === visualId));
 
   // Warm-prefetch every apparel PDP so clicks navigate instantly.
   useEffect(() => {
@@ -88,6 +100,7 @@ export default function ApparelRack({ active }: Props) {
     const hrefs = new Set(
       pieces.map((piece) => showroomApparelHref(piece)),
     );
+    hrefs.add("/apparel");
     hrefs.forEach((href) => {
       try {
         router.prefetch(href);
@@ -149,9 +162,12 @@ export default function ApparelRack({ active }: Props) {
       el.scrollLeft += delta;
       void el.offsetWidth;
       requestAnimationFrame(() => {
-        el.style.scrollSnapType = prevSnap;
+        // Keep snap off one extra frame so iOS momentum cannot fight re-snap.
         requestAnimationFrame(() => {
-          loopingRef.current = false;
+          el.style.scrollSnapType = prevSnap || "";
+          requestAnimationFrame(() => {
+            loopingRef.current = false;
+          });
         });
       });
     },
@@ -177,6 +193,20 @@ export default function ApparelRack({ active }: Props) {
     return best;
   }, [getSlides, total]);
 
+  const settleLoop = useCallback(() => {
+    if (loopingRef.current || touchingRef.current || total === 0) return;
+    const settled = closestSlideIndex();
+    const settledLogical = ((settled % total) + total) % total;
+    const id = pieces[settledLogical]?.id;
+    if (id) {
+      setFocusId((prev) => (prev === id ? prev : id));
+      setSettledId((prev) => (prev === id ? prev : id));
+    }
+    if (settled < total || settled >= total * 2) {
+      teleportToMiddle(settledLogical);
+    }
+  }, [closestSlideIndex, pieces, teleportToMiddle, total]);
+
   const syncFromScroll = useCallback(() => {
     const el = scrollRef.current;
     if (!el || loopingRef.current || total === 0) return;
@@ -196,6 +226,7 @@ export default function ApparelRack({ active }: Props) {
       }
     }
 
+    // Caption-only focus update (no rotateY) while finger/momentum is active.
     if (scrollRafRef.current == null) {
       scrollRafRef.current = window.requestAnimationFrame(() => {
         scrollRafRef.current = null;
@@ -210,16 +241,9 @@ export default function ApparelRack({ active }: Props) {
     if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
     settleTimerRef.current = window.setTimeout(() => {
       settleTimerRef.current = null;
-      if (loopingRef.current) return;
-      const settled = closestSlideIndex();
-      const settledLogical = ((settled % total) + total) % total;
-      const id = pieces[settledLogical]?.id;
-      if (id) setFocusId((prev) => (prev === id ? prev : id));
-      if (settled < total || settled >= total * 2) {
-        teleportToMiddle(settledLogical);
-      }
-    }, 140);
-  }, [closestSlideIndex, pieces, teleportToMiddle, total]);
+      settleLoop();
+    }, SETTLE_MS);
+  }, [closestSlideIndex, pieces, settleLoop, total]);
 
   // Land on the middle copy before first paint.
   useEffect(() => {
@@ -228,7 +252,9 @@ export default function ApparelRack({ active }: Props) {
     const run = () => {
       if (cancelled) return;
       teleportToMiddle(0);
-      setFocusId(pieces[0]?.id ?? "");
+      const id = pieces[0]?.id ?? "";
+      setFocusId(id);
+      setSettledId(id);
     };
     run();
     const id = window.requestAnimationFrame(run);
@@ -249,20 +275,49 @@ export default function ApparelRack({ active }: Props) {
       frame = requestAnimationFrame(syncFromScroll);
     };
 
+    const onTouchStart = () => {
+      touchingRef.current = true;
+      if (settleTimerRef.current) {
+        window.clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+    };
+    const onTouchEnd = () => {
+      touchingRef.current = false;
+      if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = window.setTimeout(() => {
+        settleTimerRef.current = null;
+        settleLoop();
+      }, SETTLE_MS);
+    };
+
+    const onScrollEnd = () => {
+      if (touchingRef.current || loopingRef.current) return;
+      settleLoop();
+    };
+
     syncFromScroll();
     root.addEventListener("scroll", onScroll, { passive: true });
+    root.addEventListener("scrollend", onScrollEnd as EventListener);
+    root.addEventListener("touchstart", onTouchStart, { passive: true });
+    root.addEventListener("touchend", onTouchEnd, { passive: true });
+    root.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("resize", syncFromScroll);
 
     return () => {
       cancelAnimationFrame(frame);
       root.removeEventListener("scroll", onScroll);
+      root.removeEventListener("scrollend", onScrollEnd as EventListener);
+      root.removeEventListener("touchstart", onTouchStart);
+      root.removeEventListener("touchend", onTouchEnd);
+      root.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("resize", syncFromScroll);
       if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
       if (scrollRafRef.current != null) {
         window.cancelAnimationFrame(scrollRafRef.current);
       }
     };
-  }, [active, syncFromScroll]);
+  }, [active, settleLoop, syncFromScroll]);
 
   const scrollByDir = useCallback(
     (dir: -1 | 1) => {
@@ -274,7 +329,10 @@ export default function ApparelRack({ active }: Props) {
       scrollSlideIntoView(next, "smooth");
       const logical = ((next % total) + total) % total;
       const id = pieces[logical]?.id;
-      if (id) setFocusId(id);
+      if (id) {
+        setFocusId(id);
+        // Transforms settle after smooth scroll ends.
+      }
     },
     [closestSlideIndex, pieces, scrollSlideIntoView, total],
   );
@@ -329,7 +387,7 @@ export default function ApparelRack({ active }: Props) {
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest(".handrail-nav, .handrail-shop, .handrail-cta")) return;
+    if (target?.closest(".handrail-nav, .handrail-shop")) return;
     const root = scrollRef.current;
     if (!root) return;
     dragRef.current = {
@@ -536,16 +594,11 @@ export default function ApparelRack({ active }: Props) {
 
       <div className="handrail-caption">
         {focused ? (
-          <>
-            <p className="handrail-caption__name">
-              {focused.name}
-              {" — "}
-              {footwearColorLabel(focused.color)}
-            </p>
-            <Link href="/apparel" prefetch className="handrail-cta">
-              View All Apparel
-            </Link>
-          </>
+          <p className="handrail-caption__name">
+            {focused.name}
+            {" — "}
+            {footwearColorLabel(focused.color)}
+          </p>
         ) : null}
       </div>
 
@@ -553,7 +606,7 @@ export default function ApparelRack({ active }: Props) {
         <div className="handrail-bar__left">
           <p className="handrail-status">
             <span className="handrail-status__hint">
-              Swipe the rack · click a piece to shop
+              Swipe the rack · tap a piece to shop
             </span>
           </p>
           <div
@@ -575,8 +628,14 @@ export default function ApparelRack({ active }: Props) {
           <p className="handrail-tagline">
             Heavyweight cotton &amp; fleece. Cut oversized. Built to last.
           </p>
-          <Link href="/apparel" prefetch className="handrail-shop">
-            Shop the Collection →
+          {/* Single CTA — /apparel is the listings hub (no duplicate rack). */}
+          <Link
+            href="/apparel"
+            prefetch
+            className="handrail-shop"
+            aria-label="Shop all apparel"
+          >
+            Shop Apparel →
           </Link>
         </div>
       </footer>

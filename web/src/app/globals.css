@@ -741,53 +741,9 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
 }
 
 /* Square FRONT | BACK toggle — overlaid on stage so it stays above the fold */
+/* Front|Back apparel toggle removed — swipe / dots / thumbs match footwear. */
 .pdp-gallery__view-toggle {
-  position: absolute;
-  left: 50%;
-  bottom: 0.55rem;
-  z-index: 40;
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  width: min(calc(100% - 1.5rem), 16rem);
-  margin: 0;
-  transform: translateX(-50%);
-  border: 1px solid rgba(18, 18, 18, 0.22);
-  border-radius: 2px;
-  overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-}
-
-.pdp-gallery__view-toggle button {
-  appearance: none;
-  border: 0;
-  border-radius: 0;
-  min-height: 2.5rem;
-  padding: 0.55rem 0.85rem;
-  background: #ffffff;
-  color: #121212;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.pdp-gallery__view-toggle button + button {
-  border-left: 1px solid rgba(18, 18, 18, 0.22);
-}
-
-.pdp-gallery__view-toggle button[aria-pressed="true"] {
-  background: #0b0b0d;
-  color: #ffffff;
-}
-
-.pdp-gallery__view-toggle button:focus-visible {
-  outline: 2px solid #0b0b0d;
-  outline-offset: 2px;
-  z-index: 1;
+  display: none !important;
 }
 
 /* Apparel buy-box — Zellerfeld crisp squares (never pills) */

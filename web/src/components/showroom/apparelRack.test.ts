@@ -42,6 +42,19 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     assert.match(rackSrc, /LOOP_COPIES\s*=\s*3/);
     assert.match(rackSrc, /teleportToMiddle/);
     assert.match(rackSrc, /loopSlides/);
+    assert.match(rackSrc, /touchingRef/);
+    assert.match(rackSrc, /SETTLE_MS/);
+    assert.match(rackSrc, /scrollend/);
+    assert.match(rackSrc, /settledId/);
+  });
+
+  test("single Shop Apparel CTA — no duplicate View All / Shop the Collection", () => {
+    assert.match(rackSrc, /handrail-shop/);
+    assert.match(rackSrc, /Shop Apparel/);
+    assert.match(rackSrc, /href="\/apparel"/);
+    assert.doesNotMatch(rackSrc, /View All Apparel/);
+    assert.doesNotMatch(rackSrc, /Shop the Collection/);
+    assert.doesNotMatch(rackSrc, /handrail-cta/);
   });
 
   test("uses horizontal overflow scroll + snap — no sticky scrub track", () => {
@@ -108,6 +121,8 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     assert.match(rackSrc, /decoding="async"/);
     assert.match(rackSrc, /progressFillRef/);
     assert.doesNotMatch(rackSrc, /setProgress\(/);
+    assert.match(cssSrc, /content-visibility:\s*visible/);
+    assert.match(cssSrc, /\.handrail-piece--hoodie\s+\.handrail-garment/);
   });
 
   test("rack apparel WebPs stay lightweight under 60KB", () => {

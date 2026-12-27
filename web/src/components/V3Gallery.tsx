@@ -57,8 +57,8 @@ export default function V3Gallery({
   /** Soft charcoal halo + cool pedestal when White sits on a white stage. */
   whiteStudioContrast = false,
   /**
-   * Apparel tee/hoodie PDPs — above-the-fold studio frame, left thumbs,
-   * and a visible FRONT | BACK toggle on mobile + desktop.
+   * @deprecated Apparel now uses the same swipe / dots / thumb gallery as
+   * footwear. Kept for call-site compat; Front|Back toggle chrome is gone.
    */
   apparelStudio = false,
 }: {
@@ -80,41 +80,6 @@ export default function V3Gallery({
     () => media[activeIndex] ?? media[0],
     [media, activeIndex]
   );
-
-  const apparelViews = useMemo(() => {
-    if (!apparelStudio) return { front: -1, back: -1 };
-    let front = -1;
-    let back = -1;
-    media.forEach((m, i) => {
-      if (m.type !== "image") return;
-      const label = apparelGalleryViewLabel(m.src);
-      if (label === "Front" && front < 0) front = i;
-      if (label === "Back" && back < 0) back = i;
-    });
-    // Fallback: first image = Front, second = Back when labels are missing.
-    if (front < 0) {
-      const firstImg = media.findIndex((m) => m.type === "image");
-      front = firstImg;
-    }
-    if (back < 0) {
-      const secondImg = media.findIndex(
-        (m, i) => m.type === "image" && i !== front,
-      );
-      back = secondImg;
-    }
-    return { front, back };
-  }, [apparelStudio, media]);
-
-  const activeApparelView = useMemo(() => {
-    if (!apparelStudio) return null;
-    const src = active?.type === "image" ? active.src : "";
-    if (!src) {
-      if (activeIndex === apparelViews.back) return "Back";
-      return "Front";
-    }
-    const label = apparelGalleryViewLabel(src);
-    return label === "Back" ? "Back" : "Front";
-  }, [apparelStudio, active, activeIndex, apparelViews.back]);
 
   // Touch state — all refs, zero re-renders during drag
   const touchStartX = useRef(0);
@@ -387,14 +352,12 @@ export default function V3Gallery({
       ? "object-contain object-center"
       : `object-cover ${apparelCoverObjectPositionClass(src)}`;
   // Pixel inset (not %) so it matches the frame radius and is not tripled by the 300% track.
-  // Apparel studio frame is height-capped — light inset + bottom clearance for Front/Back overlay.
-  const containInnerPad = apparelStudio
-    ? "p-2 sm:p-3 pb-14 sm:pb-14"
-    : "p-4 sm:p-5 lg:p-6";
+  const containInnerPad = "p-4 sm:p-5 lg:p-6";
   const innerPadFor = (m: Media | undefined) =>
     fit === "contain" && (m?.type === "image" || m?.type === "spin360")
       ? containInnerPad
       : "";
+  void apparelStudio;
 
   const resolveRecolorToken = useCallback((spec?: FootwearImageRecolor) => {
     if (!spec || spec.kind === "none") return null;
@@ -502,20 +465,13 @@ export default function V3Gallery({
     );
   };
 
-  const showFrontBackToggle =
-    apparelStudio && apparelViews.front >= 0 && apparelViews.back >= 0;
-
-  const stageClass = apparelStudio
-    ? `pdp-gallery__stage relative w-full overflow-hidden group select-none bg-white${
-        whiteStudioContrast ? " v3-gallery-white-stage" : ""
-      }`
-    : `relative w-full overflow-hidden rounded-[2px] ring-1 ring-black/5 group select-none ${
-        fit === "contain"
-          ? whiteStudioContrast
-            ? "v3-gallery-white-stage bg-white"
-            : "bg-white"
-          : "bg-white"
-      } ${aspect === "landscape" ? "aspect-[4/3]" : "aspect-square"}`;
+  const stageClass = `relative w-full overflow-hidden rounded-[2px] ring-1 ring-black/5 group select-none ${
+    fit === "contain"
+      ? whiteStudioContrast
+        ? "v3-gallery-white-stage bg-white"
+        : "bg-white"
+      : "bg-white"
+  } ${aspect === "landscape" ? "aspect-[4/3]" : "aspect-square"}`;
 
   const renderNavButtons = (opts?: { mobileRow?: boolean }) => {
     if (media.length <= 1) return null;
@@ -649,8 +605,8 @@ export default function V3Gallery({
           </div>
         )}
 
-        {/* Mobile dot indicators — skip on apparel (FRONT|BACK toggle replaces them) */}
-        {media.length > 1 && !apparelStudio && (
+        {/* Mobile dot indicators — apparel + footwear share the same chrome. */}
+        {media.length > 1 && (
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex sm:hidden items-center gap-1.5">
             {media.map((m, i) =>
               m.type === "spin360" ? (
@@ -683,29 +639,6 @@ export default function V3Gallery({
             )}
           </div>
         )}
-
-        {showFrontBackToggle ? (
-          <div
-            className="pdp-gallery__view-toggle"
-            role="group"
-            aria-label="Front or back view"
-          >
-            <button
-              type="button"
-              aria-pressed={activeApparelView === "Front"}
-              onClick={() => goTo(apparelViews.front)}
-            >
-              Front
-            </button>
-            <button
-              type="button"
-              aria-pressed={activeApparelView === "Back"}
-              onClick={() => goTo(apparelViews.back)}
-            >
-              Back
-            </button>
-          </div>
-        ) : null}
       </div>
 
       {/* Mobile: arrows below the shoe frame so Next never covers the toe. */}
@@ -716,8 +649,8 @@ export default function V3Gallery({
       ) : null}
       </div>
 
-      {/* Thumbnail strip — horizontal desktop row (apparel uses left strip outside) */}
-      {media.length > 1 && !apparelStudio ? (
+      {/* Thumbnail strip — horizontal desktop row (apparel + footwear). */}
+      {media.length > 1 ? (
         <div className="mt-3 hidden min-h-[5.5rem] sm:flex flex-row overflow-x-auto gap-2.5 px-0.5 py-2 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-transparent">
           {media.map((m, i) => {
             const apparelView =
@@ -836,68 +769,6 @@ export default function V3Gallery({
       ) : null}
       </>
   );
-
-  if (apparelStudio) {
-    return (
-      <div className={`pdp-gallery w-full ${className}`}>
-        <div className="pdp-gallery__frame">
-          {/* Thumbs column first in DOM for left strip; CSS grid places them left. */}
-          {media.length > 1 ? (
-            <div className="pdp-gallery__thumbs order-first" aria-label="Product views">
-              {media.map((m, i) => {
-                const apparelView =
-                  m.type === "image" ? apparelGalleryViewLabel(m.src) : null;
-                return (
-                  <button
-                    key={`side-thumb-${m.type}-${m.src}`}
-                    type="button"
-                    onClick={() => goTo(i)}
-                    aria-pressed={i === activeIndex}
-                    className={`pdp-gallery__thumb group/thumb${
-                      i === activeIndex ? " is-active" : ""
-                    }`}
-                    aria-label={
-                      apparelView
-                        ? `Show ${apparelView} view`
-                        : `Show media ${i + 1}`
-                    }
-                  >
-                    {m.type === "image" || m.type === "spin360" ? (
-                      <Image
-                        src={m.src}
-                        alt={m.alt || "Thumb"}
-                        fill
-                        className="object-contain object-center bg-white"
-                        loading={i < 4 ? "eager" : "lazy"}
-                        decoding={i < 4 ? "sync" : "async"}
-                        sizes="68px"
-                        draggable={false}
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-neutral-100 text-[10px] uppercase tracking-wider text-neutral-500">
-                        Video
-                      </div>
-                    )}
-                    {apparelView ? (
-                      <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] bg-white/90 py-0.5 text-center text-[8px] font-bold uppercase tracking-[0.12em] text-neutral-900">
-                        {apparelView}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="hidden sm:block" aria-hidden />
-          )}
-          <div className="min-w-0">
-            {/* Re-render stage only — thumbs already above for grid */}
-            {galleryShell}
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return <div className={`w-full ${className}`}>{galleryShell}</div>;
 }
