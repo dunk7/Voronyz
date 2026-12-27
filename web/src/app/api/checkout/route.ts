@@ -34,9 +34,7 @@ import { toStripeCheckoutLineItems } from "@/lib/stripeCheckoutLineItems";
 import {
   buildShippingInsuranceLineItem,
   cartNeedsShippingAddress,
-  getInsurableItemQuantity,
-  getShippingInsuranceCents,
-  isShippingInsuranceRequested,
+  getShippingInsuranceCheckoutState,
   SHIPPING_INSURANCE_DESCRIPTION,
   SHIPPING_INSURANCE_PRODUCT_NAME,
 } from "@/lib/shippingInsurance";
@@ -394,10 +392,13 @@ export async function POST(request: NextRequest) {
 
     console.log('Creating Stripe session with line items:', lineItems);
     const hasPreOrder = cartHasPreOrder(items);
-    const insuranceQty = getInsurableItemQuantity(items);
-    const wantsInsurance =
-      isShippingInsuranceRequested(shippingInsurance) && insuranceQty > 0;
-    const insuranceCents = wantsInsurance ? getShippingInsuranceCents(items) : 0;
+    const insuranceState = getShippingInsuranceCheckoutState(
+      items,
+      shippingInsurance
+    );
+    const wantsInsurance = insuranceState.enabled;
+    const insuranceQty = insuranceState.quantity;
+    const insuranceCents = insuranceState.cents;
 
     if (wantsInsurance) {
       lineItems.push({

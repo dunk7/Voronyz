@@ -15,6 +15,10 @@ import {
   loadQuizSession,
   saveQuizSession,
 } from "@/lib/quizSession";
+import {
+  DEFAULT_SHIPPING_INSURANCE,
+  resolveStoredShippingInsurance,
+} from "@/lib/shippingInsurance";
 
 type QuizResultProfile = {
   id: QuizProfileId;
@@ -63,16 +67,32 @@ type CartData = {
 function loadCart(): CartData {
   try {
     const raw = localStorage.getItem("cart");
-    if (!raw) return { items: [], discountCode: null, shippingInsurance: false };
+    if (!raw) {
+      return {
+        items: [],
+        discountCode: null,
+        shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+      };
+    }
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return { items: parsed, discountCode: null, shippingInsurance: false };
+    if (Array.isArray(parsed)) {
+      return {
+        items: parsed,
+        discountCode: null,
+        shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+      };
+    }
     return {
       items: Array.isArray(parsed.items) ? parsed.items : [],
       discountCode: parsed.discountCode ?? null,
-      shippingInsurance: Boolean(parsed.shippingInsurance),
+      shippingInsurance: resolveStoredShippingInsurance(parsed.shippingInsurance),
     };
   } catch {
-    return { items: [], discountCode: null, shippingInsurance: false };
+    return {
+      items: [],
+      discountCode: null,
+      shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+    };
   }
 }
 

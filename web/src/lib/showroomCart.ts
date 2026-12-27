@@ -9,6 +9,10 @@ import {
   apparelPriceCentsForSelection,
   getApparelItem,
 } from "@/lib/apparel";
+import {
+  DEFAULT_SHIPPING_INSURANCE,
+  resolveStoredShippingInsurance,
+} from "@/lib/shippingInsurance";
 import { STL_FILES_SLUG, STL_FILES_PRICE_CENTS } from "@/lib/stlFiles";
 
 export type ShowroomCartItem = {
@@ -35,21 +39,41 @@ type CartData = {
 };
 
 function loadCart(): CartData {
-  if (typeof window === "undefined") return { items: [], discountCode: null };
+  if (typeof window === "undefined") {
+    return {
+      items: [],
+      discountCode: null,
+      shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+    };
+  }
   try {
     const raw = localStorage.getItem("cart");
-    if (!raw) return { items: [], discountCode: null };
+    if (!raw) {
+      return {
+        items: [],
+        discountCode: null,
+        shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+      };
+    }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      return { items: parsed as ShowroomCartItem[], discountCode: null };
+      return {
+        items: parsed as ShowroomCartItem[],
+        discountCode: null,
+        shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+      };
     }
     return {
       items: Array.isArray(parsed.items) ? parsed.items : [],
       discountCode: parsed.discountCode ?? null,
-      shippingInsurance: parsed.shippingInsurance,
+      shippingInsurance: resolveStoredShippingInsurance(parsed.shippingInsurance),
     };
   } catch {
-    return { items: [], discountCode: null };
+    return {
+      items: [],
+      discountCode: null,
+      shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+    };
   }
 }
 

@@ -27,9 +27,7 @@ import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
 import {
   buildShippingInsuranceLineItem,
   cartNeedsShippingAddress,
-  getInsurableItemQuantity,
-  getShippingInsuranceCents,
-  isShippingInsuranceRequested,
+  getShippingInsuranceCheckoutState,
   SHIPPING_INSURANCE_PRODUCT_NAME,
 } from "@/lib/shippingInsurance";
 import { parseVerifiedShipping } from "@/lib/addressVerification";
@@ -292,10 +290,13 @@ export async function POST(request: NextRequest) {
     productSubtotalCents -= affiliateOrderOff;
 
     const hasPreOrder = cartHasPreOrder(items);
-    const insuranceQty = getInsurableItemQuantity(items);
-    const wantsInsurance =
-      isShippingInsuranceRequested(shippingInsurance) && insuranceQty > 0;
-    const insuranceCents = wantsInsurance ? getShippingInsuranceCents(items) : 0;
+    const insuranceState = getShippingInsuranceCheckoutState(
+      items,
+      shippingInsurance
+    );
+    const wantsInsurance = insuranceState.enabled;
+    const insuranceQty = insuranceState.quantity;
+    const insuranceCents = insuranceState.cents;
 
     if (wantsInsurance) {
       const insuranceLine = buildShippingInsuranceLineItem(insuranceQty);
