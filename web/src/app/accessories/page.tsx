@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: absoluteUrl("/images/extruder-real.jpg"),
-        alt: "Voronyz extrusion die and nozzle — TPU filament macro close-up",
+        alt: "Voronyz precision drive gear — macro studio close-up",
       },
     ],
   },
@@ -42,7 +42,7 @@ function EngineeringLoadingFallback() {
             Engineering
           </h1>
           <p className="mt-2 text-sm text-[#374151] max-w-md">
-            TPU 90A, foaming TPU Air, and PLA — Blueprints live at /blueprints.
+            TPU 90A, TPU Air, PLA — Blueprints at /blueprints.
           </p>
           <div className="mt-6 h-px bg-neutral-200" />
         </div>
