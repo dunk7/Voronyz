@@ -39,8 +39,10 @@ import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
 import {
   cartHasInsurableItems,
   cartNeedsShippingAddress,
+  DEFAULT_SHIPPING_INSURANCE,
   getShippingInsuranceCents,
-  isShippingInsuranceRequested,
+  getShippingInsuranceCheckoutState,
+  resolveStoredShippingInsurance,
   SHIPPING_INSURANCE_CENTS_PER_ITEM,
   SHIPPING_INSURANCE_DESCRIPTION,
 } from "@/lib/shippingInsurance";
@@ -99,7 +101,7 @@ const SHIPPING_STORAGE_KEY = "checkoutShipping";
 export default function CartClient() {
   const [items, setItems] = useState<CartItem[]>([]);
   const [discountCode, setDiscountCode] = useState<string | null>(null);
-  const [shippingInsurance, setShippingInsurance] = useState(false);
+  const [shippingInsurance, setShippingInsurance] = useState(DEFAULT_SHIPPING_INSURANCE);
   const [shipping, setShipping] = useState<VerifiedShipping | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [message, setMessage] = useState("");
@@ -233,11 +235,16 @@ export default function CartClient() {
           loadedItems = parsed.map((item: unknown) => ({ ...(item as CartItem) }));
           setItems(loadedItems);
           setDiscountCode(null);
-          setShippingInsurance(false);
-          saveCart({ items: loadedItems, discountCode: null, shippingInsurance: false });
+          setShippingInsurance(DEFAULT_SHIPPING_INSURANCE);
+          saveCart({
+            items: loadedItems,
+            discountCode: null,
+            shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+          });
         } else {
           const normalizedCode = normalizeDiscountCode(parsed.discountCode);
-          const loadedInsurance = isShippingInsuranceRequested(parsed.shippingInsurance);
+          // Missing / stale stored values resolve to off — never auto-enable.
+          const loadedInsurance = resolveStoredShippingInsurance(parsed.shippingInsurance);
           loadedItems = (parsed.items || []).map((it) => {
             // Migrate to always have a base unit price.
             const base = typeof it.basePriceCents === "number" ? it.basePriceCents : it.priceCents;
@@ -389,7 +396,7 @@ export default function CartClient() {
           saveCart({
             items: nextItems,
             discountCode: nextCode,
-            shippingInsurance: false,
+            shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
           });
           if (nextCode) {
             setInputValue(nextCode);
@@ -438,11 +445,16 @@ export default function CartClient() {
 
   const clearMessage = () => setMessage("");
   const saveCart = (cartData: CartData) => {
-    setItems(cartData.items);
-    setDiscountCode(cartData.discountCode);
-    setShippingInsurance(Boolean(cartData.shippingInsurance));
+    const insurance = resolveStoredShippingInsurance(cartData.shippingInsurance);
+    const normalized: CartData = {
+      ...cartData,
+      shippingInsurance: insurance,
+    };
+    setItems(normalized.items);
+    setDiscountCode(normalized.discountCode);
+    setShippingInsurance(insurance);
     try {
-      localStorage.setItem("cart", JSON.stringify(cartData));
+      localStorage.setItem("cart", JSON.stringify(normalized));
       // Dispatch event to update cart count in header
       window.dispatchEvent(new Event('cartUpdated'));
     } catch (error) {
@@ -592,7 +604,9 @@ export default function CartClient() {
 
   function remove(itemId: string) {
     const newItems = items.filter(item => item.id !== itemId);
-    const nextInsurance = cartHasInsurableItems(newItems) ? shippingInsurance : false;
+    const nextInsurance = cartHasInsurableItems(newItems)
+      ? shippingInsurance
+      : DEFAULT_SHIPPING_INSURANCE;
     saveCart({ items: newItems, discountCode, shippingInsurance: nextInsurance });
   }
 
@@ -668,8 +682,9 @@ export default function CartClient() {
   const subtotal = orderLevelBase - orderLevelOff;
   const discountSavings = Math.max(0, subtotalBeforeDiscount - subtotal);
   const canOfferShippingInsurance = cartHasInsurableItems(items);
-  const insuranceEnabled = canOfferShippingInsurance && shippingInsurance;
-  const insuranceCents = insuranceEnabled ? getShippingInsuranceCents(items) : 0;
+  const insuranceCheckout = getShippingInsuranceCheckoutState(items, shippingInsurance);
+  const insuranceEnabled = insuranceCheckout.enabled;
+  const insuranceCents = insuranceCheckout.cents;
   const needsShippingAddress = cartNeedsShippingAddress(items);
   const digitalOnlyCart =
     items.length > 0 && items.every((it) => isDigitalProductSlug(it.productSlug));

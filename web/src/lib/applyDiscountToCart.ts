@@ -2,10 +2,15 @@ import {
   isValidDiscountCode,
   normalizeDiscountCode,
 } from "@/lib/discountPricing";
+import {
+  DEFAULT_SHIPPING_INSURANCE,
+  resolveStoredShippingInsurance,
+} from "@/lib/shippingInsurance";
 
 type StoredCart = {
   items: unknown[];
   discountCode: string | null;
+  /** Strictly opt-in; missing/stale values resolve to false. */
   shippingInsurance?: boolean;
 };
 
@@ -58,7 +63,7 @@ export async function applyDiscountCodeToCartStorage(
   let cart: StoredCart = {
     items: [],
     discountCode: null,
-    shippingInsurance: false,
+    shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
   };
 
   try {
@@ -69,7 +74,7 @@ export async function applyDiscountCodeToCartStorage(
         cart = {
           items: parsed,
           discountCode: null,
-          shippingInsurance: false,
+          shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
         };
       } else if (parsed && typeof parsed === "object") {
         const obj = parsed as Record<string, unknown>;
@@ -77,7 +82,7 @@ export async function applyDiscountCodeToCartStorage(
           items: Array.isArray(obj.items) ? obj.items : [],
           discountCode:
             typeof obj.discountCode === "string" ? obj.discountCode : null,
-          shippingInsurance: Boolean(obj.shippingInsurance),
+          shippingInsurance: resolveStoredShippingInsurance(obj.shippingInsurance),
         };
       }
     }

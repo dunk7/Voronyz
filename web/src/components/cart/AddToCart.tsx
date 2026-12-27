@@ -38,6 +38,10 @@ import {
   filamentUnitPriceCents,
   isFilamentProductSlug,
 } from "@/lib/filament";
+import {
+  DEFAULT_SHIPPING_INSURANCE,
+  resolveStoredShippingInsurance,
+} from "@/lib/shippingInsurance";
 
 interface VariantProps {
   id: string;
@@ -742,16 +746,30 @@ export default function AddToCart({
       if (cartDataStr) {
         const parsed = JSON.parse(cartDataStr);
         if (Array.isArray(parsed)) {
-          // Legacy array format, migrate
-          fullCart = { items: parsed.map((item: unknown) => ({ 
-            ...(item as CartItem), 
-            message: '' 
-          })), discountCode: null };
+          // Legacy array format, migrate — insurance stays off until opted in.
+          fullCart = {
+            items: parsed.map((item: unknown) => ({
+              ...(item as CartItem),
+              message: "",
+            })),
+            discountCode: null,
+            shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+          };
         } else {
-          fullCart = parsed as CartData;
+          const existing = parsed as CartData;
+          fullCart = {
+            ...existing,
+            shippingInsurance: resolveStoredShippingInsurance(
+              existing.shippingInsurance
+            ),
+          };
         }
       } else {
-        fullCart = { items: [], discountCode: null };
+        fullCart = {
+          items: [],
+          discountCode: null,
+          shippingInsurance: DEFAULT_SHIPPING_INSURANCE,
+        };
       }
 
       const cart = fullCart.items;
