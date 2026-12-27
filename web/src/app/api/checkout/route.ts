@@ -31,15 +31,7 @@ import {
   stripeHttpsImages,
 } from "@/lib/checkoutCartMetadata";
 import { toStripeCheckoutLineItems } from "@/lib/stripeCheckoutLineItems";
-import {
-  buildShippingInsuranceLineItem,
-  cartNeedsShippingAddress,
-  getInsurableItemQuantity,
-  getShippingInsuranceCents,
-  isShippingInsuranceRequested,
-  SHIPPING_INSURANCE_DESCRIPTION,
-  SHIPPING_INSURANCE_PRODUCT_NAME,
-} from "@/lib/shippingInsurance";
+import { cartNeedsShippingAddress } from "@/lib/cartShipping";
 import { parseVerifiedShipping } from "@/lib/addressVerification";
 import {
   addressToStripeMetadata,
@@ -74,7 +66,6 @@ export async function POST(request: NextRequest) {
   const {
     items,
     discountCode,
-    shippingInsurance,
     shipping: rawShipping,
     successUrl,
     cancelUrl,
@@ -394,34 +385,13 @@ export async function POST(request: NextRequest) {
 
     console.log('Creating Stripe session with line items:', lineItems);
     const hasPreOrder = cartHasPreOrder(items);
-    const insuranceQty = getInsurableItemQuantity(items);
-    const wantsInsurance =
-      isShippingInsuranceRequested(shippingInsurance) && insuranceQty > 0;
-    const insuranceCents = wantsInsurance ? getShippingInsuranceCents(items) : 0;
-
-    if (wantsInsurance) {
-      lineItems.push({
-        price_data: {
-          currency: "usd",
-          product_data: {
-            name: SHIPPING_INSURANCE_PRODUCT_NAME,
-            description: SHIPPING_INSURANCE_DESCRIPTION,
-          },
-          unit_amount: buildShippingInsuranceLineItem(1).unitCents,
-        },
-        quantity: insuranceQty,
-      });
-    }
 
     const productSubtotalCents = lineItems.reduce((sum, item) => {
       const unit = item.price_data?.unit_amount ?? 0;
       const qty = item.quantity ?? 1;
       return sum + unit * qty;
     }, 0);
-    const insuranceLineCents = wantsInsurance
-      ? buildShippingInsuranceLineItem(1).unitCents * insuranceQty
-      : 0;
-    const productOnlyCents = productSubtotalCents - insuranceLineCents;
+    const productOnlyCents = productSubtotalCents;
     const orderLevelOff = applyOrderLevelDiscountCents(
       productOnlyCents,
       await getOrderLevelDiscountCentsForCode(activeDiscountCode)
@@ -433,8 +403,7 @@ export async function POST(request: NextRequest) {
       if (couponId) {
         sessionDiscounts = [{ coupon: couponId }];
       } else {
-        const productLines = wantsInsurance ? lineItems.slice(0, -1) : lineItems;
-        subtractOrderLevelDiscountFromLineItems(productLines, orderLevelOff);
+        subtractOrderLevelDiscountFromLineItems(lineItems, orderLevelOff);
       }
     }
 
@@ -453,7 +422,7 @@ export async function POST(request: NextRequest) {
     }
 
     const payableCents =
-      productOnlyCents - orderLevelOff + insuranceLineCents + intlShippingCents;
+      productOnlyCents - orderLevelOff + intlShippingCents;
     // International orders are card-only; ACH / bank debit cannot collect under
     // Stripe's $0.50 minimum (including a $0 famzero cart).
     const effectivePaymentMethod = shipsInternationally ? "card" : paymentMethod;
@@ -555,11 +524,6 @@ export async function POST(request: NextRequest) {
           }),
         ...(hasPickupOnly && { fulfillment: 'pickup' }),
         ...(hasPreOrder && { hasPreOrder: 'true' }),
-        ...(wantsInsurance && {
-          shippingInsurance: 'true',
-          shippingInsuranceCents: String(insuranceCents),
-          shippingInsuranceQuantity: String(insuranceQty),
-        }),
         // Keep under Stripe's 500-char metadata value limit (pre-order carts
         // used to blow this when images + full line payloads were stringified).
         cartItems: buildStripeCartItemsMetadata(items),

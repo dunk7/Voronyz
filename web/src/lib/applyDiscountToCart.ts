@@ -6,7 +6,6 @@ import {
 type StoredCart = {
   items: unknown[];
   discountCode: string | null;
-  shippingInsurance?: boolean;
 };
 
 type ValidateResult = {
@@ -58,7 +57,6 @@ export async function applyDiscountCodeToCartStorage(
   let cart: StoredCart = {
     items: [],
     discountCode: null,
-    shippingInsurance: false,
   };
 
   try {
@@ -69,7 +67,6 @@ export async function applyDiscountCodeToCartStorage(
         cart = {
           items: parsed,
           discountCode: null,
-          shippingInsurance: false,
         };
       } else if (parsed && typeof parsed === "object") {
         const obj = parsed as Record<string, unknown>;
@@ -77,7 +74,6 @@ export async function applyDiscountCodeToCartStorage(
           items: Array.isArray(obj.items) ? obj.items : [],
           discountCode:
             typeof obj.discountCode === "string" ? obj.discountCode : null,
-          shippingInsurance: Boolean(obj.shippingInsurance),
         };
       }
     }

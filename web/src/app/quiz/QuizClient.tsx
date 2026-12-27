@@ -57,22 +57,20 @@ type CartItem = {
 type CartData = {
   items: CartItem[];
   discountCode?: string | null;
-  shippingInsurance?: boolean;
 };
 
 function loadCart(): CartData {
   try {
     const raw = localStorage.getItem("cart");
-    if (!raw) return { items: [], discountCode: null, shippingInsurance: false };
+    if (!raw) return { items: [], discountCode: null };
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return { items: parsed, discountCode: null, shippingInsurance: false };
+    if (Array.isArray(parsed)) return { items: parsed, discountCode: null };
     return {
       items: Array.isArray(parsed.items) ? parsed.items : [],
       discountCode: parsed.discountCode ?? null,
-      shippingInsurance: Boolean(parsed.shippingInsurance),
     };
   } catch {
-    return { items: [], discountCode: null, shippingInsurance: false };
+    return { items: [], discountCode: null };
   }
 }
 

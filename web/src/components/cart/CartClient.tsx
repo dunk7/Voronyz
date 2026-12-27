@@ -36,14 +36,7 @@ import {
 import { clearDiscountUrgencySession } from "@/lib/discountUrgencySession";
 import { resolveIsPreOrder } from "@/lib/preorder";
 import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
-import {
-  cartHasInsurableItems,
-  cartNeedsShippingAddress,
-  getShippingInsuranceCents,
-  isShippingInsuranceRequested,
-  SHIPPING_INSURANCE_CENTS_PER_ITEM,
-  SHIPPING_INSURANCE_DESCRIPTION,
-} from "@/lib/shippingInsurance";
+import { cartNeedsShippingAddress } from "@/lib/cartShipping";
 import { STL_FILES_SLUG, isDigitalProductSlug } from "@/lib/stlFiles";
 import {
   INTERNATIONAL_SHIPPING_CENTS,
@@ -91,7 +84,6 @@ interface CartItem {
 interface CartData {
   items: CartItem[];
   discountCode: string | null;
-  shippingInsurance?: boolean;
 }
 
 const SHIPPING_STORAGE_KEY = "checkoutShipping";
@@ -99,7 +91,6 @@ const SHIPPING_STORAGE_KEY = "checkoutShipping";
 export default function CartClient() {
   const [items, setItems] = useState<CartItem[]>([]);
   const [discountCode, setDiscountCode] = useState<string | null>(null);
-  const [shippingInsurance, setShippingInsurance] = useState(false);
   const [shipping, setShipping] = useState<VerifiedShipping | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [message, setMessage] = useState("");
@@ -233,11 +224,9 @@ export default function CartClient() {
           loadedItems = parsed.map((item: unknown) => ({ ...(item as CartItem) }));
           setItems(loadedItems);
           setDiscountCode(null);
-          setShippingInsurance(false);
-          saveCart({ items: loadedItems, discountCode: null, shippingInsurance: false });
+          saveCart({ items: loadedItems, discountCode: null });
         } else {
           const normalizedCode = normalizeDiscountCode(parsed.discountCode);
-          const loadedInsurance = isShippingInsuranceRequested(parsed.shippingInsurance);
           loadedItems = (parsed.items || []).map((it) => {
             // Migrate to always have a base unit price.
             const base = typeof it.basePriceCents === "number" ? it.basePriceCents : it.priceCents;
@@ -259,12 +248,10 @@ export default function CartClient() {
           });
           setItems(loadedItems);
           setDiscountCode(normalizedCode);
-          setShippingInsurance(loadedInsurance);
           // Persist the normalized/migrated shape so pricing stays consistent.
           saveCart({
             items: loadedItems,
             discountCode: normalizedCode,
-            shippingInsurance: loadedInsurance,
           });
         }
       }
@@ -293,7 +280,6 @@ export default function CartClient() {
         saveCart({
           items: migratedItems,
           discountCode: null,
-          shippingInsurance,
         });
       }
     })();
@@ -326,7 +312,7 @@ export default function CartClient() {
           const base = getBaseUnitPriceCents(it);
           return { ...it, basePriceCents: base, priceCents: base };
         });
-        saveCart({ items: migratedItems, discountCode: null, shippingInsurance });
+        saveCart({ items: migratedItems, discountCode: null });
         setMessage(
           typeof data.error === "string"
             ? data.error
@@ -389,7 +375,6 @@ export default function CartClient() {
           saveCart({
             items: nextItems,
             discountCode: nextCode,
-            shippingInsurance: false,
           });
           if (nextCode) {
             setInputValue(nextCode);
@@ -408,7 +393,6 @@ export default function CartClient() {
             saveCart({
               items: migratedItems,
               discountCode: applied,
-              shippingInsurance,
             });
           }
           setInputValue(applied);
@@ -440,7 +424,6 @@ export default function CartClient() {
   const saveCart = (cartData: CartData) => {
     setItems(cartData.items);
     setDiscountCode(cartData.discountCode);
-    setShippingInsurance(Boolean(cartData.shippingInsurance));
     try {
       localStorage.setItem("cart", JSON.stringify(cartData));
       // Dispatch event to update cart count in header
@@ -467,7 +450,7 @@ export default function CartClient() {
         }))
       );
     setCreatorDiscountCodes((prev) => new Set(prev).add(code));
-    saveCart({ items: migratedItems, discountCode: code, shippingInsurance });
+    saveCart({ items: migratedItems, discountCode: code });
     setInputValue("");
     setMessage(
       depositOff > 0
@@ -563,7 +546,7 @@ export default function CartClient() {
           ? applyOrderLevelDiscountCents(itemSubtotal, AFFILIATE_ORDER_DISCOUNT_CENTS)
           : 0;
       const savings = itemSavings + oneItemFreeOff + tonight10Off + orderOff;
-      saveCart({ items: migratedItems, discountCode: applied, shippingInsurance });
+      saveCart({ items: migratedItems, discountCode: applied });
       setInputValue("");
       setMessage(
         savings > 0
@@ -584,7 +567,7 @@ export default function CartClient() {
       const base = getBaseUnitPriceCents(it);
       return { ...it, basePriceCents: base, priceCents: base };
     });
-    saveCart({ items: migratedItems, discountCode: null, shippingInsurance });
+    saveCart({ items: migratedItems, discountCode: null });
     setInputValue("");
     setMessage("Discount removed.");
     setTimeout(clearMessage, 3000);
@@ -592,18 +575,13 @@ export default function CartClient() {
 
   function remove(itemId: string) {
     const newItems = items.filter(item => item.id !== itemId);
-    const nextInsurance = cartHasInsurableItems(newItems) ? shippingInsurance : false;
-    saveCart({ items: newItems, discountCode, shippingInsurance: nextInsurance });
+    saveCart({ items: newItems, discountCode });
   }
 
   function updateQuantity(itemId: string, nextQty: number) {
     const qty = Math.min(99, Math.max(1, Number(nextQty) || 1));
     const newItems = items.map((it) => (it.id === itemId ? { ...it, quantity: qty } : it));
-    saveCart({ items: newItems, discountCode, shippingInsurance });
-  }
-
-  function toggleShippingInsurance(next: boolean) {
-    saveCart({ items, discountCode, shippingInsurance: next });
+    saveCart({ items: newItems, discountCode });
   }
 
   const creatorCodeActive = isCreatorCodeApplied(discountCode);
@@ -667,9 +645,6 @@ export default function CartClient() {
       : 0;
   const subtotal = orderLevelBase - orderLevelOff;
   const discountSavings = Math.max(0, subtotalBeforeDiscount - subtotal);
-  const canOfferShippingInsurance = cartHasInsurableItems(items);
-  const insuranceEnabled = canOfferShippingInsurance && shippingInsurance;
-  const insuranceCents = insuranceEnabled ? getShippingInsuranceCents(items) : 0;
   const needsShippingAddress = cartNeedsShippingAddress(items);
   const digitalOnlyCart =
     items.length > 0 && items.every((it) => isDigitalProductSlug(it.productSlug));
@@ -685,7 +660,7 @@ export default function CartClient() {
       : 0;
   // Creator sample orders waive the international flat shipping fee (server enforces too).
   const internationalCents = creatorCodeActive ? 0 : internationalCentsRaw;
-  const orderTotal = subtotal + insuranceCents + internationalCents;
+  const orderTotal = subtotal + internationalCents;
   const shippingPayload = needsShippingAddress && shipping ? shipping : undefined;
   const hasPreOrderItems = items.some((it) =>
     resolveIsPreOrder({ isPreOrder: it.isPreOrder, productSlug: it.productSlug })
@@ -750,7 +725,6 @@ export default function CartClient() {
           items: checkoutItems,
           discountCode: discountCode || "",
           paymentMethod: isInternational ? "card" : method,
-          shippingInsurance: insuranceEnabled,
           shipping: shippingPayload,
           ...trybeAttributionPayload(),
           ...analyticsAttributionPayload(),
@@ -1193,14 +1167,6 @@ export default function CartClient() {
                 )}
               </div>
             )}
-            {insuranceEnabled && (
-              <div className="flex items-center justify-between">
-                <div className="text-neutral-700">Insurance</div>
-                <div className="font-medium text-neutral-900">
-                  {formatCentsAsCurrency(insuranceCents)}
-                </div>
-              </div>
-            )}
             <div className="flex items-center justify-between pt-2 border-t border-black/10">
               <div className="text-base font-semibold text-neutral-900">Total</div>
               <div className="text-lg font-bold text-neutral-900">
@@ -1209,27 +1175,6 @@ export default function CartClient() {
             </div>
           </div>
         </div>
-        {canOfferShippingInsurance && (
-          <label className="flex items-start gap-3 rounded-xl border border-black/10 bg-white px-4 py-3 cursor-pointer">
-            <input
-              type="checkbox"
-              className="mt-1 h-4 w-4"
-              checked={shippingInsurance}
-              onChange={(e) => toggleShippingInsurance(e.target.checked)}
-            />
-            <span className="min-w-0">
-              <span className="block text-sm font-medium text-neutral-900">
-                Shipping insurance ·{" "}
-                {formatCentsAsCurrency(
-                  getShippingInsuranceCents(items) || SHIPPING_INSURANCE_CENTS_PER_ITEM
-                )}
-              </span>
-              <span className="mt-0.5 block text-xs text-neutral-600">
-                {SHIPPING_INSURANCE_DESCRIPTION}
-              </span>
-            </span>
-          </label>
-        )}
         <button
           type="button"
           disabled={stripeBusy || isNanoCheckingOut || !shippingReady}
@@ -1298,7 +1243,6 @@ export default function CartClient() {
                 body: JSON.stringify({
                   items: checkoutItems,
                   discountCode: discountCode || "",
-                  shippingInsurance: insuranceEnabled,
                   shipping: shippingPayload,
                   ...trybeAttributionPayload(),
                   ...analyticsAttributionPayload(),

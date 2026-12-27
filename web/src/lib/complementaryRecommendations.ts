@@ -8,7 +8,6 @@ import {
 } from "@/lib/filament";
 import { FOOTWEAR_CATALOG, FOOTWEAR_SLUGS } from "@/lib/footwear";
 import { getProductThumbnail } from "@/lib/productImages";
-import { SHIPPING_INSURANCE_PRODUCT_NAME } from "@/lib/shippingInsurance";
 import {
   STL_FILES_NAME,
   STL_FILES_PRICE_CENTS,
@@ -61,7 +60,8 @@ export function inferProductSlug(line: RecommendationLine): string | null {
 
   const label = lineLabel(line);
   if (!label) return null;
-  if (label === SHIPPING_INSURANCE_PRODUCT_NAME) return null;
+  // Historical order line name — never treat as a product for recommendations.
+  if (label === "Shipping Insurance") return null;
 
   for (const [pattern, slug] of NAME_SLUG_HINTS) {
     if (pattern.test(label)) return slug;

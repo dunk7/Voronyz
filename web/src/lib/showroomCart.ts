@@ -31,7 +31,6 @@ export type ShowroomCartItem = {
 type CartData = {
   items: ShowroomCartItem[];
   discountCode?: string | null;
-  shippingInsurance?: boolean;
 };
 
 function loadCart(): CartData {
@@ -46,7 +45,6 @@ function loadCart(): CartData {
     return {
       items: Array.isArray(parsed.items) ? parsed.items : [],
       discountCode: parsed.discountCode ?? null,
-      shippingInsurance: parsed.shippingInsurance,
     };
   } catch {
     return { items: [], discountCode: null };

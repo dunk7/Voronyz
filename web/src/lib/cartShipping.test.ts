@@ -1,23 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STL_FILES_SLUG } from "./stlFiles";
-import {
-  cartHasInsurableItems,
-  cartNeedsShippingAddress,
-  isInsurableCartItem,
-} from "./shippingInsurance";
+import { cartNeedsShippingAddress, itemNeedsShipping } from "./cartShipping";
 
-test("digital STL carts skip shipping and insurance", () => {
+test("digital STL carts skip shipping address", () => {
   const stl = { productSlug: STL_FILES_SLUG, quantity: 1 };
-  assert.equal(isInsurableCartItem(stl), false);
-  assert.equal(cartHasInsurableItems([stl]), false);
+  assert.equal(itemNeedsShipping(stl), false);
   assert.equal(cartNeedsShippingAddress([stl]), false);
 });
 
 test("filament still needs a shipping address", () => {
   const filament = { productSlug: "tpu-90a-filament", quantity: 1 };
   assert.equal(cartNeedsShippingAddress([filament]), true);
-  assert.equal(cartHasInsurableItems([filament]), true);
+  assert.equal(itemNeedsShipping(filament), true);
 });
 
 test("mixed filament + STL still ships the spool", () => {
@@ -26,4 +21,14 @@ test("mixed filament + STL still ships the spool", () => {
     { productSlug: "tpu-90a-filament", quantity: 1 },
   ];
   assert.equal(cartNeedsShippingAddress(items), true);
+});
+
+test("pickup fulfillment does not need a shipping address", () => {
+  const pickup = {
+    productSlug: "v3-slides",
+    quantity: 1,
+    attributes: { fulfillment: "pickup" },
+  };
+  assert.equal(itemNeedsShipping(pickup), false);
+  assert.equal(cartNeedsShippingAddress([pickup]), false);
 });
