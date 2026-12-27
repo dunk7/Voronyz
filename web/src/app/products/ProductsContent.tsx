@@ -462,7 +462,7 @@ export default function ProductsContent({
           /* ── Product grid (Engineering / Collaborative / search) ── */
           <>
           {isEngineeringCatalog ? (
-            <div className="mx-auto mb-8 max-w-xl sm:mb-10">
+            <div className="mx-auto mb-8 max-w-2xl sm:mb-10">
               <ExtruderGallery headingId="engineering-extruder-gallery" />
             </div>
           ) : null}
@@ -667,7 +667,7 @@ export default function ProductsContent({
                   In-house TPU AIR. Footwear printed on demand.
                 </p>
               </div>
-              <div className="mx-auto mb-8 max-w-xl sm:mb-10">
+              <div className="mx-auto mb-8 max-w-2xl sm:mb-10">
                 <ExtruderGallery headingId="home-engineering-extruder-gallery" />
               </div>
               {/* Filament first — Blueprints live at /blueprints, not beside footwear. */}
