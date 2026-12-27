@@ -35,8 +35,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * SSR/Suspense shell matching FootwearShelfWall + AllFootwearStudioRender
- * intrinsic heights (desktop one-row wall, not a full-viewport stub) to avoid CLS.
+ * SSR/Suspense shell matching FootwearShelfWall only —
+ * All Footwear is footwear-only (no Engineering block underneath).
  */
 function ProductsShelfFallback() {
   return (
@@ -61,17 +61,6 @@ function ProductsShelfFallback() {
             style={{ minHeight: "clamp(16.5rem, 42vh, 26rem)" }}
           />
         ))}
-      </div>
-      {/* Reserve the TPU AIR studio block so MAIN/FOOTER do not jump on resolve */}
-      <div className="bg-[#FFFFFF] px-4 py-10 sm:px-8 sm:py-14">
-        <div className="mx-auto w-full max-w-5xl">
-          <div className="mb-6 flex flex-col items-center gap-3 sm:mb-8">
-            <div className="h-8 w-64 max-w-full bg-neutral-200 rounded-[2px]" />
-            <div className="h-3 w-80 max-w-full bg-neutral-100 rounded-[2px]" />
-            <div className="h-3 w-72 max-w-full bg-neutral-100 rounded-[2px]" />
-          </div>
-          <div className="aspect-[4/3] w-full rounded-[2px] bg-neutral-100" />
-        </div>
       </div>
     </div>
   );
