@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: absoluteUrl("/images/extruder-real.jpg"),
-        alt: "Voronyz precision drive gear — macro studio close-up",
+        alt: "Voronyz flat 2D gear mark — Engineering graphic",
       },
     ],
   },
