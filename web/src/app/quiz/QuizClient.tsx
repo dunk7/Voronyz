@@ -5,9 +5,20 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { apparelPriceCentsForSelection, getApparelItem } from "@/lib/apparel";
+import { footwearColorLabel } from "@/lib/footwearColors";
 import {
+  KIDS_US_SIZES,
+  MENS_US_SIZES,
+  sizesForFootwearProduct,
+  type FootwearGender,
+} from "@/lib/footwearSizing";
+import { formatCentsAsCurrency } from "@/lib/money";
+import {
+  QUIZ_FOOTWEAR_SLUGS,
+  QUIZ_PRODUCT_MATCH_BLURBS,
   QUIZ_QUESTIONS,
   type QuizAnswers,
+  type QuizFootwearSlug,
   type QuizProfileId,
 } from "@/lib/quiz";
 import {
@@ -82,13 +93,45 @@ function saveCart(cart: CartData) {
 }
 
 function colorLabel(color: string) {
-  if (color === "#007FFF" || color === "#007fff") return "Azure Blue";
-  return color.charAt(0).toUpperCase() + color.slice(1);
+  return footwearColorLabel(color);
 }
 
-function defaultSizeForProduct(slug: string, sizes: string[]): string {
+function matchBlurb(slug: string): string | null {
+  if ((QUIZ_FOOTWEAR_SLUGS as readonly string[]).includes(slug)) {
+    return QUIZ_PRODUCT_MATCH_BLURBS[slug as QuizFootwearSlug];
+  }
+  return null;
+}
+
+function defaultSizeForProduct(
+  slug: string,
+  sizes: string[],
+  gender: FootwearGender
+): string {
   if (getApparelItem(slug) && sizes.includes("M")) return "M";
-  return sizes.includes("9") ? "9" : sizes[0] || "9";
+  if (gender === "kids") {
+    return sizes.includes("4") ? "4" : sizes[0] || KIDS_US_SIZES[3];
+  }
+  // Prefer a mid-range men's size when available
+  if (sizes.includes("9")) return "9";
+  if (sizes.includes("10")) return "10";
+  const preferred = sizesForFootwearProduct(slug, gender);
+  for (const size of preferred) {
+    if (sizes.includes(size)) return size;
+  }
+  return sizes[0] || MENS_US_SIZES[3];
+}
+
+function sizeOptionsForProduct(
+  product: QuizProduct,
+  gender: FootwearGender
+): string[] {
+  if (getApparelItem(product.slug)) {
+    return product.sizes.length > 0 ? product.sizes : ["S", "M", "L", "XL"];
+  }
+  const preferred = [...sizesForFootwearProduct(product.slug, gender)];
+  if (preferred.length > 0) return preferred;
+  return product.sizes.length > 0 ? product.sizes : [...MENS_US_SIZES];
 }
 
 function inStockVariants(product: QuizProduct) {
@@ -118,17 +161,17 @@ export default function QuizClient() {
   const progress = profile ? 100 : Math.round(((step + 1) / totalSteps) * 100);
   const selectedForStep = question ? answers[question.id] : undefined;
   const isLastQuestion = step === totalSteps - 1;
+  const cartGender: FootwearGender =
+    answers.shopper === "kids" || profile?.id === "kids" ? "kids" : "men";
 
   const persistResults = useCallback(
-    (
-      next: {
-        answers: QuizAnswers;
-        profile: QuizResultProfile;
-        recommendedSlugs: string[];
-        selections?: Record<string, { color: string; size: string }>;
-        addedSlugs?: Record<string, boolean>;
-      }
-    ) => {
+    (next: {
+      answers: QuizAnswers;
+      profile: QuizResultProfile;
+      recommendedSlugs: string[];
+      selections?: Record<string, { color: string; size: string }>;
+      addedSlugs?: Record<string, boolean>;
+    }) => {
       saveQuizSession({
         answers: next.answers,
         profile: next.profile,
@@ -143,6 +186,7 @@ export default function QuizClient() {
   const loadProducts = useCallback(
     async (
       slugs: string[],
+      gender: FootwearGender,
       options?: { preserveSelections?: Record<string, { color: string; size: string }> }
     ) => {
       if (slugs.length === 0) {
@@ -176,11 +220,12 @@ export default function QuizClient() {
             product.primaryColors[0] ||
             product.variants[0]?.color ||
             "black";
+          const sizeChoices = sizeOptionsForProduct(product, gender);
           nextSelections[product.slug] = {
             color,
             size:
-              saved?.size ||
-              defaultSizeForProduct(product.slug, product.sizes),
+              (saved?.size && sizeChoices.includes(saved.size) ? saved.size : null) ||
+              defaultSizeForProduct(product.slug, sizeChoices, gender),
           };
         }
         setSelections(nextSelections);
@@ -211,10 +256,12 @@ export default function QuizClient() {
   useEffect(() => {
     if (!ready || recommendedSlugs.length === 0) return;
     const saved = loadQuizSession();
-    void loadProducts(recommendedSlugs, {
+    const gender: FootwearGender =
+      answers.shopper === "kids" || profile?.id === "kids" ? "kids" : "men";
+    void loadProducts(recommendedSlugs, gender, {
       preserveSelections: saved?.selections,
     });
-  }, [ready, recommendedSlugs, loadProducts]);
+  }, [ready, recommendedSlugs, answers.shopper, profile?.id, loadProducts]);
 
   // Keep session in sync when shopper adjusts color/size or adds items.
   useEffect(() => {
@@ -321,13 +368,14 @@ export default function QuizClient() {
         ? selection.color
         : stocked[0].color;
     const variant = stocked.find((v) => v.color === color) ?? stocked[0];
+    const sizeChoices = sizeOptionsForProduct(product, cartGender);
     const size =
-      selection?.size || defaultSizeForProduct(product.slug, product.sizes);
+      selection?.size || defaultSizeForProduct(product.slug, sizeChoices, cartGender);
     const apparelItem = getApparelItem(product.slug);
     const priceCents = apparelItem
       ? apparelPriceCentsForSelection(apparelItem, { size, color })
       : variant.priceCents ?? product.priceCents;
-    const gender = "men";
+    const gender = cartGender;
 
     const cart = loadCart();
     const existingIndex = cart.items.findIndex(
@@ -416,10 +464,9 @@ export default function QuizClient() {
           </h2>
           <p className="mt-4 text-lg text-neutral-700 leading-relaxed">{profile.summary}</p>
           <p className="mt-3 text-sm text-[#374151] leading-relaxed">{profile.why}</p>
-          <p className="mt-6 rounded-2xl bg-neutral-900 text-white px-5 py-4 text-sm sm:text-base leading-relaxed">
-            These are the products that match what you told us you need. Add them to
-            your cart to get started — you can still pick colors and sizes on the product
-            page if you want to fine-tune.
+          <p className="mt-6 rounded-[2px] bg-neutral-900 text-white px-5 py-4 text-sm sm:text-base leading-relaxed">
+            These matches are pulled from the current Voronyz footwear lineup. Open a
+            product for the full studio gallery, or add a pair with color and size below.
           </p>
         </div>
 
@@ -427,7 +474,7 @@ export default function QuizClient() {
           <p className="text-[#374151]">Loading your matches…</p>
         ) : null}
         {productsError ? (
-          <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
+          <p className="rounded-[2px] bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
             {productsError}
           </p>
         ) : null}
@@ -438,31 +485,44 @@ export default function QuizClient() {
             const soldOut = stocked.length === 0;
             const selection = selections[product.slug];
             const added = Boolean(addedSlugs[product.slug]);
+            const blurb = matchBlurb(product.slug);
+            const sizeChoices = sizeOptionsForProduct(product, cartGender);
+            const href = `/products/${product.slug}`;
 
             return (
               <article
                 key={product.id}
-                className="group overflow-hidden rounded-3xl ring-1 ring-black/10 bg-white transition hover:ring-black/20"
+                className="group overflow-hidden rounded-[2px] ring-1 ring-black/10 bg-white transition hover:ring-black/20"
                 style={{ animationDelay: `${index * 80}ms` }}
               >
-                <Link href={`/products/${product.slug}`} className="block relative aspect-[4/3] bg-neutral-100">
+                <Link
+                  href={href}
+                  prefetch
+                  className="block relative aspect-[4/3] bg-neutral-50"
+                >
                   <Image
                     src={product.thumbnail}
                     alt={product.name}
                     fill
-                    className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                    priority={index === 0}
+                    className="object-contain p-4 sm:p-6 transition duration-500 group-hover:scale-[1.02]"
                     sizes="(max-width: 768px) 100vw, 50vw"
                   />
                 </Link>
                 <div className="p-5 space-y-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-neutral-900">
-                      <Link href={`/products/${product.slug}`} className="hover:underline">
-                        {product.name}
-                      </Link>
-                    </h3>
-                    <p className="mt-1 text-sm text-[#374151] line-clamp-2">
-                      {product.description}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-semibold text-neutral-900">
+                        <Link href={href} prefetch className="hover:underline">
+                          {product.name}
+                        </Link>
+                      </h3>
+                      <p className="mt-1 text-sm text-[#374151] line-clamp-2">
+                        {blurb || product.description}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-base font-semibold tabular-nums text-neutral-900">
+                      {formatCentsAsCurrency(product.priceCents, product.currency)}
                     </p>
                   </div>
 
@@ -471,7 +531,7 @@ export default function QuizClient() {
                       <label className="text-xs text-[#374151] space-y-1">
                         <span className="block uppercase tracking-wider">Color</span>
                         <select
-                          className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-neutral-900"
+                          className="w-full rounded-[2px] border border-black/10 bg-white px-3 py-2 text-sm text-neutral-900"
                           value={selection?.color ?? stocked[0]?.color}
                           onChange={(e) =>
                             setSelections((prev) => ({
@@ -480,7 +540,11 @@ export default function QuizClient() {
                                 color: e.target.value,
                                 size:
                                   prev[product.slug]?.size ||
-                                  defaultSizeForProduct(product.slug, product.sizes),
+                                  defaultSizeForProduct(
+                                    product.slug,
+                                    sizeChoices,
+                                    cartGender
+                                  ),
                               },
                             }))
                           }
@@ -493,12 +557,14 @@ export default function QuizClient() {
                         </select>
                       </label>
                       <label className="text-xs text-[#374151] space-y-1">
-                        <span className="block uppercase tracking-wider">Size</span>
+                        <span className="block uppercase tracking-wider">
+                          {cartGender === "kids" ? "Kids' size" : "Size"}
+                        </span>
                         <select
-                          className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-neutral-900"
+                          className="w-full rounded-[2px] border border-black/10 bg-white px-3 py-2 text-sm text-neutral-900"
                           value={
                             selection?.size ||
-                            defaultSizeForProduct(product.slug, product.sizes)
+                            defaultSizeForProduct(product.slug, sizeChoices, cartGender)
                           }
                           onChange={(e) =>
                             setSelections((prev) => ({
@@ -513,10 +579,7 @@ export default function QuizClient() {
                             }))
                           }
                         >
-                          {(product.sizes.length > 0
-                            ? product.sizes
-                            : ["8", "9", "10", "11"]
-                          ).map((size) => (
+                          {sizeChoices.map((size) => (
                             <option key={size} value={size}>
                               {size}
                             </option>
@@ -533,7 +596,7 @@ export default function QuizClient() {
                       type="button"
                       disabled={soldOut || addingSlug === product.slug}
                       onClick={() => handleAddOne(product)}
-                      className="flex-1"
+                      className="flex-1 !rounded-[2px]"
                     >
                       {added
                         ? "Added ✓"
@@ -542,10 +605,11 @@ export default function QuizClient() {
                           : "Add to cart"}
                     </Button>
                     <Link
-                      href={`/products/${product.slug}`}
-                      className="inline-flex items-center justify-center rounded-full ring-1 ring-black/10 px-5 py-3 text-sm font-medium hover:bg-black/5"
+                      href={href}
+                      prefetch
+                      className="inline-flex items-center justify-center rounded-[2px] ring-1 ring-black/10 px-5 py-3 text-sm font-medium hover:bg-black/5"
                     >
-                      Customize
+                      View product
                     </Link>
                   </div>
                 </div>
@@ -560,17 +624,23 @@ export default function QuizClient() {
             size="lg"
             disabled={!canAddAny || addingAll}
             onClick={handleAddAll}
-            className="text-white disabled:opacity-100 disabled:bg-[#262626]"
+            className="text-white !rounded-[2px] disabled:opacity-100 disabled:bg-[#262626]"
           >
             {addingAll ? "Adding…" : "Add these products to cart"}
           </Button>
           <Link
             href="/cart"
-            className="inline-flex items-center justify-center rounded-full bg-neutral-900 text-white px-6 py-3.5 text-base font-medium hover:bg-neutral-800"
+            className="inline-flex items-center justify-center rounded-[2px] bg-neutral-900 text-white px-6 py-3.5 text-base font-medium hover:bg-neutral-800"
           >
             View cart
           </Link>
-          <Button type="button" variant="secondary" size="lg" onClick={restart}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            onClick={restart}
+            className="!rounded-[2px]"
+          >
             Retake quiz
           </Button>
           <button
@@ -645,7 +715,7 @@ export default function QuizClient() {
           </div>
 
           {submitError ? (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
+            <p className="rounded-[2px] bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
               {submitError}
             </p>
           ) : null}
