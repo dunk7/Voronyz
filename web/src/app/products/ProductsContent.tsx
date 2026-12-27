@@ -261,7 +261,7 @@ export default function ProductsContent({
   /** Footwear stays heading-only (like Apparel on home) — no supporting paragraph. */
   const subheading =
     category === "accessories"
-      ? "TPU 90A, foaming TPU Air, and PLA, plus printable shoe STLs."
+      ? "TPU 90A, TPU Air, PLA, and printable shoe STLs."
       : category === "health"
       ? "Helping the small businesses we support and stand for grow and be seen on the Voronyz marketplace."
       : null;
@@ -670,8 +670,7 @@ export default function ProductsContent({
                   Engineering
                 </h2>
                 <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#374151] sm:text-[15px]">
-                  We manufacture our own TPU AIR in-house — then print footwear on demand.
-                  No mystery third-party foam. Material science, end to end.
+                  In-house TPU AIR. Footwear printed on demand.
                 </p>
               </div>
               <div className="mx-auto mb-8 max-w-3xl sm:mb-10">

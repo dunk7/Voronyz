@@ -6,7 +6,7 @@ import SoftImage from "@/components/ui/SoftImage";
 export const EXTRUDER_GALLERY_FRAMES = [
   {
     src: "/images/extruder-real.jpg",
-    alt: "Voronyz extrusion die and nozzle — TPU filament macro close-up",
+    alt: "Voronyz precision drive gear — macro studio close-up",
   },
   {
     src: "/images/extruder/detail-hopper-pellets.webp",

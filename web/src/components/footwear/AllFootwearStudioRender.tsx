@@ -19,9 +19,7 @@ export default function AllFootwearStudioRender() {
             TPU AIR, made in-house
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#374151] sm:text-[15px]">
-            We manufacture our own foamed TPU AIR on a real stainless-steel
-            pellet-to-filament extruder — material science we own end to end for the
-            lattice footwear we print on demand.
+            In-house foamed TPU AIR — then lattice footwear on demand.
           </p>
         </div>
         <ExtruderGallery headingId="all-footwear-extruder-gallery" />
