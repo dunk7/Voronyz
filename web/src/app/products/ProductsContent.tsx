@@ -28,7 +28,6 @@ import HomeSecondaryLinks from "@/components/HomeSecondaryLinks";
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import FootwearShelfWall from "@/components/footwear/FootwearShelfWall";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
-import AllFootwearStudioRender from "@/components/footwear/AllFootwearStudioRender";
 import ExtruderGallery from "@/components/engineering/ExtruderGallery";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
 import {
@@ -428,16 +427,11 @@ export default function ProductsContent({
       </section>
       ) : null;
 
-  // All Footwear: Nike silhouettes + exploded toolhead still (no video / apparel).
-  const studioRender = useFootwearBrowse ? <AllFootwearStudioRender /> : null;
-
+  // All Footwear is footwear-only — Engineering / Filament live at /accessories + homepage.
   return (
     <div className={shellClass}>
       {useFootwearBrowse ? (
-        <>
-          <FootwearShelfWall />
-          {studioRender}
-        </>
+        <FootwearShelfWall />
       ) : (
       <div className={`container ${isHomeFootwearTeaser ? "py-0" : "py-16"}`}>
         {catalogHeading}
@@ -468,7 +462,7 @@ export default function ProductsContent({
           /* ── Product grid (Engineering / Collaborative / search) ── */
           <>
           {isEngineeringCatalog ? (
-            <div className="mx-auto mb-8 max-w-3xl sm:mb-10">
+            <div className="mx-auto mb-8 max-w-2xl sm:mb-10">
               <ExtruderGallery headingId="engineering-extruder-gallery" />
             </div>
           ) : null}
@@ -673,7 +667,7 @@ export default function ProductsContent({
                   In-house TPU AIR. Footwear printed on demand.
                 </p>
               </div>
-              <div className="mx-auto mb-8 max-w-3xl sm:mb-10">
+              <div className="mx-auto mb-8 max-w-2xl sm:mb-10">
                 <ExtruderGallery headingId="home-engineering-extruder-gallery" />
               </div>
               {/* Filament first — Blueprints live at /blueprints, not beside footwear. */}

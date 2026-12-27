@@ -10,11 +10,12 @@ function read(rel: string) {
   return readFileSync(join(root, rel), "utf8");
 }
 
-test("products Suspense fallback matches shelf + studio (desktop CLS)", () => {
+test("products Suspense fallback matches footwear shelf only (desktop CLS)", () => {
   const page = read("app/products/page.tsx");
   assert.match(page, /ProductsShelfFallback/);
   assert.match(page, /clamp\(16\.5rem,\s*42vh,\s*26rem\)\s*\+\s*3\.35rem/);
-  assert.match(page, /aspect-\[4\/3\]/);
+  // No Engineering / Filament studio block under All Footwear.
+  assert.doesNotMatch(page, /aspect-\[4\/3\]/);
   assert.doesNotMatch(page, /min\(100svh,\s*52rem\)/);
 });
 

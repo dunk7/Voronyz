@@ -73,7 +73,8 @@ test("products Suspense fallback reserves shelf-wall height (CLS)", () => {
   assert.match(page, /clamp\(16\.5rem,\s*42vh,\s*26rem\)/);
   // Desktop must not reserve a full-viewport stub (Pass #8 CLS).
   assert.doesNotMatch(page, /min\(100svh,\s*52rem\)/);
-  assert.match(page, /aspect-\[4\/3\]/);
+  // All Footwear is footwear-only — no Engineering studio reserve under the shelf.
+  assert.doesNotMatch(page, /aspect-\[4\/3\]/);
   assert.doesNotMatch(page, /fallback=\{\s*<div className="bg-texture-white min-h-\[80vh\]"/);
   const layout = read("app/layout.tsx");
   assert.match(layout, /\.fsw__mobile\{display:none/);
