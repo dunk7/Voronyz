@@ -61,6 +61,10 @@ test("Engineering shows small filament clue cards — gear + macros, never a ful
     assert.ok(statSync(abs).size > 10_000, `too small ${rel}`);
   }
   assert.ok(statSync(join(root, "images", "extruder-real.jpg")).size > 40_000);
+  // Full-machine leftovers must stay gone from public/
+  assert.equal(existsSync(join(root, "images", "exploded-toolhead.jpg")), false);
+  assert.equal(existsSync(join(root, "images", "tpu-air-manufacturing.webp")), false);
+  assert.equal(existsSync(join(root, "tpu-air-manufacturing.webp")), false);
 });
 
 test("old running Dragonfly GIF and sprint module are gone", () => {
