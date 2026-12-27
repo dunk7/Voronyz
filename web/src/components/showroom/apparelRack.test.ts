@@ -107,9 +107,14 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
   });
 
   test("rack stays GPU-composited — no multi drop-shadow or width thrash", () => {
+    // Full .handrail-garment drop-shadows stay banned; --light silhouette is OK.
     assert.doesNotMatch(
       cssSrc,
       /\.handrail-garment\s*\{[^}]*filter:\s*drop-shadow/s,
+    );
+    assert.match(
+      cssSrc,
+      /\.handrail-garment--light\s*\{[^}]*filter:\s*[\s\S]*drop-shadow/s,
     );
     assert.doesNotMatch(
       cssSrc,
