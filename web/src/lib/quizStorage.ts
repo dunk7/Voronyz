@@ -1,7 +1,12 @@
 import { createHash } from "crypto";
 import { prisma } from "@/lib/prisma";
 import type { QuizAnswers, QuizProfileId } from "@/lib/quiz";
-import { QUIZ_QUESTIONS, QUIZ_PROFILE_LABELS, optionLabel } from "@/lib/quiz";
+import {
+  QUIZ_QUESTIONS,
+  QUIZ_PROFILE_LABELS,
+  QUIZ_LEGACY_PROFILE_LABELS,
+  optionLabel,
+} from "@/lib/quiz";
 
 let quizTableReady: Promise<void> | null = null;
 
@@ -169,7 +174,9 @@ export async function getQuizAdminStats(limitRecent = 40): Promise<QuizAdminStat
       createdAt: row.createdAt.toISOString(),
       resultProfile: row.resultProfile,
       resultLabel:
-        QUIZ_PROFILE_LABELS[row.resultProfile as QuizProfileId] ?? row.resultProfile,
+        QUIZ_PROFILE_LABELS[row.resultProfile as QuizProfileId] ??
+        QUIZ_LEGACY_PROFILE_LABELS[row.resultProfile] ??
+        row.resultProfile,
       recommendedSlugs: row.recommendedSlugs,
       answers,
     };
