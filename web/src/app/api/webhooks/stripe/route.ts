@@ -9,11 +9,6 @@ import {
 import { prisma } from "@/lib/prisma";
 import { paidStatusForCart, resolveIsPreOrder } from "@/lib/preorder";
 import {
-  buildShippingInsuranceLineItem,
-  isShippingInsuranceRequested,
-  SHIPPING_INSURANCE_PRODUCT_NAME,
-} from "@/lib/shippingInsurance";
-import {
   INTERNATIONAL_SHIPPING_PRODUCT_NAME,
   shippingFromStripeMetadata,
 } from "@/lib/shippingAddress";
@@ -222,30 +217,6 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
           ),
         }));
 
-    const shippingInsurance = isShippingInsuranceRequested(
-      fullSession.metadata?.shippingInsurance
-    );
-    const shippingInsuranceQuantity = Number(
-      fullSession.metadata?.shippingInsuranceQuantity || 0
-    );
-    const shippingInsuranceCents = Number(
-      fullSession.metadata?.shippingInsuranceCents || 0
-    );
-    if (
-      shippingInsurance &&
-      shippingInsuranceQuantity > 0 &&
-      cartItems.length > 0 &&
-      !lineItems.some((item) => item.name === SHIPPING_INSURANCE_PRODUCT_NAME)
-    ) {
-      const insuranceLine = buildShippingInsuranceLineItem(shippingInsuranceQuantity);
-      lineItems.push({
-        name: insuranceLine.name,
-        quantity: insuranceLine.quantity,
-        amount: insuranceLine.unitCents,
-        isPreOrder: false,
-      });
-    }
-
     const internationalShippingCents = Number(
       fullSession.metadata?.internationalShippingCents || 0
     );
@@ -359,9 +330,6 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
           orderNumber: preservedOrderNumber,
           lineItems,
           hasPreOrder,
-          shippingInsurance,
-          shippingInsuranceCents,
-          shippingInsuranceQuantity,
           shipping,
           billing,
           customer: {
@@ -424,9 +392,6 @@ async function handleCheckoutCompleted(stripeClient: Stripe, session: Stripe.Che
           orderNumber,
           lineItems,
           hasPreOrder,
-          shippingInsurance,
-          shippingInsuranceCents,
-          shippingInsuranceQuantity,
           shipping,
           billing,
           customer: {

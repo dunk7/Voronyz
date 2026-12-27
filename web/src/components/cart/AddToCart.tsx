@@ -165,7 +165,6 @@ interface CartItem {
 interface CartData {
   items: CartItem[];
   discountCode?: string | null;
-  shippingInsurance?: boolean;
 }
 
 function FilamentPickers({

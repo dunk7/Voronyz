@@ -201,7 +201,7 @@ test("qty 1 line becomes free; extra units stay full price", () => {
   assert.equal(total, 7500 * 2);
 });
 
-test("Stripe line items split one free unit and leave insurance-priced lines alone if applied first", () => {
+test("Stripe line items split one free unit when one-item-free discount is applied", () => {
   const lines = [
     {
       quantity: 2,

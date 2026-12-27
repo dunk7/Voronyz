@@ -24,14 +24,7 @@ import { cartHasPreOrder, resolveIsPreOrder } from "@/lib/preorder";
 import { resolveTrybeVid } from "@/lib/trybeOrders";
 import { catalogUnitPriceCents } from "@/lib/apparel";
 import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
-import {
-  buildShippingInsuranceLineItem,
-  cartNeedsShippingAddress,
-  getInsurableItemQuantity,
-  getShippingInsuranceCents,
-  isShippingInsuranceRequested,
-  SHIPPING_INSURANCE_PRODUCT_NAME,
-} from "@/lib/shippingInsurance";
+import { cartNeedsShippingAddress } from "@/lib/cartShipping";
 import { parseVerifiedShipping } from "@/lib/addressVerification";
 import {
   formatAddressLine,
@@ -60,7 +53,6 @@ export async function POST(request: NextRequest) {
     const {
       items,
       discountCode,
-      shippingInsurance,
       shipping: rawShipping,
       trybeClick: rawTrybeClick,
       trybeVid: rawTrybeVid,
@@ -120,7 +112,7 @@ export async function POST(request: NextRequest) {
     const intlShippingCents = creatorCode ? 0 : intlShippingCentsRaw;
 
     // Calculate subtotal in USD cents — same discount code logic as Stripe checkout.
-    // A Nano-specific 3% discount is applied afterwards (products only; insurance is excluded).
+    // A Nano-specific 3% discount is applied afterwards (products only; shipping excluded).
     let productSubtotalCents = 0;
     const lineItems: Array<{
       name: string;
@@ -292,20 +284,6 @@ export async function POST(request: NextRequest) {
     productSubtotalCents -= affiliateOrderOff;
 
     const hasPreOrder = cartHasPreOrder(items);
-    const insuranceQty = getInsurableItemQuantity(items);
-    const wantsInsurance =
-      isShippingInsuranceRequested(shippingInsurance) && insuranceQty > 0;
-    const insuranceCents = wantsInsurance ? getShippingInsuranceCents(items) : 0;
-
-    if (wantsInsurance) {
-      const insuranceLine = buildShippingInsuranceLineItem(insuranceQty);
-      lineItems.push({
-        name: SHIPPING_INSURANCE_PRODUCT_NAME,
-        variant: "",
-        quantity: insuranceLine.quantity,
-        unitCents: insuranceLine.unitCents,
-      });
-    }
 
     if (intlShippingCents > 0) {
       lineItems.push({
@@ -316,11 +294,11 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Nano 3% off applies to products only; insurance and shipping are fixed add-ons.
+    // Nano 3% off applies to products only; shipping is a fixed add-on.
     const nanoDiscountCents = Math.round(productSubtotalCents * NANO_DISCOUNT_RATE);
-    const subtotalCents = productSubtotalCents + insuranceCents + intlShippingCents;
+    const subtotalCents = productSubtotalCents + intlShippingCents;
     const totalCents =
-      productSubtotalCents - nanoDiscountCents + insuranceCents + intlShippingCents;
+      productSubtotalCents - nanoDiscountCents + intlShippingCents;
     const subtotalUsd = subtotalCents / 100;
     const nanoDiscountUsd = nanoDiscountCents / 100;
 
@@ -416,9 +394,6 @@ export async function POST(request: NextRequest) {
           usdTotal: totalUsd,
           lineItems,
           hasPreOrder,
-          shippingInsurance: wantsInsurance,
-          shippingInsuranceCents: insuranceCents,
-          shippingInsuranceQuantity: insuranceQty,
           internationalShippingCents: intlShippingCents,
           ...(shippingAddress && {
             shipping: {
@@ -485,7 +460,7 @@ export async function POST(request: NextRequest) {
     }
 
     console.log(
-      `Nano payment session created: ${order.id} — ${xnoAmount} XNO ($${totalUsd}, 3% off from $${(productSubtotalCents / 100).toFixed(2)}${wantsInsurance ? ` + $${(insuranceCents / 100).toFixed(2)} insurance` : ""})`
+      `Nano payment session created: ${order.id} — ${xnoAmount} XNO ($${totalUsd}, 3% off from $${(productSubtotalCents / 100).toFixed(2)})`
     );
 
     return NextResponse.json({
