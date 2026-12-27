@@ -579,8 +579,11 @@ export default function AddToCart({
   }, [productSlug, selectedSize]);
 
   useEffect(() => {
+    // Hidden color chips (Celtic Mist scent names, STL shoe picks, etc.) are
+    // not footwear colorways — don't push them into the gallery recolor path.
+    if (hideColorSelector) return;
     onPrimaryColorChange?.(selectedPrimary);
-  }, [selectedPrimary, onPrimaryColorChange]);
+  }, [selectedPrimary, onPrimaryColorChange, hideColorSelector]);
 
   // Mobile sticky ATC: reveal after the inline ATC scrolls above the fold;
   // hide when <footer> enters the viewport. Do NOT gate on FAQ — FAQ uses

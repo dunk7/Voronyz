@@ -3,7 +3,10 @@
  * Isolates the shoe from the white/grey stage so backgrounds stay untinted.
  */
 
-import { footwearColorSwatch } from "@/lib/footwearColors";
+import {
+  FOOTWEAR_COLOR_SWATCHES,
+  footwearColorSwatch,
+} from "@/lib/footwearColors";
 
 export type RecolorTarget = {
   /** Linear-ish RGB 0–1 target body color. */
@@ -97,7 +100,21 @@ export function recolorTargetForColor(color?: string | null): RecolorTarget | nu
   if (key.startsWith("#")) {
     const fromHex = targetFromHex(key);
     if (fromHex) return fromHex;
+    // Unknown custom hex — still allow an explicit recolor target.
+    const fromHexParse = parseCssColor(color.trim());
+    if (!fromHexParse) return null;
+    const nearWhiteHex =
+      fromHexParse.r > 0.9 && fromHexParse.g > 0.9 && fromHexParse.b > 0.88;
+    return {
+      ...fromHexParse,
+      punch: nearWhiteHex ? 0.14 : 0.12,
+      chalkWhite: nearWhiteHex,
+    };
   }
+  // Named colors: only recolor known footwear swatches. Never invent the
+  // gray fallback (#d4d4d4) for non-footwear tokens (e.g. Celtic Mist scent
+  // names like peppermint / lavender / red-mandarin) — that washed PDPs gray.
+  if (!(key in FOOTWEAR_COLOR_SWATCHES)) return null;
   const fromSwatch = parseCssColor(footwearColorSwatch(color));
   if (!fromSwatch) return null;
   const nearWhite =
