@@ -125,6 +125,11 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     assert.match(cssSrc, /\.handrail-piece--hoodie\s+\.handrail-garment/);
   });
 
+  test("tees and hoodies stay face-forward — no profile rotateY twist", () => {
+    assert.doesNotMatch(rackSrc, /PROFILE_ROTATE|rotateY\(/);
+    assert.match(rackSrc, /FOCUS_SCALE|IDLE_SCALE|scale\(\$\{scale\}\)/);
+  });
+
   test("rack apparel WebPs stay lightweight under 60KB", () => {
     const apparelDir = join(
       dirname(fileURLToPath(import.meta.url)),

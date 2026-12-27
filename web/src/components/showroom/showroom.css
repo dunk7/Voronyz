@@ -1030,7 +1030,7 @@
   /* Vertical page scroll stays free; horizontal swipe still works. */
   touch-action: pan-x pan-y;
   /* Extra top pad so hoodie hoods clear the clip edge on iPhone. */
-  padding: 1rem 0 1.15rem;
+  padding: 1.35rem 0 1.15rem;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: max(1.5rem, 8vw);
   background: #ffffff;
@@ -1133,7 +1133,17 @@
 
 .handrail-piece--hoodie .handrail-garment {
   /* Hood peaks need extra headroom vs tees. */
-  padding: 7% 3% 0;
+  padding: 10% 4% 2%;
+}
+
+@media (max-width: 720px) {
+  .handrail-piece--hoodie .handrail-garment {
+    padding: 12% 5% 2%;
+  }
+
+  .handrail-scroll {
+    padding-top: 1.6rem;
+  }
 }
 
 .handrail-garment::after {

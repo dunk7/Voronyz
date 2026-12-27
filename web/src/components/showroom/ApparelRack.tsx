@@ -27,9 +27,13 @@ type Props = {
 /** Three copies → seamless infinite loop (teleport stays in the middle set). */
 const LOOP_COPIES = 3;
 
-/** Sideways profile until focused — then opens to face you (transform-only). */
-const PROFILE_ROTATE = 38;
-const PROFILE_SCALE = 0.94;
+/**
+ * Focus scale only — no rotateY. Flat tee silhouettes exaggerated the old
+ * profile rotateY and looked like a weird spin; hoodies hid it in bulk.
+ * Both garment types stay face-forward and steady.
+ */
+const FOCUS_SCALE = 1;
+const IDLE_SCALE = 0.97;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** iOS momentum can pause scroll events briefly — wait longer before re-anchoring. */
@@ -65,7 +69,7 @@ export default function ApparelRack({ active }: Props) {
     SHOWROOM_APPAREL_RAIL[0]?.id ?? "",
   );
   /**
-   * Settled index drives rotateY / scale. Updating transforms mid-momentum
+   * Settled index drives focus scale. Updating transforms mid-momentum
    * is a primary iOS Safari glitch source (snap + JS teleport + CSS transition).
    */
   const [settledId, setSettledId] = useState<string>(
@@ -226,7 +230,7 @@ export default function ApparelRack({ active }: Props) {
       }
     }
 
-    // Caption-only focus update (no rotateY) while finger/momentum is active.
+    // Caption-only focus update (no focus-scale thrash) while momentum is active.
     if (scrollRafRef.current == null) {
       scrollRafRef.current = window.requestAnimationFrame(() => {
         scrollRafRef.current = null;
@@ -491,13 +495,7 @@ export default function ApparelRack({ active }: Props) {
               {loopSlides.map(({ piece, key, copy }, slideIndex) => {
                 const logical = slideIndex % total;
                 const isActive = logical === activeIndex && copy === 1;
-                const dist = Math.abs(logical - activeIndex);
-                const spread =
-                  hoverId && dist === 1 ? 18 : hoverId && dist === 0 ? 8 : 0;
-                const rotateY = isActive
-                  ? 0
-                  : PROFILE_ROTATE * (logical < activeIndex ? -1 : 1);
-                const scale = isActive ? 1 : PROFILE_SCALE;
+                const scale = isActive ? FOCUS_SCALE : IDLE_SCALE;
                 const light =
                   piece.color === "white" ||
                   piece.color === "grey" ||
@@ -521,9 +519,6 @@ export default function ApparelRack({ active }: Props) {
                     ]
                       .filter(Boolean)
                       .join(" ")}
-                    style={{
-                      ["--handrail-spread" as string]: `${spread}px`,
-                    }}
                     onMouseEnter={() => {
                       if (copy === 1) setHoverId(piece.id);
                     }}
@@ -555,9 +550,7 @@ export default function ApparelRack({ active }: Props) {
                         <span
                           className="handrail-piece__visual"
                           style={{
-                            transform: `translate3d(${
-                              logical < activeIndex ? -spread : spread
-                            }px, 0, 0) rotateY(${rotateY}deg) scale(${scale})`,
+                            transform: `translate3d(0, 0, 0) scale(${scale})`,
                             transition: `transform 0.45s ${EASE}`,
                           }}
                         >

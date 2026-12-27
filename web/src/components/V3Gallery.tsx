@@ -11,10 +11,7 @@ import {
   useCallback,
   useLayoutEffect,
 } from "react";
-import {
-  apparelCoverObjectPositionClass,
-  apparelGalleryViewLabel,
-} from "@/lib/apparel";
+import { apparelCoverObjectPositionClass } from "@/lib/apparel";
 import type { FootwearImageRecolor } from "@/lib/footwearRanking";
 import { SLIP_ONS_WHITE_AD_IMAGE } from "@/lib/footwear";
 import type { Spin360Config } from "@/lib/spin360";
@@ -653,10 +650,6 @@ export default function V3Gallery({
       {media.length > 1 ? (
         <div className="mt-3 hidden min-h-[5.5rem] sm:flex flex-row overflow-x-auto gap-2.5 px-0.5 py-2 scrollbar-thin scrollbar-thumb-neutral-300 scrollbar-track-transparent">
           {media.map((m, i) => {
-            const apparelView =
-              m.type === "image" && /\/products\/apparel\//.test(m.src)
-                ? apparelGalleryViewLabel(m.src)
-                : null;
             const thumbFitContain = fit === "contain" || m.type === "spin360";
             return (
               <button
@@ -672,9 +665,7 @@ export default function V3Gallery({
                 aria-label={
                   m.type === "spin360"
                     ? "Show 360 degree view"
-                    : apparelView
-                      ? `Show ${apparelView} view`
-                      : `Show media ${i + 1}`
+                    : `Show image ${i + 1}`
                 }
               >
                 {m.type === "image" || m.type === "spin360" ? (
@@ -723,12 +714,6 @@ export default function V3Gallery({
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex justify-center bg-gradient-to-t from-black/55 to-transparent pb-1.5 pt-4">
                         <span className="rounded bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.14em] text-neutral-900">
                           360°
-                        </span>
-                      </div>
-                    ) : apparelView ? (
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex justify-center bg-gradient-to-t from-black/45 to-transparent pb-1.5 pt-4">
-                        <span className="rounded-[2px] bg-white/95 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.12em] uppercase text-neutral-900">
-                          {apparelView}
                         </span>
                       </div>
                     ) : null}

@@ -162,38 +162,33 @@ def pad_hoodie_pdp(path: Path) -> None:
 
 
 def upgrade_white_tee(path: Path) -> None:
-    """Clean halo + deepen soft contour so white tee reads on white studio."""
+    """Clean halo + smooth contour so white tee reads on white studio.
+
+    Uses blurred proximity fields (not hard edge masks) so folds stay smooth
+    without posterized/speckle artifacts from over-amplified local contrast.
+    """
     im = Image.open(path).convert("RGB")
     rgb = np.array(im, dtype=np.float32)
     bg = flood_white(rgb, tol=10)
     garment = ~bg
     closed = erode(dilate(garment, 2), 1) | garment
 
-    # Soft alpha for rematte — kills grey matte rings without eating collar.
-    soft = blur_channel(closed.astype(np.float32) * 255, 0.55)
-    soft[soft < 4] = 0
+    soft = blur_channel(closed.astype(np.float32) * 255, 0.8)
+    soft[soft < 3] = 0
     alpha = soft / 255.0
 
-    # Subtle contour: darken near exterior edge of garment (not interior folds).
-    edge = dilate(closed, 2) & ~erode(closed, 2)
-    edge_soft = blur_channel(edge.astype(np.float32) * 255, 1.2) / 255.0
-    # Also keep existing shading; only lift contrast on near-white fabric.
+    mask_f = garment.astype(np.float32)
+    edge_prox = (1.0 - blur_channel(mask_f * 255, 6.0) / 255.0) * mask_f
     lum = rgb.mean(2)
-    near_white = garment & (lum > 235)
-    shade = np.clip(edge_soft * 14.0, 0, 18)  # gentle charcoal rim
-    fold = np.clip((250.0 - lum) * 0.35, 0, 12)  # amplify existing folds slightly
+    fold = np.clip((245.0 - lum) / 40.0, 0, 1) * mask_f
+    shade = blur_channel(edge_prox * 16.0 + fold * 10.0, 1.2)
     adjusted = rgb.copy()
     for c in range(3):
-        adjusted[:, :, c] = np.clip(
-            adjusted[:, :, c] - shade - np.where(near_white, fold * 0.55, 0),
-            0,
-            255,
-        )
+        adjusted[:, :, c] = np.clip(adjusted[:, :, c] - shade, 0, 255)
 
     baked = adjusted * alpha[:, :, None] + 255.0 * (1.0 - alpha[:, :, None])
-    baked[soft < 4] = 255
+    baked[soft < 3] = 255
 
-    # Match black/grey tee scale — same breathing room.
     framed = reframed_canvas(
         baked,
         top_frac=0.095,
@@ -202,7 +197,7 @@ def upgrade_white_tee(path: Path) -> None:
         size=max(baked.shape[0], baked.shape[1]),
     )
     Image.fromarray(np.clip(framed, 0, 255).astype(np.uint8), "RGB").save(
-        path, "JPEG", quality=92, optimize=True
+        path, "JPEG", quality=95, optimize=True, subsampling=0
     )
     print(f"white tee upgraded {path.name}")
 
