@@ -26,6 +26,14 @@ test("recolorTargetForColor skips black and resolves Alien Neon / chalk white", 
   assert.ok(soldOut!.r > soldOut!.g);
 });
 
+test("recolorTargetForColor never invents gray for Celtic Mist scent names", () => {
+  // Previously fell through footwearColorSwatch → #d4d4d4 and washed bottles gray.
+  assert.equal(recolorTargetForColor("peppermint"), null);
+  assert.equal(recolorTargetForColor("lavender"), null);
+  assert.equal(recolorTargetForColor("red-mandarin"), null);
+  assert.equal(recolorTargetForColor("unknown-scent"), null);
+});
+
 test("buildShoeMask keeps bright stage as background and shoe as foreground", () => {
   const width = 4;
   const height = 4;

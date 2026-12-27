@@ -232,6 +232,16 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(pdpSource, /Celtic Mist/);
   assert.doesNotMatch(pdpSource, /footwear front and center/);
 
+  // PDP gallery must skip footwear recolor / white-studio wash for mist bottles.
+  const buyBoxSource = readFileSync(
+    new URL("../components/products/PdpGalleryBuyBox.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(buyBoxSource, /isCelticMistSlug/);
+  assert.match(buyBoxSource, /celticMistStudio/);
+  assert.match(buyBoxSource, /skipWhiteStudio/);
+  assert.match(buyBoxSource, /data-celtic-mist-studio/);
+
   const nextConfig = readFileSync(
     new URL("../../next.config.ts", import.meta.url),
     "utf8",

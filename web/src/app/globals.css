@@ -963,6 +963,14 @@ html.site-dark main .footwear-pdp-surface input.pdp-qty-input {
   -webkit-filter: none !important;
 }
 
+/* Celtic Mist PDP gallery — keep bottle photos full color (no silhouette wash). */
+[data-celtic-mist-studio] img,
+[data-celtic-mist-studio] canvas {
+  filter: none !important;
+  opacity: 1;
+  -webkit-filter: none !important;
+}
+
 html.site-dark main #celtic-mist.celtic-mist-section,
 html.site-dark main #celtic-mist.celtic-mist-section .bg-white,
 html.site-dark main #celtic-mist .celtic-mist-hero,

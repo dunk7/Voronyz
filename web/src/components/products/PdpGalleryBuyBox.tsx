@@ -6,6 +6,7 @@ import AddToCart, { type AddToCartProps } from "@/components/cart/AddToCart";
 import V3Gallery from "@/components/V3Gallery";
 import LogoLoader from "@/components/ui/LogoLoader";
 import { apparelImageAlt, isApparelSlug } from "@/lib/apparel";
+import { isCelticMistSlug } from "@/lib/celticMist";
 import {
   footwearShowroomImageAlt,
   slipOnsImagesForColor,
@@ -191,21 +192,28 @@ export default function PdpGalleryBuyBox({
 
   // Real per-color / per-shoe media already matches the selection — skip still
   // recolor. Pre-baked green/white 360 frames skip live canvas recolor too.
+  // Celtic Mist bottles are full-color studio shots (scent names are not
+  // footwear colorways) — never run them through the shoe recolor pipeline.
+  const celticMistStudio = isCelticMistSlug(addToCartProps.productSlug);
   const hasColorPhotos =
     !!color &&
     (!!colorMedia?.[color.trim().toLowerCase()]?.length ||
       !!colorImages?.[color.trim().toLowerCase()]?.length);
   const activeSpin = galleryMedia.find((item) => item.type === "spin360")?.spin360;
   const spinRecolor =
-    activeSpin && spin360IsPrecolored(activeSpin)
+    celticMistStudio || (activeSpin && spin360IsPrecolored(activeSpin))
       ? ({ kind: "none" } as const)
       : footwearImageRecolor(color);
-  const imageRecolor = hasColorPhotos
-    ? { kind: "none" as const }
-    : footwearImageRecolor(color);
+  const imageRecolor =
+    celticMistStudio || hasColorPhotos
+      ? { kind: "none" as const }
+      : footwearImageRecolor(color);
 
   const forceWhiteStage = fit === "contain";
   const isApparel = isApparelSlug(addToCartProps.productSlug);
+  // Celtic Mist: never apply charcoal white-studio silhouette wash.
+  // Apparel keeps main's white-only contrast path.
+  const skipWhiteStudio = celticMistStudio;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-12 items-start">
@@ -219,7 +227,10 @@ export default function PdpGalleryBuyBox({
         <div
           className="relative -mx-0 w-full bg-white sm:mx-0 min-h-[min(100vw,42rem)] sm:min-h-[calc(min(100vw,48rem)+5.5rem)] lg:min-h-[calc(min(52rem,100%)+5.5rem)]"
           data-pdp-gallery-shell=""
-          data-footwear-white-stage={forceWhiteStage ? "" : undefined}
+          data-celtic-mist-studio={celticMistStudio ? "" : undefined}
+          data-footwear-white-stage={
+            forceWhiteStage && !skipWhiteStudio ? "" : undefined
+          }
         >
           <V3Gallery
             key={galleryMedia.map((m) => `${m.type}:${m.src}`).join("|")}
@@ -229,9 +240,11 @@ export default function PdpGalleryBuyBox({
             imageRecolor={imageRecolor}
             spinRecolor={spinRecolor}
             whiteStudioContrast={
-              isApparel
-                ? color?.trim().toLowerCase() === "white"
-                : forceWhiteStage || color?.trim().toLowerCase() === "white"
+              skipWhiteStudio
+                ? false
+                : isApparel
+                  ? color?.trim().toLowerCase() === "white"
+                  : forceWhiteStage || color?.trim().toLowerCase() === "white"
             }
             apparelStudio={false}
             className={galleryClassName}

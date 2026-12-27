@@ -89,6 +89,10 @@ test("footwear image CSS tint is disabled; live recolor targets non-black swatch
     kind: "recolor",
     color: "pink",
   });
+  // Celtic Mist scent tokens are not footwear colorways — no recolor.
+  assert.deepEqual(footwearImageRecolor("peppermint"), { kind: "none" });
+  assert.deepEqual(footwearImageRecolor("lavender"), { kind: "none" });
+  assert.deepEqual(footwearImageRecolor("red-mandarin"), { kind: "none" });
 });
 
 test("live footwear selectors only expose Black, White, and Alien Green", () => {
