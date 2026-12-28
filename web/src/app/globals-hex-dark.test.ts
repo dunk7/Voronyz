@@ -135,8 +135,9 @@ test("homepage keeps Celtic Mist then Engineering; Blueprints tucked off footwea
   assert.doesNotMatch(products, /CustomerReviewsSection/);
   assert.doesNotMatch(products, /betweenFootwearAndApparel/);
   assert.doesNotMatch(products, /MotionMediaCarousel/);
-  // Celtic Mist shoe render stays uncovered — no overlay plate on the photo.
-  assert.doesNotMatch(products, /absolute bottom-0 left-0 right-0[\s\S]*Explore Celtic Mist/);
+  // Celtic Mist no longer has a homepage hero section.
+  assert.doesNotMatch(products, /Explore Celtic Mist/);
+  assert.doesNotMatch(products, /celtic-mist-section/);
 
   const blockStart = products.lastIndexOf("{isHomeFootwearTeaser && (");
   assert.ok(blockStart >= 0, "expected homepage teaser block");

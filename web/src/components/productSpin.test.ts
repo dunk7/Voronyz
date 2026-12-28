@@ -16,6 +16,10 @@ const extruderGallery = readFileSync(
   join(process.cwd(), "src", "components", "engineering", "ExtruderGallery.tsx"),
   "utf8",
 );
+const conceptPage = readFileSync(
+  join(process.cwd(), "src", "app", "accessories", "concept", "page.tsx"),
+  "utf8",
+);
 
 const CLUE_PATHS = [
   "images/extruder-real.jpg",
@@ -46,14 +50,24 @@ test("All Footwear is footwear-only — no Engineering / Filament block undernea
   );
 });
 
-test("Engineering shows small filament clue cards — gear + macros, never a full machine stage", () => {
-  assert.match(products, /ExtruderGallery/);
+test("Engineering homepage shows Filament + gear; mystery macros only on concept page", () => {
+  assert.match(products, /EngineeringGearCard/);
+  assert.doesNotMatch(products, /ExtruderGallery/);
+  assert.doesNotMatch(products, /detail-hopper-pellets/);
+  assert.doesNotMatch(products, /detail-gauge-barrel-nozzle/);
+  assert.doesNotMatch(products, /detail-spool-filament/);
+  assert.match(conceptPage, /ExtruderGallery/);
   assert.match(extruderGallery, /extruder-gallery__clues/);
+  assert.match(extruderGallery, /extruder-gallery--stealth/);
   assert.doesNotMatch(extruderGallery, /extruder-gallery__stage/);
   assert.match(extruderGallery, /extruder-real\.jpg/);
   assert.match(extruderGallery, /detail-hopper-pellets\.webp/);
   assert.match(extruderGallery, /detail-gauge-barrel-nozzle\.webp/);
   assert.match(extruderGallery, /detail-spool-filament\.webp/);
+  // No visible part labels / captions on the stealth reveal.
+  assert.doesNotMatch(extruderGallery, /label:\s*"/);
+  assert.doesNotMatch(extruderGallery, /extruder-gallery__clue-label/);
+  assert.doesNotMatch(extruderGallery, />Hopper<|>Pellets<|>Gauge<|>Spool</);
   assert.doesNotMatch(extruderGallery, /exploded-toolhead/);
   for (const rel of CLUE_PATHS) {
     const abs = join(root, rel);

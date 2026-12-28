@@ -23,6 +23,7 @@ import {
 import {
   CELTIC_MIST_BRAND,
   CELTIC_MIST_LIFESTYLE_SHOES,
+  CELTIC_MIST_PDP_POSITIONING,
   CELTIC_MIST_SIZE_PRICE_CENTS,
   CELTIC_MIST_SLUGS,
   celticMistCatalogProduct,
@@ -547,6 +548,7 @@ export default async function ProductDetailPage({
       {isCelticMist && celticMist && (
         <>
           <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">{CELTIC_MIST_BRAND}</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">{CELTIC_MIST_PDP_POSITIONING}</span>
           <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">{celticMist.noteLabel}</span>
           <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">Buy 2, Get 1 Free</span>
         </>
@@ -812,7 +814,7 @@ export default async function ProductDetailPage({
                 : isTrailMix
                     ? "Collaborative"
                     : isCelticMist
-                      ? `${CELTIC_MIST_BRAND} — From our partner`
+                      ? `${CELTIC_MIST_BRAND} — Footwear disinfectant`
                     : isApparel
                       ? "Apparel"
                       : isGators
@@ -886,10 +888,9 @@ export default async function ProductDetailPage({
               { q: "How much does it cost?", a: "$60 per bag when back in stock." },
               { q: "When will it restock?", a: "We're restocking the next batch soon. Check back on Collaborative." },
             ] : isCelticMist && celticMist ? [
-              { q: "What is Celtic Mist?", a: `${celticMist.note} A botanical freshening spray from our partner brand Celtic Mist — for body, belongings, and everyday spaces, including shoes.` },
-              { q: "Does it work with shoes?", a: "Yes — spray lightly from 6–8 in. onto shoes, sneakers, slides, and gym shoes for a fresh scent. Not for leather, silk, or delicate finishes. Spot-test first." },
-              { q: "Is this a sanitizer?", a: "No. This is a freshening spray for scent and everyday freshness — not a sanitizer, disinfectant, or medicine, and not intended to diagnose, treat, cure, or prevent fungal infections or any disease." },
-              { q: "How do I use it?", a: "Shake well before each use. Spray lightly from 6–8 in. onto body, shoes, clothes, and belongings, then allow to dry. Spot-test skin and fabric first." },
+              { q: "What is Celtic Mist?", a: `${celticMist.note} Celtic Mist is a footwear disinfectant and antibacterial mist from our partner brand — made for shoes, bags, body, and everyday spaces.` },
+              { q: "Does it work with shoes?", a: "Yes — spray lightly from 6–8 in. onto shoes, sneakers, slides, and gym shoes. Not for leather, silk, or delicate finishes. Spot-test first." },
+              { q: "How do I use it?", a: "Shake well before each use. Spray lightly from 6–8 in. onto shoes, clothes, and belongings, then allow to dry. Spot-test skin and fabric first." },
               { q: "What sizes and prices?", a: "2 fl oz for $9.50 and 4 fl oz for $14.50 — matching Celtic Mist’s shop. Buy 2, Get 1 Free on any 3 bottles of the same size (mix and match scents)." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : isApparel && !apparelItem?.comingSoon ? [

@@ -63,7 +63,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4) Celtic Mist → Engineering (Blueprints live at /blueprints) */}
+      {/* 4) Engineering (Celtic Mist lives under Apparel → Accessories) */}
       <div className="bg-white">
         <Suspense
           fallback={

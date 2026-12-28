@@ -2453,8 +2453,8 @@ html.site-dark main .footwear-studio-render .text-\[\#374151\] {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.65rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
 }
 
 .extruder-gallery__clue {
@@ -2495,9 +2495,56 @@ html.site-dark main .footwear-studio-render .text-\[\#374151\] {
   color: #6b7280;
 }
 
+.extruder-gallery__clue-glow {
+  display: none;
+}
+
+/* Stealth concept reveal — dark obsidian + cool blue rim */
+.extruder-concept-page {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 18%, rgba(56, 140, 220, 0.16), transparent 58%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(20, 60, 110, 0.22), transparent 55%),
+    linear-gradient(180deg, #07090d 0%, #0b0f16 48%, #05070b 100%);
+  color: #f4f7fb;
+}
+
+.extruder-concept-mark {
+  filter: drop-shadow(0 0 18px rgba(90, 170, 255, 0.28));
+}
+
+.extruder-gallery--stealth .extruder-gallery__clue-media {
+  background: #0a0d12;
+  box-shadow:
+    0 0 0 1px rgba(120, 180, 255, 0.16),
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    inset 0 0 36px rgba(40, 110, 190, 0.12);
+}
+
+.extruder-gallery--stealth .extruder-gallery__clue-glow {
+  display: block;
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(110, 190, 255, 0.22), transparent 42%),
+    radial-gradient(circle at 80% 85%, rgba(40, 120, 210, 0.18), transparent 48%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.extruder-gallery--stealth .extruder-gallery__clue-inner {
+  z-index: 2;
+  mix-blend-mode: luminosity;
+  opacity: 0.92;
+  filter: contrast(1.08) saturate(0.85);
+}
+
+.extruder-gallery--stealth .extruder-gallery__clue-label {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .extruder-gallery__clues {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.55rem;
   }
 }
