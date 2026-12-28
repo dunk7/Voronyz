@@ -18,6 +18,7 @@ import {
   CELTIC_MIST_LIFESTYLE_SHOES,
   CELTIC_MIST_LIFESTYLE_SHOES_WIDE,
   CELTIC_MIST_PARTNER_LEDE,
+  CELTIC_MIST_PDP_POSITIONING,
   CELTIC_MIST_PRICE_2OZ_CENTS,
   CELTIC_MIST_PRICE_4OZ_CENTS,
   CELTIC_MIST_PRODUCTS,
@@ -27,6 +28,8 @@ import {
   celticMistUnitPriceCents,
   countCelticMistBogoFreeUnits,
   EMERALD_RAIN_SLUG,
+  FOOTWEAR_DISINFECTANT_LABEL,
+  FOOTWEAR_DISINFECTANT_LEDE,
   getCelticMistBogoOffCents,
   getCelticMistProduct,
   isCelticMistSlug,
@@ -66,10 +69,10 @@ test("Celtic Mist catalog matches shopcelticmist.com prices and footwear-first o
   );
   assert.match(CELTIC_MIST_LIFESTYLE_SHOES, /celtic-mist-spray\.webp\?v=/);
   assert.match(CELTIC_MIST_LIFESTYLE_SHOES_WIDE, /celtic-mist-spray\.webp\?v=/);
-  // Homepage must object-contain the full mist-bottle spray (never cover-crop the bottle).
+  // Collaborative / Accessories cards must object-contain mist bottles (never cover-crop).
   assert.match(
     readFileSync(new URL("../app/products/ProductsContent.tsx", import.meta.url), "utf8"),
-    /celtic-mist-photo[\s\S]*?object-contain object-center/,
+    /isCelticMistSlug\(key\)[\s\S]*?object-contain object-center/,
   );
   assert.match(CELTIC_MIST_BOTTLES_TRIO, /bottles-trio\.jpg\?v=/);
 });
@@ -154,74 +157,46 @@ test("Buy 2 Get 1 Free: 3 same-size bottles → 1 free; mix scents OK; mixed siz
   assert.equal(stripeTotal, 2900);
 });
 
-test("homepage Celtic Mist hero and partner copy stay plain and footwear-led", () => {
+test("Accessories listing uses Footwear Disinfectant; partner copy stays footwear-led", () => {
+  assert.equal(FOOTWEAR_DISINFECTANT_LABEL, "Footwear Disinfectant");
+  assert.match(FOOTWEAR_DISINFECTANT_LEDE.toLowerCase(), /antibacterial|mist|shoe/);
   assert.equal(CELTIC_MIST_HERO_EYEBROW, "Made for footwear");
   assert.equal(CELTIC_MIST_HERO_LINE, "Keep every pair fresh");
   assert.doesNotMatch(CELTIC_MIST_HERO_LINE, /smelling/i);
-  assert.doesNotMatch(CELTIC_MIST_HERO_LINE, /shoes you actually wear/i);
   assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /shoes/);
   assert.match(CELTIC_MIST_PARTNER_LEDE.toLowerCase(), /fresh/);
-  assert.doesNotMatch(CELTIC_MIST_PARTNER_LEDE, /\(/);
+  assert.match(CELTIC_MIST_PDP_POSITIONING.toLowerCase(), /disinfectant/);
   assert.ok(CELTIC_MIST_PARTNER_LEDE.split(/\s+/).length <= 12);
 });
 
-test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redirects", () => {
+test("homepage hides Celtic Mist; Accessories lists Footwear Disinfectant; PDP keeps brand", () => {
   const homeSource = readFileSync(
     new URL("../app/products/ProductsContent.tsx", import.meta.url),
     "utf8",
   );
+  // Legacy hash anchors remain for old links; no Celtic Mist section/copy on homepage.
   assert.match(homeSource, /id="celtic-mist"/);
   assert.match(homeSource, /id="aine-fern"/);
-  assert.match(homeSource, /Celtic Mist/);
   assert.doesNotMatch(homeSource, /Áine & Fern/);
-  assert.match(homeSource, /HOME_CELTIC_MIST_TEASER_SLUGS/);
-  assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES/);
-  assert.match(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES_WIDE/);
-  // Homepage drops the bottles-trio block — individual scent cards only.
+  assert.doesNotMatch(homeSource, /HOME_CELTIC_MIST_TEASER_SLUGS/);
+  assert.doesNotMatch(homeSource, /CELTIC_MIST_LIFESTYLE_SHOES/);
+  assert.doesNotMatch(homeSource, /Explore Celtic Mist/);
+  assert.doesNotMatch(homeSource, /home-celtic-mist-heading/);
+  assert.doesNotMatch(homeSource, /celtic-mist-section/);
   assert.doesNotMatch(homeSource, /CELTIC_MIST_BOTTLES_TRIO|bottles-trio/);
-  assert.match(homeSource, /Celtic Mist|celtic-mist-spray|mist bottle spraying/i);
-  assert.match(homeSource, /object-contain object-center/);
-  assert.doesNotMatch(
-    homeSource.slice(
-      homeSource.indexOf('id="celtic-mist"'),
-      homeSource.indexOf('id="engineering"'),
-    ),
-    /celtic-mist-photo[^"]*object-cover/,
-  );
-  assert.doesNotMatch(homeSource, /sneakers/);
-  assert.match(homeSource, /CELTIC_MIST_HERO_LINE/);
-  assert.match(homeSource, /home-celtic-mist-heading[\s\S]*text-\[#121214\]/);
-  assert.doesNotMatch(homeSource, /Freshen the shoes you actually wear/);
-  // Full-color studio — no grey wash / dark overlay / brightness mute on Celtic Mist.
-  assert.match(homeSource, /celtic-mist-section/);
-  assert.match(homeSource, /celtic-mist-photo/);
-  const celticBlock = homeSource.slice(
-    homeSource.indexOf('id="celtic-mist"'),
-    homeSource.indexOf('id="engineering"'),
-  );
-  assert.doesNotMatch(celticBlock, /from-black\/60|bg-neutral-950|brightness-90/);
-  // Teaser cards stay on the white-bg bottle — never hover-swap to black lifestyle shots.
-  assert.doesNotMatch(celticBlock, /lifestyle\.webp/);
-  assert.doesNotMatch(celticBlock, /group-hover:opacity-0/);
-  assert.match(celticBlock, /Full-color bottle only/);
-  // Crisp square architectural corners + CTA beside (never on) the shoe render.
-  assert.match(celticBlock, /celtic-mist-hero/);
-  assert.match(celticBlock, /rounded-\[2px\]/);
-  assert.match(celticBlock, /Explore Celtic Mist/);
-  assert.doesNotMatch(celticBlock, /sm:rounded-3xl/);
-  assert.doesNotMatch(
-    celticBlock,
-    /absolute bottom-0 left-0 right-0[\s\S]*Explore Celtic Mist/,
-  );
-  // Homepage apparel studio lives above ProductsContent; Celtic Mist stays here.
-  // Duplicate apparel teasers are omitted on home via omitHomeApparelTeaser.
   assert.match(homeSource, /omitHomeApparelTeaser/);
-  const stlIdx = homeSource.indexOf('id="stl-files"');
-  const celticIdx = homeSource.indexOf('id="celtic-mist"');
-  const engineeringIdx = homeSource.indexOf('id="engineering"');
-  assert.equal(stlIdx, -1, "Blueprints are tucked at /blueprints, not homepage");
-  assert.ok(celticIdx > -1 && engineeringIdx > -1);
-  assert.ok(celticIdx < engineeringIdx);
+  assert.match(homeSource, /EngineeringGearCard/);
+  assert.equal(homeSource.indexOf('id="stl-files"'), -1, "Blueprints are tucked at /blueprints, not homepage");
+  assert.ok(homeSource.indexOf('id="engineering"') > -1);
+
+  const apparelHub = readFileSync(
+    new URL("../app/apparel/ApparelHubContent.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(apparelHub, /FOOTWEAR_DISINFECTANT_LABEL/);
+  assert.match(apparelHub, /id="accessories"/);
+  assert.match(apparelHub, /EMERALD_RAIN_SLUG/);
+  assert.doesNotMatch(apparelHub, />Celtic Mist</);
 
   const pdpSource = readFileSync(
     new URL("../app/products/[slug]/page.tsx", import.meta.url),
@@ -230,6 +205,7 @@ test("homepage Celtic Mist section keeps placement; old Áine & Fern slug redire
   assert.match(pdpSource, /isCelticMist/);
   assert.match(pdpSource, /fit=\{[^}]*isCelticMist[^}]*"contain"/);
   assert.match(pdpSource, /Celtic Mist/);
+  assert.match(pdpSource, /CELTIC_MIST_PDP_POSITIONING/);
   assert.doesNotMatch(pdpSource, /footwear front and center/);
 
   // PDP gallery must skip footwear recolor / white-studio wash for mist bottles.

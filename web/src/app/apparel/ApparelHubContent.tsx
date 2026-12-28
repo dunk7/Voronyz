@@ -12,6 +12,14 @@ import ApparelProductGrid, {
   type ApparelGridProduct,
 } from "@/components/apparel/ApparelProductGrid";
 import LogoLoader from "@/components/ui/LogoLoader";
+import {
+  CELTIC_MIST_PRICE_2OZ_CENTS,
+  CELTIC_MIST_SIZES,
+  EMERALD_RAIN_SLUG,
+  FOOTWEAR_DISINFECTANT_LABEL,
+  FOOTWEAR_DISINFECTANT_LEDE,
+  getCelticMistProduct,
+} from "@/lib/celticMist";
 
 function toGridProduct(
   item: (typeof APPAREL_CATALOG)[number],
@@ -42,10 +50,26 @@ export default function ApparelHubContent() {
     [],
   );
 
-  const accessoryProducts = useMemo(
-    () => getStandaloneApparelItems().map(toGridProduct),
-    [],
-  );
+  const accessoryProducts = useMemo((): ApparelGridProduct[] => {
+    const standalone = getStandaloneApparelItems().map(toGridProduct);
+    const mist = getCelticMistProduct(EMERALD_RAIN_SLUG);
+    if (!mist) return standalone;
+    return [
+      ...standalone,
+      {
+        id: "accessories-footwear-disinfectant",
+        slug: mist.slug,
+        name: FOOTWEAR_DISINFECTANT_LABEL,
+        description: FOOTWEAR_DISINFECTANT_LEDE,
+        priceCents: CELTIC_MIST_PRICE_2OZ_CENTS,
+        currency: "usd",
+        cover: mist.thumbnail,
+        colors: [...mist.primaryColors],
+        sizes: [...CELTIC_MIST_SIZES],
+        subcategory: "accessories",
+      },
+    ];
+  }, []);
 
   useEffect(() => {
     if (!filtersOpen) return;
@@ -164,7 +188,7 @@ export default function ApparelHubContent() {
                   Accessories
                 </h2>
                 <p className="mt-2 max-w-md text-sm text-neutral-500">
-                  Extra pieces that round out the look.
+                  Finishing pieces for the kit — including footwear care.
                 </p>
               </div>
               <span className="text-xs tabular-nums text-neutral-400">

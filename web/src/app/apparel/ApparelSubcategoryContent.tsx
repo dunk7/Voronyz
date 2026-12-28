@@ -96,7 +96,7 @@ export default function ApparelSubcategoryContent({
       .map((product) => {
         const meta = getApparelItem(product.slug);
         if (!meta || meta.subcategory !== subcategoryId) return null;
-        return {
+        const item: ApparelGridProduct = {
           id: product.id,
           slug: product.slug,
           name: product.name,
@@ -107,7 +107,8 @@ export default function ApparelSubcategoryContent({
           colors: product.primaryColors?.length ? product.primaryColors : meta.colors,
           sizes: product.sizes?.length ? product.sizes : meta.sizes,
           cover: product.thumbnail || meta.image || (product.images?.[0] ?? meta.image),
-        } satisfies ApparelGridProduct;
+        };
+        return item;
       })
       .filter((product): product is ApparelGridProduct => product !== null);
 

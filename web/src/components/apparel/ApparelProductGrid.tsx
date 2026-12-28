@@ -14,7 +14,8 @@ export type ApparelGridProduct = {
   cover: string;
   colors: string[];
   sizes: string[];
-  subcategory: ApparelSubcategoryId;
+  /** Apparel subcategory, or Accessories hub listings (e.g. Footwear Disinfectant). */
+  subcategory: ApparelSubcategoryId | "accessories";
 };
 
 type ApparelProductGridProps = {

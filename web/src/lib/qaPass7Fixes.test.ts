@@ -104,7 +104,7 @@ test("mobile sticky ATC hides for footer; FAQ uses padding instead", () => {
 
 test("Celtic Mist partner card is white studio with square corners", () => {
   const pdp = read("app/products/[slug]/page.tsx");
-  assert.match(pdp, /CELTIC_MIST_BRAND\}\s*—\s*From our partner/);
+  assert.match(pdp, /CELTIC_MIST_BRAND\}\s*—\s*Footwear disinfectant/);
   assert.match(pdp, /isCelticMist\s*\?\s*"bg-\[#FFFFFF\] text-\[#111111\]/);
   assert.match(pdp, /rounded-\[2px\].*ring-1 ring-black\/10 bg-\[#FFFFFF\]/s);
 });

@@ -56,7 +56,7 @@ test("P2: Winter pair promo is removed (no banner, popup, or cart discount)", ()
 
 test("P2: leftover homepage / filament / mobile controls are ≤2px square", () => {
   const products = read("app/products/ProductsContent.tsx");
-  assert.match(products, /ExtruderGallery/);
+  assert.match(products, /EngineeringGearCard/);
   assert.match(
     products,
     /aspect-square w-full overflow-hidden rounded-\[2px\] bg-white ring-1 ring-black\/5 shadow-\[0_10px_28px/,
@@ -69,6 +69,7 @@ test("P2: leftover homepage / filament / mobile controls are ≤2px square", () 
   const extruderCss = read("app/globals.css");
   assert.match(extruderCss, /\.extruder-gallery__clue-media\s*\{[^}]*border-radius:\s*2px/s);
   assert.match(extruderCss, /\.extruder-gallery__clues/);
+  assert.match(extruderCss, /\.extruder-gallery--stealth/);
 
   const quiz = read("components/apparel/TakeTheQuizPromo.tsx");
   assert.match(quiz, /rounded-\[2px\] bg-neutral-900/);

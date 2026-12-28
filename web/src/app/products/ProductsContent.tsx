@@ -28,27 +28,15 @@ import HomeSecondaryLinks from "@/components/HomeSecondaryLinks";
 import FootwearBrowse from "@/components/footwear/FootwearBrowse";
 import FootwearShelfWall from "@/components/footwear/FootwearShelfWall";
 import HomeFootwearHighlights from "@/components/footwear/HomeFootwearHighlights";
-import ExtruderGallery from "@/components/engineering/ExtruderGallery";
+import EngineeringGearCard from "@/components/engineering/EngineeringGearCard";
 import { GATORS_SLUG, GATORS_THUMBNAIL_URL } from "@/lib/gators";
-import {
-  CELTIC_MIST_HERO_EYEBROW,
-  CELTIC_MIST_HERO_LINE,
-  CELTIC_MIST_LIFESTYLE_SHOES,
-  CELTIC_MIST_LIFESTYLE_SHOES_WIDE,
-  CELTIC_MIST_PARTNER_LEDE,
-  CELTIC_MIST_PARTNER_SUPPORT,
-  CELTIC_MIST_SLUGS,
-  isCelticMistSlug,
-} from "@/lib/celticMist";
+import { isCelticMistSlug } from "@/lib/celticMist";
 
 /** Homepage apparel teaser — a couple of highlights, not the full catalog. */
 const HOME_APPAREL_TEASER_SLUGS = [
   "voronyz-oversized-tee",
   "voronyz-core-hoodie",
 ] as const;
-
-/** Homepage Celtic Mist teaser — footwear-first partner sprays (Collaborative /health). */
-const HOME_CELTIC_MIST_TEASER_SLUGS = [...CELTIC_MIST_SLUGS] as const;
 
 /** Keep framed product art fully visible — mist, STL, apparel (no crop-zoom). */
 function productCardImageFitClass(slug: string): string {
@@ -462,8 +450,8 @@ export default function ProductsContent({
           /* ── Product grid (Engineering / Collaborative / search) ── */
           <>
           {isEngineeringCatalog ? (
-            <div className="mx-auto mb-8 max-w-2xl sm:mb-10">
-              <ExtruderGallery headingId="engineering-extruder-gallery" />
+            <div className="mx-auto mb-8 grid max-w-md grid-cols-1 gap-4 sm:mb-10">
+              <EngineeringGearCard />
             </div>
           ) : null}
           <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
@@ -536,117 +524,9 @@ export default function ProductsContent({
           </>
         )}
 
-        {isHomeFootwearTeaser ? (
-          <section
-            id="celtic-mist"
-            aria-labelledby="home-celtic-mist-heading"
-            className="home-lab-section celtic-mist-section"
-            data-celtic-mist-studio=""
-          >
-            <div className="tech-grid tech-grid--arch" aria-hidden />
-            {/* Legacy hash target so /#aine-fern still lands on this partner block. */}
-            <span id="aine-fern" className="sr-only" aria-hidden="true" />
-            <div className="home-lab-section__inner">
-            <div className="mb-8 sm:mb-10 text-center max-w-3xl mx-auto">
-              <h2
-                id="home-celtic-mist-heading"
-                className="text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#121214] text-center"
-              >
-                Celtic Mist
-              </h2>
-              <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-neutral-600">
-                {CELTIC_MIST_PARTNER_LEDE}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-500">
-                {CELTIC_MIST_PARTNER_SUPPORT}
-              </p>
-            </div>
-            {/* Shoe render fully uncovered — copy/CTA sit beside the photo, never on top. */}
-            <div className="mx-auto w-full max-w-5xl space-y-3 sm:space-y-6">
-              <div className="celtic-mist-hero grid overflow-hidden rounded-[2px] bg-white ring-1 ring-black/10 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,0.9fr)]">
-                <Link
-                  href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
-                  prefetch
-                  className="group relative block aspect-[4/3] w-full cursor-pointer bg-white sm:aspect-auto sm:min-h-[22rem]"
-                  aria-label="Explore Celtic Mist"
-                >
-                  <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
-                  <SoftImage
-                    src={CELTIC_MIST_LIFESTYLE_SHOES}
-                    alt="Celtic Mist Emerald Rain mist bottle spraying Voronyz Dragonflies — full uncropped scene"
-                    fill
-                    className="celtic-mist-photo object-contain object-center transition-transform duration-500 group-hover:scale-[1.02] sm:hidden"
-                    sizes="100vw"
-                  />
-                  <SoftImage
-                    src={CELTIC_MIST_LIFESTYLE_SHOES_WIDE}
-                    alt="Celtic Mist Emerald Rain mist bottle spraying Voronyz Dragonflies — full uncropped scene"
-                    fill
-                    className="celtic-mist-photo hidden object-contain object-center transition-transform duration-500 group-hover:scale-[1.02] sm:block"
-                    sizes="40rem"
-                  />
-                </Link>
-                <div className="flex flex-col justify-center gap-3 bg-[#FFFFFF] px-5 py-6 sm:px-8 sm:py-10">
-                  <p className="text-xs font-medium uppercase tracking-[0.18em] text-neutral-600">
-                    {CELTIC_MIST_HERO_EYEBROW}
-                  </p>
-                  <p className="text-lg font-semibold tracking-tight text-[#121214] sm:text-2xl">
-                    {CELTIC_MIST_HERO_LINE}
-                  </p>
-                  <Link
-                    href={`/products/${HOME_CELTIC_MIST_TEASER_SLUGS[0]}`}
-                    prefetch
-                    className="inline-flex h-9 w-fit cursor-pointer items-center justify-center rounded-[2px] bg-[#0b0b0d] px-4 text-[11px] font-bold uppercase tracking-[0.14em] text-white sm:h-10 sm:px-5 sm:text-xs"
-                  >
-                    Explore Celtic Mist
-                  </Link>
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
-                {HOME_CELTIC_MIST_TEASER_SLUGS.flatMap((slug) => {
-                  const p = getHealthCatalogSeed().find(
-                    (item) => (item.slug || "").trim().toLowerCase() === slug,
-                  );
-                  return p ? [p] : [];
-                }).map((p) => {
-                  const slugKey = (p.slug || "").trim().toLowerCase();
-                  // Full-color bottle only — never hover-swap to black studio lifestyle shots.
-                  const { cover } = getImages(p);
-                  // Compact teaser label: scent name only (full title lives on the PDP).
-                  const scentLabel = p.name.replace(/\s+Freshening Spray$/i, "");
-                  return (
-                    <Link
-                      key={p.id}
-                      href={`/products/${p.slug}`}
-                      prefetch
-                      className="celtic-mist-card group block w-full min-w-0 outline-none cursor-pointer transition-all duration-200 active:scale-[0.98]"
-                    >
-                      <div className="relative aspect-square w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10">
-                        <span className="celtic-mist-photo-plate absolute inset-0 bg-white" aria-hidden />
-                        <div className="absolute inset-0">
-                          <SoftImage
-                            key={cover}
-                            src={cover}
-                            alt={p.name}
-                            fill
-                            className={`celtic-mist-photo ${productCardImageFitClass(slugKey)} transition-all duration-500 group-hover:scale-105`}
-                            sizes="(max-width: 640px) 33vw, 20rem"
-                          />
-                        </div>
-                      </div>
-                      <div className="mt-2 px-0.5 text-center sm:mt-4">
-                        <h3 className="text-[11px] leading-snug font-semibold text-neutral-900 transition-colors group-hover:text-black line-clamp-2 sm:text-[15px] sm:leading-normal">
-                          {scentLabel}
-                        </h3>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-            </div>
-          </section>
-        ) : null}
+        {/* Celtic Mist lives under Apparel → Accessories as "Footwear Disinfectant". */}
+        <span id="aine-fern" className="sr-only" aria-hidden="true" />
+        <span id="celtic-mist" className="sr-only" aria-hidden="true" />
 
         {isHomeFootwearTeaser ? (
           <section
@@ -667,11 +547,8 @@ export default function ProductsContent({
                   In-house TPU AIR. Footwear printed on demand.
                 </p>
               </div>
-              <div className="mx-auto mb-8 max-w-2xl sm:mb-10">
-                <ExtruderGallery headingId="home-engineering-extruder-gallery" />
-              </div>
-              {/* Filament first — Blueprints live at /blueprints, not beside footwear. */}
-              <div className="mx-auto grid max-w-md grid-cols-1 gap-4 sm:gap-6">
+              {/* Filament first + 2D gear concept — hopper/gauge teasers live only on /accessories/concept. */}
+              <div className="mx-auto grid max-w-2xl grid-cols-2 gap-4 sm:gap-6">
                 {getAccessoryCatalogSeed()
                   .filter((p) => (p.slug || "").trim().toLowerCase() === FILAMENT_SLUG)
                   .map((p) => {
@@ -693,7 +570,7 @@ export default function ProductsContent({
                             className={`${productCardImageFitClass(slugKey)} transition-all duration-500 ${
                               alt ? "group-hover:opacity-0" : "group-hover:scale-105"
                             }`}
-                            sizes="(max-width: 768px) 80vw, 24rem"
+                            sizes="(max-width: 768px) 45vw, 18rem"
                           />
                           {alt && (
                             <SoftImage
@@ -703,7 +580,7 @@ export default function ProductsContent({
                               fill
                               showLogoPlaceholder={false}
                               className={`${productCardImageFitClass(slugKey)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
-                              sizes="(max-width: 768px) 80vw, 24rem"
+                              sizes="(max-width: 768px) 45vw, 18rem"
                               loading="lazy"
                             />
                           )}
@@ -723,6 +600,7 @@ export default function ProductsContent({
                       </Link>
                     );
                   })}
+                <EngineeringGearCard />
               </div>
 
               <div className="mt-8 sm:mt-10 flex justify-center">
