@@ -108,13 +108,13 @@ const LOCKED_CUTOUTS = {
   /**
    * Transparent cutouts for the homepage rail (architectural grid stage).
    * PDP / shelf / OG / STL use the studio `#FFFFFF` stills under
-   * `slip-ons/{color}/hero-v658.webp` (+ angle-01-v658..05). Assets are heel-LEFT /
+   * `slip-ons/{color}/hero-v659.webp` (+ angle-01-v659..05). Assets are heel-LEFT /
    * toe-RIGHT (never mirrorX). Filenames are versioned to bust immutable CDN caches.
    */
   "slip-ons": {
-    black: "/images/showroom/slip-ons/black/cutout/hero-v658.webp",
-    green: "/images/showroom/slip-ons/green/cutout/hero-v658.webp",
-    white: "/images/showroom/slip-ons/white/cutout/hero-v658.webp",
+    black: "/images/showroom/slip-ons/black/cutout/hero-v659.webp",
+    green: "/images/showroom/slip-ons/green/cutout/hero-v659.webp",
+    white: "/images/showroom/slip-ons/white/cutout/hero-v659.webp",
   },
   /**
    * Transparent side-profile cutouts for the homepage rail (architectural grid).
@@ -283,14 +283,14 @@ const SLIDES_PDP_FRAMES = [
   "sole",
 ] as const;
 
-/** Sport Clogs studio frames — `-v658` busts PR #658 immutable CDN caches. */
+/** Sport Clogs studio frames — `-v659` busts immutable CDN caches. */
 const MULTI_ANGLE_PDP_FRAMES = [
-  "hero-v658",
-  "angle-01-v658",
-  "angle-02-v658",
-  "angle-03-v658",
-  "angle-04-v658",
-  "angle-05-v658",
+  "hero-v659",
+  "angle-01-v659",
+  "angle-02-v659",
+  "angle-03-v659",
+  "angle-04-v659",
+  "angle-05-v659",
 ] as const;
 
 /** Apocalypse Boots c7h-ab Size 11 studio cutouts — locked camera across colorways. */

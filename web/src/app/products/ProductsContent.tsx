@@ -83,7 +83,7 @@ const productMeta: Record<string, {
     altImage: "/images/showroom/dragonflies/black/front_34.webp",
   },
   "slip-ons": {
-    altImage: "/images/showroom/slip-ons/black/angle-01-v658.webp",
+    altImage: "/images/showroom/slip-ons/black/angle-01-v659.webp",
   },
   "apocalypse-boots": {
     altImage: "/images/showroom/apocalypse-boots/black/front_34.webp",

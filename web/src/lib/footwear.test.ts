@@ -80,7 +80,7 @@ test("showroom gallery alts stay frame-specific across colorways", () => {
   assert.notEqual(side, front);
   assert.match(
     footwearShowroomImageAlt(
-      "/images/showroom/slip-ons/black/angle-01-v658.webp",
+      "/images/showroom/slip-ons/black/angle-01-v659.webp",
       "Sport Clogs",
     ),
     /Sport Clogs/,
@@ -350,7 +350,7 @@ test("slip-ons color heroes exist on disk; live colors are locked showroom heroe
   assert.equal(mapped.bisque, undefined);
   assert.equal(
     SLIP_ONS_COLOR_IMAGES.white,
-    "/images/showroom/slip-ons/white/hero-v658.webp",
+    "/images/showroom/slip-ons/white/hero-v659.webp",
   );
 });
 
