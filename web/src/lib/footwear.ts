@@ -268,6 +268,10 @@ export const V3_SLIDES_META_DESCRIPTION =
 export const V3_SLIDES_HOW_ITS_MADE =
   "Each pair is 3D-printed in foamed TPU AIR — soft underfoot, light on the foot, and engineered for everyday performance.";
 
+/** Fit & comfort strength — Recovery Air Slides FAQ / PDP details accordion. */
+export const V3_SLIDES_FIT_COMFORT =
+  "The strap is anatomically contoured to wrap the midfoot and clear a high medial instep ridge — secure without pinching or cutting off circulation.";
+
 /** Core footwear catalog — used as an immediate client seed when /api/search is slow or down. */
 export type FootwearCatalogItem = {
   slug: string;

@@ -15,6 +15,7 @@ import {
   FOOTWEAR_CATALOG,
   FOOTWEAR_SLUGS,
   RECOVERY_AIR_SLIDES_NAME,
+  V3_SLIDES_FIT_COMFORT,
   SLIP_ONS_COLOR_IMAGES,
   SLIP_ONS_PRIMARY_COLORS,
   SLIP_ONS_VARIANTS,
@@ -53,6 +54,16 @@ test("v3-slides visible name is Recovery Air Slides (Nike-style, no Voronyz pref
   assert.match(productPage, /Recovery Air Slides/);
   assert.doesNotMatch(productPage, /titleName: "V3 Slides/);
   assert.doesNotMatch(productPage, /One-Piece Lattice/);
+});
+
+test("v3-slides FAQ highlights anatomically contoured strap for high medial instep", () => {
+  assert.match(V3_SLIDES_FIT_COMFORT, /anatomically contoured/i);
+  assert.match(V3_SLIDES_FIT_COMFORT, /medial instep/i);
+  assert.match(V3_SLIDES_FIT_COMFORT, /without pinching/i);
+  assert.match(V3_SLIDES_FIT_COMFORT, /circulation/i);
+  assert.doesNotMatch(V3_SLIDES_FIT_COMFORT, /small-batch|cheap/i);
+  assert.match(productPage, /V3_SLIDES_FIT_COMFORT/);
+  assert.match(productPage, /Fit & Comfort/);
 });
 
 test("showroom gallery alts stay frame-specific across colorways", () => {

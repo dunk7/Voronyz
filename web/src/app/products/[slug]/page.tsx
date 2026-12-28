@@ -84,6 +84,7 @@ import {
   SLIP_ONS_SHOWROOM_IMAGES,
   SPORT_CLOGS_NAME,
   V3_SLIDES_DESCRIPTION,
+  V3_SLIDES_FIT_COMFORT,
   V3_SLIDES_HERO_IMAGE,
   V3_SLIDES_HOW_ITS_MADE,
   V3_SLIDES_IMAGES,
@@ -941,6 +942,7 @@ export default async function ProductDetailPage({
             ] : [
               { q: "What are Recovery Air Slides?", a: "Voronyz Recovery Air Slides are 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight footwear made for comfort, durability, and everyday wear at voronyz.com." },
               { q: "What colors are available?", a: "Black, White, and Alien Green." },
+              { q: "Fit & Comfort", a: V3_SLIDES_FIT_COMFORT },
               { q: "What if my size doesn't fit?", a: "They're going to fit and also be extremely comfortable. Trust the process." },
               { q: "Are they waterproof?", a: "Yes. 100% waterproof. Throw them in your washer to clean!" },
               { q: "How long does production take?", a: "Each pair is 3D-printed to order in about a day, then ships the next business day." },
