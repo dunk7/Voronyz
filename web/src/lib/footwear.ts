@@ -25,14 +25,14 @@ export const ALIEN_RUNNERS_PRICE_CENTS = 5500; // $55
 export const SLIP_ONS_WHITE_AD_IMAGE = "/products/slip-ons/white-ad.jpg";
 
 /** Locked toe-RIGHT showroom heroes for Sport Clogs / Dragonflies.
- *  `-v658` filenames bust the immutable CDN cache after PR #658 re-renders. */
+ *  `-v659` filenames bust the immutable CDN cache after the facing/color rebuild. */
 export const SLIP_ONS_SHOWROOM_IMAGES = [
-  "/images/showroom/slip-ons/black/hero-v658.webp",
-  "/images/showroom/slip-ons/black/angle-01-v658.webp",
-  "/images/showroom/slip-ons/black/angle-02-v658.webp",
-  "/images/showroom/slip-ons/black/angle-03-v658.webp",
-  "/images/showroom/slip-ons/black/angle-04-v658.webp",
-  "/images/showroom/slip-ons/black/angle-05-v658.webp",
+  "/images/showroom/slip-ons/black/hero-v659.webp",
+  "/images/showroom/slip-ons/black/angle-01-v659.webp",
+  "/images/showroom/slip-ons/black/angle-02-v659.webp",
+  "/images/showroom/slip-ons/black/angle-03-v659.webp",
+  "/images/showroom/slip-ons/black/angle-04-v659.webp",
+  "/images/showroom/slip-ons/black/angle-05-v659.webp",
 ] as const;
 
 /** Dragonflies — locked toe-RIGHT white-studio set (side_lateral hero first). */
@@ -65,11 +65,11 @@ export const APOCALYPSE_BOOTS_SHOWROOM_IMAGES = [
  * keep their studio square shots.
  */
 export const SLIP_ONS_COLOR_IMAGES: Record<string, string> = {
-  black: "/images/showroom/slip-ons/black/hero-v658.webp",
+  black: "/images/showroom/slip-ons/black/hero-v659.webp",
   grey: "/products/slip-ons/color-grey.jpg",
   gray: "/products/slip-ons/color-grey.jpg",
-  white: "/images/showroom/slip-ons/white/hero-v658.webp",
-  green: "/images/showroom/slip-ons/green/hero-v658.webp",
+  white: "/images/showroom/slip-ons/white/hero-v659.webp",
+  green: "/images/showroom/slip-ons/green/hero-v659.webp",
   orange: "/products/slip-ons/color-orange.jpg",
   pink: "/products/slip-ons/color-pink.jpg",
 };
@@ -252,7 +252,7 @@ export function footwearShowroomImageAlt(
       .split("/")
       .pop()
       ?.replace(/\.(webp|jpe?g|png|gif|avif)$/i, "")
-      // Strip cache-bust suffixes like `-v658` so alt maps still resolve.
+      // Strip cache-bust suffixes like `-v658` / `-v659` so alt maps still resolve.
       ?.replace(/-v\d+$/i, "")
       ?.toLowerCase() || "hero";
   const angle = SHOWROOM_FRAME_ALT[frame] || "studio view";
