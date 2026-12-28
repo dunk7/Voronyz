@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import TakeTheQuizPromo from "@/components/apparel/TakeTheQuizPromo";
+import AboutNameOrigin from "@/components/about/AboutNameOrigin";
 import AboutStory from "@/components/about/AboutStory";
 
 export const revalidate = 60;
@@ -7,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Voronyz — About",
   description:
-    "Voronyz is a next-generation 3D-printed footwear brand engineering precision Voronoi lattice Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, and Apocalypse Boots. Learn our story at voronyz.com.",
+    "Voronyz takes its name from the Voronoi pattern. Learn how that geometry shapes our 3D-printed footwear and lattice structures — Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, and Apocalypse Boots.",
   alternates: { canonical: "/about" },
 };
 
@@ -21,6 +22,8 @@ export default function AboutPage() {
         </div>
 
         <AboutStory priority />
+
+        <AboutNameOrigin />
 
         <TakeTheQuizPromo />
       </div>
