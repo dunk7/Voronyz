@@ -65,8 +65,8 @@ test("products footwear breadcrumb is monochrome dark, not orange", () => {
 test("Sport Clogs angle-01 assets exist for every color + cutout", () => {
   for (const color of ["black", "green", "white"]) {
     for (const path of [
-      `images/showroom/slip-ons/${color}/angle-01.webp`,
-      `images/showroom/slip-ons/${color}/cutout/angle-01.webp`,
+      `images/showroom/slip-ons/${color}/angle-01-v658.webp`,
+      `images/showroom/slip-ons/${color}/cutout/angle-01-v658.webp`,
     ]) {
       assert.ok(existsSync(join(publicRoot, path)), path);
     }

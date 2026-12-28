@@ -108,13 +108,13 @@ const LOCKED_CUTOUTS = {
   /**
    * Transparent cutouts for the homepage rail (architectural grid stage).
    * PDP / shelf / OG / STL use the studio `#FFFFFF` stills under
-   * `slip-ons/{color}/hero.webp` (+ angle-01..05). Assets are heel-LEFT /
-   * toe-RIGHT (never mirrorX).
+   * `slip-ons/{color}/hero-v658.webp` (+ angle-01-v658..05). Assets are heel-LEFT /
+   * toe-RIGHT (never mirrorX). Filenames are versioned to bust immutable CDN caches.
    */
   "slip-ons": {
-    black: "/images/showroom/slip-ons/black/cutout/hero.webp",
-    green: "/images/showroom/slip-ons/green/cutout/hero.webp",
-    white: "/images/showroom/slip-ons/white/cutout/hero.webp",
+    black: "/images/showroom/slip-ons/black/cutout/hero-v658.webp",
+    green: "/images/showroom/slip-ons/green/cutout/hero-v658.webp",
+    white: "/images/showroom/slip-ons/white/cutout/hero-v658.webp",
   },
   /**
    * Transparent side-profile cutouts for the homepage rail (architectural grid).
@@ -155,11 +155,11 @@ const ALIEN_BY_COLOR = lockedColorways("alien-runners");
 const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
     black: "/images/showroom/apparel/tee-black.webp",
-    white: "/images/showroom/apparel/tee-white.webp",
+    white: "/images/showroom/apparel/tee-white-v2.webp",
     grey: "/images/showroom/apparel/tee-grey.webp",
   },
   "voronyz-core-hoodie": {
-    black: "/images/showroom/apparel/hoodie-black.webp",
+    black: "/images/showroom/apparel/hoodie-black-v2.webp",
     white: "/images/showroom/apparel/hoodie-white.webp",
     grey: "/images/showroom/apparel/hoodie-grey.webp",
   },
@@ -283,13 +283,14 @@ const SLIDES_PDP_FRAMES = [
   "sole",
 ] as const;
 
+/** Sport Clogs studio frames — `-v658` busts PR #658 immutable CDN caches. */
 const MULTI_ANGLE_PDP_FRAMES = [
-  "hero",
-  "angle-01",
-  "angle-02",
-  "angle-03",
-  "angle-04",
-  "angle-05",
+  "hero-v658",
+  "angle-01-v658",
+  "angle-02-v658",
+  "angle-03-v658",
+  "angle-04-v658",
+  "angle-05-v658",
 ] as const;
 
 /** Apocalypse Boots c7h-ab Size 11 studio cutouts — locked camera across colorways. */

@@ -128,6 +128,19 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     assert.doesNotMatch(rackSrc, /setProgress\(/);
     assert.match(cssSrc, /content-visibility:\s*visible/);
     assert.match(cssSrc, /\.handrail-piece--hoodie\s+\.handrail-garment/);
+    // Hood tip must never clip — contain + generous top pad, no garment overflow:hidden.
+    assert.match(
+      cssSrc,
+      /\.handrail-garment(?:__img| img)\s*\{[^}]*object-fit:\s*contain/s,
+    );
+    assert.match(
+      cssSrc,
+      /\.handrail-piece--hoodie\s+\.handrail-garment\s*\{[^}]*padding:\s*10%/s,
+    );
+    assert.doesNotMatch(
+      cssSrc,
+      /\.handrail-garment\s*\{[^}]*overflow:\s*hidden/s,
+    );
   });
 
   test("tees and hoodies stay face-forward — no profile rotateY twist", () => {
@@ -142,9 +155,9 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     );
     for (const name of [
       "tee-black.webp",
-      "tee-white.webp",
+      "tee-white-v2.webp",
       "tee-grey.webp",
-      "hoodie-black.webp",
+      "hoodie-black-v2.webp",
       "hoodie-white.webp",
       "hoodie-grey.webp",
     ]) {
@@ -165,9 +178,9 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     );
     // Damaged bake was ~3KB (tee) / ~9KB (hoodie) with sleeves erased.
     // Intact remattes land well above those floors while staying ≤60KB.
-    const tee = statSync(join(apparelDir, "tee-white.webp")).size;
+    const tee = statSync(join(apparelDir, "tee-white-v2.webp")).size;
     const hoodie = statSync(join(apparelDir, "hoodie-white.webp")).size;
-    assert.ok(tee >= 5 * 1024, `tee-white.webp is only ${tee}B`);
+    assert.ok(tee >= 5 * 1024, `tee-white-v2.webp is only ${tee}B`);
     assert.ok(hoodie >= 10 * 1024, `hoodie-white.webp is only ${hoodie}B`);
   });
 });
