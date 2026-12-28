@@ -44,7 +44,7 @@ export function getProductThumbnail(input: { slug?: string; images?: unknown }):
   if (input.slug === "dragonfly") {
     return "/images/showroom/dragonflies/black/side_lateral.webp";
   }
-  if (input.slug === "slip-ons") return "/images/showroom/slip-ons/black/hero.webp";
+  if (input.slug === "slip-ons") return "/images/showroom/slip-ons/black/hero-v658.webp";
   if (input.slug === "apocalypse-boots") {
     return "/images/showroom/apocalypse-boots/black/hero.webp";
   }

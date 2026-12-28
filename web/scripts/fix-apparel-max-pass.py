@@ -30,11 +30,11 @@ HOODIE_FRONTS = [
 ]
 
 RACK_FROM_PDP = {
-    "tee-white.webp": "shirt-front-white-v3.jpg",
+    "tee-white-v2.webp": "shirt-front-white-v4.jpg",
     "tee-black.webp": "shirt-front-v3.jpg",
     "tee-grey.webp": "shirt-front-grey-v4.jpg",
     "hoodie-white.webp": "hoodie-atelier-white-front-logo.jpg",
-    "hoodie-black.webp": "hoodie-atelier-black-front-logo.jpg",
+    "hoodie-black-v2.webp": "hoodie-atelier-black-front-logo.jpg",
     "hoodie-grey.webp": "hoodie-atelier-grey-front-logo.jpg",
 }
 
@@ -253,11 +253,11 @@ def main() -> None:
             print(f"skip missing {name}")
 
     print("=== upgrade white tee PDP ===")
-    white = PDP / "shirt-front-white-v3.jpg"
+    white = PDP / "shirt-front-white-v4.jpg"
     if white.exists():
         upgrade_white_tee(white)
     else:
-        print("skip missing shirt-front-white-v3.jpg")
+        print("skip missing shirt-front-white-v4.jpg")
 
     # Also normalize black/grey tee framing so rack scale matches.
     print("=== normalize black/grey tee framing ===")

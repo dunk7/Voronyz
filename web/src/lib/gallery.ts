@@ -136,20 +136,20 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   // —— Sport Clogs (cleanest current studio set; real-STL upgrades arriving separately) ——
   {
     id: "sport-clogs-hero",
-    src: "/images/showroom/slip-ons/black/hero.webp",
+    src: "/images/showroom/slip-ons/black/hero-v658.webp",
     alt: "Black Voronyz Sport Clogs dead-straight side-lateral studio render on white",
     caption: "Sport Clogs",
     layout: "square",
   },
   {
     id: "sport-clogs-angle-01",
-    src: "/images/showroom/slip-ons/black/angle-01.webp",
+    src: "/images/showroom/slip-ons/black/angle-01-v658.webp",
     alt: "Black Voronyz Sport Clogs three-quarter studio render on pure white",
     layout: "square",
   },
   {
     id: "sport-clogs-angle-02",
-    src: "/images/showroom/slip-ons/black/angle-02.webp",
+    src: "/images/showroom/slip-ons/black/angle-02-v658.webp",
     alt: "Black Voronyz Sport Clogs alternate studio angle on white backdrop",
     layout: "square",
   },

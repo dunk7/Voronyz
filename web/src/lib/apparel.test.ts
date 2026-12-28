@@ -101,8 +101,8 @@ test("white oversized tee uses the black-logo front and VORONYZ back", () => {
   const tee = getApparelItem("voronyz-oversized-tee");
   assert.ok(tee);
   assert.deepEqual(getApparelImagesForColor(tee, "white"), [
-    "/products/apparel/shirt-front-white-v3.jpg",
-    "/products/apparel/shirt-back-white-voronyz.jpg",
+    "/products/apparel/shirt-front-white-v4.jpg",
+    "/products/apparel/shirt-back-white-voronyz-v2.jpg",
   ]);
   assert.deepEqual(getApparelImagesForColor(tee, "black"), [
     "/products/apparel/shirt-front-v3.jpg",
