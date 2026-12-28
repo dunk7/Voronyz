@@ -135,7 +135,7 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     );
     assert.match(
       cssSrc,
-      /\.handrail-piece--hoodie\s+\.handrail-garment\s*\{[^}]*padding:\s*10%/s,
+      /\.handrail-piece--hoodie\s+\.handrail-garment\s*\{[^}]*padding:\s*16%/s,
     );
     assert.doesNotMatch(
       cssSrc,
@@ -145,7 +145,23 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
 
   test("tees and hoodies stay face-forward — no profile rotateY twist", () => {
     assert.doesNotMatch(rackSrc, /PROFILE_ROTATE|rotateY\(/);
-    assert.match(rackSrc, /FOCUS_SCALE|IDLE_SCALE|scale\(\$\{scale\}\)/);
+    assert.match(rackSrc, /FOCUS_SCALE|IDLE_SCALE/);
+    assert.match(rackSrc, /scale\(/);
+  });
+
+  test("pronounced continuous focus scale via rAF DOM transforms (no scroll re-renders)", () => {
+    assert.match(rackSrc, /FOCUS_SCALE\s*=\s*1\.1[0-9]/);
+    assert.match(rackSrc, /IDLE_SCALE\s*=\s*0\.7[0-9]/);
+    assert.match(rackSrc, /applyFocusScales/);
+    assert.match(rackSrc, /scaleFromDistance/);
+    assert.match(rackSrc, /visualRefs/);
+    assert.match(rackSrc, /visual\.style\.transform/);
+    assert.match(rackSrc, /transition\s*=\s*"none"/);
+    // Viewport rects — not offsetLeft — so track padding cannot skew the focus peak.
+    assert.match(rackSrc, /getBoundingClientRect/);
+    // Scale must not be driven by React state every scroll pixel.
+    assert.doesNotMatch(rackSrc, /setScale\(/);
+    assert.match(cssSrc, /will-change:\s*transform,\s*opacity/);
   });
 
   test("rack apparel WebPs stay lightweight under 60KB", () => {

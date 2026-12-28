@@ -31,13 +31,37 @@ const LOOP_COPIES = 3;
  * Focus scale only — no rotateY. Flat tee silhouettes exaggerated the old
  * profile rotateY and looked like a weird spin; hoodies hid it in bulk.
  * Both garment types stay face-forward and steady.
+ *
+ * Pronounced idle→focus range so shirts and hoodies clearly grow as they
+ * land in center. Side cards stay visibly smaller (~0.76); the centered
+ * card smoothly scales up to ~1.12. Driven via rAF + direct DOM transforms
+ * (not React state) so scroll stays smooth.
  */
-const FOCUS_SCALE = 1;
-const IDLE_SCALE = 0.97;
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const FOCUS_SCALE = 1.12;
+const IDLE_SCALE = 0.76;
+const HOVER_BOOST = 1.06;
+/** Distance (in slot widths) at which a card reaches full idle scale. */
+const SCALE_FALLOFF_SLOTS = 0.92;
+const IDLE_OPACITY = 0.78;
+const FOCUS_OPACITY = 1;
 
 /** iOS momentum can pause scroll events briefly — wait longer before re-anchoring. */
 const SETTLE_MS = 320;
+
+function easeOutCubic(t: number) {
+  const x = Math.min(1, Math.max(0, t));
+  return 1 - (1 - x) ** 3;
+}
+
+function scaleFromDistance(distSlots: number) {
+  const t = easeOutCubic(1 - Math.min(1, Math.max(0, distSlots) / SCALE_FALLOFF_SLOTS));
+  return IDLE_SCALE + (FOCUS_SCALE - IDLE_SCALE) * t;
+}
+
+function opacityFromDistance(distSlots: number) {
+  const t = easeOutCubic(1 - Math.min(1, Math.max(0, distSlots) / SCALE_FALLOFF_SLOTS));
+  return IDLE_OPACITY + (FOCUS_OPACITY - IDLE_OPACITY) * t;
+}
 
 /**
  * Apparel horizontal browse — clean white-studio garments, no hangers,
@@ -49,6 +73,7 @@ export default function ApparelRack({ active }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const visualRefs = useRef<Map<string, HTMLElement>>(new Map());
   const loopingRef = useRef(false);
   const touchingRef = useRef(false);
   const scrollRafRef = useRef<number | null>(null);
@@ -56,6 +81,9 @@ export default function ApparelRack({ active }: Props) {
   const slidesCacheRef = useRef<HTMLElement[] | null>(null);
   const progressFillRef = useRef<HTMLSpanElement>(null);
   const lastProgressRef = useRef(-1);
+  const hoverIdRef = useRef<string | null>(null);
+  const lastActiveKeyRef = useRef<string | null>(null);
+  const reducedMotionRef = useRef(false);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -69,8 +97,10 @@ export default function ApparelRack({ active }: Props) {
     SHOWROOM_APPAREL_RAIL[0]?.id ?? "",
   );
   /**
-   * Settled index drives focus scale. Updating transforms mid-momentum
-   * is a primary iOS Safari glitch source (snap + JS teleport + CSS transition).
+   * Settled index drives active class (z-index / contact shadow) after
+   * momentum ends. Continuous focus scale is applied via rAF + DOM so we
+   * never thrash React transforms mid-swipe (snap + teleport + CSS
+   * transition was the primary iOS Safari glitch source).
    */
   const [settledId, setSettledId] = useState<string>(
     SHOWROOM_APPAREL_RAIL[0]?.id ?? "",
@@ -114,10 +144,41 @@ export default function ApparelRack({ active }: Props) {
     });
   }, [active, pieces, router]);
 
+  useEffect(() => {
+    hoverIdRef.current = hoverId;
+  }, [hoverId]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      reducedMotionRef.current = mq.matches;
+    };
+    sync();
+    mq.addEventListener?.("change", sync);
+    return () => mq.removeEventListener?.("change", sync);
+  }, []);
+
   const setItemRef = useCallback((key: string, node: HTMLDivElement | null) => {
     slidesCacheRef.current = null;
     if (node) itemRefs.current.set(key, node);
     else itemRefs.current.delete(key);
+  }, []);
+
+  const setVisualRef = useCallback((key: string, node: HTMLElement | null) => {
+    if (node) {
+      visualRefs.current.set(key, node);
+      // Seed once via DOM — never put transform/opacity in React `style`
+      // or re-renders (caption/settle) will stomp continuous rAF scales.
+      if (!node.dataset.scaleReady) {
+        node.style.transform = `translate3d(0, 0, 0) scale(${IDLE_SCALE})`;
+        node.style.opacity = String(IDLE_OPACITY);
+        node.style.transition = "none";
+        node.dataset.scaleReady = "1";
+      }
+    } else {
+      visualRefs.current.delete(key);
+    }
   }, []);
 
   const getSlides = useCallback(() => {
@@ -130,6 +191,81 @@ export default function ApparelRack({ active }: Props) {
     slidesCacheRef.current = slides;
     return slides;
   }, []);
+
+  /**
+   * Continuous GPU scale/opacity from distance-to-center.
+   * Direct DOM writes only — no React re-render per scroll pixel.
+   * Distances use getBoundingClientRect (not offsetLeft) so track padding
+   * cannot shift the focus peak away from the visual viewport center.
+   */
+  const applyFocusScales = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || total === 0) return;
+    const slides = getSlides();
+    if (slides.length === 0) return;
+
+    const elRect = el.getBoundingClientRect();
+    const mid = elRect.left + elRect.width / 2;
+    const hover = hoverIdRef.current;
+    const reduced = reducedMotionRef.current;
+    let bestKey: string | null = null;
+    let bestDist = Number.POSITIVE_INFINITY;
+
+    slides.forEach((slide) => {
+      const key = slide.dataset.slideKey;
+      if (!key) return;
+      const visual = visualRefs.current.get(key);
+      if (!visual) return;
+
+      const slideRect = slide.getBoundingClientRect();
+      const center = slideRect.left + slideRect.width / 2;
+      const distPx = Math.abs(center - mid);
+      const slotW = Math.max(1, slideRect.width);
+      const distSlots = distPx / slotW;
+      const copy = Number(slide.dataset.copy ?? "0");
+      const pieceId = slide.dataset.pieceId ?? "";
+
+      let scale = reduced
+        ? distSlots < 0.45
+          ? FOCUS_SCALE
+          : IDLE_SCALE
+        : scaleFromDistance(distSlots);
+      let opacity = reduced
+        ? distSlots < 0.45
+          ? FOCUS_OPACITY
+          : IDLE_OPACITY
+        : opacityFromDistance(distSlots);
+
+      // Desktop hover gently lifts a middle-copy piece without fighting scroll focus.
+      if (hover && copy === 1 && pieceId === hover && distSlots < 1.15) {
+        scale = Math.max(scale, Math.min(FOCUS_SCALE, HOVER_BOOST));
+        opacity = FOCUS_OPACITY;
+      }
+
+      visual.style.transform = `translate3d(0, 0, 0) scale(${scale})`;
+      visual.style.opacity = String(opacity);
+      // No CSS transition while scrolling — continuous rAF interpolation is smoother
+      // and avoids snap/teleport fighting a 0.45s ease mid-momentum.
+      visual.style.transition = "none";
+
+      if (distPx < bestDist) {
+        bestDist = distPx;
+        bestKey = key;
+      }
+    });
+
+    if (bestKey !== lastActiveKeyRef.current) {
+      if (lastActiveKeyRef.current) {
+        const prev = itemRefs.current.get(lastActiveKeyRef.current);
+        prev?.classList.remove("handrail-piece--focus");
+      }
+      if (bestKey) {
+        const next = itemRefs.current.get(bestKey);
+        next?.classList.add("handrail-piece--focus");
+      }
+      lastActiveKeyRef.current = bestKey;
+    }
+  }, [getSlides, total]);
 
   const scrollSlideIntoView = useCallback(
     (slideIndex: number, behavior: ScrollBehavior) => {
@@ -161,21 +297,33 @@ export default function ApparelRack({ active }: Props) {
       loopingRef.current = true;
       const prevSnap = el.style.scrollSnapType;
       el.style.scrollSnapType = "none";
-      const mid = el.scrollLeft + el.clientWidth / 2;
-      const delta = target.offsetLeft + target.offsetWidth / 2 - mid;
+      // Use viewport rects (same as scrollSlideIntoView) so track padding
+      // cannot mis-teleport the middle copy.
+      const elRect = el.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const delta =
+        targetRect.left +
+        targetRect.width / 2 -
+        (elRect.left + elRect.width / 2);
       el.scrollLeft += delta;
       void el.offsetWidth;
+      // Re-paint scales instantly at the new scrollLeft so wraparound never
+      // flashes idle→focus or the wrong middle-copy size.
+      applyFocusScales();
       requestAnimationFrame(() => {
+        applyFocusScales();
         // Keep snap off one extra frame so iOS momentum cannot fight re-snap.
         requestAnimationFrame(() => {
           el.style.scrollSnapType = prevSnap || "";
+          applyFocusScales();
           requestAnimationFrame(() => {
             loopingRef.current = false;
+            applyFocusScales();
           });
         });
       });
     },
-    [getSlides, total],
+    [applyFocusScales, getSlides, total],
   );
 
   const closestSlideIndex = useCallback(() => {
@@ -183,11 +331,13 @@ export default function ApparelRack({ active }: Props) {
     if (!el) return total;
     const slides = getSlides();
     if (slides.length === 0) return total;
-    const mid = el.scrollLeft + el.clientWidth / 2;
+    const elRect = el.getBoundingClientRect();
+    const mid = elRect.left + elRect.width / 2;
     let best = 0;
     let bestDist = Number.POSITIVE_INFINITY;
     slides.forEach((slide, i) => {
-      const center = slide.offsetLeft + slide.offsetWidth / 2;
+      const rect = slide.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
       const dist = Math.abs(center - mid);
       if (dist < bestDist) {
         bestDist = dist;
@@ -206,10 +356,11 @@ export default function ApparelRack({ active }: Props) {
       setFocusId((prev) => (prev === id ? prev : id));
       setSettledId((prev) => (prev === id ? prev : id));
     }
+    applyFocusScales();
     if (settled < total || settled >= total * 2) {
       teleportToMiddle(settledLogical);
     }
-  }, [closestSlideIndex, pieces, teleportToMiddle, total]);
+  }, [applyFocusScales, closestSlideIndex, pieces, teleportToMiddle, total]);
 
   const syncFromScroll = useCallback(() => {
     const el = scrollRef.current;
@@ -230,11 +381,12 @@ export default function ApparelRack({ active }: Props) {
       }
     }
 
-    // Caption-only focus update (no focus-scale thrash) while momentum is active.
+    // Continuous focus scale + caption update, coalesced to one rAF.
     if (scrollRafRef.current == null) {
       scrollRafRef.current = window.requestAnimationFrame(() => {
         scrollRafRef.current = null;
         if (loopingRef.current) return;
+        applyFocusScales();
         const best = closestSlideIndex();
         const logical = ((best % total) + total) % total;
         const id = pieces[logical]?.id;
@@ -247,7 +399,7 @@ export default function ApparelRack({ active }: Props) {
       settleTimerRef.current = null;
       settleLoop();
     }, SETTLE_MS);
-  }, [closestSlideIndex, pieces, settleLoop, total]);
+  }, [applyFocusScales, closestSlideIndex, pieces, settleLoop, total]);
 
   // Land on the middle copy before first paint.
   useEffect(() => {
@@ -259,6 +411,7 @@ export default function ApparelRack({ active }: Props) {
       const id = pieces[0]?.id ?? "";
       setFocusId(id);
       setSettledId(id);
+      applyFocusScales();
     };
     run();
     const id = window.requestAnimationFrame(run);
@@ -266,7 +419,13 @@ export default function ApparelRack({ active }: Props) {
       cancelled = true;
       window.cancelAnimationFrame(id);
     };
-  }, [active, pieces, teleportToMiddle, total]);
+  }, [active, applyFocusScales, pieces, teleportToMiddle, total]);
+
+  // Re-apply scales when hover changes (desktop) without waiting for scroll.
+  useEffect(() => {
+    if (!active) return;
+    applyFocusScales();
+  }, [active, applyFocusScales, hoverId, settledId]);
 
   useEffect(() => {
     if (!active) return;
@@ -301,6 +460,7 @@ export default function ApparelRack({ active }: Props) {
     };
 
     syncFromScroll();
+    applyFocusScales();
     root.addEventListener("scroll", onScroll, { passive: true });
     root.addEventListener("scrollend", onScrollEnd as EventListener);
     root.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -321,7 +481,7 @@ export default function ApparelRack({ active }: Props) {
         window.cancelAnimationFrame(scrollRafRef.current);
       }
     };
-  }, [active, settleLoop, syncFromScroll]);
+  }, [active, applyFocusScales, settleLoop, syncFromScroll]);
 
   const scrollByDir = useCallback(
     (dir: -1 | 1) => {
@@ -335,7 +495,7 @@ export default function ApparelRack({ active }: Props) {
       const id = pieces[logical]?.id;
       if (id) {
         setFocusId(id);
-        // Transforms settle after smooth scroll ends.
+        // Continuous rAF scale follows the smooth scroll; settle commits active.
       }
     },
     [closestSlideIndex, pieces, scrollSlideIntoView, total],
@@ -495,7 +655,6 @@ export default function ApparelRack({ active }: Props) {
               {loopSlides.map(({ piece, key, copy }, slideIndex) => {
                 const logical = slideIndex % total;
                 const isActive = logical === activeIndex && copy === 1;
-                const scale = isActive ? FOCUS_SCALE : IDLE_SCALE;
                 const light =
                   piece.color === "white" ||
                   piece.color === "grey" ||
@@ -510,6 +669,8 @@ export default function ApparelRack({ active }: Props) {
                     key={key}
                     data-apparel-slide=""
                     data-copy={copy}
+                    data-piece-id={piece.id}
+                    data-slide-key={key}
                     ref={(node) => setItemRef(key, node)}
                     role="listitem"
                     className={[
@@ -548,11 +709,8 @@ export default function ApparelRack({ active }: Props) {
                     >
                       <span className="handrail-piece__stack">
                         <span
+                          ref={(node) => setVisualRef(key, node)}
                           className="handrail-piece__visual"
-                          style={{
-                            transform: `translate3d(0, 0, 0) scale(${scale})`,
-                            transition: `transform 0.45s ${EASE}`,
-                          }}
                         >
                           <span
                             className={`handrail-garment${
