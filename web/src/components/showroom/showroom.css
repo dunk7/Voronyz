@@ -1031,7 +1031,7 @@
   /* Vertical page scroll stays free; horizontal swipe still works. */
   touch-action: pan-x pan-y;
   /* Generous top/bottom pad so focus scale (~1.12) never clips hoods/collars. */
-  padding: 1.85rem 0 1.45rem;
+  padding: 2.35rem 0 1.65rem;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: max(1.5rem, 8vw);
   background: #ffffff;
@@ -1114,8 +1114,9 @@
   position: relative;
   display: block;
   width: 100%;
-  /* Slightly lower origin so collar/hood grows upward into the padded stage. */
-  transform-origin: 50% 62%;
+  /* Origin near mid-upper so focus scale grows mostly downward into bottom pad
+     instead of shoving hood peaks into the scrollport top edge. */
+  transform-origin: 50% 42%;
   will-change: transform, opacity;
   backface-visibility: hidden;
   /* Default idle; continuous rAF owns live transform/opacity (no React style). */
@@ -1141,17 +1142,17 @@
 
 .handrail-piece--hoodie .handrail-garment {
   /* Hood peaks need extra headroom vs tees — more pad for ~1.12 focus scale. */
-  padding: 14% 5% 2%;
+  padding: 16% 5% 2%;
 }
 
 @media (max-width: 720px) {
   .handrail-piece--hoodie .handrail-garment {
-    padding: 16% 6% 2%;
+    padding: 18% 6% 2%;
   }
 
   .handrail-scroll {
-    padding-top: 2.1rem;
-    padding-bottom: 1.6rem;
+    padding-top: 2.6rem;
+    padding-bottom: 1.75rem;
   }
 }
 

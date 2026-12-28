@@ -135,7 +135,7 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     );
     assert.match(
       cssSrc,
-      /\.handrail-piece--hoodie\s+\.handrail-garment\s*\{[^}]*padding:\s*14%/s,
+      /\.handrail-piece--hoodie\s+\.handrail-garment\s*\{[^}]*padding:\s*16%/s,
     );
     assert.doesNotMatch(
       cssSrc,
