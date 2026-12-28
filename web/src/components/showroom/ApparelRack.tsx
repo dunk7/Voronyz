@@ -195,6 +195,8 @@ export default function ApparelRack({ active }: Props) {
   /**
    * Continuous GPU scale/opacity from distance-to-center.
    * Direct DOM writes only — no React re-render per scroll pixel.
+   * Distances use getBoundingClientRect (not offsetLeft) so track padding
+   * cannot shift the focus peak away from the visual viewport center.
    */
   const applyFocusScales = useCallback(() => {
     const el = scrollRef.current;
@@ -202,7 +204,8 @@ export default function ApparelRack({ active }: Props) {
     const slides = getSlides();
     if (slides.length === 0) return;
 
-    const mid = el.scrollLeft + el.clientWidth / 2;
+    const elRect = el.getBoundingClientRect();
+    const mid = elRect.left + elRect.width / 2;
     const hover = hoverIdRef.current;
     const reduced = reducedMotionRef.current;
     let bestKey: string | null = null;
@@ -214,9 +217,10 @@ export default function ApparelRack({ active }: Props) {
       const visual = visualRefs.current.get(key);
       if (!visual) return;
 
-      const center = slide.offsetLeft + slide.offsetWidth / 2;
+      const slideRect = slide.getBoundingClientRect();
+      const center = slideRect.left + slideRect.width / 2;
       const distPx = Math.abs(center - mid);
-      const slotW = Math.max(1, slide.offsetWidth);
+      const slotW = Math.max(1, slideRect.width);
       const distSlots = distPx / slotW;
       const copy = Number(slide.dataset.copy ?? "0");
       const pieceId = slide.dataset.pieceId ?? "";
@@ -293,8 +297,14 @@ export default function ApparelRack({ active }: Props) {
       loopingRef.current = true;
       const prevSnap = el.style.scrollSnapType;
       el.style.scrollSnapType = "none";
-      const mid = el.scrollLeft + el.clientWidth / 2;
-      const delta = target.offsetLeft + target.offsetWidth / 2 - mid;
+      // Use viewport rects (same as scrollSlideIntoView) so track padding
+      // cannot mis-teleport the middle copy.
+      const elRect = el.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const delta =
+        targetRect.left +
+        targetRect.width / 2 -
+        (elRect.left + elRect.width / 2);
       el.scrollLeft += delta;
       void el.offsetWidth;
       // Re-paint scales instantly at the new scrollLeft so wraparound never
@@ -321,11 +331,13 @@ export default function ApparelRack({ active }: Props) {
     if (!el) return total;
     const slides = getSlides();
     if (slides.length === 0) return total;
-    const mid = el.scrollLeft + el.clientWidth / 2;
+    const elRect = el.getBoundingClientRect();
+    const mid = elRect.left + elRect.width / 2;
     let best = 0;
     let bestDist = Number.POSITIVE_INFINITY;
     slides.forEach((slide, i) => {
-      const center = slide.offsetLeft + slide.offsetWidth / 2;
+      const rect = slide.getBoundingClientRect();
+      const center = rect.left + rect.width / 2;
       const dist = Math.abs(center - mid);
       if (dist < bestDist) {
         bestDist = dist;

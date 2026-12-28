@@ -157,6 +157,8 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     assert.match(rackSrc, /visualRefs/);
     assert.match(rackSrc, /visual\.style\.transform/);
     assert.match(rackSrc, /transition\s*=\s*"none"/);
+    // Viewport rects — not offsetLeft — so track padding cannot skew the focus peak.
+    assert.match(rackSrc, /getBoundingClientRect/);
     // Scale must not be driven by React state every scroll pixel.
     assert.doesNotMatch(rackSrc, /setScale\(/);
     assert.match(cssSrc, /will-change:\s*transform,\s*opacity/);
