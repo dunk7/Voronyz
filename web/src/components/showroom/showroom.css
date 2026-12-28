@@ -945,7 +945,8 @@
 .handrail-stage {
   position: relative;
   flex: 0 1 auto;
-  min-height: min(58svh, 32rem);
+  /* Extra vertical room so focus scale (~1.12) never clips hood peaks. */
+  min-height: min(62svh, 34rem);
   width: 100%;
   max-width: 100%;
   margin-inline: auto;
@@ -1029,8 +1030,8 @@
   cursor: grab;
   /* Vertical page scroll stays free; horizontal swipe still works. */
   touch-action: pan-x pan-y;
-  /* Extra top pad so hoodie hoods clear the clip edge on iPhone. */
-  padding: 1.35rem 0 1.15rem;
+  /* Generous top/bottom pad so focus scale (~1.12) never clips hoods/collars. */
+  padding: 1.85rem 0 1.45rem;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: max(1.5rem, 8vw);
   background: #ffffff;
@@ -1065,11 +1066,12 @@
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: clamp(0.55rem, 1.4vw, 1.15rem);
+  /* Slightly wider gaps so idle (~0.76) cards don't visually collide when neighbors grow. */
+  gap: clamp(0.85rem, 2vw, 1.55rem);
   width: max-content;
   min-width: 100%;
   margin-top: 0;
-  padding: 0.85rem 0.15rem 0.5rem;
+  padding: 1.15rem 0.15rem 0.75rem;
   min-height: 0;
 }
 
@@ -1084,7 +1086,8 @@
   contain: layout style;
 }
 
-.handrail-piece--active {
+.handrail-piece--active,
+.handrail-piece--focus {
   z-index: 4;
 }
 
@@ -1111,9 +1114,14 @@
   position: relative;
   display: block;
   width: 100%;
-  transform-origin: 50% 55%;
-  will-change: transform;
+  /* Slightly lower origin so collar/hood grows upward into the padded stage. */
+  transform-origin: 50% 62%;
+  will-change: transform, opacity;
   backface-visibility: hidden;
+  /* Default idle; continuous rAF owns live transform/opacity (no React style). */
+  transform: translate3d(0, 0, 0) scale(0.76);
+  opacity: 0.78;
+  transition: none;
 }
 
 .handrail-garment {
@@ -1123,8 +1131,8 @@
   width: 100%;
   aspect-ratio: 3 / 4.2;
   height: auto;
-  /* Studio breathing room so collars/hoods never flush-crop. */
-  padding: 5% 2% 0;
+  /* Studio breathing room so collars/hoods never flush-crop at focus scale. */
+  padding: 7% 3% 1%;
   box-sizing: border-box;
   /* Contact shadow via ::after — avoid expensive filter shadows while scrolling. */
   filter: none;
@@ -1132,17 +1140,18 @@
 }
 
 .handrail-piece--hoodie .handrail-garment {
-  /* Hood peaks need extra headroom vs tees. */
-  padding: 10% 4% 2%;
+  /* Hood peaks need extra headroom vs tees — more pad for ~1.12 focus scale. */
+  padding: 14% 5% 2%;
 }
 
 @media (max-width: 720px) {
   .handrail-piece--hoodie .handrail-garment {
-    padding: 12% 5% 2%;
+    padding: 16% 6% 2%;
   }
 
   .handrail-scroll {
-    padding-top: 1.6rem;
+    padding-top: 2.1rem;
+    padding-bottom: 1.6rem;
   }
 }
 
@@ -1164,7 +1173,8 @@
   transform: translateZ(0);
 }
 
-.handrail-piece--active .handrail-garment::after {
+.handrail-piece--active .handrail-garment::after,
+.handrail-piece--focus .handrail-garment::after {
   background: radial-gradient(
     ellipse at center,
     rgba(0, 0, 0, 0.18),
@@ -1330,7 +1340,8 @@
 
   .handrail-pieces {
     justify-content: flex-start;
-    gap: 0.65rem;
+    gap: 0.9rem;
+    padding-top: 1.35rem;
   }
 
   .handrail-piece {
