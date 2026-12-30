@@ -32,7 +32,7 @@ HOODIE_FRONTS = [
 RACK_FROM_PDP = {
     "tee-white-v2.webp": "shirt-front-white-v4.jpg",
     "tee-black.webp": "shirt-front-v3.jpg",
-    "tee-grey.webp": "shirt-front-grey-v4.jpg",
+    "tee-grey-v2.webp": "shirt-front-grey-v5.jpg",
     "hoodie-white.webp": "hoodie-atelier-white-front-logo.jpg",
     "hoodie-black-v2.webp": "hoodie-atelier-black-front-logo.jpg",
     "hoodie-grey.webp": "hoodie-atelier-grey-front-logo.jpg",
@@ -261,7 +261,7 @@ def main() -> None:
 
     # Also normalize black/grey tee framing so rack scale matches.
     print("=== normalize black/grey tee framing ===")
-    for name in ("shirt-front-v3.jpg", "shirt-front-grey-v4.jpg"):
+    for name in ("shirt-front-v3.jpg", "shirt-front-grey-v5.jpg"):
         path = PDP / name
         if not path.exists():
             continue

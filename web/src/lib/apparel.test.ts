@@ -114,7 +114,7 @@ test("grey oversized tee uses matching front and VORONYZ back", () => {
   const tee = getApparelItem("voronyz-oversized-tee");
   assert.ok(tee);
   assert.deepEqual(getApparelImagesForColor(tee, "grey"), [
-    "/products/apparel/shirt-front-grey-v4.jpg",
+    "/products/apparel/shirt-front-grey-v5.jpg",
     "/products/apparel/shirt-back-grey-voronyz.jpg",
   ]);
 });

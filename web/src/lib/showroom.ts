@@ -156,7 +156,7 @@ const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
     black: "/images/showroom/apparel/tee-black.webp",
     white: "/images/showroom/apparel/tee-white-v2.webp",
-    grey: "/images/showroom/apparel/tee-grey.webp",
+    grey: "/images/showroom/apparel/tee-grey-v2.webp",
   },
   "voronyz-core-hoodie": {
     black: "/images/showroom/apparel/hoodie-black-v2.webp",

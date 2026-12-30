@@ -109,7 +109,7 @@ JOBS: list[tuple[str, Path | Image.Image]] = [
     # Apparel
     ("apparel/tee-black.png", PUBLIC / "products/apparel/shirt-front-v3.jpg"),
     ("apparel/tee-white.png", PUBLIC / "products/apparel/shirt-front-white-v4.jpg"),
-    ("apparel/tee-grey.png", PUBLIC / "products/apparel/shirt-front-grey-v4.jpg"),
+    ("apparel/tee-grey.png", PUBLIC / "products/apparel/shirt-front-grey-v5.jpg"),
     ("apparel/hoodie-black.png", PUBLIC / "products/apparel/hoodie-atelier-black-front-logo.jpg"),
     ("apparel/hoodie-grey.png", PUBLIC / "products/apparel/hoodie-atelier-grey-front-logo.jpg"),
     ("apparel/hoodie-white.png", PUBLIC / "products/apparel/hoodie-atelier-white-front-logo.jpg"),
