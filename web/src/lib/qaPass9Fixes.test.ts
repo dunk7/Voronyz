@@ -66,10 +66,8 @@ test("P2: leftover homepage / filament / mobile controls are ≤2px square", () 
     products,
     /max-w-3xl overflow-hidden rounded-2xl/,
   );
-  const extruderCss = read("app/globals.css");
-  assert.match(extruderCss, /\.extruder-gallery__clue-media\s*\{[^}]*border-radius:\s*2px/s);
-  assert.match(extruderCss, /\.extruder-gallery__clues/);
-  assert.match(extruderCss, /\.extruder-gallery--stealth/);
+  const globalsCss = read("app/globals.css");
+  assert.doesNotMatch(globalsCss, /extruder-gallery|extruder-concept|Classified/);
 
   const quiz = read("components/apparel/TakeTheQuizPromo.tsx");
   assert.match(quiz, /rounded-\[2px\] bg-neutral-900/);
