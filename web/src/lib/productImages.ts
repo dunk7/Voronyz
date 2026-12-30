@@ -44,12 +44,17 @@ export function getProductThumbnail(input: { slug?: string; images?: unknown }):
   if (input.slug === "dragonfly") {
     return "/images/showroom/dragonflies/black/side_lateral.webp";
   }
-  if (input.slug === "slip-ons") return "/images/showroom/slip-ons/black/hero-v659.webp";
+  if (input.slug === "slip-ons") {
+    return "/images/showroom/slip-ons/black/hero-v730.webp";
+  }
   if (input.slug === "apocalypse-boots") {
-    return "/images/showroom/apocalypse-boots/black/hero.webp";
+    return "/images/showroom/apocalypse-boots/black/hero-v730.webp";
   }
   if (input.slug === "alien-runners") {
-    return "/images/showroom/alien-runners/black/hero.webp";
+    return "/images/showroom/alien-runners/black/hero-v730.webp";
+  }
+  if (input.slug === "t-rexes") {
+    return "/images/showroom/t-rexes/black/hero-v730.webp";
   }
   if (input.slug === "antioxidant-trail-mix") return TRAIL_MIX_THUMBNAIL_URL;
   const celticMist = getCelticMistProduct(input.slug);

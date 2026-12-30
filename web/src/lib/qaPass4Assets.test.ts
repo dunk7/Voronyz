@@ -26,10 +26,10 @@ test("Recovery Air Slides side_medial faces the same way as side (heel-LEFT)", (
   }
 });
 
-test("Alien Runners green hero is no longer the lime/yellow source bytes", () => {
+test("Alien Runners green hero is a real cache-busted WebP", () => {
   const limeGone = join(
     publicRoot,
-    "images/showroom/alien-runners/green/hero.webp",
+    "images/showroom/alien-runners/green/hero-v730.webp",
   );
   assert.ok(existsSync(limeGone));
   // File must exist and be a real WebP (RIFF....WEBP).

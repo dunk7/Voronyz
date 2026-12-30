@@ -25,7 +25,10 @@ import {
 } from "@/lib/creatorCodes";
 import { cartHasPreOrder, resolveIsPreOrder } from "@/lib/preorder";
 import { catalogUnitPriceCents } from "@/lib/apparel";
-import { RECOVERY_AIR_SLIDES_PRICE_CENTS } from "@/lib/footwear";
+import {
+  assertNoComingSoonTRexesInCart,
+  RECOVERY_AIR_SLIDES_PRICE_CENTS,
+} from "@/lib/footwear";
 import {
   buildStripeCartItemsMetadata,
   stripeHttpsImages,
@@ -135,6 +138,14 @@ export async function POST(request: NextRequest) {
     if (!filamentCheck.ok) {
       return NextResponse.json(
         { error: filamentCheck.message },
+        { status: 409 }
+      );
+    }
+
+    const tRexesCheck = assertNoComingSoonTRexesInCart(items);
+    if (!tRexesCheck.ok) {
+      return NextResponse.json(
+        { error: tRexesCheck.message },
         { status: 409 }
       );
     }

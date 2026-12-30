@@ -24,16 +24,38 @@ export const ALIEN_RUNNERS_PRICE_CENTS = 5500; // $55
 /** White Sport Clogs product photo — only shown when White is selected. */
 export const SLIP_ONS_WHITE_AD_IMAGE = "/products/slip-ons/white-ad.jpg";
 
-/** Locked toe-RIGHT showroom heroes for Sport Clogs / Dragonflies.
- *  `-v659` filenames bust the immutable CDN cache after the facing/color rebuild. */
-export const SLIP_ONS_SHOWROOM_IMAGES = [
-  "/images/showroom/slip-ons/black/hero-v659.webp",
-  "/images/showroom/slip-ons/black/angle-01-v659.webp",
-  "/images/showroom/slip-ons/black/angle-02-v659.webp",
-  "/images/showroom/slip-ons/black/angle-03-v659.webp",
-  "/images/showroom/slip-ons/black/angle-04-v659.webp",
-  "/images/showroom/slip-ons/black/angle-05-v659.webp",
+/**
+ * Dec 30 Blender studio set — shared gallery order for Sport Clogs,
+ * Apocalypse Boots, Alien Runners, and T-Rexes. `-v730` busts immutable CDN caches.
+ */
+export const STUDIO_RENDER_CACHE = "v730";
+export const STUDIO_RENDER_FRAMES = [
+  "hero",
+  "side_lateral",
+  "side_medial",
+  "front_34",
+  "rear_34",
+  "top",
+  "bottom",
 ] as const;
+
+export function studioRenderPath(
+  folder: string,
+  color: string,
+  frame: (typeof STUDIO_RENDER_FRAMES)[number] | string,
+): string {
+  return `/images/showroom/${folder}/${color}/${frame}-${STUDIO_RENDER_CACHE}.webp`;
+}
+
+export function studioRenderGallery(
+  folder: string,
+  color: string = "black",
+): string[] {
+  return STUDIO_RENDER_FRAMES.map((frame) => studioRenderPath(folder, color, frame));
+}
+
+/** Locked toe-RIGHT showroom heroes for Sport Clogs. */
+export const SLIP_ONS_SHOWROOM_IMAGES = studioRenderGallery("slip-ons") as readonly string[];
 
 /** Dragonflies — locked toe-RIGHT white-studio set (side_lateral hero first). */
 export const DRAGONFLY_SHOWROOM_IMAGES = [
@@ -47,17 +69,20 @@ export const DRAGONFLY_SHOWROOM_IMAGES = [
   "/images/showroom/dragonflies/black/sole.webp",
 ] as const;
 
-/** Apocalypse Boots c7h-ab Size 11 — locked toe-RIGHT showroom cutouts. */
-export const APOCALYPSE_BOOTS_SHOWROOM_IMAGES = [
-  "/images/showroom/apocalypse-boots/black/hero.webp",
-  "/images/showroom/apocalypse-boots/black/front_34.webp",
-  "/images/showroom/apocalypse-boots/black/front.webp",
-  "/images/showroom/apocalypse-boots/black/rear_34.webp",
-  "/images/showroom/apocalypse-boots/black/heel.webp",
-  "/images/showroom/apocalypse-boots/black/side_medial.webp",
-  "/images/showroom/apocalypse-boots/black/top.webp",
-  "/images/showroom/apocalypse-boots/black/sole.webp",
-] as const;
+/** Apocalypse Boots — locked toe-RIGHT Blender studio set. */
+export const APOCALYPSE_BOOTS_SHOWROOM_IMAGES = studioRenderGallery(
+  "apocalypse-boots",
+) as readonly string[];
+
+/** Alien Runners — locked toe-RIGHT Blender studio set. */
+export const ALIEN_RUNNERS_SHOWROOM_IMAGES = studioRenderGallery(
+  "alien-runners",
+) as readonly string[];
+
+/** T-Rexes — locked toe-RIGHT Blender studio set. */
+export const T_REXES_SHOWROOM_IMAGES = studioRenderGallery(
+  "t-rexes",
+) as readonly string[];
 
 /**
  * One strong hero per Sport Clog body color. Live Black / White / Alien Green use
@@ -65,11 +90,11 @@ export const APOCALYPSE_BOOTS_SHOWROOM_IMAGES = [
  * keep their studio square shots.
  */
 export const SLIP_ONS_COLOR_IMAGES: Record<string, string> = {
-  black: "/images/showroom/slip-ons/black/hero-v659.webp",
+  black: studioRenderPath("slip-ons", "black", "hero"),
   grey: "/products/slip-ons/color-grey.jpg",
   gray: "/products/slip-ons/color-grey.jpg",
-  white: "/images/showroom/slip-ons/white/hero-v659.webp",
-  green: "/images/showroom/slip-ons/green/hero-v659.webp",
+  white: studioRenderPath("slip-ons", "white", "hero"),
+  green: studioRenderPath("slip-ons", "green", "hero"),
   orange: "/products/slip-ons/color-orange.jpg",
   pink: "/products/slip-ons/color-pink.jpg",
 };
@@ -153,6 +178,23 @@ export const APOCALYPSE_BOOTS_META_DESCRIPTION =
 export const ALIEN_RUNNERS_DESCRIPTION =
   "Alien Runners — smooth clog-inspired 3D-printed runners with a clean side profile and soft lattice underfoot, engineered for all-day glide.";
 
+/** T-Rexes — 3D-printed TPU clog/mule. Price lives in one constant for a later flip. */
+export const T_REXES_SLUG = "t-rexes";
+export const T_REXES_NAME = "T-Rexes";
+/**
+ * Isolated list price. Leave at 0 until decided — product stays Coming soon /
+ * unpurchasable. Set a positive cents value (e.g. 6500 for $65) when ready.
+ */
+export const T_REXES_PRICE_CENTS = 0;
+/** True while price is unset / product is not for sale yet. */
+export const T_REXES_COMING_SOON = T_REXES_PRICE_CENTS <= 0;
+
+export const T_REXES_DESCRIPTION =
+  "T-Rexes — 3D-printed TPU clog/mule with a sculpted silhouette and durable lattice underfoot, engineered for easy-on wear.";
+
+export const T_REXES_HOW_ITS_MADE =
+  "3D-printed in durable TPU with a clog/mule silhouette and lattice underfoot — finished for everyday wear.";
+
 /**
  * Visible Nike-style product name (no “Voronyz” prefix).
  * SEO / JSON-LD / alts still lead with Voronyz; URL slug stays `v3-slides`.
@@ -216,6 +258,7 @@ const SHOWROOM_FRAME_ALT: Record<string, string> = {
   heel: "heel view",
   top: "top view",
   sole: "sole view",
+  bottom: "sole view",
   "front_34": "front three-quarter view",
   "rear_34": "rear three-quarter view",
   side_medial: "medial side view, toe right",
@@ -283,7 +326,7 @@ export type FootwearCatalogItem = {
 
 /**
  * Display order for All Footwear catalog seed:
- * Recovery Air Slides → Sport Clogs → Dragonflies → Apocalypse Boots → Alien Runners → Gators.
+ * Recovery Air Slides → Sport Clogs → Dragonflies → Apocalypse Boots → Alien Runners → T-Rexes → Gators.
  * Gators stay last in the full catalog (homepage rail omits them).
  * Lattice Insoles were removed from the live catalog.
  */
@@ -321,11 +364,14 @@ export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
     name: "Alien Runners",
     description: ALIEN_RUNNERS_DESCRIPTION,
     priceCents: ALIEN_RUNNERS_PRICE_CENTS,
-    images: [
-      "/images/showroom/alien-runners/black/hero.webp",
-      "/images/showroom/alien-runners/green/hero.webp",
-      "/images/showroom/alien-runners/white/hero.webp",
-    ],
+    images: [...ALIEN_RUNNERS_SHOWROOM_IMAGES],
+  },
+  {
+    slug: T_REXES_SLUG,
+    name: T_REXES_NAME,
+    description: T_REXES_DESCRIPTION,
+    priceCents: T_REXES_PRICE_CENTS,
+    images: [...T_REXES_SHOWROOM_IMAGES],
   },
   {
     slug: GATORS_SLUG,
@@ -526,5 +572,47 @@ export function alienRunnersCatalogProduct() {
     })),
     createdAt: now,
     updatedAt: now,
+  };
+}
+
+/** T-Rexes fallback — Coming soon / unpurchasable until T_REXES_PRICE_CENTS is set. */
+export function tRexesCatalogProduct() {
+  const now = new Date(0);
+  const item = FOOTWEAR_CATALOG.find((entry) => entry.slug === T_REXES_SLUG)!;
+  return {
+    id: T_REXES_SLUG,
+    slug: T_REXES_SLUG,
+    name: T_REXES_NAME,
+    description: T_REXES_DESCRIPTION,
+    priceCents: T_REXES_PRICE_CENTS,
+    currency: "usd",
+    images: item.images,
+    primaryColors: [...FOOTWEAR_PRIMARY_COLORS],
+    secondaryColors: [] as string[],
+    sizes: [...FOOTWEAR_LIVE_SIZES],
+    variants: FOOTWEAR_LIVE_VARIANTS.map((v) => ({
+      id: `TX-${v.skuSuffix}`,
+      color: v.color,
+      sku: `TX-${v.skuSuffix}`,
+      stock: T_REXES_COMING_SOON ? 0 : footwearCatalogStock(v.color),
+      priceCents: (T_REXES_PRICE_CENTS || null) as number | null,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Block checkout / cart payment when Coming-soon T-Rexes are still in the cart. */
+export function assertNoComingSoonTRexesInCart(
+  items: ReadonlyArray<{ productSlug?: string | null }>,
+): { ok: true } | { ok: false; message: string } {
+  if (!T_REXES_COMING_SOON) return { ok: true };
+  const has = items.some(
+    (item) => (item.productSlug || "").toLowerCase() === T_REXES_SLUG,
+  );
+  if (!has) return { ok: true };
+  return {
+    ok: false,
+    message: `${T_REXES_NAME} are coming soon. Remove them from your cart to continue.`,
   };
 }

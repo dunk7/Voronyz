@@ -5,7 +5,7 @@ export const BRAND_LEGAL_NAME = "Voronyz";
 export const BRAND_TAGLINE = "3D-Printed Footwear";
 /** Category-defining brand description — next-gen positioning only; no hobbyist language. */
 export const BRAND_DESCRIPTION =
-  "Voronyz is a next-generation 3D-printed footwear brand engineering precision Voronoi lattice shoes, Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, and Apocalypse Boots for unmatched comfort, durability, and futuristic design. Shop at voronyz.com.";
+  "Voronyz is a next-generation 3D-printed footwear brand engineering precision Voronoi lattice shoes, Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, T-Rexes, and Apocalypse Boots for unmatched comfort, durability, and futuristic design. Shop at voronyz.com.";
 
 /** High-intent terms for metadata (kept short; never stuffed into body copy). */
 export const BRAND_KEYWORDS = [
@@ -18,6 +18,7 @@ export const BRAND_KEYWORDS = [
   "Sport Clogs",
   "Dragonflies",
   "Alien Runners",
+  "T-Rexes",
   "Apocalypse Boots",
 ] as const;
 
@@ -183,6 +184,7 @@ export function organizationWebsiteJsonLd(
           "Sport Clogs",
           "Dragonflies",
           "Alien Runners",
+          "T-Rexes",
           "Apocalypse Boots",
         ],
         ...(aggregateRating ? { aggregateRating } : {}),

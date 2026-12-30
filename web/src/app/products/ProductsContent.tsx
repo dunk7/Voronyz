@@ -71,10 +71,16 @@ const productMeta: Record<string, {
     altImage: "/images/showroom/dragonflies/black/front_34.webp",
   },
   "slip-ons": {
-    altImage: "/images/showroom/slip-ons/black/angle-01-v659.webp",
+    altImage: "/images/showroom/slip-ons/black/front_34-v730.webp",
   },
   "apocalypse-boots": {
-    altImage: "/images/showroom/apocalypse-boots/black/front_34.webp",
+    altImage: "/images/showroom/apocalypse-boots/black/front_34-v730.webp",
+  },
+  "alien-runners": {
+    altImage: "/images/showroom/alien-runners/black/front_34-v730.webp",
+  },
+  "t-rexes": {
+    altImage: "/images/showroom/t-rexes/black/front_34-v730.webp",
   },
   "tpu-90a-filament": {},
   [STL_FILES_SLUG]: {
@@ -93,6 +99,10 @@ function cardMetaForSlug(slug: string) {
       return productMeta["slip-ons"];
     case "apocalypse-boots":
       return productMeta["apocalypse-boots"];
+    case "alien-runners":
+      return productMeta["alien-runners"];
+    case "t-rexes":
+      return productMeta["t-rexes"];
     case FILAMENT_SLUG:
     case "tpu-90a-filament":
       return productMeta["tpu-90a-filament"];

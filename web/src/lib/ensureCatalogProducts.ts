@@ -60,6 +60,9 @@ import {
   APOCALYPSE_BOOTS_PRICE_CENTS,
   DRAGONFLY_PRICE_CENTS,
   FOOTWEAR_CATALOG,
+  T_REXES_COMING_SOON,
+  T_REXES_PRICE_CENTS,
+  T_REXES_SLUG,
 } from "@/lib/footwear";
 import { syncTanFootwearVariantStock } from "@/lib/tanFootwearStock";
 
@@ -123,6 +126,26 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "white", sku: "AR-WHT", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
     { color: "green", sku: "AR-GRN", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
   ],
+  [T_REXES_SLUG]: [
+    {
+      color: "black",
+      sku: "TX-BLK",
+      stock: T_REXES_COMING_SOON ? 0 : 999,
+      priceCents: T_REXES_PRICE_CENTS || undefined,
+    },
+    {
+      color: "white",
+      sku: "TX-WHT",
+      stock: T_REXES_COMING_SOON ? 0 : 999,
+      priceCents: T_REXES_PRICE_CENTS || undefined,
+    },
+    {
+      color: "green",
+      sku: "TX-GRN",
+      stock: T_REXES_COMING_SOON ? 0 : 999,
+      priceCents: T_REXES_PRICE_CENTS || undefined,
+    },
+  ],
 };
 
 /** Colors shown on PDPs / listings — Black, White, Alien Green only (Pink/Tan hidden). */
@@ -132,6 +155,7 @@ const FOOTWEAR_COLORS: Record<string, string[]> = {
   "slip-ons": ["black", "green", "white"],
   "apocalypse-boots": ["black", "green", "white"],
   "alien-runners": ["black", "green", "white"],
+  [T_REXES_SLUG]: ["black", "green", "white"],
 };
 
 /** Dragonfly lace colors — Black / Alien Green / White only (no Pink). */
@@ -271,6 +295,29 @@ const FOOTWEAR_STOCK_SYNC: Array<{
       { color: "black", sku: "AR-BLK", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
       { color: "white", sku: "AR-WHT", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
       { color: "green", sku: "AR-GRN", stock: 999, priceCents: ALIEN_RUNNERS_PRICE_CENTS },
+    ],
+  },
+  {
+    slug: T_REXES_SLUG,
+    variants: [
+      {
+        color: "black",
+        sku: "TX-BLK",
+        stock: T_REXES_COMING_SOON ? 0 : 999,
+        priceCents: T_REXES_PRICE_CENTS || undefined,
+      },
+      {
+        color: "white",
+        sku: "TX-WHT",
+        stock: T_REXES_COMING_SOON ? 0 : 999,
+        priceCents: T_REXES_PRICE_CENTS || undefined,
+      },
+      {
+        color: "green",
+        sku: "TX-GRN",
+        stock: T_REXES_COMING_SOON ? 0 : 999,
+        priceCents: T_REXES_PRICE_CENTS || undefined,
+      },
     ],
   },
 ];

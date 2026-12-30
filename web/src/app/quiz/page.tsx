@@ -4,7 +4,7 @@ import QuizClient from "./QuizClient";
 export const metadata: Metadata = {
   title: "Take the Quiz | Voronyz",
   description:
-    "Answer a few easy questions to match Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, or Apocalypse Boots.",
+    "Answer a few easy questions to match Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, T-Rexes, or Apocalypse Boots.",
   alternates: { canonical: "/quiz" },
 };
 

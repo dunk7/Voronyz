@@ -76,7 +76,7 @@ test("All Footwear shelf wall keeps exact live brand-value prices", () => {
   assert.equal(bySlug["alien-runners"], 5500);
   assert.equal(bySlug.dragonfly, 9500);
   assert.equal(bySlug["slip-ons"], 4500);
-  assert.equal(SHOWROOM_FOOTWEAR.length, 5);
+  assert.equal(SHOWROOM_FOOTWEAR.length, 6);
 });
 
 test("Homepage horizontal footwear showcase stays untouched by the shelf wall", () => {

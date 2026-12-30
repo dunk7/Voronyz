@@ -119,6 +119,8 @@ export type AddToCartProps = {
   soldOut?: boolean;
   /** Label when soldOut (e.g. "Sold Out"). Defaults to "Sold Out". */
   soldOutLabel?: string;
+  /** Hide the PDP price (e.g. Coming soon with price not yet decided). */
+  hidePrice?: boolean;
   /**
    * Coming-soon waitlist: customer can configure + pay now; we ship later.
    * Distinct from soldOut (which blocks purchase).
@@ -295,6 +297,7 @@ export default function AddToCart({
   flavorLabel = "Flavor",
   soldOut = false,
   soldOutLabel = "Sold Out",
+  hidePrice = false,
   preOrder = false,
   unavailableColors = [],
   unavailableSizes = [],
@@ -1353,7 +1356,9 @@ export default function AddToCart({
                 : "pdp-qty-input w-20 h-[48px] rounded-[2px] border border-[#e5e5e5] px-3 py-2 text-sm"
             }
           />
-          {!apparelOffer && !(typeof compareAtCents === "number" && compareAtCents > priceCents) ? (
+          {!hidePrice &&
+          !apparelOffer &&
+          !(typeof compareAtCents === "number" && compareAtCents > priceCents) ? (
             <div className="flex items-center">
               <span className={SHOP_PRICE_CLASS}>{formattedTotal}</span>
             </div>
