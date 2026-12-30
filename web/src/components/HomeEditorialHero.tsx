@@ -1,46 +1,51 @@
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import {
+  ALIEN_NEON_GREEN_LABEL,
+  ALIEN_NEON_GREEN_SWATCH,
+} from "@/lib/footwearColors";
 
 /**
- * Flagship homepage hero — real 3D-model product lineup on technical obsidian.
- * Replaces the former AI lifestyle photo with studio cutouts of the live footwear.
- * Brand wordmark lives in the navbar only (never repeat "Voronyz" here).
- * Shop Footwear CTA lives below the footwear showroom (not in this hero).
+ * Flagship homepage hero — one large Recovery Air Slides studio render
+ * (real Voronoi foam texture) on technical obsidian. Optional colorway dots
+ * swap Black / Alien Green / White. Brand wordmark stays in the navbar.
  */
 
-const LINEUP = [
-  {
-    src: "/images/hero/lineup/recovery-air-slides.webp",
-    alt: "Voronyz Recovery Air Slides — one-piece 3D-printed TPU slide",
-    width: 981,
-    height: 428,
+type SlideColor = "black" | "green" | "white";
+
+const SLIDES: Record<
+  SlideColor,
+  { src: string; alt: string; label: string; swatch: string }
+> = {
+  black: {
+    src: "/images/hero/slides/black-front-34.webp",
+    alt: "Voronyz Recovery Air Slides in Black — one-piece 3D-printed TPU with Voronoi foam lattice",
+    label: "Black",
+    swatch: "#1a1a1a",
   },
-  {
-    src: "/images/hero/lineup/sport-clogs.webp",
-    alt: "Voronyz Sport Clogs — one-piece 3D-printed TPU clog",
-    width: 970,
-    height: 426,
+  green: {
+    src: "/images/hero/slides/green-front-34.webp",
+    alt: `Voronyz Recovery Air Slides in ${ALIEN_NEON_GREEN_LABEL} — one-piece 3D-printed TPU with Voronoi foam lattice`,
+    label: ALIEN_NEON_GREEN_LABEL,
+    swatch: ALIEN_NEON_GREEN_SWATCH,
   },
-  {
-    src: "/images/hero/lineup/dragonflies.webp",
-    alt: "Voronyz Dragonflies — one-piece 3D-printed TPU sneaker",
-    width: 1071,
-    height: 837,
+  white: {
+    src: "/images/hero/slides/white-front-34.webp",
+    alt: "Voronyz Recovery Air Slides in White — one-piece 3D-printed TPU with Voronoi foam lattice",
+    label: "White",
+    swatch: "#f3f3f3",
   },
-  {
-    src: "/images/hero/lineup/alien-runners.webp",
-    alt: "Voronyz Alien Runners — one-piece 3D-printed TPU clog",
-    width: 1085,
-    height: 835,
-  },
-  {
-    src: "/images/hero/lineup/apocalypse-boots.webp",
-    alt: "Voronyz Apocalypse Boots — one-piece 3D-printed TPU boot",
-    width: 882,
-    height: 659,
-  },
-] as const;
+};
+
+const COLOR_ORDER: SlideColor[] = ["black", "green", "white"];
 
 export default function HomeEditorialHero() {
+  const [color, setColor] = useState<SlideColor>("black");
+  const slide = SLIDES[color];
+
   return (
     <section
       className="home-editorial-hero tech-obsidian"
@@ -50,23 +55,50 @@ export default function HomeEditorialHero() {
       <div className="home-editorial-hero__glow" aria-hidden />
 
       <div className="home-editorial-hero__visual">
-        <ul className="home-editorial-hero__lineup">
-          {LINEUP.map((shoe, index) => (
-            <li key={shoe.src} className="home-editorial-hero__shoe">
-              <Image
-                src={shoe.src}
-                alt={shoe.alt}
-                width={shoe.width}
-                height={shoe.height}
-                priority={index < 3}
-                fetchPriority={index < 3 ? "high" : "auto"}
-                quality={80}
-                sizes="(max-width: 640px) 32vw, (max-width: 1024px) 20vw, 260px"
-                className="home-editorial-hero__shoe-img"
-              />
-            </li>
-          ))}
-        </ul>
+        <div className="home-editorial-hero__stage">
+          <div className="home-editorial-hero__shadow" aria-hidden />
+          <Image
+            key={slide.src}
+            src={slide.src}
+            alt={slide.alt}
+            width={1688}
+            height={976}
+            priority
+            fetchPriority="high"
+            quality={85}
+            sizes="(max-width: 640px) 94vw, (max-width: 1024px) 78vw, 920px"
+            className="home-editorial-hero__product"
+          />
+        </div>
+
+        <div
+          className="home-editorial-hero__swatches"
+          role="group"
+          aria-label="Recovery Air Slides color"
+        >
+          {COLOR_ORDER.map((id) => {
+            const option = SLIDES[id];
+            const selected = id === color;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`home-editorial-hero__swatch${
+                  selected ? " home-editorial-hero__swatch--active" : ""
+                }`}
+                aria-label={option.label}
+                aria-pressed={selected}
+                onClick={() => setColor(id)}
+              >
+                <span
+                  className="home-editorial-hero__swatch-dot"
+                  style={{ backgroundColor: option.swatch }}
+                  aria-hidden
+                />
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="home-editorial-hero__inner">
@@ -77,6 +109,9 @@ export default function HomeEditorialHero() {
         <p className="home-editorial-hero__sub">
           Footwear built for unmatched comfort, durability, and fit.
         </p>
+        <Link href="/products" className="home-editorial-hero__cta">
+          Shop Footwear
+        </Link>
       </div>
     </section>
   );

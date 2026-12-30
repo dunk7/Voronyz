@@ -1090,8 +1090,8 @@ html.site-dark main .home-lab-section {
   }
 }
 
-/* Flagship homepage hero — real product lineup on technical obsidian studio.
-   Lineup + copy are in-flow so the gap stays tight, not a tall void. */
+/* Flagship homepage hero — one large Recovery Air Slides studio render
+   on technical obsidian. Product dominates; copy sits cleanly below. */
 .home-editorial-hero {
   position: relative;
   left: 50%;
@@ -1106,7 +1106,7 @@ html.site-dark main .home-lab-section {
   justify-content: flex-start;
   background: var(--tech-obsidian);
   color: #fff;
-  padding-bottom: 1.65rem;
+  padding-bottom: 1.85rem;
 }
 
 .home-editorial-hero__glow {
@@ -1115,54 +1115,104 @@ html.site-dark main .home-lab-section {
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 62% 48% at 50% 32%, rgba(255, 255, 255, 0.055), transparent 64%),
-    radial-gradient(ellipse 48% 36% at 68% 22%, rgba(255, 122, 51, 0.055), transparent 60%);
+    radial-gradient(ellipse 70% 55% at 50% 36%, rgba(255, 255, 255, 0.07), transparent 66%),
+    radial-gradient(ellipse 42% 34% at 62% 24%, rgba(255, 122, 51, 0.05), transparent 58%);
 }
 
-/* Product lineup — full-bleed studio, no framed photo card */
 .home-editorial-hero__visual {
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  pointer-events: none;
-  padding: 1.1rem 0.55rem 0.15rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.85rem 0.4rem 0;
   flex-shrink: 0;
   /* Transform-only motion — never opacity:0, which delays LCP on Slow 4G. */
   animation: hero-photo-rise 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.home-editorial-hero__lineup {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  width: min(1280px, 100%);
+.home-editorial-hero__stage {
+  position: relative;
+  width: min(94vw, 920px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(0.2rem, 1.1vw, 0.95rem);
 }
 
-.home-editorial-hero__shoe {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  /* Soft contact shadow under each shoe */
-  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.5));
+.home-editorial-hero__shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 2%;
+  height: 18%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 50%,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.28) 48%,
+    transparent 72%
+  );
+  filter: blur(10px);
 }
 
-.home-editorial-hero__shoe-img {
+.home-editorial-hero__product {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: auto;
-  /* Dominant product scale on phones — lineup is the hero focal */
-  max-height: clamp(5.75rem, 28vw, 13rem);
+  max-height: min(46vh, 20rem);
   object-fit: contain;
   object-position: center bottom;
   user-select: none;
   pointer-events: none;
+  filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.55));
+}
+
+.home-editorial-hero__swatches {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+  pointer-events: auto;
+}
+
+.home-editorial-hero__swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.home-editorial-hero__swatch:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.home-editorial-hero__swatch:focus-visible {
+  outline: 2px solid var(--tech-orange);
+  outline-offset: 2px;
+}
+
+.home-editorial-hero__swatch--active {
+  border-color: #fff;
+  transform: scale(1.06);
+}
+
+.home-editorial-hero__swatch-dot {
+  display: block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 @keyframes hero-photo-rise {
@@ -1180,8 +1230,7 @@ html.site-dark main .home-lab-section {
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  /* Tight gap between lineup and eyebrow — no awkward void. */
-  padding: 0.55rem 1.25rem 0;
+  padding: 0.75rem 1.25rem 0;
   text-align: left;
   animation: hero-copy-rise 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
@@ -1199,30 +1248,37 @@ html.site-dark main .home-lab-section {
 
 @media (min-width: 640px) {
   .home-editorial-hero {
-    padding-bottom: 2rem;
+    padding-bottom: 1.85rem;
   }
 
   .home-editorial-hero__visual {
-    padding: 1.65rem 1.1rem 0.25rem;
+    padding: 1rem 1rem 0;
   }
 
-  .home-editorial-hero__shoe-img {
-    max-height: clamp(9.5rem, 20vw, 16rem);
+  .home-editorial-hero__stage {
+    width: min(82vw, 900px);
+  }
+
+  .home-editorial-hero__product {
+    max-height: min(48vh, 24rem);
   }
 
   .home-editorial-hero__inner {
-    /* Balanced desktop gap between lineup and eyebrow */
-    padding: 0.7rem 1.75rem 0;
+    padding: 0.65rem 1.75rem 0;
   }
 }
 
 @media (min-width: 1024px) {
   .home-editorial-hero__visual {
-    padding: 1.9rem 1.35rem 0.35rem;
+    padding: 1.15rem 1.25rem 0;
   }
 
-  .home-editorial-hero__shoe-img {
-    max-height: 17.5rem;
+  .home-editorial-hero__stage {
+    width: min(72vw, 960px);
+  }
+
+  .home-editorial-hero__product {
+    max-height: min(50vh, 26rem);
   }
 }
 
@@ -1262,7 +1318,31 @@ html.site-dark main .home-lab-section {
 }
 
 .home-editorial-hero__cta {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 1.15rem;
+  padding: 0.7rem 1.15rem;
+  font-family: var(--font-space), "Space Grotesk", ui-sans-serif, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #0a0a0b;
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: 2px;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.home-editorial-hero__cta:hover {
+  background: transparent;
+  color: #fff;
+}
+
+.home-editorial-hero__cta:focus-visible {
+  outline: 2px solid var(--tech-orange);
+  outline-offset: 3px;
 }
 
 /* Feel the Difference / engineering band */
