@@ -7,7 +7,7 @@ export const revalidate = 60;
 
 const PRODUCTS_TITLE = "Voronyz — Shop 3D-Printed Footwear";
 const PRODUCTS_DESCRIPTION =
-  "Shop next-generation Voronyz 3D-printed footwear at voronyz.com — Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, and Apocalypse Boots engineered with precision Voronoi lattice.";
+  "Shop next-generation Voronyz 3D-printed footwear at voronyz.com — Recovery Air Slides, Sport Clogs, Loafers, Dragonflies, Alien Runners, and Apocalypse Boots engineered with precision Voronoi lattice.";
 
 export const metadata: Metadata = {
   title: PRODUCTS_TITLE,

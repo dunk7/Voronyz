@@ -15,6 +15,7 @@ export const PRODUCT_LISTED_AT: Record<string, string> = {
   "amethyst-starlight-freshening-mist": "2026-12-08T00:00:00.000Z",
   "amber-sunshower-freshening-mist": "2026-12-08T00:00:00.000Z",
   "t-rexes": "2026-12-30T00:00:00.000Z",
+  loafers: "2026-12-30T00:00:00.000Z",
 };
 
 /** Fallback for catalog seeds of established products (never “new”). */

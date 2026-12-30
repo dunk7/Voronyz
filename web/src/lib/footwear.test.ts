@@ -273,6 +273,7 @@ test("All Footwear lists Gators last while they are coming soon", () => {
     "apocalypse-boots",
     "alien-runners",
     "t-rexes",
+    "loafers",
     "gators",
   ]);
   assert.equal(FOOTWEAR_CATALOG.at(-1)?.slug, "gators");

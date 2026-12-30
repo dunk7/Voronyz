@@ -16,6 +16,7 @@ export const FOOTWEAR_SWATCH_COLORS: Record<string, readonly string[]> = {
   "v3-slides": FOOTWEAR_PRIMARY_COLORS,
   dragonfly: FOOTWEAR_PRIMARY_COLORS,
   "slip-ons": FOOTWEAR_PRIMARY_COLORS,
+  loafers: FOOTWEAR_PRIMARY_COLORS,
   "apocalypse-boots": FOOTWEAR_PRIMARY_COLORS,
   "alien-runners": FOOTWEAR_PRIMARY_COLORS,
   [GATORS_SLUG]: GATORS_PRIMARY_COLORS,

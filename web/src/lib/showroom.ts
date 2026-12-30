@@ -10,6 +10,12 @@ import {
   ALIEN_RUNNERS_PRICE_CENTS,
   APOCALYPSE_BOOTS_PRICE_CENTS,
   DRAGONFLY_PRICE_CENTS,
+  LOAFERS_CAMPAIGN,
+  LOAFERS_NAME,
+  LOAFERS_PRICE_CENTS,
+  LOAFERS_RENDER_CACHE,
+  LOAFERS_RENDER_FRAMES,
+  LOAFERS_SLUG,
   RECOVERY_AIR_SLIDES_NAME,
   RECOVERY_AIR_SLIDES_PRICE_CENTS,
   SLIP_ONS_PRICE_CENTS,
@@ -151,6 +157,16 @@ const LOCKED_CUTOUTS = {
     green: studioRenderPath("t-rexes", "green", "side_medial"),
     white: studioRenderPath("t-rexes", "white", "side_medial"),
   },
+  /**
+   * Loafers — side_lateral heroes (standardized side-view thumbs).
+   * `-v001` files are wired placeholders until color product photos land.
+   * Transparent cutouts live under `loafers/{color}/cutout/` for the rail.
+   */
+  [LOAFERS_SLUG]: {
+    black: `/images/showroom/loafers/black/cutout/side_lateral-${LOAFERS_RENDER_CACHE}.webp`,
+    green: `/images/showroom/loafers/green/cutout/side_lateral-${LOAFERS_RENDER_CACHE}.webp`,
+    white: `/images/showroom/loafers/white/cutout/side_lateral-${LOAFERS_RENDER_CACHE}.webp`,
+  },
 } as const;
 
 /** Single primary frame per colorway — switching color never changes angle. */
@@ -167,6 +183,7 @@ const DRAGONFLIES_BY_COLOR = lockedColorways("dragonflies");
 const BOOTS_BY_COLOR = lockedColorways("apocalypse-boots");
 const ALIEN_BY_COLOR = lockedColorways("alien-runners");
 const T_REXES_BY_COLOR = lockedColorways(T_REXES_SLUG);
+const LOAFERS_BY_COLOR = lockedColorways(LOAFERS_SLUG);
 
 const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
@@ -183,7 +200,7 @@ const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
 
 /**
  * Homepage footwear rail order (locked):
- * Recovery Air Slides → Apocalypse Boots → Alien Runners → T-Rexes → Dragonflies → Sport Clogs
+ * Recovery Air Slides → Apocalypse Boots → Alien Runners → T-Rexes → Loafers → Dragonflies → Sport Clogs
  */
 export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
   {
@@ -249,11 +266,26 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     alt: "Voronyz T-Rexes — 3D-printed TPU clog/mule side profile",
   },
   {
+    id: LOAFERS_SLUG,
+    kind: "wearable",
+    productSlug: LOAFERS_SLUG,
+    name: LOAFERS_NAME,
+    series: "05",
+    description: `${LOAFERS_CAMPAIGN}. Professional dress loafer. Slip-on ease.`,
+    priceCents: LOAFERS_PRICE_CENTS,
+    heroImage: LOAFERS_BY_COLOR.black[0],
+    angles: [...LOAFERS_BY_COLOR.black],
+    anglesByColor: { ...LOAFERS_BY_COLOR },
+    colors: FOOTWEAR_PRIMARY_COLORS,
+    supportsRecolor: false,
+    alt: "Voronyz Loafers — 3D-printed TPU professional dress loafer side profile",
+  },
+  {
     id: "dragonfly",
     kind: "wearable",
     productSlug: "dragonfly",
     name: "Dragonflies",
-    series: "05",
+    series: "06",
     description: "Light on the foot. Lattice cushioning. Interchangeable laces.",
     priceCents: DRAGONFLY_PRICE_CENTS,
     heroImage: DRAGONFLIES_BY_COLOR.black[0],
@@ -268,7 +300,7 @@ export const SHOWROOM_FOOTWEAR: ShowroomFootwearItem[] = [
     kind: "wearable",
     productSlug: "slip-ons",
     name: SPORT_CLOGS_NAME,
-    series: "06",
+    series: "07",
     description: "Easy-on silhouette. Flexible lattice sole. Zero fuss.",
     priceCents: SLIP_ONS_PRICE_CENTS,
     heroImage: SLIP_ONS_BY_COLOR.black[0],
@@ -331,6 +363,11 @@ const SLIP_ONS_PDP_FRAMES = SPORT_CLOGS_RENDER_FRAMES.map(
   (frame) => `${frame}-${SPORT_CLOGS_RENDER_CACHE}`,
 );
 
+/** Loafers — side_lateral first (standardized side-view thumbs). v001 placeholders. */
+const LOAFERS_PDP_FRAMES = LOAFERS_RENDER_FRAMES.map(
+  (frame) => `${frame}-${LOAFERS_RENDER_CACHE}`,
+);
+
 /** T-Rexes — medial side (holes) first for thumbnails + PDP lead. */
 const T_REXES_PDP_FRAMES = T_REXES_RENDER_FRAMES.map(
   (frame) => `${frame}-${STUDIO_RENDER_CACHE}`,
@@ -381,7 +418,9 @@ export function showroomColorImagesForProduct(
               ? "slip-ons"
               : key === T_REXES_SLUG
                 ? "t-rexes"
-                : null;
+                : key === LOAFERS_SLUG
+                  ? "loafers"
+                  : null;
   if (!folder) return null;
 
   const frames =
@@ -393,9 +432,11 @@ export function showroomColorImagesForProduct(
           ? SLIP_ONS_PDP_FRAMES
           : folder === "t-rexes"
             ? T_REXES_PDP_FRAMES
-            : folder === "apocalypse-boots" || folder === "alien-runners"
-              ? STUDIO_PDP_FRAMES
-              : (["hero"] as const);
+            : folder === "loafers"
+              ? LOAFERS_PDP_FRAMES
+              : folder === "apocalypse-boots" || folder === "alien-runners"
+                ? STUDIO_PDP_FRAMES
+                : (["hero"] as const);
 
   const map: Record<string, string[]> = {};
   for (const color of item.colors) {

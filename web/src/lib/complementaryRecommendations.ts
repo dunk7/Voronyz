@@ -39,6 +39,7 @@ const NAME_SLUG_HINTS: Array<[RegExp, string]> = [
   [/tpu-?90a|\bfilament\b/i, FILAMENT_SLUG],
   [/sport\s*clogs?/i, SLIP_ONS_SLUG],
   [/slip[\s-]?on/i, SLIP_ONS_SLUG],
+  [/\bloafers?\b/i, "loafers"],
   [/v3 slide/i, "v3-slides"],
   [/dragonfly/i, "dragonfly"],
   [/\bgators?\b/i, "gators"],

@@ -44,6 +44,7 @@ test("merchant feed includes apparel and footwear item groups", () => {
   assert.ok(groups.has("dragonfly"));
   assert.ok(groups.has("apocalypse-boots"));
   assert.ok(groups.has("alien-runners"));
+  assert.ok(groups.has("loafers"));
   assert.ok(groups.has("voronyz-oversized-tee"));
   assert.ok(groups.has("voronyz-core-hoodie"));
 });
@@ -57,6 +58,7 @@ test("merchant feed uses brand-value list prices for footwear and apparel", () =
   assert.equal(priceFor("dragonfly"), "95.00 USD");
   assert.equal(priceFor("alien-runners"), "55.00 USD");
   assert.equal(priceFor("slip-ons"), "45.00 USD");
+  assert.equal(priceFor("loafers"), "45.00 USD");
   assert.equal(priceFor("voronyz-oversized-tee"), "45.00 USD");
   assert.equal(priceFor("voronyz-core-hoodie"), "75.00 USD");
 });

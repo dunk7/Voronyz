@@ -13,6 +13,9 @@ import {
 } from "@/lib/apparel";
 import {
   FOOTWEAR_CATALOG,
+  LOAFERS_SIZES,
+  LOAFERS_SLUG,
+  LOAFERS_VARIANTS,
   SLIP_ONS_SIZES,
   SLIP_ONS_VARIANTS,
   T_REXES_COMING_SOON,
@@ -55,6 +58,7 @@ const FOOTWEAR_VARIANTS: Record<
     { color: "bisque", sku: "DF-TAN", stock: 0 },
   ],
   "slip-ons": [...SLIP_ONS_VARIANTS],
+  [LOAFERS_SLUG]: [...LOAFERS_VARIANTS],
   "apocalypse-boots": [
     { color: "black", sku: "AB-BLK", stock: 999 },
     { color: "white", sku: "AB-WHT", stock: 999 },
@@ -72,6 +76,7 @@ const FOOTWEAR_PRIMARY: Record<string, readonly string[]> = {
   "v3-slides": FOOTWEAR_PRIMARY_COLORS,
   dragonfly: FOOTWEAR_PRIMARY_COLORS,
   "slip-ons": FOOTWEAR_PRIMARY_COLORS,
+  [LOAFERS_SLUG]: FOOTWEAR_PRIMARY_COLORS,
   "apocalypse-boots": FOOTWEAR_PRIMARY_COLORS,
   "alien-runners": FOOTWEAR_PRIMARY_COLORS,
   [GATORS_SLUG]: [...GATORS_PRIMARY_COLORS],
@@ -81,6 +86,7 @@ const FOOTWEAR_SIZES: Record<string, readonly string[]> = {
   "v3-slides": [...STANDARD_FOOTWEAR_SIZES],
   dragonfly: [...STANDARD_FOOTWEAR_SIZES],
   "slip-ons": [...SLIP_ONS_SIZES],
+  [LOAFERS_SLUG]: [...LOAFERS_SIZES],
   "apocalypse-boots": [...STANDARD_FOOTWEAR_SIZES],
   "alien-runners": [...STANDARD_FOOTWEAR_SIZES],
   [GATORS_SLUG]: [...GATORS_SIZES],
@@ -139,6 +145,9 @@ function footwearProductType(slug: string): string {
   }
   if (slug === "slip-ons" || slug === GATORS_SLUG || slug === T_REXES_SLUG) {
     return "Apparel & Accessories > Shoes > Clogs";
+  }
+  if (slug === LOAFERS_SLUG) {
+    return "Apparel & Accessories > Shoes > Loafers";
   }
   return "Apparel & Accessories > Shoes";
 }

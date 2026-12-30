@@ -7,6 +7,7 @@ import {
   ALIEN_RUNNERS_PRICE_CENTS,
   APOCALYPSE_BOOTS_PRICE_CENTS,
   DRAGONFLY_PRICE_CENTS,
+  LOAFERS_PRICE_CENTS,
   RECOVERY_AIR_SLIDES_PRICE_CENTS,
   SLIP_ONS_PRICE_CENTS,
 } from "./footwear";
@@ -67,6 +68,7 @@ test("All Footwear shelf wall keeps exact live brand-value prices", () => {
   assert.equal(ALIEN_RUNNERS_PRICE_CENTS, 5500);
   assert.equal(DRAGONFLY_PRICE_CENTS, 9500);
   assert.equal(SLIP_ONS_PRICE_CENTS, 4500);
+  assert.equal(LOAFERS_PRICE_CENTS, 4500);
 
   const bySlug = Object.fromEntries(
     SHOWROOM_FOOTWEAR.map((item) => [item.productSlug, item.priceCents]),
@@ -76,7 +78,8 @@ test("All Footwear shelf wall keeps exact live brand-value prices", () => {
   assert.equal(bySlug["alien-runners"], 5500);
   assert.equal(bySlug.dragonfly, 9500);
   assert.equal(bySlug["slip-ons"], 4500);
-  assert.equal(SHOWROOM_FOOTWEAR.length, 6);
+  assert.equal(bySlug.loafers, 4500);
+  assert.equal(SHOWROOM_FOOTWEAR.length, 7);
 });
 
 test("Homepage horizontal footwear showcase stays untouched by the shelf wall", () => {

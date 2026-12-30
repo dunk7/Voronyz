@@ -17,6 +17,8 @@ export const SITE_MAX_PRICE_CENTS = 13500; // $135 (Apocalypse Boots)
 
 export const RECOVERY_AIR_SLIDES_PRICE_CENTS = 5000; // $50
 export const SLIP_ONS_PRICE_CENTS = 4500; // $45
+/** Same price tier as Sport Clogs / Slip-Ons. */
+export const LOAFERS_PRICE_CENTS = 4500; // $45
 export const DRAGONFLY_PRICE_CENTS = 9500; // $95
 export const APOCALYPSE_BOOTS_PRICE_CENTS = 13500; // $135
 export const ALIEN_RUNNERS_PRICE_CENTS = 5500; // $55
@@ -107,6 +109,31 @@ export const APOCALYPSE_BOOTS_SHOWROOM_IMAGES = studioRenderGallery(
 export const ALIEN_RUNNERS_SHOWROOM_IMAGES = studioRenderGallery(
   "alien-runners",
 ) as readonly string[];
+
+/**
+ * Loafers — Bringing Comfort to the Office.
+ * Same studio frame order as Apocalypse Boots / Alien Runners (side_lateral first
+ * for standardized side-view thumbnails). `-v001` paths are wired placeholders
+ * until per-color product photos land — do not reuse other shoes' assets.
+ */
+export const LOAFERS_SLUG = "loafers";
+export const LOAFERS_NAME = "Loafers";
+export const LOAFERS_CAMPAIGN = "Bringing Comfort to the Office";
+export const LOAFERS_RENDER_CACHE = "v001";
+export const LOAFERS_RENDER_FRAMES = STUDIO_RENDER_FRAMES;
+
+export function loafersRenderPath(
+  color: string,
+  frame: (typeof LOAFERS_RENDER_FRAMES)[number] | string,
+): string {
+  return `/images/showroom/loafers/${color}/${frame}-${LOAFERS_RENDER_CACHE}.webp`;
+}
+
+export function loafersRenderGallery(color: string = "black"): string[] {
+  return LOAFERS_RENDER_FRAMES.map((frame) => loafersRenderPath(color, frame));
+}
+
+export const LOAFERS_SHOWROOM_IMAGES = loafersRenderGallery() as readonly string[];
 
 /**
  * T-Rexes — lead with medial side (holes visible, toe-RIGHT). Same Dec 30
@@ -219,6 +246,16 @@ export const APOCALYPSE_BOOTS_META_DESCRIPTION =
 
 export const ALIEN_RUNNERS_DESCRIPTION =
   "Alien Runners — smooth clog-inspired 3D-printed runners with a clean side profile and soft lattice underfoot, engineered for all-day glide.";
+
+/** Shopper-facing name. URL slug is `loafers`. Campaign: Bringing Comfort to the Office. */
+export const LOAFERS_DESCRIPTION =
+  "Bringing Comfort to the Office — a professional 3D-printed TPU dress loafer with Voronyz fit and durability. Semi-wide toe box, one-piece upper and sole with cushioned comfort infill. Slip-on. No laces.";
+
+export const LOAFERS_META_DESCRIPTION =
+  "Voronyz Loafers — Bringing Comfort to the Office. Professional 3D-printed TPU dress loafers with cushioned comfort infill. Black, Alien Green, and White. $45 at voronyz.com.";
+
+export const LOAFERS_HOW_ITS_MADE =
+  "3D-printed as a one-piece TPU upper and sole with cushioned comfort infill — crisp squared-off continuous lip line, smooth rounded heel counter, V-cut tongue, and a dress-shoe outsole with wavy forefoot grooves, heel block, and micro-texture. Debossed four-dot VORONYZ logo on the sole shank.";
 
 /** T-Rexes — 3D-printed TPU clog/mule. Price lives in one constant for a later flip. */
 export const T_REXES_SLUG = "t-rexes";
@@ -368,7 +405,7 @@ export type FootwearCatalogItem = {
 
 /**
  * Display order for All Footwear catalog seed:
- * Recovery Air Slides → Sport Clogs → Dragonflies → Apocalypse Boots → Alien Runners → T-Rexes → Gators.
+ * Recovery Air Slides → Sport Clogs → Dragonflies → Apocalypse Boots → Alien Runners → T-Rexes → Loafers → Gators.
  * Gators stay last in the full catalog (homepage rail omits them).
  * Lattice Insoles were removed from the live catalog.
  */
@@ -414,6 +451,13 @@ export const FOOTWEAR_CATALOG: FootwearCatalogItem[] = [
     description: T_REXES_DESCRIPTION,
     priceCents: T_REXES_PRICE_CENTS,
     images: [...T_REXES_SHOWROOM_IMAGES],
+  },
+  {
+    slug: LOAFERS_SLUG,
+    name: LOAFERS_NAME,
+    description: LOAFERS_DESCRIPTION,
+    priceCents: LOAFERS_PRICE_CENTS,
+    images: [...LOAFERS_SHOWROOM_IMAGES],
   },
   {
     slug: GATORS_SLUG,
@@ -472,6 +516,20 @@ export const SLIP_ONS_VARIANTS = [
 export const SLIP_ONS_SIZES = ["5", "6", "7", "8", "9", "10", "11", "12"] as const;
 /** Colors shoppers can pick — Black, White, Alien Green only. */
 export const SLIP_ONS_PRIMARY_COLORS = FOOTWEAR_PRIMARY_COLORS;
+
+/** Loafers — same size range + colorway options as Sport Clogs / Slip-Ons. */
+export const LOAFERS_VARIANTS = [
+  { color: "black", sku: "LF-BLK", stock: footwearCatalogStock("black") },
+  { color: "grey", sku: "LF-GRY", stock: 0 },
+  { color: "white", sku: "LF-WHT", stock: footwearCatalogStock("white") },
+  { color: "orange", sku: "LF-ORG", stock: 0 },
+  { color: "green", sku: "LF-GRN", stock: footwearCatalogStock("green") },
+  { color: "pink", sku: "LF-PNK", stock: footwearCatalogStock("pink") },
+  { color: "bisque", sku: "LF-TAN", stock: footwearCatalogStock("bisque") },
+] as const;
+
+export const LOAFERS_SIZES = SLIP_ONS_SIZES;
+export const LOAFERS_PRIMARY_COLORS = FOOTWEAR_PRIMARY_COLORS;
 
 /** Shared live body colors for catalog footwear fallbacks. */
 const FOOTWEAR_LIVE_VARIANTS = [
@@ -638,6 +696,33 @@ export function tRexesCatalogProduct() {
       sku: `TX-${v.skuSuffix}`,
       stock: T_REXES_COMING_SOON ? 0 : footwearCatalogStock(v.color),
       priceCents: (T_REXES_PRICE_CENTS || null) as number | null,
+    })),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Loafers fallback when the catalog DB is unreachable. */
+export function loafersCatalogProduct() {
+  const now = new Date(0);
+  const item = FOOTWEAR_CATALOG.find((entry) => entry.slug === LOAFERS_SLUG)!;
+  return {
+    id: LOAFERS_SLUG,
+    slug: LOAFERS_SLUG,
+    name: LOAFERS_NAME,
+    description: LOAFERS_DESCRIPTION,
+    priceCents: LOAFERS_PRICE_CENTS,
+    currency: "usd",
+    images: item.images,
+    primaryColors: [...LOAFERS_PRIMARY_COLORS],
+    secondaryColors: [] as string[],
+    sizes: [...LOAFERS_SIZES],
+    variants: LOAFERS_VARIANTS.map((v) => ({
+      id: v.sku,
+      color: v.color,
+      sku: v.sku,
+      stock: v.stock,
+      priceCents: null as number | null,
     })),
     createdAt: now,
     updatedAt: now,

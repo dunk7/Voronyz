@@ -58,6 +58,7 @@ describe("quiz catalog coverage", () => {
     const ids = looking!.options.map((o) => o.id);
     assert.ok(ids.includes("recovery"));
     assert.ok(ids.includes("everyday"));
+    assert.ok(ids.includes("professional"));
     assert.ok(ids.includes("athletic"));
     assert.ok(ids.includes("sculptural"));
     assert.ok(ids.includes("weather"));
@@ -137,6 +138,7 @@ describe("scoreQuiz recommendations", () => {
     const intents: Array<{ looking_for: string; expected: string }> = [
       { looking_for: "recovery", expected: "v3-slides" },
       { looking_for: "everyday", expected: "slip-ons" },
+      { looking_for: "professional", expected: "loafers" },
       { looking_for: "athletic", expected: "dragonfly" },
       { looking_for: "sculptural", expected: "alien-runners" },
       { looking_for: "weather", expected: "apocalypse-boots" },
@@ -208,6 +210,7 @@ describe("quiz UI / copy hygiene", () => {
     const page = read("app/quiz/page.tsx");
     assert.match(page, /Recovery Air Slides/);
     assert.match(page, /Sport Clogs/);
+    assert.match(page, /Loafers/);
     assert.match(page, /Dragonflies/);
     assert.match(page, /Alien Runners/);
     assert.match(page, /T-Rexes/);

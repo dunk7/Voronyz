@@ -79,6 +79,12 @@ import {
   APOCALYPSE_BOOTS_SHOWROOM_IMAGES,
   DRAGONFLY_DESCRIPTION,
   DRAGONFLY_SHOWROOM_IMAGES,
+  LOAFERS_DESCRIPTION,
+  LOAFERS_HOW_ITS_MADE,
+  LOAFERS_META_DESCRIPTION,
+  LOAFERS_NAME,
+  LOAFERS_SHOWROOM_IMAGES,
+  LOAFERS_SLUG,
   RECOVERY_AIR_SLIDES_NAME,
   RECOVERY_AIR_SLIDES_SEO_NAME,
   SLIP_ONS_DESCRIPTION,
@@ -102,6 +108,7 @@ import {
   apocalypseBootsCatalogProduct,
   dragonflyCatalogProduct,
   FOOTWEAR_SLUGS,
+  loafersCatalogProduct,
   slipOnsCatalogProduct,
   slipOnsColorImages,
   tRexesCatalogProduct,
@@ -269,6 +276,7 @@ export default async function ProductDetailPage({
     if (productSlug === "apocalypse-boots") return apocalypseBootsCatalogProduct();
     if (productSlug === "alien-runners") return alienRunnersCatalogProduct();
     if (productSlug === T_REXES_SLUG) return tRexesCatalogProduct();
+    if (productSlug === LOAFERS_SLUG) return loafersCatalogProduct();
     if (productSlug === STL_FILES_SLUG) return stlFilesCatalogProduct();
     if (productSlug === GATORS_SLUG) return gatorsCatalogProduct();
     if (isCelticMistSlug(productSlug)) {
@@ -325,6 +333,7 @@ export default async function ProductDetailPage({
   const isApocalypseBoots = slug === "apocalypse-boots";
   const isAlienRunners = slug === "alien-runners";
   const isTRexes = slug === T_REXES_SLUG;
+  const isLoafers = slug === LOAFERS_SLUG;
   const isTrailMix = slug === TRAIL_MIX_SLUG;
   const celticMist = getCelticMistProduct(slug);
   const isCelticMist = Boolean(celticMist);
@@ -354,6 +363,7 @@ export default async function ProductDetailPage({
   const apocalypseBootsImages = [...APOCALYPSE_BOOTS_SHOWROOM_IMAGES];
   const alienRunnersImages = [...ALIEN_RUNNERS_SHOWROOM_IMAGES];
   const tRexesImages = [...T_REXES_SHOWROOM_IMAGES];
+  const loafersImages = [...LOAFERS_SHOWROOM_IMAGES];
   const images = slug === "v3-slides"
     ? defaultImages
     : slug === "dragonfly"
@@ -366,6 +376,8 @@ export default async function ProductDetailPage({
     ? alienRunnersImages
     : slug === T_REXES_SLUG
     ? tRexesImages
+    : slug === LOAFERS_SLUG
+    ? loafersImages
     : slug === TRAIL_MIX_SLUG
     ? [...TRAIL_MIX_IMAGES]
     : isCelticMistSlug(slug)
@@ -386,7 +398,9 @@ export default async function ProductDetailPage({
         ? SPORT_CLOGS_NAME
         : slug === T_REXES_SLUG
           ? T_REXES_NAME
-          : product.name.replace(/^Voronyz\s+/i, "");
+          : slug === LOAFERS_SLUG
+            ? LOAFERS_NAME
+            : product.name.replace(/^Voronyz\s+/i, "");
   const galleryMedia: Media[] = images.map((src) => ({
     type: "image" as const,
     src,
@@ -429,6 +443,8 @@ export default async function ProductDetailPage({
       ? SPORT_CLOGS_NAME
       : isTRexes
       ? T_REXES_NAME
+      : isLoafers
+      ? LOAFERS_NAME
       : isTrailMix
       ? TRAIL_MIX_NAME
       : isCelticMist
@@ -456,6 +472,8 @@ export default async function ProductDetailPage({
     ? ALIEN_RUNNERS_DESCRIPTION
     : isTRexes
     ? T_REXES_DESCRIPTION
+    : isLoafers
+    ? LOAFERS_DESCRIPTION
     : isTrailMix
     ? TRAIL_MIX_DESCRIPTION
     : isCelticMist
@@ -877,6 +895,8 @@ export default async function ProductDetailPage({
               ? "3D-printed in foamed TPU with a smooth clog profile and soft lattice underfoot — finished for all-day glide."
               : isTRexes
               ? T_REXES_HOW_ITS_MADE
+              : isLoafers
+              ? LOAFERS_HOW_ITS_MADE
               : isTrailMix
               ? TRAIL_MIX_HOW_ITS_MADE
               : isCelticMist
@@ -985,6 +1005,12 @@ export default async function ProductDetailPage({
               { q: "When can I buy them?", a: "T-Rexes are coming soon. Color previews are live now — checkout opens when the drop is ready." },
               { q: "Are they true to size?", a: "Sizing details land with the drop. Use Men's, Women's, or Kids' sizing once T-Rexes are for sale." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders when T-Rexes ship." },
+            ] : isLoafers ? [
+              { q: "What are Voronyz Loafers?", a: "Voronyz Loafers — Bringing Comfort to the Office. A professional 3D-printed TPU dress loafer with Voronyz fit and durability, a semi-wide toe box, and cushioned comfort infill. Slip-on. No laces." },
+              { q: "What colors are available?", a: "Black, White, and Alien Green." },
+              { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a snug, healthy semi-wide fit." },
+              { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
+              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
             ] : [
               { q: "What are Recovery Air Slides?", a: "Voronyz Recovery Air Slides are 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight footwear made for comfort, durability, and everyday wear at voronyz.com." },
               { q: "What colors are available?", a: "Black, White, and Alien Green." },
@@ -1048,6 +1074,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       titleName: T_REXES_NAME,
       description: T_REXES_DESCRIPTION,
       images: [...T_REXES_SHOWROOM_IMAGES],
+      slug,
+    });
+  }
+
+  if (slug === LOAFERS_SLUG) {
+    return pdpMetadata({
+      titleName: LOAFERS_NAME,
+      description: LOAFERS_META_DESCRIPTION,
+      images: [...LOAFERS_SHOWROOM_IMAGES],
       slug,
     });
   }
