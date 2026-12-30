@@ -108,9 +108,22 @@ export const ALIEN_RUNNERS_SHOWROOM_IMAGES = studioRenderGallery(
   "alien-runners",
 ) as readonly string[];
 
-/** T-Rexes — locked toe-RIGHT Blender studio set (side_lateral first). */
-export const T_REXES_SHOWROOM_IMAGES = studioRenderGallery(
-  "t-rexes",
+/**
+ * T-Rexes — lead with medial side (holes visible, toe-RIGHT). Same Dec 30
+ * Blender set as Boots / Alien Runners, different lead frame.
+ */
+export const T_REXES_RENDER_FRAMES = [
+  "side_medial",
+  "side_lateral",
+  "hero",
+  "front_34",
+  "rear_34",
+  "top",
+  "bottom",
+] as const;
+
+export const T_REXES_SHOWROOM_IMAGES = T_REXES_RENDER_FRAMES.map((frame) =>
+  studioRenderPath("t-rexes", "black", frame),
 ) as readonly string[];
 
 /**
