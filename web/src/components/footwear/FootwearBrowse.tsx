@@ -164,14 +164,14 @@ function FootwearShopCard({
                       src={src}
                       alt={item.alt}
                       fill
-                      className={`object-contain object-center bg-transparent transition duration-300 group-hover:scale-[1.03]${
+                      className={`object-contain object-center bg-white transition-transform duration-300 group-hover:scale-[1.03]${
                         color.trim().toLowerCase() === "white"
                           ? " footwear-white-silhouette"
                           : ""
                       }`}
                       sizes={CARD_IMAGE_SIZES}
-                      priority={rank < 5 && i === 0}
-                      loading={rank < 5 && i === 0 ? undefined : "lazy"}
+                      priority={i === 0}
+                      loading={i === 0 ? "eager" : "lazy"}
                       showLogoPlaceholder={false}
                     />
                   </div>

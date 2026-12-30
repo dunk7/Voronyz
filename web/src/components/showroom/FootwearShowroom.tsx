@@ -72,10 +72,10 @@ function ShelfVisual({
               item.mirrorX ? " showroom-product__img--mirror" : ""
             }${isWhite ? " showroom-product__img--white" : ""}`}
             draggable={false}
-            /* Every model (incl. Dragonflies + Sport Clogs) must paint — never lazy-blank. */
+            /* Every model must paint immediately — never lazy-blank or grey-flash. */
             loading="eager"
-            decoding="async"
-            fetchPriority={priority ? "high" : "auto"}
+            decoding="sync"
+            fetchPriority="high"
           />
           <span className="showroom-contact-shadow" aria-hidden />
         </div>

@@ -55,7 +55,8 @@ export default function FootwearShelfWall() {
                       fill
                       className="fsw__shoe-img"
                       sizes="(max-width: 1024px) 20vw, 22rem"
-                      priority={index < 5}
+                      priority
+                      loading="eager"
                       showLogoPlaceholder={false}
                     />
                   </div>
@@ -93,7 +94,8 @@ export default function FootwearShelfWall() {
                       fill
                       className="fsw__shoe-img"
                       sizes="42vw"
-                      priority={index < 4}
+                      priority
+                      loading="eager"
                       showLogoPlaceholder={false}
                     />
                   </div>

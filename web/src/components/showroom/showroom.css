@@ -124,6 +124,9 @@
   aspect-ratio: 1;
   display: grid;
   place-items: center;
+  /* Opaque white stage so transparent cutouts never flash the grey tech-grid
+   * while decoding — black shoes paint instantly on white, not grey. */
+  background: #ffffff;
   opacity: 1;
   filter: none;
   transition: transform 0.35s var(--sr-ease);
@@ -131,13 +134,10 @@
 
 .showroom-shelf .showroom-product {
   transform: translateY(0) scale(0.98);
-  /* Keep every model fully readable off-center — never washed/blank. */
-  opacity: 0.92;
+  /* Never wash black shoes towards grey with off-center opacity. */
+  opacity: 1;
   filter: none;
-  transition:
-    transform 0.45s var(--sr-ease),
-    opacity 0.35s ease,
-    filter 0.35s ease;
+  transition: transform 0.45s var(--sr-ease);
 }
 
 .showroom-shelf:hover .showroom-product,
@@ -168,7 +168,8 @@
   user-select: none;
   pointer-events: none;
   content-visibility: visible;
-  transition: opacity 0.25s ease;
+  /* No opacity fade — paint black at full strength on first frame. */
+  opacity: 1;
 }
 
 .showroom-shelf--active .showroom-product__img,
