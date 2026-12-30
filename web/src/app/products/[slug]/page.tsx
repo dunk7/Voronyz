@@ -524,6 +524,10 @@ export default async function ProductDetailPage({
         <span className="rounded-[2px] bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
           Sold Out
         </span>
+      ) : isTRexes && T_REXES_COMING_SOON ? (
+        <span className="rounded-[2px] bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
+          Coming soon
+        </span>
       ) : isApparel && apparelItem?.comingSoon ? (
         <span className="rounded-[2px] bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
           Pre-order
@@ -571,13 +575,16 @@ export default async function ProductDetailPage({
           <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">Buy 2, Get 1 Free</span>
         </>
       )}
-      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isCelticMist && (
+      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isCelticMist && !(isTRexes && T_REXES_COMING_SOON) && (
         <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">
           Made to order in &lt;2 days
         </span>
       )}
-      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isCelticMist && (
+      {!isTrailMix && !isApparel && !isFilament && !isStlFiles && !isCelticMist && !(isTRexes && T_REXES_COMING_SOON) && (
         <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">500 miles or 2 years</span>
+      )}
+      {isTRexes && (
+        <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">3D-printed TPU clog/mule</span>
       )}
       {isTrailMix && (
         <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">3 flavors</span>
@@ -972,6 +979,12 @@ export default async function ProductDetailPage({
               { q: "Are they true to size?", a: "Yes — use Men's, Women's, or Kids' sizing and pick your usual US size for a comfortable clog-runner fit." },
               { q: "How long does production take?", a: "Printed to order in about 1–2 days, then ships the next business day." },
               { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders." },
+            ] : isTRexes ? [
+              { q: "What are T-Rexes?", a: "Voronyz T-Rexes are 3D-printed TPU clogs/mules with a sculpted silhouette and durable lattice underfoot — engineered for easy-on everyday wear." },
+              { q: "What colors will be available?", a: "Black, White, and Alien Green." },
+              { q: "When can I buy them?", a: "T-Rexes are coming soon. Color previews are live now — checkout opens when the drop is ready." },
+              { q: "Are they true to size?", a: "Sizing details land with the drop. Use Men's, Women's, or Kids' sizing once T-Rexes are for sale." },
+              { q: "Is shipping free?", a: "Yes — free shipping on domestic US orders when T-Rexes ship." },
             ] : [
               { q: "What are Recovery Air Slides?", a: "Voronyz Recovery Air Slides are 3D-printed slides with a foamed TPU lattice from sole to strap — lightweight footwear made for comfort, durability, and everyday wear at voronyz.com." },
               { q: "What colors are available?", a: "Black, White, and Alien Green." },
