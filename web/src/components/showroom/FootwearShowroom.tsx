@@ -28,13 +28,10 @@ function ShelfVisual({
   item,
   color,
   onColorChange,
-  priority,
 }: {
   item: ShowroomFootwearItem;
   color: string;
   onColorChange: (next: string) => void;
-  /** High priority for the middle loop copy; all copies still load eagerly. */
-  priority?: boolean;
 }) {
   const hero = showroomHeroForColor(item, color);
   const switchable = item.colors.length > 1;
@@ -328,7 +325,7 @@ export default function FootwearShowroom({ active }: Props) {
     const hrefs = items.map((item) => showroomHeroForColor(item, "black"));
     const imgs = hrefs.map((href) => {
       const img = new window.Image();
-      img.decoding = "async";
+      img.decoding = "sync";
       img.loading = "eager";
       img.src = href;
       return img;
@@ -519,8 +516,6 @@ export default function FootwearShowroom({ active }: Props) {
                 item={item}
                 color={color}
                 onColorChange={(next) => setColor(item, next)}
-                /* Middle copy gets high fetch priority; all copies stay eager. */
-                priority={copy === 1}
               />
             </div>
           );
