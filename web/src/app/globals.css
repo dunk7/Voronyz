@@ -1028,6 +1028,48 @@ html.site-dark main .home-lab-section {
   padding: 0 1.25rem;
 }
 
+/* Engineering gear — faint background accent, never a product tile. */
+.engineering-gear-accent {
+  position: absolute;
+  z-index: 0;
+  top: 6%;
+  right: -18%;
+  width: min(46%, 8.75rem);
+  aspect-ratio: 1 / 1;
+  opacity: 0.14;
+  filter: grayscale(1);
+  pointer-events: none;
+  user-select: none;
+}
+
+.engineering-gear-accent__spin {
+  position: absolute;
+  inset: 0;
+  display: block;
+  animation: engineering-gear-spin 56s linear infinite;
+}
+
+@keyframes engineering-gear-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .engineering-gear-accent {
+    top: 10%;
+    right: -12%;
+    width: min(40%, 6.5rem);
+    opacity: 0.11;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .engineering-gear-accent__spin {
+    animation: none;
+  }
+}
+
 @media (min-width: 640px) {
   .home-lab-section {
     padding: 4rem 0 4.5rem;

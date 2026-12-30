@@ -48,17 +48,31 @@ test("Engineering homepage shows Filament + decorative gear; concept teaser is g
   assert.doesNotMatch(products, /detail-spool-filament/);
   assert.doesNotMatch(products, /\/accessories\/concept/);
   assert.doesNotMatch(products, /[Cc]lassified/);
+  // Filament is the only product tile — gear is not in a product grid slot.
+  assert.doesNotMatch(products, /grid-cols-2[\s\S]*EngineeringGearCard/);
+  assert.match(products, /relative mx-auto w-full max-w-\[17\.5rem\]/);
 
-  // Gear is decorative only — no link, cursor, or teaser copy.
+  // Gear is background decoration only — no card chrome, link, or teaser copy.
   assert.doesNotMatch(gearCard, /from "next\/link"/);
   assert.doesNotMatch(gearCard, /<Link\b/);
   assert.doesNotMatch(gearCard, /href=/);
   assert.doesNotMatch(gearCard, /cursor-pointer/);
   assert.doesNotMatch(gearCard, /onClick/);
+  assert.doesNotMatch(gearCard, /bg-white|ring-1|shadow-|rounded-\[2px\]|aspect-square w-full/);
+  assert.match(gearCard, /engineering-gear-accent/);
   assert.match(gearCard, /pointer-events-none/);
   assert.match(gearCard, /aria-hidden="true"/);
-  assert.doesNotMatch(gearCard, /Concept|Explore|Reveal|Classified/i);
+  assert.doesNotMatch(gearCard, /Concept|Explore|Reveal|Classified|Filament|price/i);
   assert.match(gearCard, /extruder-real\.jpg/);
+
+  const globalsCss = readFileSync(
+    join(process.cwd(), "src", "app", "globals.css"),
+    "utf8",
+  );
+  assert.match(globalsCss, /\.engineering-gear-accent\s*\{/);
+  assert.match(globalsCss, /pointer-events:\s*none/);
+  assert.match(globalsCss, /@keyframes engineering-gear-spin/);
+  assert.match(globalsCss, /opacity:\s*0\.1[14]/);
 
   assert.equal(
     existsSync(join(process.cwd(), "src", "app", "accessories", "concept", "page.tsx")),
