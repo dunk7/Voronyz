@@ -22,6 +22,7 @@ import {
   T_REXES_COMING_SOON,
   T_REXES_NAME,
   T_REXES_PRICE_CENTS,
+  T_REXES_RENDER_FRAMES,
   T_REXES_SLUG,
 } from "@/lib/footwear";
 import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
@@ -146,9 +147,9 @@ const LOCKED_CUTOUTS = {
     white: studioRenderPath("alien-runners", "white", "side_lateral"),
   },
   [T_REXES_SLUG]: {
-    black: studioRenderPath("t-rexes", "black", "side_lateral"),
-    green: studioRenderPath("t-rexes", "green", "side_lateral"),
-    white: studioRenderPath("t-rexes", "white", "side_lateral"),
+    black: studioRenderPath("t-rexes", "black", "side_medial"),
+    green: studioRenderPath("t-rexes", "green", "side_medial"),
+    white: studioRenderPath("t-rexes", "white", "side_medial"),
   },
 } as const;
 
@@ -316,8 +317,8 @@ const SLIDES_PDP_FRAMES = [
 ] as const;
 
 /**
- * Shared Dec 30 Blender studio frames — Apocalypse Boots / Alien Runners /
- * T-Rexes. Lead with pure side_lateral. Cache suffix is baked into each frame.
+ * Shared Dec 30 Blender studio frames — Apocalypse Boots / Alien Runners.
+ * Lead with pure side_lateral. Cache suffix is baked into each frame.
  */
 const STUDIO_PDP_FRAMES = STUDIO_RENDER_FRAMES.map(
   (frame) => `${frame}-${STUDIO_RENDER_CACHE}`,
@@ -328,6 +329,11 @@ const STUDIO_PDP_FRAMES = STUDIO_RENDER_FRAMES.map(
  */
 const SLIP_ONS_PDP_FRAMES = SPORT_CLOGS_RENDER_FRAMES.map(
   (frame) => `${frame}-${SPORT_CLOGS_RENDER_CACHE}`,
+);
+
+/** T-Rexes — medial side (holes) first for thumbnails + PDP lead. */
+const T_REXES_PDP_FRAMES = T_REXES_RENDER_FRAMES.map(
+  (frame) => `${frame}-${STUDIO_RENDER_CACHE}`,
 );
 
 /** Dragonflies studio — lead with side_lateral (white studio), then companions. */
@@ -385,11 +391,11 @@ export function showroomColorImagesForProduct(
         ? DRAGONFLIES_PDP_FRAMES
         : folder === "slip-ons"
           ? SLIP_ONS_PDP_FRAMES
-          : folder === "apocalypse-boots" ||
-              folder === "alien-runners" ||
-              folder === "t-rexes"
-            ? STUDIO_PDP_FRAMES
-            : (["hero"] as const);
+          : folder === "t-rexes"
+            ? T_REXES_PDP_FRAMES
+            : folder === "apocalypse-boots" || folder === "alien-runners"
+              ? STUDIO_PDP_FRAMES
+              : (["hero"] as const);
 
   const map: Record<string, string[]> = {};
   for (const color of item.colors) {

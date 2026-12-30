@@ -66,6 +66,8 @@ export default function SoftImage({
         src={src}
         alt={alt}
         onLoad={() => setLoadedSrc(srcKey)}
+        /* Prefer sync decode so black cutouts never flash a grey empty stage. */
+        decoding={props.decoding ?? "sync"}
         className={
           manageFade
             ? `transition-opacity duration-300 ease-out ${

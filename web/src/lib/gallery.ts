@@ -157,8 +157,8 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   // —— T-Rexes (3D-printed TPU clog/mule) ——
   {
     id: "t-rexes-hero",
-    src: "/images/showroom/t-rexes/black/side_lateral-v730.webp",
-    alt: "Black Voronyz T-Rexes clog/mule studio render",
+    src: "/images/showroom/t-rexes/black/side_medial-v730.webp",
+    alt: "Black Voronyz T-Rexes clog/mule studio render — medial side with holes, toe right",
     caption: "T-Rexes",
     layout: "wide",
     fit: "cover",

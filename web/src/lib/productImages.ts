@@ -54,7 +54,7 @@ export function getProductThumbnail(input: { slug?: string; images?: unknown }):
     return "/images/showroom/alien-runners/black/side_lateral-v730.webp";
   }
   if (input.slug === "t-rexes") {
-    return "/images/showroom/t-rexes/black/side_lateral-v730.webp";
+    return "/images/showroom/t-rexes/black/side_medial-v730.webp";
   }
   if (input.slug === "antioxidant-trail-mix") return TRAIL_MIX_THUMBNAIL_URL;
   const celticMist = getCelticMistProduct(input.slug);
