@@ -542,8 +542,9 @@ export default function ProductsContent({
                   In-house TPU AIR. Footwear printed on demand.
                 </p>
               </div>
-              {/* Filament first + decorative 2D gear mark (non-interactive). */}
-              <div className="mx-auto grid max-w-2xl grid-cols-2 gap-4 sm:gap-6">
+              {/* Filament is the only product; gear is a faint background accent. */}
+              <div className="relative mx-auto w-full max-w-[17.5rem] sm:max-w-[19rem]">
+                <EngineeringGearCard />
                 {getAccessoryCatalogSeed()
                   .filter((p) => (p.slug || "").trim().toLowerCase() === FILAMENT_SLUG)
                   .map((p) => {
@@ -554,7 +555,7 @@ export default function ProductsContent({
                         key={p.id}
                         href={`/products/${p.slug}`}
                         prefetch
-                        className="group block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98]"
+                        className="group relative z-10 block outline-none cursor-pointer transition-all duration-200 active:scale-[0.98]"
                       >
                         <div className="relative aspect-square w-full overflow-hidden rounded-[2px] bg-white ring-1 ring-black/5 shadow-[0_10px_28px_rgba(18,18,20,0.05)] transition-all duration-300 group-hover:shadow-xl group-hover:ring-black/10">
                           <SoftImage
@@ -565,7 +566,7 @@ export default function ProductsContent({
                             className={`${productCardImageFitClass(slugKey)} transition-all duration-500 ${
                               alt ? "group-hover:opacity-0" : "group-hover:scale-105"
                             }`}
-                            sizes="(max-width: 768px) 45vw, 18rem"
+                            sizes="(max-width: 768px) 70vw, 19rem"
                           />
                           {alt && (
                             <SoftImage
@@ -575,7 +576,7 @@ export default function ProductsContent({
                               fill
                               showLogoPlaceholder={false}
                               className={`${productCardImageFitClass(slugKey)} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-105`}
-                              sizes="(max-width: 768px) 45vw, 18rem"
+                              sizes="(max-width: 768px) 70vw, 19rem"
                               loading="lazy"
                             />
                           )}
@@ -595,7 +596,6 @@ export default function ProductsContent({
                       </Link>
                     );
                   })}
-                <EngineeringGearCard />
               </div>
 
               <div className="mt-8 sm:mt-10 flex justify-center">
