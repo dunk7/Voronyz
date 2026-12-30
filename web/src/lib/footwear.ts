@@ -25,13 +25,14 @@ export const ALIEN_RUNNERS_PRICE_CENTS = 5500; // $55
 export const SLIP_ONS_WHITE_AD_IMAGE = "/products/slip-ons/white-ad.jpg";
 
 /**
- * Dec 30 Blender studio set — shared gallery order for Sport Clogs,
- * Apocalypse Boots, Alien Runners, and T-Rexes. `-v730` busts immutable CDN caches.
+ * Dec 30 Blender studio set — Apocalypse Boots, Alien Runners, and T-Rexes.
+ * Lead with pure lateral side (toe-RIGHT). `-v730` busts immutable CDN caches.
+ * Sport Clogs use the separate v659 clean-mesh set below.
  */
 export const STUDIO_RENDER_CACHE = "v730";
 export const STUDIO_RENDER_FRAMES = [
-  "hero",
   "side_lateral",
+  "hero",
   "side_medial",
   "front_34",
   "rear_34",
@@ -54,8 +55,36 @@ export function studioRenderGallery(
   return STUDIO_RENDER_FRAMES.map((frame) => studioRenderPath(folder, color, frame));
 }
 
-/** Locked toe-RIGHT showroom heroes for Sport Clogs. */
-export const SLIP_ONS_SHOWROOM_IMAGES = studioRenderGallery("slip-ons") as readonly string[];
+/**
+ * Sport Clogs clean studio mesh set (`-v659`).
+ * Gallery order: pure side hero → angled lateral → front 3/4 → other side →
+ * rear 3/4 → heel.
+ */
+export const SPORT_CLOGS_RENDER_CACHE = "v659";
+export const SPORT_CLOGS_RENDER_FRAMES = [
+  "hero",
+  "angle-03",
+  "angle-05",
+  "angle-04",
+  "angle-01",
+  "angle-02",
+] as const;
+
+export function sportClogsRenderPath(
+  color: string,
+  frame: (typeof SPORT_CLOGS_RENDER_FRAMES)[number] | string,
+): string {
+  return `/images/showroom/slip-ons/${color}/${frame}-${SPORT_CLOGS_RENDER_CACHE}.webp`;
+}
+
+export function sportClogsRenderGallery(color: string = "black"): string[] {
+  return SPORT_CLOGS_RENDER_FRAMES.map((frame) =>
+    sportClogsRenderPath(color, frame),
+  );
+}
+
+/** Locked toe-RIGHT pure-side showroom heroes for Sport Clogs. */
+export const SLIP_ONS_SHOWROOM_IMAGES = sportClogsRenderGallery() as readonly string[];
 
 /** Dragonflies — locked toe-RIGHT white-studio set (side_lateral hero first). */
 export const DRAGONFLY_SHOWROOM_IMAGES = [
@@ -69,17 +98,17 @@ export const DRAGONFLY_SHOWROOM_IMAGES = [
   "/images/showroom/dragonflies/black/sole.webp",
 ] as const;
 
-/** Apocalypse Boots — locked toe-RIGHT Blender studio set. */
+/** Apocalypse Boots — locked toe-RIGHT Blender studio set (side_lateral first). */
 export const APOCALYPSE_BOOTS_SHOWROOM_IMAGES = studioRenderGallery(
   "apocalypse-boots",
 ) as readonly string[];
 
-/** Alien Runners — locked toe-RIGHT Blender studio set. */
+/** Alien Runners — locked toe-RIGHT Blender studio set (side_lateral first). */
 export const ALIEN_RUNNERS_SHOWROOM_IMAGES = studioRenderGallery(
   "alien-runners",
 ) as readonly string[];
 
-/** T-Rexes — locked toe-RIGHT Blender studio set. */
+/** T-Rexes — locked toe-RIGHT Blender studio set (side_lateral first). */
 export const T_REXES_SHOWROOM_IMAGES = studioRenderGallery(
   "t-rexes",
 ) as readonly string[];
@@ -90,11 +119,11 @@ export const T_REXES_SHOWROOM_IMAGES = studioRenderGallery(
  * keep their studio square shots.
  */
 export const SLIP_ONS_COLOR_IMAGES: Record<string, string> = {
-  black: studioRenderPath("slip-ons", "black", "hero"),
+  black: sportClogsRenderPath("black", "hero"),
   grey: "/products/slip-ons/color-grey.jpg",
   gray: "/products/slip-ons/color-grey.jpg",
-  white: studioRenderPath("slip-ons", "white", "hero"),
-  green: studioRenderPath("slip-ons", "green", "hero"),
+  white: sportClogsRenderPath("white", "hero"),
+  green: sportClogsRenderPath("green", "hero"),
   orange: "/products/slip-ons/color-orange.jpg",
   pink: "/products/slip-ons/color-pink.jpg",
 };
@@ -265,11 +294,11 @@ const SHOWROOM_FRAME_ALT: Record<string, string> = {
   side_lateral: "side view, toe right",
   "top-threequarter": "high three-quarter view",
   "rear-threequarter": "rear three-quarter view",
-  "angle-01": "front three-quarter view",
-  "angle-02": "rear three-quarter view",
-  "angle-03": "front view",
-  "angle-04": "top view",
-  "angle-05": "sole view",
+  "angle-01": "rear three-quarter view",
+  "angle-02": "heel view",
+  "angle-03": "angled lateral view, toe right",
+  "angle-04": "medial side view, toe right",
+  "angle-05": "front three-quarter view",
   side: "side view, toe right",
 };
 

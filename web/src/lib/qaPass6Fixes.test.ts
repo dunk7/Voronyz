@@ -62,11 +62,16 @@ test("products footwear breadcrumb is monochrome dark, not orange", () => {
   assert.doesNotMatch(css, /\.fsw__eyebrow\s*\{[^}]*#ff7a33/s);
 });
 
-test("Sport Clogs front_34 assets exist for every color + cutout", () => {
+test("Sport Clogs v659 studio + cutout hero assets exist for every color", () => {
   for (const color of ["black", "green", "white"]) {
     for (const path of [
-      `images/showroom/slip-ons/${color}/front_34-v730.webp`,
-      `images/showroom/slip-ons/${color}/cutout/front_34-v730.webp`,
+      `images/showroom/slip-ons/${color}/hero-v659.webp`,
+      `images/showroom/slip-ons/${color}/angle-03-v659.webp`,
+      `images/showroom/slip-ons/${color}/angle-05-v659.webp`,
+      `images/showroom/slip-ons/${color}/angle-04-v659.webp`,
+      `images/showroom/slip-ons/${color}/angle-01-v659.webp`,
+      `images/showroom/slip-ons/${color}/angle-02-v659.webp`,
+      `images/showroom/slip-ons/${color}/cutout/hero-v659.webp`,
     ]) {
       assert.ok(existsSync(join(publicRoot, path)), path);
     }

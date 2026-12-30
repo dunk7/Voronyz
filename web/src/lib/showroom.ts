@@ -14,6 +14,8 @@ import {
   RECOVERY_AIR_SLIDES_PRICE_CENTS,
   SLIP_ONS_PRICE_CENTS,
   SPORT_CLOGS_NAME,
+  SPORT_CLOGS_RENDER_CACHE,
+  SPORT_CLOGS_RENDER_FRAMES,
   STUDIO_RENDER_FRAMES,
   STUDIO_RENDER_CACHE,
   studioRenderPath,
@@ -114,14 +116,14 @@ const LOCKED_CUTOUTS = {
   },
   /**
    * Transparent cutouts for the homepage rail (architectural grid stage).
-   * PDP / shelf / OG / STL use the studio `#FFFFFF` stills under
-   * `slip-ons/{color}/hero-v730.webp` (+ side_lateral..bottom). Assets are heel-LEFT /
+   * PDP / shelf / OG / STL use the clean studio `#FFFFFF` stills under
+   * `slip-ons/{color}/hero-v659.webp` (+ angle-01..05). Assets are heel-LEFT /
    * toe-RIGHT (never mirrorX). Filenames are versioned to bust immutable CDN caches.
    */
   "slip-ons": {
-    black: `/images/showroom/slip-ons/black/cutout/hero-${STUDIO_RENDER_CACHE}.webp`,
-    green: `/images/showroom/slip-ons/green/cutout/hero-${STUDIO_RENDER_CACHE}.webp`,
-    white: `/images/showroom/slip-ons/white/cutout/hero-${STUDIO_RENDER_CACHE}.webp`,
+    black: `/images/showroom/slip-ons/black/cutout/hero-${SPORT_CLOGS_RENDER_CACHE}.webp`,
+    green: `/images/showroom/slip-ons/green/cutout/hero-${SPORT_CLOGS_RENDER_CACHE}.webp`,
+    white: `/images/showroom/slip-ons/white/cutout/hero-${SPORT_CLOGS_RENDER_CACHE}.webp`,
   },
   /**
    * Transparent side-profile cutouts for the homepage rail (architectural grid).
@@ -134,19 +136,19 @@ const LOCKED_CUTOUTS = {
     white: "/images/showroom/dragonflies/white/cutout/side.webp",
   },
   "apocalypse-boots": {
-    black: studioRenderPath("apocalypse-boots", "black", "hero"),
-    green: studioRenderPath("apocalypse-boots", "green", "hero"),
-    white: studioRenderPath("apocalypse-boots", "white", "hero"),
+    black: studioRenderPath("apocalypse-boots", "black", "side_lateral"),
+    green: studioRenderPath("apocalypse-boots", "green", "side_lateral"),
+    white: studioRenderPath("apocalypse-boots", "white", "side_lateral"),
   },
   "alien-runners": {
-    black: studioRenderPath("alien-runners", "black", "hero"),
-    green: studioRenderPath("alien-runners", "green", "hero"),
-    white: studioRenderPath("alien-runners", "white", "hero"),
+    black: studioRenderPath("alien-runners", "black", "side_lateral"),
+    green: studioRenderPath("alien-runners", "green", "side_lateral"),
+    white: studioRenderPath("alien-runners", "white", "side_lateral"),
   },
   [T_REXES_SLUG]: {
-    black: studioRenderPath("t-rexes", "black", "hero"),
-    green: studioRenderPath("t-rexes", "green", "hero"),
-    white: studioRenderPath("t-rexes", "white", "hero"),
+    black: studioRenderPath("t-rexes", "black", "side_lateral"),
+    green: studioRenderPath("t-rexes", "green", "side_lateral"),
+    white: studioRenderPath("t-rexes", "white", "side_lateral"),
   },
 } as const;
 
@@ -314,11 +316,18 @@ const SLIDES_PDP_FRAMES = [
 ] as const;
 
 /**
- * Shared Dec 30 Blender studio frames — Sport Clogs / Apocalypse Boots /
- * Alien Runners / T-Rexes. Cache suffix is baked into each frame name.
+ * Shared Dec 30 Blender studio frames — Apocalypse Boots / Alien Runners /
+ * T-Rexes. Lead with pure side_lateral. Cache suffix is baked into each frame.
  */
 const STUDIO_PDP_FRAMES = STUDIO_RENDER_FRAMES.map(
   (frame) => `${frame}-${STUDIO_RENDER_CACHE}`,
+);
+
+/**
+ * Sport Clogs clean v659 mesh frames — pure side hero first, then companions.
+ */
+const SLIP_ONS_PDP_FRAMES = SPORT_CLOGS_RENDER_FRAMES.map(
+  (frame) => `${frame}-${SPORT_CLOGS_RENDER_CACHE}`,
 );
 
 /** Dragonflies studio — lead with side_lateral (white studio), then companions. */
@@ -374,12 +383,13 @@ export function showroomColorImagesForProduct(
       ? SLIDES_PDP_FRAMES
       : folder === "dragonflies"
         ? DRAGONFLIES_PDP_FRAMES
-        : folder === "slip-ons" ||
-            folder === "apocalypse-boots" ||
-            folder === "alien-runners" ||
-            folder === "t-rexes"
-          ? STUDIO_PDP_FRAMES
-          : (["hero"] as const);
+        : folder === "slip-ons"
+          ? SLIP_ONS_PDP_FRAMES
+          : folder === "apocalypse-boots" ||
+              folder === "alien-runners" ||
+              folder === "t-rexes"
+            ? STUDIO_PDP_FRAMES
+            : (["hero"] as const);
 
   const map: Record<string, string[]> = {};
   for (const color of item.colors) {
