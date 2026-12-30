@@ -63,7 +63,7 @@ test("The Atelier Hoodie ships in black, grey, and white with matching front and
   ]);
   assert.deepEqual(getApparelImagesForColor(hoodie, "grey"), [
     "/products/apparel/hoodie-atelier-grey-front-logo.jpg",
-    "/products/apparel/hoodie-atelier-grey-back-voronyz.jpg",
+    "/products/apparel/hoodie-atelier-grey-back-voronyz-v731.jpg",
   ]);
   assert.deepEqual(getApparelImagesForColor(hoodie, "white"), [
     "/products/apparel/hoodie-atelier-white-front-logo.jpg",
