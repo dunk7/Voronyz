@@ -1020,7 +1020,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pdpMetadata({
       titleName: SPORT_CLOGS_NAME,
       description: `Sport Clogs — minimal 3D-printed footwear with a flexible lattice sole. $${SLIP_ONS_PRICE_CENTS / 100}.`,
-      images: ["/images/showroom/slip-ons/black/hero-v730.webp"],
+      images: ["/images/showroom/slip-ons/black/hero-v659.webp"],
       slug,
     });
   }

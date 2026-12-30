@@ -80,7 +80,7 @@ test("showroom gallery alts stay frame-specific across colorways", () => {
   assert.notEqual(side, front);
   assert.match(
     footwearShowroomImageAlt(
-      "/images/showroom/slip-ons/black/front_34-v730.webp",
+      "/images/showroom/slip-ons/black/angle-05-v659.webp",
       "Sport Clogs",
     ),
     /Sport Clogs/,
@@ -203,18 +203,18 @@ test("Apocalypse Boots are in stock at $135 and immediately purchasable", () => 
 
 test("Apocalypse Boots catalog uses Dec 30 multi-angle studio renders", () => {
   const boots = FOOTWEAR_CATALOG.find((item) => item.slug === "apocalypse-boots");
-  const hero = "/images/showroom/apocalypse-boots/black/hero-v730.webp";
+  const side = "/images/showroom/apocalypse-boots/black/side_lateral-v730.webp";
   const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../..", "public");
-  assert.equal(boots?.images[0], hero);
+  assert.equal(boots?.images[0], side);
   assert.equal(boots?.images.length, 7);
-  assert.equal(getProductThumbnail({ slug: "apocalypse-boots", images: boots?.images }), hero);
+  assert.equal(getProductThumbnail({ slug: "apocalypse-boots", images: boots?.images }), side);
   assert.match(productPage, /APOCALYPSE_BOOTS_SHOWROOM_IMAGES/);
   assert.match(productPage, /APOCALYPSE_BOOTS_META_DESCRIPTION/);
   assert.doesNotMatch(boots?.name ?? "", /voronyz/i);
   for (const color of ["black", "green", "white"] as const) {
     for (const frame of [
-      "hero-v730",
       "side_lateral-v730",
+      "hero-v730",
       "side_medial-v730",
       "front_34-v730",
       "rear_34-v730",
@@ -350,7 +350,7 @@ test("slip-ons color heroes exist on disk; live colors are locked showroom heroe
   assert.equal(mapped.bisque, undefined);
   assert.equal(
     SLIP_ONS_COLOR_IMAGES.white,
-    "/images/showroom/slip-ons/white/hero-v730.webp",
+    "/images/showroom/slip-ons/white/hero-v659.webp",
   );
 });
 
