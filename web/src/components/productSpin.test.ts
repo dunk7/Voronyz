@@ -48,9 +48,15 @@ test("Engineering homepage shows Filament + decorative gear; concept teaser is g
   assert.doesNotMatch(products, /detail-spool-filament/);
   assert.doesNotMatch(products, /\/accessories\/concept/);
   assert.doesNotMatch(products, /[Cc]lassified/);
-  // Filament is the only product tile — gear is not in a product grid slot.
-  assert.doesNotMatch(products, /grid-cols-2[\s\S]*EngineeringGearCard/);
-  assert.match(products, /relative mx-auto w-full max-w-\[17\.5rem\]/);
+  // Filament is the only product tile — gear is a watermark beside it, not a grid sibling.
+  assert.match(
+    products,
+    /relative mx-auto w-full max-w-\[17\.5rem\][\s\S]*EngineeringGearCard/,
+  );
+  assert.doesNotMatch(
+    products,
+    /grid max-w-2xl grid-cols-2[\s\S]{0,1200}EngineeringGearCard/,
+  );
 
   // Gear is background decoration only — no card chrome, link, or teaser copy.
   assert.doesNotMatch(gearCard, /from "next\/link"/);
@@ -72,7 +78,8 @@ test("Engineering homepage shows Filament + decorative gear; concept teaser is g
   assert.match(globalsCss, /\.engineering-gear-accent\s*\{/);
   assert.match(globalsCss, /pointer-events:\s*none/);
   assert.match(globalsCss, /@keyframes engineering-gear-spin/);
-  assert.match(globalsCss, /opacity:\s*0\.1[14]/);
+  assert.match(globalsCss, /opacity:\s*0\.09/);
+  assert.match(globalsCss, /opacity:\s*0\.1[01]/);
 
   assert.equal(
     existsSync(join(process.cwd(), "src", "app", "accessories", "concept", "page.tsx")),
