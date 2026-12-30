@@ -7,6 +7,9 @@ import {
   SLIP_ONS_PRICE_CENTS,
   SLIP_ONS_SHOWROOM_IMAGES,
   SPORT_CLOGS_NAME,
+  STUDIO_RENDER_CACHE,
+  STUDIO_RENDER_FRAMES,
+  studioRenderPath,
 } from "./footwear";
 import {
   SHOWROOM_FOOTWEAR,
@@ -17,21 +20,16 @@ import { STL_SHOE_MEDIA } from "./stlFiles";
 
 const publicRoot = join(process.cwd(), "public");
 
-const SLIP_ONS_STUDIO_FRAMES = [
-  "hero-v659",
-  "angle-01-v659",
-  "angle-02-v659",
-  "angle-03-v659",
-  "angle-04-v659",
-  "angle-05-v659",
-] as const;
+const SLIP_ONS_STUDIO_FRAMES = STUDIO_RENDER_FRAMES.map(
+  (frame) => `${frame}-${STUDIO_RENDER_CACHE}`,
+);
 
-test("Sport Clogs gallery leads with side-lateral hero and stays $45", () => {
+test("Sport Clogs gallery leads with hero and stays $45", () => {
   assert.equal(
     SLIP_ONS_SHOWROOM_IMAGES[0],
-    "/images/showroom/slip-ons/black/hero-v659.webp",
+    studioRenderPath("slip-ons", "black", "hero"),
   );
-  assert.equal(SLIP_ONS_SHOWROOM_IMAGES.length, 6);
+  assert.equal(SLIP_ONS_SHOWROOM_IMAGES.length, 7);
   assert.equal(SLIP_ONS_PRICE_CENTS, 4500);
   assert.equal(SPORT_CLOGS_NAME, "Sport Clogs");
   assert.doesNotMatch(SPORT_CLOGS_NAME, /Voronyz/i);
@@ -39,7 +37,7 @@ test("Sport Clogs gallery leads with side-lateral hero and stays $45", () => {
   assert.doesNotMatch(SPORT_CLOGS_NAME, /Siraya/i);
   assert.equal(
     getProductThumbnail({ slug: "slip-ons" }),
-    "/images/showroom/slip-ons/black/hero-v659.webp",
+    studioRenderPath("slip-ons", "black", "hero"),
   );
 });
 
@@ -50,14 +48,14 @@ test("Sport Clogs showroom listing photo files exist in public/", () => {
   }
 });
 
-test("Sport Clogs ship 6-angle studio stills + transparent rail cutouts", () => {
+test("Sport Clogs ship 7-angle studio stills + transparent rail cutouts", () => {
   const mapped = showroomColorImagesForProduct("slip-ons");
   assert.ok(mapped);
   for (const color of ["black", "green", "white"] as const) {
-    assert.equal(mapped![color]?.length, 6);
+    assert.equal(mapped![color]?.length, 7);
     assert.equal(
       mapped![color]![0],
-      `/images/showroom/slip-ons/${color}/hero-v659.webp`,
+      studioRenderPath("slip-ons", color, "hero"),
     );
     // No duplicate thumbnails in the gallery set.
     assert.equal(new Set(mapped![color]).size, mapped![color]!.length);
@@ -73,20 +71,33 @@ test("Sport Clogs ship 6-angle studio stills + transparent rail cutouts", () => 
   const slipOns = SHOWROOM_FOOTWEAR.find((item) => item.id === "slip-ons");
   assert.ok(slipOns);
   assert.equal(slipOns!.mirrorX, undefined);
-  assert.match(showroomHeroForColor(slipOns!, "black"), /\/cutout\/hero-v659\.webp$/);
-  assert.match(showroomHeroForColor(slipOns!, "green"), /\/cutout\/hero-v659\.webp$/);
-  assert.match(showroomHeroForColor(slipOns!, "white"), /\/cutout\/hero-v659\.webp$/);
+  assert.match(
+    showroomHeroForColor(slipOns!, "black"),
+    new RegExp(`/cutout/hero-${STUDIO_RENDER_CACHE}\\.webp$`),
+  );
+  assert.match(
+    showroomHeroForColor(slipOns!, "green"),
+    new RegExp(`/cutout/hero-${STUDIO_RENDER_CACHE}\\.webp$`),
+  );
+  assert.match(
+    showroomHeroForColor(slipOns!, "white"),
+    new RegExp(`/cutout/hero-${STUDIO_RENDER_CACHE}\\.webp$`),
+  );
   assert.equal(slipOns!.priceCents, 4500);
   assert.equal(slipOns!.name, "Sport Clogs");
 });
 
 test("Sport Clogs STL card leads with Black Cycles studio hero", () => {
   const media = STL_SHOE_MEDIA["slip-ons"];
-  assert.equal(media.images[0], "/images/showroom/slip-ons/black/hero-v659.webp");
+  assert.equal(media.images[0], studioRenderPath("slip-ons", "black", "hero"));
   assert.ok(
-    existsSync(join(publicRoot, "images/showroom/slip-ons/black/hero-v659.webp")),
+    existsSync(
+      join(publicRoot, studioRenderPath("slip-ons", "black", "hero").slice(1)),
+    ),
   );
   assert.ok(
-    existsSync(join(publicRoot, "images/showroom/cutouts/slip-ons-v659.webp")),
+    existsSync(
+      join(publicRoot, `images/showroom/cutouts/slip-ons-${STUDIO_RENDER_CACHE}.webp`),
+    ),
   );
 });

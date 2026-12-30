@@ -73,6 +73,7 @@ import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
 import { showroomColorImagesForProduct } from "@/lib/showroom";
 import {
   ALIEN_RUNNERS_DESCRIPTION,
+  ALIEN_RUNNERS_SHOWROOM_IMAGES,
   APOCALYPSE_BOOTS_DESCRIPTION,
   APOCALYPSE_BOOTS_META_DESCRIPTION,
   APOCALYPSE_BOOTS_SHOWROOM_IMAGES,
@@ -84,6 +85,12 @@ import {
   SLIP_ONS_PRICE_CENTS,
   SLIP_ONS_SHOWROOM_IMAGES,
   SPORT_CLOGS_NAME,
+  T_REXES_COMING_SOON,
+  T_REXES_DESCRIPTION,
+  T_REXES_HOW_ITS_MADE,
+  T_REXES_NAME,
+  T_REXES_SHOWROOM_IMAGES,
+  T_REXES_SLUG,
   V3_SLIDES_DESCRIPTION,
   V3_SLIDES_FIT_COMFORT,
   V3_SLIDES_HERO_IMAGE,
@@ -97,6 +104,7 @@ import {
   FOOTWEAR_SLUGS,
   slipOnsCatalogProduct,
   slipOnsColorImages,
+  tRexesCatalogProduct,
   v3SlidesCatalogProduct,
 } from "@/lib/footwear";
 import {
@@ -260,6 +268,7 @@ export default async function ProductDetailPage({
     if (productSlug === "dragonfly") return dragonflyCatalogProduct();
     if (productSlug === "apocalypse-boots") return apocalypseBootsCatalogProduct();
     if (productSlug === "alien-runners") return alienRunnersCatalogProduct();
+    if (productSlug === T_REXES_SLUG) return tRexesCatalogProduct();
     if (productSlug === STL_FILES_SLUG) return stlFilesCatalogProduct();
     if (productSlug === GATORS_SLUG) return gatorsCatalogProduct();
     if (isCelticMistSlug(productSlug)) {
@@ -315,6 +324,7 @@ export default async function ProductDetailPage({
   const isSlipOns = slug === "slip-ons";
   const isApocalypseBoots = slug === "apocalypse-boots";
   const isAlienRunners = slug === "alien-runners";
+  const isTRexes = slug === T_REXES_SLUG;
   const isTrailMix = slug === TRAIL_MIX_SLUG;
   const celticMist = getCelticMistProduct(slug);
   const isCelticMist = Boolean(celticMist);
@@ -342,9 +352,8 @@ export default async function ProductDetailPage({
   const dragonflyImages = [...DRAGONFLY_SHOWROOM_IMAGES];
   const slipOnsImages = [...SLIP_ONS_SHOWROOM_IMAGES];
   const apocalypseBootsImages = [...APOCALYPSE_BOOTS_SHOWROOM_IMAGES];
-  const alienRunnersImages = [
-    "/images/showroom/alien-runners/black/hero.webp",
-  ];
+  const alienRunnersImages = [...ALIEN_RUNNERS_SHOWROOM_IMAGES];
+  const tRexesImages = [...T_REXES_SHOWROOM_IMAGES];
   const images = slug === "v3-slides"
     ? defaultImages
     : slug === "dragonfly"
@@ -355,6 +364,8 @@ export default async function ProductDetailPage({
     ? apocalypseBootsImages
     : slug === "alien-runners"
     ? alienRunnersImages
+    : slug === T_REXES_SLUG
+    ? tRexesImages
     : slug === TRAIL_MIX_SLUG
     ? [...TRAIL_MIX_IMAGES]
     : isCelticMistSlug(slug)
@@ -373,7 +384,9 @@ export default async function ProductDetailPage({
       ? RECOVERY_AIR_SLIDES_NAME
       : slug === "slip-ons"
         ? SPORT_CLOGS_NAME
-        : product.name.replace(/^Voronyz\s+/i, "");
+        : slug === T_REXES_SLUG
+          ? T_REXES_NAME
+          : product.name.replace(/^Voronyz\s+/i, "");
   const galleryMedia: Media[] = images.map((src) => ({
     type: "image" as const,
     src,
@@ -414,6 +427,8 @@ export default async function ProductDetailPage({
         : "Back to Shop";
   const displayName = isSlipOns
       ? SPORT_CLOGS_NAME
+      : isTRexes
+      ? T_REXES_NAME
       : isTrailMix
       ? TRAIL_MIX_NAME
       : isCelticMist
@@ -439,6 +454,8 @@ export default async function ProductDetailPage({
     ? APOCALYPSE_BOOTS_DESCRIPTION
     : slug === "alien-runners"
     ? ALIEN_RUNNERS_DESCRIPTION
+    : isTRexes
+    ? T_REXES_DESCRIPTION
     : isTrailMix
     ? TRAIL_MIX_DESCRIPTION
     : isCelticMist
@@ -460,6 +477,7 @@ export default async function ProductDetailPage({
   const anyInStock =
     !isTrailMix &&
     !(isApparel && apparelItem?.comingSoon) &&
+    !(isTRexes && T_REXES_COMING_SOON) &&
     product.variants.some((v) => v.stock > 0);
   // Default JSON-LD SKU to the Black variant (canonical default color).
   const blackSku =
@@ -696,6 +714,13 @@ export default async function ProductDetailPage({
               soldOut: true,
               flavorOptions: TRAIL_MIX_FLAVORS,
             }),
+            ...(isTRexes && T_REXES_COMING_SOON && {
+              soldOut: true,
+              soldOutLabel: "Coming soon",
+              hidePrice: true,
+              hideSizeSelector: true,
+              allowOutOfStockColorPreview: true,
+            }),
             ...(isCelticMist && {
               useCatalogSizes: true,
               hideColorSelector: true,
@@ -744,7 +769,7 @@ export default async function ProductDetailPage({
           footer={
             <div className="flex min-h-5 items-center gap-4 text-xs text-neutral-500">
               <Link href={shopHref} className="underline hover:no-underline">← {shopLabel}</Link>
-              {!isTrailMix && !(isApparel && apparelItem?.comingSoon) && (
+              {!isTrailMix && !(isApparel && apparelItem?.comingSoon) && !(isTRexes && T_REXES_COMING_SOON) && (
                 <span className="inline-flex items-center gap-1 text-emerald-600 font-medium">
                   <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -755,6 +780,11 @@ export default async function ProductDetailPage({
               {isApparel && apparelItem?.comingSoon && (
                 <span className="inline-flex items-center gap-1 text-neutral-600 font-medium">
                   Pre-order · ships when ready
+                </span>
+              )}
+              {isTRexes && T_REXES_COMING_SOON && (
+                <span className="inline-flex items-center gap-1 text-neutral-600 font-medium">
+                  Coming soon
                 </span>
               )}
             </div>
@@ -838,6 +868,8 @@ export default async function ProductDetailPage({
               ? "3D-printed in durable TPU with scale texture and a supportive boot silhouette — finished for hard miles."
               : slug === "alien-runners"
               ? "3D-printed in foamed TPU with a smooth clog profile and soft lattice underfoot — finished for all-day glide."
+              : isTRexes
+              ? T_REXES_HOW_ITS_MADE
               : isTrailMix
               ? TRAIL_MIX_HOW_ITS_MADE
               : isCelticMist
@@ -975,7 +1007,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pdpMetadata({
       titleName: SPORT_CLOGS_NAME,
       description: `Sport Clogs — minimal 3D-printed footwear with a flexible lattice sole. $${SLIP_ONS_PRICE_CENTS / 100}.`,
-      images: ["/images/showroom/slip-ons/black/hero-v659.webp"],
+      images: ["/images/showroom/slip-ons/black/hero-v730.webp"],
       slug,
     });
   }
@@ -993,7 +1025,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return pdpMetadata({
       titleName: "Alien Runners",
       description: ALIEN_RUNNERS_DESCRIPTION,
-      images: ["/images/showroom/alien-runners/black/hero.webp"],
+      images: [...ALIEN_RUNNERS_SHOWROOM_IMAGES],
+      slug,
+    });
+  }
+
+  if (slug === T_REXES_SLUG) {
+    return pdpMetadata({
+      titleName: T_REXES_NAME,
+      description: T_REXES_DESCRIPTION,
+      images: [...T_REXES_SHOWROOM_IMAGES],
       slug,
     });
   }

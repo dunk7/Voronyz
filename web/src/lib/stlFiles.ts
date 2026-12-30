@@ -17,7 +17,7 @@ export const STL_FILES_PRICE_CENTS = 100;
 export const STL_FILES_THUMBNAIL_URL =
   "/images/showroom/slides/black/side.webp";
 export const STL_FILES_ALT_IMAGE_URL =
-  "/images/showroom/slip-ons/black/hero-v659.webp";
+  "/images/showroom/slip-ons/black/hero-v730.webp";
 
 /** Fallback gallery when no shoe is selected yet. */
 export const STL_FILES_IMAGES = [
@@ -88,26 +88,26 @@ export type StlShoeId = (typeof STL_SHOE_FILES)[number]["id"];
  */
 const STL_TEXTURED = {
   "v3-slides": "/images/showroom/slides/black/side.webp",
-  "slip-ons": "/images/showroom/slip-ons/black/hero-v659.webp",
+  "slip-ons": "/images/showroom/slip-ons/black/hero-v730.webp",
   dragonfly: "/images/showroom/dragonflies/black/side_lateral.webp",
-  "apocalypse-boots": "/images/showroom/apocalypse-boots/black/hero.webp",
-  "alien-runners": "/images/showroom/alien-runners/black/hero.webp",
+  "apocalypse-boots": "/images/showroom/apocalypse-boots/black/hero-v730.webp",
+  "alien-runners": "/images/showroom/alien-runners/black/hero-v730.webp",
 } as const satisfies Record<StlShoeId, string>;
 
 const STL_TEXTURED_GREEN = {
   "v3-slides": "/images/showroom/slides/green/side.webp",
-  "slip-ons": "/images/showroom/slip-ons/green/hero-v659.webp",
+  "slip-ons": "/images/showroom/slip-ons/green/hero-v730.webp",
   dragonfly: "/images/showroom/dragonflies/green/side_lateral.webp",
-  "apocalypse-boots": "/images/showroom/apocalypse-boots/green/hero.webp",
-  "alien-runners": "/images/showroom/alien-runners/green/hero.webp",
+  "apocalypse-boots": "/images/showroom/apocalypse-boots/green/hero-v730.webp",
+  "alien-runners": "/images/showroom/alien-runners/green/hero-v730.webp",
 } as const satisfies Record<StlShoeId, string>;
 
 const STL_TEXTURED_WHITE = {
   "v3-slides": "/images/showroom/slides/white/side.webp",
-  "slip-ons": "/images/showroom/slip-ons/white/hero-v659.webp",
+  "slip-ons": "/images/showroom/slip-ons/white/hero-v730.webp",
   dragonfly: "/images/showroom/dragonflies/white/side_lateral.webp",
-  "apocalypse-boots": "/images/showroom/apocalypse-boots/white/hero.webp",
-  "alien-runners": "/images/showroom/alien-runners/white/hero.webp",
+  "apocalypse-boots": "/images/showroom/apocalypse-boots/white/hero-v730.webp",
+  "alien-runners": "/images/showroom/alien-runners/white/hero-v730.webp",
 } as const satisfies Record<StlShoeId, string>;
 
 /** Per-shoe PDP gallery media — swaps when the flavor/shoe selector changes. */

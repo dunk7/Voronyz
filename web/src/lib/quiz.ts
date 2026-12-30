@@ -45,6 +45,7 @@ export const QUIZ_FOOTWEAR_SLUGS = [
   "slip-ons",
   "dragonfly",
   "alien-runners",
+  "t-rexes",
   "apocalypse-boots",
 ] as const;
 
@@ -220,7 +221,7 @@ export const QUIZ_PROFILES: Record<QuizProfileId, QuizProfile> = {
     summary:
       "You want a statement clog — Alien Runners bring a sculptural slip-on form with soft lattice underfoot.",
     why: "Your vibe and preferences lean toward bold form without giving up easy-on wear.",
-    productSlugs: ["alien-runners", "apocalypse-boots"],
+    productSlugs: ["alien-runners", "t-rexes"],
   },
   weather: {
     id: "weather",
@@ -254,6 +255,7 @@ export const QUIZ_PRODUCT_MATCH_BLURBS: Record<QuizFootwearSlug, string> = {
   "slip-ons": "Everyday Sport Clogs — easy on, versatile all day.",
   dragonfly: "Breathable athletic sneakers for walking and active days.",
   "alien-runners": "Bold sculptural slip-on clog with soft lattice glide.",
+  "t-rexes": "3D-printed TPU clog/mule with a sculpted silhouette — coming soon.",
   "apocalypse-boots": "Heavy-duty scale-textured boots for weather and hard miles.",
 };
 
@@ -293,6 +295,7 @@ function emptyScores(): Record<QuizFootwearSlug, number> {
     "slip-ons": 0,
     dragonfly: 0,
     "alien-runners": 0,
+    "t-rexes": 0,
     "apocalypse-boots": 0,
   };
 }
@@ -343,6 +346,7 @@ function profileFromTopSlug(
     case "dragonfly":
       return "athletic";
     case "alien-runners":
+    case "t-rexes":
       return "sculptural";
     case "apocalypse-boots":
       return "weather";
@@ -381,6 +385,7 @@ export function scoreQuiz(answers: QuizAnswers): {
       break;
     case "sculptural":
       bump(scores, "alien-runners", 10);
+      bump(scores, "t-rexes", 6);
       bump(scores, "apocalypse-boots", 3);
       bump(scores, "slip-ons", 2);
       break;

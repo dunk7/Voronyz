@@ -95,7 +95,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   // —— Apocalypse Boots (black-studio plates — cover fills the white grid tile) ——
   {
     id: "apocalypse-hero",
-    src: "/images/showroom/apocalypse-boots/black/hero.webp",
+    src: "/images/showroom/apocalypse-boots/black/hero-v730.webp",
     alt: "Black Voronyz Apocalypse Boots side-profile studio render with multi-zone lattice texture",
     caption: "Apocalypse Boots",
     layout: "wide",
@@ -103,15 +103,15 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: "apocalypse-front-34",
-    src: "/images/showroom/apocalypse-boots/black/front_34.webp",
+    src: "/images/showroom/apocalypse-boots/black/front_34-v730.webp",
     alt: "Black Voronyz Apocalypse Boots three-quarter studio render",
     layout: "square",
     fit: "cover",
   },
   {
-    id: "apocalypse-heel",
-    src: "/images/showroom/apocalypse-boots/black/heel.webp",
-    alt: "Heel view of black Voronyz Apocalypse Boots with diamond-grid collar mesh",
+    id: "apocalypse-side-lateral",
+    src: "/images/showroom/apocalypse-boots/black/side_lateral-v730.webp",
+    alt: "Side view of black Voronyz Apocalypse Boots — toe right",
     layout: "square",
     fit: "cover",
   },
@@ -119,7 +119,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   // —— Alien Runners (lattice-heel clog runners — not Sport Clogs) ——
   {
     id: "alien-runners-hero",
-    src: "/images/showroom/alien-runners/black/hero.webp",
+    src: "/images/showroom/alien-runners/black/hero-v730.webp",
     alt: "Black Voronyz Alien Runners side-profile studio render with lattice heel panel",
     caption: "Alien Runners",
     layout: "wide",
@@ -127,31 +127,41 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: "alien-runners-green",
-    src: "/images/showroom/alien-runners/green/hero.webp",
+    src: "/images/showroom/alien-runners/green/hero-v730.webp",
     alt: "Alien Green Voronyz Alien Runners studio render with lattice heel",
     layout: "square",
     fit: "cover",
   },
 
-  // —— Sport Clogs (cleanest current studio set; real-STL upgrades arriving separately) ——
+  // —— Sport Clogs (Dec 30 Blender studio set) ——
   {
     id: "sport-clogs-hero",
-    src: "/images/showroom/slip-ons/black/hero-v659.webp",
+    src: "/images/showroom/slip-ons/black/hero-v730.webp",
     alt: "Black Voronyz Sport Clogs dead-straight side-lateral studio render on white",
     caption: "Sport Clogs",
     layout: "square",
   },
   {
-    id: "sport-clogs-angle-01",
-    src: "/images/showroom/slip-ons/black/angle-01-v659.webp",
+    id: "sport-clogs-front-34",
+    src: "/images/showroom/slip-ons/black/front_34-v730.webp",
     alt: "Black Voronyz Sport Clogs three-quarter studio render on pure white",
     layout: "square",
   },
   {
-    id: "sport-clogs-angle-02",
-    src: "/images/showroom/slip-ons/black/angle-02-v659.webp",
-    alt: "Black Voronyz Sport Clogs alternate studio angle on white backdrop",
+    id: "sport-clogs-side-lateral",
+    src: "/images/showroom/slip-ons/black/side_lateral-v730.webp",
+    alt: "Black Voronyz Sport Clogs side-lateral studio angle on white backdrop",
     layout: "square",
+  },
+
+  // —— T-Rexes (3D-printed TPU clog/mule) ——
+  {
+    id: "t-rexes-hero",
+    src: "/images/showroom/t-rexes/black/hero-v730.webp",
+    alt: "Black Voronyz T-Rexes clog/mule studio render",
+    caption: "T-Rexes",
+    layout: "wide",
+    fit: "cover",
   },
 
   // —— Apparel: Atelier Hoodie + Heavyweight Tee ——

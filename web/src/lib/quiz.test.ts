@@ -210,6 +210,7 @@ describe("quiz UI / copy hygiene", () => {
     assert.match(page, /Sport Clogs/);
     assert.match(page, /Dragonflies/);
     assert.match(page, /Alien Runners/);
+    assert.match(page, /T-Rexes/);
     assert.match(page, /Apocalypse Boots/);
   });
 });

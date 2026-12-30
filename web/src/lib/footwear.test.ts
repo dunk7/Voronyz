@@ -80,7 +80,7 @@ test("showroom gallery alts stay frame-specific across colorways", () => {
   assert.notEqual(side, front);
   assert.match(
     footwearShowroomImageAlt(
-      "/images/showroom/slip-ons/black/angle-01-v659.webp",
+      "/images/showroom/slip-ons/black/front_34-v730.webp",
       "Sport Clogs",
     ),
     /Sport Clogs/,
@@ -201,26 +201,25 @@ test("Apocalypse Boots are in stock at $135 and immediately purchasable", () => 
   assert.match(seed, /sku:\s*"AB-BLK"[\s\S]*?stock:\s*999/);
 });
 
-test("Apocalypse Boots catalog uses c7h-ab multi-angle showroom cutouts", () => {
+test("Apocalypse Boots catalog uses Dec 30 multi-angle studio renders", () => {
   const boots = FOOTWEAR_CATALOG.find((item) => item.slug === "apocalypse-boots");
-  const hero = "/images/showroom/apocalypse-boots/black/hero.webp";
+  const hero = "/images/showroom/apocalypse-boots/black/hero-v730.webp";
   const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../..", "public");
   assert.equal(boots?.images[0], hero);
-  assert.equal(boots?.images.length, 8);
+  assert.equal(boots?.images.length, 7);
   assert.equal(getProductThumbnail({ slug: "apocalypse-boots", images: boots?.images }), hero);
   assert.match(productPage, /APOCALYPSE_BOOTS_SHOWROOM_IMAGES/);
   assert.match(productPage, /APOCALYPSE_BOOTS_META_DESCRIPTION/);
   assert.doesNotMatch(boots?.name ?? "", /voronyz/i);
   for (const color of ["black", "green", "white"] as const) {
     for (const frame of [
-      "hero",
-      "front_34",
-      "front",
-      "rear_34",
-      "heel",
-      "side_medial",
-      "top",
-      "sole",
+      "hero-v730",
+      "side_lateral-v730",
+      "side_medial-v730",
+      "front_34-v730",
+      "rear_34-v730",
+      "top-v730",
+      "bottom-v730",
     ] as const) {
       const rel = `/images/showroom/apocalypse-boots/${color}/${frame}.webp`;
       assert.ok(existsSync(join(publicDir, rel)), rel);
@@ -228,7 +227,7 @@ test("Apocalypse Boots catalog uses c7h-ab multi-angle showroom cutouts", () => 
   }
   assert.match(
     footwearShowroomImageAlt(
-      "/images/showroom/apocalypse-boots/green/front_34.webp",
+      "/images/showroom/apocalypse-boots/green/front_34-v730.webp",
       "Apocalypse Boots",
     ),
     /front three-quarter/i,
@@ -273,6 +272,7 @@ test("All Footwear lists Gators last while they are coming soon", () => {
     "dragonfly",
     "apocalypse-boots",
     "alien-runners",
+    "t-rexes",
     "gators",
   ]);
   assert.equal(FOOTWEAR_CATALOG.at(-1)?.slug, "gators");
@@ -350,7 +350,7 @@ test("slip-ons color heroes exist on disk; live colors are locked showroom heroe
   assert.equal(mapped.bisque, undefined);
   assert.equal(
     SLIP_ONS_COLOR_IMAGES.white,
-    "/images/showroom/slip-ons/white/hero-v659.webp",
+    "/images/showroom/slip-ons/white/hero-v730.webp",
   );
 });
 

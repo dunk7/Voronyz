@@ -33,6 +33,7 @@ import {
 } from "@/lib/shippingAddress";
 import { assertCartTanFootwearWithinLimit } from "@/lib/tanFootwearStock";
 import { assertNoSoldOutFilamentInCart } from "@/lib/filament";
+import { assertNoComingSoonTRexesInCart } from "@/lib/footwear";
 import { footwearSizeDisplayLabel } from "@/lib/footwearSizing";
 
 const NANO_RECEIVE_ADDRESS = process.env.NANO_RECEIVE_ADDRESS;
@@ -77,6 +78,14 @@ export async function POST(request: NextRequest) {
     if (!filamentCheck.ok) {
       return NextResponse.json(
         { error: filamentCheck.message },
+        { status: 409 }
+      );
+    }
+
+    const tRexesCheck = assertNoComingSoonTRexesInCart(items);
+    if (!tRexesCheck.ok) {
+      return NextResponse.json(
+        { error: tRexesCheck.message },
         { status: 409 }
       );
     }

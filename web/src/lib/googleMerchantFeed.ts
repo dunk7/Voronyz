@@ -15,6 +15,8 @@ import {
   FOOTWEAR_CATALOG,
   SLIP_ONS_SIZES,
   SLIP_ONS_VARIANTS,
+  T_REXES_COMING_SOON,
+  T_REXES_SLUG,
   type FootwearCatalogItem,
 } from "@/lib/footwear";
 import { FOOTWEAR_PRIMARY_COLORS } from "@/lib/footwearColors";
@@ -135,7 +137,7 @@ function footwearProductType(slug: string): string {
   if (slug === "alien-runners" || slug === "dragonfly") {
     return "Apparel & Accessories > Shoes > Sneakers";
   }
-  if (slug === "slip-ons" || slug === GATORS_SLUG) {
+  if (slug === "slip-ons" || slug === GATORS_SLUG || slug === T_REXES_SLUG) {
     return "Apparel & Accessories > Shoes > Clogs";
   }
   return "Apparel & Accessories > Shoes";
@@ -157,6 +159,9 @@ function absoluteImage(path: string): string {
 }
 
 function footwearFeedItems(item: FootwearCatalogItem): MerchantFeedItem[] {
+  // Coming-soon T-Rexes have no decided price — omit from Merchant until live.
+  if (item.slug === T_REXES_SLUG && T_REXES_COMING_SOON) return [];
+  if (item.priceCents <= 0) return [];
   const primary = new Set(
     (FOOTWEAR_PRIMARY[item.slug] ?? ["black"]).map((c) => c.toLowerCase()),
   );
