@@ -34,7 +34,7 @@ PDP = PUBLIC / "products" / "apparel"
 RACK_FROM_PDP = {
     "tee-white-v2.webp": "shirt-front-white-v4.jpg",
     "tee-black.webp": "shirt-front-v3.jpg",
-    "tee-grey.webp": "shirt-front-grey-v4.jpg",
+    "tee-grey-v2.webp": "shirt-front-grey-v5.jpg",
     "hoodie-white.webp": "hoodie-atelier-white-front-logo.jpg",
     "hoodie-black-v2.webp": "hoodie-atelier-black-front-logo.jpg",
     "hoodie-grey.webp": "hoodie-atelier-grey-front-logo.jpg",

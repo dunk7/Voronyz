@@ -172,7 +172,7 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     for (const name of [
       "tee-black.webp",
       "tee-white-v2.webp",
-      "tee-grey.webp",
+      "tee-grey-v2.webp",
       "hoodie-black-v2.webp",
       "hoodie-white.webp",
       "hoodie-grey.webp",

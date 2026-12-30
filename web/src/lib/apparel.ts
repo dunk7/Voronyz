@@ -236,7 +236,7 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
         "/products/apparel/shirt-back-white-voronyz-v2.jpg",
       ],
       grey: [
-        "/products/apparel/shirt-front-grey-v4.jpg",
+        "/products/apparel/shirt-front-grey-v5.jpg",
         "/products/apparel/shirt-back-grey-voronyz.jpg",
       ],
     },
