@@ -61,6 +61,13 @@
   status = 301
   force = true
 
+# Retired Engineering mystery teaser (PR #664) — send old deep links home
+[[redirects]]
+  from = "/accessories/concept"
+  to = "/"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/tinkercad/v4.stl"
   [headers.values]

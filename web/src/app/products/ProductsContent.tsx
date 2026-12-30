@@ -449,11 +449,6 @@ export default function ProductsContent({
         ) : isHomeFootwearTeaser ? null : (
           /* ── Product grid (Engineering / Collaborative / search) ── */
           <>
-          {isEngineeringCatalog ? (
-            <div className="mx-auto mb-8 grid max-w-md grid-cols-1 gap-4 sm:mb-10">
-              <EngineeringGearCard />
-            </div>
-          ) : null}
           <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
             {displayProducts.map((p) => {
               const slugKey = (p.slug || "").trim().toLowerCase();
@@ -547,7 +542,7 @@ export default function ProductsContent({
                   In-house TPU AIR. Footwear printed on demand.
                 </p>
               </div>
-              {/* Filament first + 2D gear concept — hopper/gauge teasers live only on /accessories/concept. */}
+              {/* Filament first + decorative 2D gear mark (non-interactive). */}
               <div className="mx-auto grid max-w-2xl grid-cols-2 gap-4 sm:gap-6">
                 {getAccessoryCatalogSeed()
                   .filter((p) => (p.slug || "").trim().toLowerCase() === FILAMENT_SLUG)
