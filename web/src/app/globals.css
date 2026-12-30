@@ -1090,8 +1090,8 @@ html.site-dark main .home-lab-section {
   }
 }
 
-/* Flagship homepage hero — framed SF runner photo on technical obsidian grid.
-   Photo + copy are in-flow so the gap stays tight (~gap-4–6), not a tall void. */
+/* Flagship homepage hero — real product lineup on technical obsidian studio.
+   Lineup + copy are in-flow so the gap stays tight, not a tall void. */
 .home-editorial-hero {
   position: relative;
   left: 50%;
@@ -1115,41 +1115,52 @@ html.site-dark main .home-lab-section {
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 58% 42% at 62% 28%, rgba(255, 122, 51, 0.06), transparent 62%),
-    radial-gradient(ellipse 50% 40% at 30% 20%, rgba(255, 255, 255, 0.05), transparent 58%);
+    radial-gradient(ellipse 62% 48% at 50% 32%, rgba(255, 255, 255, 0.055), transparent 64%),
+    radial-gradient(ellipse 48% 36% at 68% 22%, rgba(255, 122, 51, 0.055), transparent 60%);
 }
 
-/* Photo is in document flow — dark grid remains the outer frame */
+/* Product lineup — full-bleed studio, no framed photo card */
 .home-editorial-hero__visual {
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   pointer-events: none;
-  padding: 0.85rem 0.55rem 0;
+  padding: 1.1rem 0.55rem 0.15rem;
   flex-shrink: 0;
-}
-
-.home-editorial-hero__photo-frame {
-  width: min(1120px, 96vw);
-  padding: 0.4rem;
   /* Transform-only motion — never opacity:0, which delays LCP on Slow 4G. */
   animation: hero-photo-rise 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.home-editorial-hero__photo {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.35);
-  aspect-ratio: 16 / 9;
+.home-editorial-hero__lineup {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: min(1280px, 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(0.2rem, 1.1vw, 0.95rem);
 }
 
-.home-editorial-hero__photo-img {
-  object-fit: cover;
-  object-position: center 42%;
+.home-editorial-hero__shoe {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* Soft contact shadow under each shoe */
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.5));
+}
+
+.home-editorial-hero__shoe-img {
+  width: 100%;
+  height: auto;
+  /* Dominant product scale on phones — lineup is the hero focal */
+  max-height: clamp(5.75rem, 28vw, 13rem);
+  object-fit: contain;
+  object-position: center bottom;
   user-select: none;
   pointer-events: none;
 }
@@ -1163,29 +1174,14 @@ html.site-dark main .home-lab-section {
   }
 }
 
-.home-editorial-hero__fade {
-  position: absolute;
-  inset: auto 0 0 0;
-  /* Soft lift behind copy only — short so it never opens a void under the photo */
-  height: 7.5rem;
-  z-index: 3;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    var(--tech-obsidian) 0%,
-    rgba(10, 10, 11, 0.72) 55%,
-    transparent 100%
-  );
-}
-
 .home-editorial-hero__inner {
   position: relative;
   z-index: 4;
   width: 100%;
   max-width: 72rem;
   margin: 0 auto;
-  /* Tight gap between photo frame and eyebrow — no awkward void. */
-  padding: 0.7rem 1.25rem 0;
+  /* Tight gap between lineup and eyebrow — no awkward void. */
+  padding: 0.55rem 1.25rem 0;
   text-align: left;
   animation: hero-copy-rise 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
@@ -1203,24 +1199,30 @@ html.site-dark main .home-lab-section {
 
 @media (min-width: 640px) {
   .home-editorial-hero {
-    padding-bottom: 2.15rem;
+    padding-bottom: 2rem;
   }
 
   .home-editorial-hero__visual {
-    padding: 1.35rem 1rem 0;
+    padding: 1.65rem 1.1rem 0.25rem;
   }
 
-  .home-editorial-hero__photo-frame {
-    padding: 0.7rem;
+  .home-editorial-hero__shoe-img {
+    max-height: clamp(9.5rem, 20vw, 16rem);
   }
 
   .home-editorial-hero__inner {
-    /* Balanced desktop gap between photo frame and eyebrow */
-    padding: 0.85rem 1.75rem 0;
+    /* Balanced desktop gap between lineup and eyebrow */
+    padding: 0.7rem 1.75rem 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-editorial-hero__visual {
+    padding: 1.9rem 1.35rem 0.35rem;
   }
 
-  .home-editorial-hero__fade {
-    height: 7.5rem;
+  .home-editorial-hero__shoe-img {
+    max-height: 17.5rem;
   }
 }
 
