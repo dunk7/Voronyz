@@ -542,8 +542,8 @@ export default function ProductsContent({
                   In-house TPU AIR. Footwear printed on demand.
                 </p>
               </div>
-              {/* Filament is the only product; gear is a faint background accent. */}
-              <div className="relative mx-auto w-full max-w-[17.5rem] sm:max-w-[19rem]">
+              {/* Filament is the only product; gear is a faint watermark accent outside the card. */}
+              <div className="relative mx-auto w-full max-w-[17.5rem] overflow-visible sm:max-w-[19rem]">
                 <EngineeringGearCard />
                 {getAccessoryCatalogSeed()
                   .filter((p) => (p.slug || "").trim().toLowerCase() === FILAMENT_SLUG)

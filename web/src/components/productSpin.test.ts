@@ -72,7 +72,8 @@ test("Engineering homepage shows Filament + decorative gear; concept teaser is g
   assert.match(globalsCss, /\.engineering-gear-accent\s*\{/);
   assert.match(globalsCss, /pointer-events:\s*none/);
   assert.match(globalsCss, /@keyframes engineering-gear-spin/);
-  assert.match(globalsCss, /opacity:\s*0\.1[14]/);
+  assert.match(globalsCss, /opacity:\s*0\.09/);
+  assert.match(globalsCss, /opacity:\s*0\.1[01]/);
 
   assert.equal(
     existsSync(join(process.cwd(), "src", "app", "accessories", "concept", "page.tsx")),
