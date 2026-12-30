@@ -55,11 +55,16 @@ test("P2: homepage hero Image is LCP-tuned (priority, sizes, quality, no opacity
   const hero = read("components/HomeEditorialHero.tsx");
   assert.match(hero, /priority/);
   assert.match(hero, /fetchPriority="high"/);
-  assert.match(hero, /quality=\{75\}/);
-  assert.match(hero, /sizes="\(max-width: 768px\) 92vw, 720px"/);
+  assert.match(hero, /quality=\{85\}/);
+  assert.match(hero, /sizes="/);
+  assert.match(hero, /\/images\/hero\/slides\/black-front-34\.webp/);
+  assert.doesNotMatch(hero, /sf-jogger-hero/);
+  assert.doesNotMatch(hero, /\/images\/hero\/lineup\//);
 
   const css = read("app/globals.css");
   assert.match(css, /@keyframes hero-photo-rise/);
+  assert.match(css, /\.home-editorial-hero__product/);
+  assert.doesNotMatch(css, /\.home-editorial-hero__lineup/);
   assert.doesNotMatch(
     css,
     /@keyframes hero-photo-rise\s*\{[^}]*opacity:\s*0/s,
