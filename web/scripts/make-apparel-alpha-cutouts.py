@@ -32,16 +32,16 @@ PDP = PUBLIC / "products" / "apparel"
 # Existing intact sources → new cache-busted transparent rack names.
 RACK_JOBS: list[tuple[str, Path, str]] = [
     # (out_name, source_path, kind)  kind: tee|hoodie|hoodie-white
-    ("tee-black-v3.webp", RACK / "tee-black.webp", "tee"),
-    ("tee-white-v3.webp", RACK / "tee-white-v2.webp", "tee"),
-    ("tee-grey-v3.webp", RACK / "tee-grey-v2.webp", "tee"),
-    ("hoodie-black-v3.webp", RACK / "hoodie-black-v2.webp", "hoodie"),
-    ("hoodie-grey-v3.webp", RACK / "hoodie-grey.webp", "hoodie"),
+    ("tee-black-v4.webp", RACK / "tee-black.webp", "tee"),
+    ("tee-white-v4.webp", RACK / "tee-white-v2.webp", "tee"),
+    ("tee-grey-v4.webp", RACK / "tee-grey-v2.webp", "tee"),
+    ("hoodie-black-v4.webp", RACK / "hoodie-black-v2.webp", "hoodie"),
+    ("hoodie-grey-v4.webp", RACK / "hoodie-grey.webp", "hoodie"),
     # White hoodie is derived from the black cutout (exact same shape).
-    ("hoodie-white-v3.webp", RACK / "hoodie-black-v2.webp", "hoodie-white"),
+    ("hoodie-white-v4.webp", RACK / "hoodie-black-v2.webp", "hoodie-white"),
 ]
 
-PDP_WHITE_OUT = PDP / "hoodie-atelier-white-front-logo-v3.jpg"
+PDP_WHITE_OUT = PDP / "hoodie-atelier-white-front-logo-v4.jpg"
 PDP_BLACK_SRC = PDP / "hoodie-atelier-black-front-logo.jpg"
 
 
@@ -113,11 +113,20 @@ def retint_black_hoodie_to_white(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarr
     mask = alpha > 0.04
     lum = rgb.mean(2)
     sat = rgb.max(2) - rgb.min(2)
-    # White chest logo on the black hoodie (bright, low-sat).
-    logo = mask & (lum >= 150) & (sat <= 45)
+    # White chest logo on the black hoodie (bright, low-sat) — restrict to the
+    # upper-chest band so anti-aliased silhouette edges are never treated as logo
+    # (that painted a charcoal outline around the whole garment).
+    h, w = rgb.shape[:2]
+    chest = np.zeros_like(mask)
+    chest[int(h * 0.28) : int(h * 0.48), int(w * 0.35) : int(w * 0.65)] = True
+    logo = mask & chest & (lum >= 200) & (sat <= 40)
     # Expand logo slightly so fringe inverts cleanly into the dot, not fabric.
-    logo = dilate(logo, 1) & mask
-    fabric = mask & ~logo
+    logo = dilate(logo, 1) & mask & chest
+    # Morphological close can leak a few exterior white pixels into the mask.
+    # Inverting those would paint a black outline — only retint true dark fabric.
+    originally_dark = lum < 210
+    fabric = mask & ~logo & originally_dark
+    leaked_bg = mask & ~logo & ~originally_dark
 
     # Invert fabric shading: deep black → soft white, folds stay grey.
     inv = 255.0 - rgb.astype(np.float32)
@@ -130,6 +139,8 @@ def retint_black_hoodie_to_white(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarr
     fabric_rgb[..., 0] = np.clip(fabric_rgb[..., 0] * 0.995, 0, 255)
     fabric_rgb[..., 2] = np.clip(fabric_rgb[..., 2] * 1.005, 0, 255)
     out[fabric] = fabric_rgb[fabric]
+    # Leaked exterior stays soft white fleece, never inverted to black.
+    out[leaked_bg] = (248.0, 248.0, 248.0)
 
     # Charcoal logo dots — match current white hoodie branding weight.
     out[logo] = (22.0, 22.0, 22.0)

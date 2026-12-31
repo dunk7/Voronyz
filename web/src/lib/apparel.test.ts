@@ -66,7 +66,7 @@ test("The Atelier Hoodie ships in black, grey, and white with matching front and
     "/products/apparel/hoodie-atelier-grey-back-voronyz-v731.jpg",
   ]);
   assert.deepEqual(getApparelImagesForColor(hoodie, "white"), [
-    "/products/apparel/hoodie-atelier-white-front-logo-v3.jpg",
+    "/products/apparel/hoodie-atelier-white-front-logo-v4.jpg",
     "/products/apparel/hoodie-atelier-white-back-voronyz.jpg",
   ]);
   assert.equal(isApparelColorOutOfStock(hoodie, "black"), false);
