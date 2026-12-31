@@ -186,17 +186,16 @@ const LOAFERS_BY_COLOR = lockedColorways(LOAFERS_SLUG);
 
 const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
-    // v4 = true alpha WebP cutouts (cache-bust; opaque RGB + light drop-shadow
-    // previously painted visible white rectangles on the arch-grid stage).
-    black: "/images/showroom/apparel/tee-black-v4.webp",
-    white: "/images/showroom/apparel/tee-white-v4.webp",
-    grey: "/images/showroom/apparel/tee-grey-v4.webp",
+    // v5 = true alpha WebP cutouts with choked/refeathered edges (no dark fringe).
+    black: "/images/showroom/apparel/tee-black-v5.webp",
+    white: "/images/showroom/apparel/tee-white-v5.webp",
+    grey: "/images/showroom/apparel/tee-grey-v5.webp",
   },
   "voronyz-core-hoodie": {
-    black: "/images/showroom/apparel/hoodie-black-v4.webp",
+    black: "/images/showroom/apparel/hoodie-black-v5.webp",
     // White matches black silhouette exactly (retinted cutout, not a separate pose).
-    white: "/images/showroom/apparel/hoodie-white-v4.webp",
-    grey: "/images/showroom/apparel/hoodie-grey-v4.webp",
+    white: "/images/showroom/apparel/hoodie-white-v5.webp",
+    grey: "/images/showroom/apparel/hoodie-grey-v5.webp",
   },
 };
 

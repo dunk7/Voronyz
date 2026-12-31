@@ -170,12 +170,12 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
       "../../../public/images/showroom/apparel",
     );
     for (const name of [
-      "tee-black-v4.webp",
-      "tee-white-v4.webp",
-      "tee-grey-v4.webp",
-      "hoodie-black-v4.webp",
-      "hoodie-white-v4.webp",
-      "hoodie-grey-v4.webp",
+      "tee-black-v5.webp",
+      "tee-white-v5.webp",
+      "tee-grey-v5.webp",
+      "hoodie-black-v5.webp",
+      "hoodie-white-v5.webp",
+      "hoodie-grey-v5.webp",
     ]) {
       const file = join(apparelDir, name);
       assert.ok(existsSync(file), name);
@@ -194,16 +194,16 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     );
     // Damaged bake was ~3KB (tee) / ~9KB (hoodie) with sleeves erased.
     // Intact remattes land well above those floors while staying ≤60KB.
-    const tee = statSync(join(apparelDir, "tee-white-v4.webp")).size;
-    const hoodie = statSync(join(apparelDir, "hoodie-white-v4.webp")).size;
-    assert.ok(tee >= 5 * 1024, `tee-white-v4.webp is only ${tee}B`);
-    assert.ok(hoodie >= 10 * 1024, `hoodie-white-v4.webp is only ${hoodie}B`);
+    const tee = statSync(join(apparelDir, "tee-white-v5.webp")).size;
+    const hoodie = statSync(join(apparelDir, "hoodie-white-v5.webp")).size;
+    assert.ok(tee >= 5 * 1024, `tee-white-v5.webp is only ${tee}B`);
+    assert.ok(hoodie >= 10 * 1024, `hoodie-white-v5.webp is only ${hoodie}B`);
   });
 
   test("rack cutouts are true alpha WebPs (no baked white plate)", () => {
-    // showroom.ts must point at the v4 alpha set; CSS must not force a white img plate.
-    assert.match(showroomLib, /tee-grey-v4\.webp/);
-    assert.match(showroomLib, /hoodie-white-v4\.webp/);
+    // showroom.ts must point at the v5 alpha set; CSS must not force a white img plate.
+    assert.match(showroomLib, /tee-grey-v5\.webp/);
+    assert.match(showroomLib, /hoodie-white-v5\.webp/);
     assert.match(cssSrc, /background:\s*transparent\s*!important/);
   });
 });

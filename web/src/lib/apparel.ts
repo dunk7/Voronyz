@@ -267,8 +267,8 @@ export const APPAREL_CATALOG: ApparelCatalogItem[] = [
         "/products/apparel/hoodie-atelier-grey-back-voronyz-v731.jpg",
       ],
       white: [
-        // v4 front = same silhouette as black (retinted), cache-busts immutable CDN.
-        "/products/apparel/hoodie-atelier-white-front-logo-v4.jpg",
+        // v5 front = same silhouette as black (retinted), edge-decontaminated.
+        "/products/apparel/hoodie-atelier-white-front-logo-v5.jpg",
         "/products/apparel/hoodie-atelier-white-back-voronyz.jpg",
       ],
     },

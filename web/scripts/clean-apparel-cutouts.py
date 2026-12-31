@@ -30,15 +30,15 @@ PUBLIC = ROOT / "public"
 RACK = PUBLIC / "images" / "showroom" / "apparel"
 PDP = PUBLIC / "products" / "apparel"
 
-# Rack WebP ← intact PDP JPEG (already on white). Live site uses *-v4.webp.
+# Rack WebP ← intact PDP JPEG (already on white). Live site uses *-v5.webp.
 RACK_FROM_PDP = {
-    "tee-white-v4.webp": "shirt-front-white-v4.jpg",
-    "tee-black-v4.webp": "shirt-front-v3.jpg",
-    "tee-grey-v4.webp": "shirt-front-grey-v5.jpg",
+    "tee-white-v5.webp": "shirt-front-white-v4.jpg",
+    "tee-black-v5.webp": "shirt-front-v3.jpg",
+    "tee-grey-v5.webp": "shirt-front-grey-v5.jpg",
     # White hoodie silhouette must match black — generate via make-apparel-alpha-cutouts.py
-    "hoodie-white-v4.webp": "hoodie-atelier-white-front-logo-v4.jpg",
-    "hoodie-black-v4.webp": "hoodie-atelier-black-front-logo.jpg",
-    "hoodie-grey-v4.webp": "hoodie-atelier-grey-front-logo.jpg",
+    "hoodie-white-v5.webp": "hoodie-atelier-white-front-logo-v5.jpg",
+    "hoodie-black-v5.webp": "hoodie-atelier-black-front-logo.jpg",
+    "hoodie-grey-v5.webp": "hoodie-atelier-grey-front-logo.jpg",
 }
 
 
