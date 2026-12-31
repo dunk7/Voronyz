@@ -1208,12 +1208,12 @@
   content-visibility: visible;
 }
 
-/* White/grey garments need a soft edge so they read on the white studio.
-   Scoped to --light only — full-rack drop-shadows stay banned for scroll perf. */
+/* White/grey garments need a soft silhouette edge on the white studio.
+   Keep blur tight to the alpha cutout — wide plate-like shadows read as boxes. */
 .handrail-garment--light {
   filter:
-    drop-shadow(0 0 0.55px rgba(18, 18, 18, 0.38))
-    drop-shadow(0 10px 22px rgba(18, 18, 18, 0.10));
+    drop-shadow(0 0 0.65px rgba(18, 18, 18, 0.42))
+    drop-shadow(0 6px 12px rgba(18, 18, 18, 0.11));
 }
 
 .handrail-caption {

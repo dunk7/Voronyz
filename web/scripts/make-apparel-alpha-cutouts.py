@@ -121,8 +121,11 @@ def retint_black_hoodie_to_white(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarr
 
     # Invert fabric shading: deep black → soft white, folds stay grey.
     inv = 255.0 - rgb.astype(np.float32)
-    # Compress toward bright fleece while keeping fold contrast.
-    fabric_rgb = 255.0 - (255.0 - inv) * 0.48
+    # Keep stronger fold contrast so the white hoodie still reads as heavyweight
+    # fleece (over-whitening made it look like a flat 2D fill on the white stage).
+    fabric_rgb = 255.0 - (255.0 - inv) * 0.72
+    # Bias midtones up slightly without erasing sleeve/pocket shading.
+    fabric_rgb = np.clip(fabric_rgb + 8.0, 0, 255)
     # Slightly cool-neutral white (avoid yellow cast).
     fabric_rgb[..., 0] = np.clip(fabric_rgb[..., 0] * 0.995, 0, 255)
     fabric_rgb[..., 2] = np.clip(fabric_rgb[..., 2] * 1.005, 0, 255)
