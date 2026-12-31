@@ -25,6 +25,7 @@ export type QuizQuestion = {
 export type QuizProfileId =
   | "recovery"
   | "everyday"
+  | "professional"
   | "athletic"
   | "sculptural"
   | "weather"
@@ -43,6 +44,7 @@ export type QuizProfile = {
 export const QUIZ_FOOTWEAR_SLUGS = [
   "v3-slides",
   "slip-ons",
+  "loafers",
   "dragonfly",
   "alien-runners",
   "t-rexes",
@@ -79,6 +81,11 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
         id: "everyday",
         label: "Everyday slip-ons",
         hint: "Versatile clogs I can live in",
+      },
+      {
+        id: "professional",
+        label: "Professional dress footwear",
+        hint: "Office-ready comfort without the stiff leather",
       },
       {
         id: "athletic",
@@ -207,6 +214,14 @@ export const QUIZ_PROFILES: Record<QuizProfileId, QuizProfile> = {
     why: "You asked for easy, live-in footwear with a clean silhouette.",
     productSlugs: ["slip-ons", "v3-slides"],
   },
+  professional: {
+    id: "professional",
+    title: "Office-ready comfort",
+    summary:
+      "Bringing Comfort to the Office — Voronyz Loafers are professional 3D-printed TPU dress loafers with a comfy fit and slip-on ease.",
+    why: "Your answers point to polished, work-ready footwear that still feels like Voronyz.",
+    productSlugs: ["loafers", "slip-ons"],
+  },
   athletic: {
     id: "athletic",
     title: "Built for movement",
@@ -253,6 +268,7 @@ export const QUIZ_PROFILES: Record<QuizProfileId, QuizProfile> = {
 export const QUIZ_PRODUCT_MATCH_BLURBS: Record<QuizFootwearSlug, string> = {
   "v3-slides": "Recovery lattice slides for lounging and post-day reset.",
   "slip-ons": "Everyday Sport Clogs — easy on, versatile all day.",
+  loafers: "Bringing Comfort to the Office — professional TPU dress loafers.",
   dragonfly: "Breathable athletic sneakers for walking and active days.",
   "alien-runners": "Bold sculptural slip-on clog with soft lattice glide.",
   "t-rexes": "3D-printed TPU clog/mule with a sculpted silhouette — coming soon.",
@@ -293,6 +309,7 @@ function emptyScores(): Record<QuizFootwearSlug, number> {
   return {
     "v3-slides": 0,
     "slip-ons": 0,
+    loafers: 0,
     dragonfly: 0,
     "alien-runners": 0,
     "t-rexes": 0,
@@ -326,6 +343,8 @@ function profileFromTopSlug(
       return "recovery";
     case "everyday":
       return "everyday";
+    case "professional":
+      return "professional";
     case "athletic":
       return "athletic";
     case "sculptural":
@@ -343,6 +362,8 @@ function profileFromTopSlug(
       return "recovery";
     case "slip-ons":
       return "everyday";
+    case "loafers":
+      return "professional";
     case "dragonfly":
       return "athletic";
     case "alien-runners":
@@ -377,6 +398,12 @@ export function scoreQuiz(answers: QuizAnswers): {
       bump(scores, "slip-ons", 10);
       bump(scores, "v3-slides", 3);
       bump(scores, "alien-runners", 2);
+      bump(scores, "loafers", 2);
+      break;
+    case "professional":
+      bump(scores, "loafers", 10);
+      bump(scores, "slip-ons", 3);
+      bump(scores, "alien-runners", 1);
       break;
     case "athletic":
       bump(scores, "dragonfly", 10);
@@ -428,6 +455,7 @@ export function scoreQuiz(answers: QuizAnswers): {
     case "style":
       bump(scores, "alien-runners", 2);
       bump(scores, "dragonfly", 2);
+      bump(scores, "loafers", 2);
       bump(scores, "apocalypse-boots", 1);
       bump(scores, "slip-ons", 1);
       break;
@@ -485,6 +513,7 @@ export function scoreQuiz(answers: QuizAnswers): {
   switch (answers.vibe) {
     case "minimal":
       bump(scores, "slip-ons", 2);
+      bump(scores, "loafers", 2);
       bump(scores, "dragonfly", 1);
       break;
     case "sporty":
@@ -530,6 +559,7 @@ export function optionLabel(questionId: string, optionId: string): string {
 export const QUIZ_PROFILE_LABELS: Record<QuizProfileId, string> = {
   recovery: "Recovery / lounging",
   everyday: "Everyday slip-on",
+  professional: "Professional / office",
   athletic: "Athletic / active",
   sculptural: "Bold sculptural",
   weather: "Weather / boots",

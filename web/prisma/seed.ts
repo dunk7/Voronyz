@@ -42,6 +42,10 @@ import {
   APOCALYPSE_BOOTS_SHOWROOM_IMAGES,
   DRAGONFLY_DESCRIPTION,
   DRAGONFLY_PRICE_CENTS,
+  LOAFERS_DESCRIPTION,
+  LOAFERS_PRICE_CENTS,
+  LOAFERS_SHOWROOM_IMAGES,
+  LOAFERS_SLUG,
   RECOVERY_AIR_SLIDES_PRICE_CENTS,
   SLIP_ONS_DESCRIPTION,
   SLIP_ONS_PRICE_CENTS,
@@ -337,6 +341,81 @@ async function main() {
         });
       }
       console.log("Updated Sport Clogs product and variants.");
+    }
+
+    // ── Loafers (Bringing Comfort to the Office — same tier as Sport Clogs) ──
+    const loafersImages = [...LOAFERS_SHOWROOM_IMAGES];
+    const loafersVariants = [
+      { color: "black", sku: "LF-BLK", stock: 999 },
+      { color: "grey", sku: "LF-GRY", stock: 0 },
+      { color: "white", sku: "LF-WHT", stock: 999 },
+      { color: "orange", sku: "LF-ORG", stock: 0 },
+      { color: "green", sku: "LF-GRN", stock: 999 },
+      { color: "pink", sku: "LF-PNK", stock: 0 },
+      { color: "bisque", sku: "LF-TAN", stock: 0 },
+    ];
+    const existingLoafers = await prisma.product.findUnique({
+      where: { slug: LOAFERS_SLUG },
+    });
+    console.log(
+      "Loafers product check:",
+      existingLoafers ? "Found" : "Not found",
+    );
+    if (!existingLoafers) {
+      const loafersProduct = await prisma.product.create({
+        data: {
+          slug: LOAFERS_SLUG,
+          name: "Loafers",
+          description: LOAFERS_DESCRIPTION,
+          priceCents: LOAFERS_PRICE_CENTS,
+          currency: "usd",
+          category: "footwear",
+          images: loafersImages,
+          primaryColors: ["black", "green", "white"],
+          secondaryColors: [],
+          sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
+          variants: {
+            create: loafersVariants.map((v) => ({ ...v })),
+          },
+        },
+        include: { variants: true },
+      });
+      console.log("Seeded product:", loafersProduct.slug);
+    } else {
+      console.log("Updating existing Loafers product...");
+      await prisma.product.update({
+        where: { id: existingLoafers.id },
+        data: {
+          name: "Loafers",
+          description: LOAFERS_DESCRIPTION,
+          priceCents: LOAFERS_PRICE_CENTS,
+          category: "footwear",
+          images: loafersImages,
+          primaryColors: ["black", "green", "white"],
+          secondaryColors: [],
+          sizes: ["5", "6", "7", "8", "9", "10", "11", "12"],
+        },
+      });
+      for (const v of loafersVariants) {
+        await prisma.variant.upsert({
+          where: { sku: v.sku },
+          update: { stock: v.stock, color: v.color },
+          create: {
+            product: { connect: { id: existingLoafers.id } },
+            color: v.color,
+            sku: v.sku,
+            stock: v.stock,
+          },
+        });
+      }
+      const keepLoaferSkus = loafersVariants.map((v) => v.sku);
+      await prisma.variant.deleteMany({
+        where: {
+          productId: existingLoafers.id,
+          sku: { notIn: [...keepLoaferSkus] },
+        },
+      });
+      console.log("Updated Loafers product and variants.");
     }
 
     // ── Apocalypse Boots (in stock at $85) ──

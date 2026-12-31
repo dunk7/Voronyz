@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Voronyz — About",
   description:
-    "Voronyz takes its name from the Voronoi pattern. Learn how that geometry shapes our 3D-printed footwear and lattice structures — Recovery Air Slides, Sport Clogs, Dragonflies, Alien Runners, and Apocalypse Boots.",
+    "Voronyz takes its name from the Voronoi pattern. Learn how that geometry shapes our 3D-printed footwear and lattice structures — Recovery Air Slides, Sport Clogs, Loafers, Dragonflies, Alien Runners, and Apocalypse Boots.",
   alternates: { canonical: "/about" },
 };
 

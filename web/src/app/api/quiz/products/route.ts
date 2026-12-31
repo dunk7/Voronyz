@@ -5,6 +5,7 @@ import {
   alienRunnersCatalogProduct,
   apocalypseBootsCatalogProduct,
   dragonflyCatalogProduct,
+  loafersCatalogProduct,
   slipOnsCatalogProduct,
   v3SlidesCatalogProduct,
 } from "@/lib/footwear";
@@ -26,6 +27,8 @@ function catalogFallbackForSlug(slug: string) {
       return apocalypseBootsCatalogProduct();
     case "alien-runners":
       return alienRunnersCatalogProduct();
+    case "loafers":
+      return loafersCatalogProduct();
     case "gators":
       return gatorsCatalogProduct();
     default:
