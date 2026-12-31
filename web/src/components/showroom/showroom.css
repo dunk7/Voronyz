@@ -124,9 +124,9 @@
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  /* Opaque white stage so transparent cutouts never flash the grey tech-grid
-   * while decoding — black shoes paint instantly on white, not grey. */
-  background: #ffffff;
+  /* Transparent — cutouts float on the architectural grid. An opaque white
+   * plate here painted visible rectangles behind every shoe card. */
+  background: transparent;
   opacity: 1;
   filter: none;
   transition: transform 0.35s var(--sr-ease);
@@ -1193,7 +1193,9 @@
   height: 100%;
   object-fit: contain;
   object-position: center top;
-  background: #ffffff !important;
+  /* Transparent cutouts — never paint an opaque white plate behind garments
+   * (that + --light drop-shadow was the homepage “white box” bug). */
+  background: transparent !important;
   user-select: none;
   -webkit-user-drag: none;
   border-radius: 0;
