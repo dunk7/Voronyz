@@ -157,11 +157,12 @@ def cutout_from_rgb(rgb: np.ndarray, *, white_hoodie: bool = False) -> np.ndarra
         rgb = retint_black_hoodie_to_white(rgb, alpha)
     else:
         rgb = rgb.astype(np.float32)
-    # Premultiply-ish clean edge: zero RGB where fully transparent.
-    a = alpha[..., None]
-    rgb = rgb * a + 0.0 * (1.0 - a)
+    # Keep fabric RGB in the soft fringe — zeroing toward black created a dark
+    # halo around white garments when composited on the white studio.
+    rgb = np.clip(rgb, 0, 255)
+    rgb[alpha < 0.02] = 0
     rgba = np.dstack(
-        [np.clip(rgb, 0, 255).astype(np.uint8), np.clip(alpha * 255, 0, 255).astype(np.uint8)]
+        [rgb.astype(np.uint8), np.clip(alpha * 255, 0, 255).astype(np.uint8)]
     )
     return rgba
 
