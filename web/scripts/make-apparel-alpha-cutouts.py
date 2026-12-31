@@ -10,7 +10,9 @@ grey/white garments. This script:
   2) Retints the black hoodie cutout into a realistic white heavyweight fleece
      with the same silhouette / pose / framing / crop, flipping the white chest
      logo to charcoal so it matches the live white hoodie branding.
-  3) Writes cache-busted *-v3.webp rack assets + a matching PDP JPEG for white.
+  3) Writes cache-busted *-v5.webp rack assets + a matching PDP JPEG for white.
+  4) Chokes the matte 1–2px and refeathers, recoloring the edge band to the
+     interior garment color so black-source retints never leave a dark fringe.
 
 Usage (from web/):
   python3 scripts/make-apparel-alpha-cutouts.py
@@ -31,17 +33,19 @@ PDP = PUBLIC / "products" / "apparel"
 
 # Existing intact sources → new cache-busted transparent rack names.
 RACK_JOBS: list[tuple[str, Path, str]] = [
-    # (out_name, source_path, kind)  kind: tee|hoodie|hoodie-white
-    ("tee-black-v4.webp", RACK / "tee-black.webp", "tee"),
-    ("tee-white-v4.webp", RACK / "tee-white-v2.webp", "tee"),
-    ("tee-grey-v4.webp", RACK / "tee-grey-v2.webp", "tee"),
-    ("hoodie-black-v4.webp", RACK / "hoodie-black-v2.webp", "hoodie"),
-    ("hoodie-grey-v4.webp", RACK / "hoodie-grey.webp", "hoodie"),
-    # White hoodie is derived from the black cutout (exact same shape).
-    ("hoodie-white-v4.webp", RACK / "hoodie-black-v2.webp", "hoodie-white"),
+    # (out_name, source_path, kind)
+    # kind: tee | hoodie | tee-white | hoodie-white
+    # White garments are retinted from the matching black source so the matte
+    # never luminance-keys near-white fabric (that left only a 3% collar outline).
+    ("tee-black-v5.webp", RACK / "tee-black.webp", "tee"),
+    ("tee-white-v5.webp", RACK / "tee-black.webp", "tee-white"),
+    ("tee-grey-v5.webp", RACK / "tee-grey-v2.webp", "tee"),
+    ("hoodie-black-v5.webp", RACK / "hoodie-black-v2.webp", "hoodie"),
+    ("hoodie-grey-v5.webp", RACK / "hoodie-grey.webp", "hoodie"),
+    ("hoodie-white-v5.webp", RACK / "hoodie-black-v2.webp", "hoodie-white"),
 ]
 
-PDP_WHITE_OUT = PDP / "hoodie-atelier-white-front-logo-v4.jpg"
+PDP_WHITE_OUT = PDP / "hoodie-atelier-white-front-logo-v5.jpg"
 PDP_BLACK_SRC = PDP / "hoodie-atelier-black-front-logo.jpg"
 
 
@@ -107,18 +111,30 @@ def soft_alpha(rgb: np.ndarray, tol: int = 10) -> np.ndarray:
     return soft / 255.0
 
 
-def retint_black_hoodie_to_white(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
-    """Same silhouette as black; realistic white fleece + charcoal Voronyz dots."""
+def retint_black_to_white(
+    rgb: np.ndarray,
+    alpha: np.ndarray,
+    *,
+    garment: str = "hoodie",
+) -> np.ndarray:
+    """Same silhouette as black; white fabric + charcoal Voronyz dots."""
     out = rgb.astype(np.float32).copy()
     mask = alpha > 0.04
     lum = rgb.mean(2)
     sat = rgb.max(2) - rgb.min(2)
-    # White chest logo on the black hoodie (bright, low-sat) — restrict to the
+    # White chest logo on the black source (bright, low-sat) — restrict to the
     # upper-chest band so anti-aliased silhouette edges are never treated as logo
     # (that painted a charcoal outline around the whole garment).
     h, w = rgb.shape[:2]
     chest = np.zeros_like(mask)
-    chest[int(h * 0.28) : int(h * 0.48), int(w * 0.35) : int(w * 0.65)] = True
+    if garment == "tee":
+        chest[int(h * 0.30) : int(h * 0.48), int(w * 0.36) : int(w * 0.64)] = True
+        fold_keep = 0.55  # tees are flatter — whiter fill, softer fold
+        lift = 14.0
+    else:
+        chest[int(h * 0.28) : int(h * 0.48), int(w * 0.35) : int(w * 0.65)] = True
+        fold_keep = 0.72
+        lift = 8.0
     logo = mask & chest & (lum >= 200) & (sat <= 40)
     # Expand logo slightly so fringe inverts cleanly into the dot, not fabric.
     logo = dilate(logo, 1) & mask & chest
@@ -130,21 +146,17 @@ def retint_black_hoodie_to_white(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarr
 
     # Invert fabric shading: deep black → soft white, folds stay grey.
     inv = 255.0 - rgb.astype(np.float32)
-    # Keep stronger fold contrast so the white hoodie still reads as heavyweight
-    # fleece (over-whitening made it look like a flat 2D fill on the white stage).
-    fabric_rgb = 255.0 - (255.0 - inv) * 0.72
-    # Bias midtones up slightly without erasing sleeve/pocket shading.
-    fabric_rgb = np.clip(fabric_rgb + 8.0, 0, 255)
+    fabric_rgb = 255.0 - (255.0 - inv) * fold_keep
+    fabric_rgb = np.clip(fabric_rgb + lift, 0, 255)
     # Slightly cool-neutral white (avoid yellow cast).
     fabric_rgb[..., 0] = np.clip(fabric_rgb[..., 0] * 0.995, 0, 255)
     fabric_rgb[..., 2] = np.clip(fabric_rgb[..., 2] * 1.005, 0, 255)
     out[fabric] = fabric_rgb[fabric]
-    # Leaked exterior stays soft white fleece, never inverted to black.
+    # Leaked exterior stays soft white, never inverted to black.
     out[leaked_bg] = (248.0, 248.0, 248.0)
 
-    # Charcoal logo dots — match current white hoodie branding weight.
+    # Charcoal logo dots — match current white garment branding weight.
     out[logo] = (22.0, 22.0, 22.0)
-    # Soft logo edge: blend 1px fringe toward fabric using alpha of logo dilate.
     fringe = dilate(logo, 1) & ~logo & fabric
     if fringe.any():
         out[fringe] = out[fringe] * 0.55 + np.array([22.0, 22.0, 22.0]) * 0.45
@@ -162,14 +174,108 @@ def save_rgba_webp(rgba: np.ndarray, path: Path, max_kb: int = 58) -> None:
     print(f"  {path.name}: {path.stat().st_size / 1024:.1f}KB (best effort)")
 
 
-def cutout_from_rgb(rgb: np.ndarray, *, white_hoodie: bool = False) -> np.ndarray:
-    alpha = soft_alpha(rgb, tol=12 if white_hoodie else 10)
-    if white_hoodie:
-        rgb = retint_black_hoodie_to_white(rgb, alpha)
+def decontaminate_edges(
+    rgb: np.ndarray,
+    alpha: np.ndarray,
+    *,
+    choke_px: int = 2,
+    feather: float = 0.9,
+    shrink_alpha: bool = False,
+    dark_delta: float = 18.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Recolor contaminated edge pixels to interior fabric; optionally choke alpha.
+
+    Removes dark/light fringes left by anti-aliased source edges or black→white
+    retints (e.g. charcoal outline on the white hoodie shoulder).
+
+    When shrink_alpha is False (default for tees), RGB is cleaned but the matte
+    extent is preserved — choking a white tee eats the sparse soft-alpha fabric.
+    """
+    hard = alpha >= 0.45
+    if not hard.any():
+        # Very sparse mattes (white tee): still scrub dark fringe vs local mean
+        # of all covered pixels.
+        cover = alpha > 0.04
+        if not cover.any():
+            return rgb, alpha
+        rgb_f = rgb.astype(np.float32)
+        mean = rgb_f[cover].mean(axis=0)
+        lum = rgb_f.mean(2)
+        dirty = cover & (lum < float(mean.mean()) - dark_delta)
+        out = rgb_f.copy()
+        out[dirty] = mean
+        return np.clip(out, 0, 255), alpha
+
+    # Interior sample: choke the hard matte so edge contamination is excluded.
+    interior = erode(hard, max(1, choke_px))
+    if not interior.any():
+        interior = erode(hard, 1)
+    if not interior.any():
+        interior = hard
+
+    cover = alpha > 0.04
+    edge = cover & ~interior
+    edge = dilate(edge, 1) & cover & ~interior
+
+    rgb_f = rgb.astype(np.float32)
+    a_int = interior.astype(np.float32)
+
+    def local_mean(ch: np.ndarray) -> np.ndarray:
+        weighted = ch * a_int
+        num = blur_channel(weighted, 3.5)
+        den = blur_channel(a_int * 255.0, 3.5) / 255.0
+        den = np.maximum(den, 1e-4)
+        return num / den
+
+    local = np.stack([local_mean(rgb_f[:, :, c]) for c in range(3)], axis=2)
+    local = np.clip(local, 0, 255)
+    global_mean = rgb_f[interior].mean(axis=0)
+    den = blur_channel(a_int * 255.0, 3.5) / 255.0
+    use_local = den >= 0.05
+    fill = np.where(use_local[..., None], local, global_mean)
+
+    out = rgb_f.copy()
+    # Always replace the edge band with clean interior fabric color.
+    out[edge] = fill[edge]
+    # Also scrub any remaining covered pixels that are much darker than local fill
+    # (catches thin dark outlines that sat just inside the hard matte).
+    lum = out.mean(2)
+    fill_lum = fill.mean(2)
+    dirty = cover & (lum < fill_lum - dark_delta)
+    out[dirty] = fill[dirty]
+
+    if not shrink_alpha:
+        return np.clip(out, 0, 255), alpha
+
+    # Choke + refeather alpha (white hoodie retint — kill residual dark fringe).
+    choked = interior.astype(np.float32)
+    soft = blur_channel(choked * 255.0, feather) / 255.0
+    soft = np.maximum(soft, choked)
+    soft = np.minimum(soft, np.maximum(alpha, choked))
+    soft[soft < 0.02] = 0.0
+    soft = np.where(cover | interior, soft, 0.0)
+    return np.clip(out, 0, 255), soft
+
+
+def cutout_from_rgb(rgb: np.ndarray, *, kind: str = "tee") -> np.ndarray:
+    is_white_retint = kind in ("hoodie-white", "tee-white")
+    alpha = soft_alpha(rgb, tol=12 if is_white_retint else 10)
+    if is_white_retint:
+        garment = "tee" if kind == "tee-white" else "hoodie"
+        rgb = retint_black_to_white(rgb, alpha, garment=garment)
     else:
         rgb = rgb.astype(np.float32)
-    # Keep fabric RGB in the soft fringe — zeroing toward black created a dark
-    # halo around white garments when composited on the white studio.
+    # Black→white retints need an alpha choke to kill residual dark fringe.
+    # Grey/black cutouts keep matte extent and only scrub fringe RGB.
+    shrink = is_white_retint
+    rgb, alpha = decontaminate_edges(
+        rgb,
+        alpha,
+        choke_px=2 if kind == "hoodie-white" else 1,
+        feather=0.85,
+        shrink_alpha=shrink,
+        dark_delta=14.0 if is_white_retint else 22.0,
+    )
     rgb = np.clip(rgb, 0, 255)
     rgb[alpha < 0.02] = 0
     rgba = np.dstack(
@@ -183,7 +289,10 @@ def bake_pdp_white_from_black() -> None:
     src = Image.open(PDP_BLACK_SRC).convert("RGB")
     rgb = np.array(src, dtype=np.float32)
     alpha = soft_alpha(rgb, tol=10)
-    white = retint_black_hoodie_to_white(rgb, alpha)
+    white = retint_black_to_white(rgb, alpha, garment="hoodie")
+    white, alpha = decontaminate_edges(
+        white, alpha, choke_px=2, feather=0.85, shrink_alpha=True, dark_delta=14.0
+    )
     # Composite onto pure studio white for PDP JPEG.
     a = alpha[..., None]
     baked = white * a + 255.0 * (1.0 - a)
@@ -200,7 +309,7 @@ def main() -> None:
             print(f"skip missing {src}")
             continue
         rgb = np.array(Image.open(src).convert("RGB"), dtype=np.float32)
-        rgba = cutout_from_rgb(rgb, white_hoodie=(kind == "hoodie-white"))
+        rgba = cutout_from_rgb(rgb, kind=kind)
         save_rgba_webp(rgba, RACK / out_name)
 
     print("=== matching white hoodie PDP front ===")
