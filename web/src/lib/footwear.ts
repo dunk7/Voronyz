@@ -112,28 +112,61 @@ export const ALIEN_RUNNERS_SHOWROOM_IMAGES = studioRenderGallery(
 
 /**
  * Loafers — Bringing Comfort to the Office.
- * Same studio frame order as Apocalypse Boots / Alien Runners (side_lateral first
- * for standardized side-view thumbnails). `-v001` paths are wired placeholders
- * until per-color product photos land — do not reuse other shoes' assets.
+ * Real product cutouts (transparent WebP). Lead with side_lateral (heel-LEFT /
+ * toe-RIGHT) to match standardized showroom thumbs. Black ships the full
+ * gallery; Alien Green / White ship side only — never borrow Black angles.
+ * `-v002` busts the prior solid placeholder CDN entries.
  */
 export const LOAFERS_SLUG = "loafers";
 export const LOAFERS_NAME = "Loafers";
 export const LOAFERS_CAMPAIGN = "Bringing Comfort to the Office";
-export const LOAFERS_RENDER_CACHE = "v001";
-export const LOAFERS_RENDER_FRAMES = STUDIO_RENDER_FRAMES;
+export const LOAFERS_RENDER_CACHE = "v002";
+/** Black gallery order: side thumb → three-quarter → heel → top → sole → pair. */
+export const LOAFERS_BLACK_FRAMES = [
+  "side_lateral",
+  "front_34",
+  "heel",
+  "top",
+  "sole",
+  "pair",
+] as const;
+/** Live colorways that only have a side cutout (no multi-angle set yet). */
+export const LOAFERS_SIDE_ONLY_COLORS = ["green", "white"] as const;
 
 export function loafersRenderPath(
   color: string,
-  frame: (typeof LOAFERS_RENDER_FRAMES)[number] | string,
+  frame: (typeof LOAFERS_BLACK_FRAMES)[number] | string,
 ): string {
   return `/images/showroom/loafers/${color}/${frame}-${LOAFERS_RENDER_CACHE}.webp`;
 }
 
-export function loafersRenderGallery(color: string = "black"): string[] {
-  return LOAFERS_RENDER_FRAMES.map((frame) => loafersRenderPath(color, frame));
+export function loafersCutoutPath(color: string): string {
+  return `/images/showroom/loafers/${color}/cutout/side_lateral-${LOAFERS_RENDER_CACHE}.webp`;
 }
 
-export const LOAFERS_SHOWROOM_IMAGES = loafersRenderGallery() as readonly string[];
+export function loafersRenderGallery(color: string = "black"): string[] {
+  const key = color.trim().toLowerCase() || "black";
+  if (key === "black") {
+    return LOAFERS_BLACK_FRAMES.map((frame) => loafersRenderPath("black", frame));
+  }
+  // Alien Green / White — side view only; do not reuse Black companion angles.
+  return [loafersRenderPath(key, "side_lateral")];
+}
+
+/** Default catalog / OG set — Black multi-angle product photos. */
+export const LOAFERS_SHOWROOM_IMAGES = loafersRenderGallery("black") as readonly string[];
+
+/** PDP `colorImages` map — Black full set; Green / White side only. */
+export function loafersColorImages(): Record<string, string[]> {
+  return {
+    black: loafersRenderGallery("black"),
+    green: loafersRenderGallery("green"),
+    white: loafersRenderGallery("white"),
+  };
+}
+
+/** @deprecated Prefer LOAFERS_BLACK_FRAMES — kept for tests that referenced the old constant. */
+export const LOAFERS_RENDER_FRAMES = LOAFERS_BLACK_FRAMES;
 
 /**
  * T-Rexes — lead with medial side (holes visible, toe-RIGHT). Same Dec 30
@@ -350,6 +383,7 @@ const SHOWROOM_FRAME_ALT: Record<string, string> = {
   "angle-04": "medial side view, toe right",
   "angle-05": "front three-quarter view",
   side: "side view, toe right",
+  pair: "pair view",
 };
 
 /** Normalize showroom colorway folder so black-keyed alt maps still resolve. */

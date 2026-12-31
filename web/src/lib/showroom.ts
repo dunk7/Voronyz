@@ -13,9 +13,9 @@ import {
   LOAFERS_CAMPAIGN,
   LOAFERS_NAME,
   LOAFERS_PRICE_CENTS,
-  LOAFERS_RENDER_CACHE,
-  LOAFERS_RENDER_FRAMES,
   LOAFERS_SLUG,
+  loafersColorImages,
+  loafersCutoutPath,
   RECOVERY_AIR_SLIDES_NAME,
   RECOVERY_AIR_SLIDES_PRICE_CENTS,
   SLIP_ONS_PRICE_CENTS,
@@ -158,14 +158,13 @@ const LOCKED_CUTOUTS = {
     white: studioRenderPath("t-rexes", "white", "side_medial"),
   },
   /**
-   * Loafers — side_lateral heroes (standardized side-view thumbs).
-   * `-v001` files are wired placeholders until color product photos land.
-   * Transparent cutouts live under `loafers/{color}/cutout/` for the rail.
+   * Loafers — transparent side_lateral cutouts (standardized side-view thumbs).
+   * Real product photos (`-v002`); Alien Green / White are side-only.
    */
   [LOAFERS_SLUG]: {
-    black: `/images/showroom/loafers/black/cutout/side_lateral-${LOAFERS_RENDER_CACHE}.webp`,
-    green: `/images/showroom/loafers/green/cutout/side_lateral-${LOAFERS_RENDER_CACHE}.webp`,
-    white: `/images/showroom/loafers/white/cutout/side_lateral-${LOAFERS_RENDER_CACHE}.webp`,
+    black: loafersCutoutPath("black"),
+    green: loafersCutoutPath("green"),
+    white: loafersCutoutPath("white"),
   },
 } as const;
 
@@ -363,11 +362,6 @@ const SLIP_ONS_PDP_FRAMES = SPORT_CLOGS_RENDER_FRAMES.map(
   (frame) => `${frame}-${SPORT_CLOGS_RENDER_CACHE}`,
 );
 
-/** Loafers — side_lateral first (standardized side-view thumbs). v001 placeholders. */
-const LOAFERS_PDP_FRAMES = LOAFERS_RENDER_FRAMES.map(
-  (frame) => `${frame}-${LOAFERS_RENDER_CACHE}`,
-);
-
 /** T-Rexes — medial side (holes) first for thumbnails + PDP lead. */
 const T_REXES_PDP_FRAMES = T_REXES_RENDER_FRAMES.map(
   (frame) => `${frame}-${STUDIO_RENDER_CACHE}`,
@@ -423,6 +417,11 @@ export function showroomColorImagesForProduct(
                   : null;
   if (!folder) return null;
 
+  // Loafers: Black has the full multi-angle set; Green / White are side-only.
+  if (folder === "loafers") {
+    return loafersColorImages();
+  }
+
   const frames =
     folder === "slides"
       ? SLIDES_PDP_FRAMES
@@ -432,11 +431,9 @@ export function showroomColorImagesForProduct(
           ? SLIP_ONS_PDP_FRAMES
           : folder === "t-rexes"
             ? T_REXES_PDP_FRAMES
-            : folder === "loafers"
-              ? LOAFERS_PDP_FRAMES
-              : folder === "apocalypse-boots" || folder === "alien-runners"
-                ? STUDIO_PDP_FRAMES
-                : (["hero"] as const);
+            : folder === "apocalypse-boots" || folder === "alien-runners"
+              ? STUDIO_PDP_FRAMES
+              : (["hero"] as const);
 
   const map: Record<string, string[]> = {};
   for (const color of item.colors) {
