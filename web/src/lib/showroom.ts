@@ -159,7 +159,7 @@ const LOCKED_CUTOUTS = {
   },
   /**
    * Loafers — transparent side_lateral cutouts (standardized side-view thumbs).
-   * Real product photos (`-v002`); Alien Green / White are side-only.
+   * Textured upper renders (`-v003`); Alien Green / White are side-only.
    */
   [LOAFERS_SLUG]: {
     black: loafersCutoutPath("black"),
