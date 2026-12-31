@@ -11,7 +11,9 @@ function read(rel: string) {
 
 test("showroom shelves never wash black shoes with off-center opacity", () => {
   const css = read("components/showroom/showroom.css");
-  assert.match(css, /\.showroom-product\s*\{[^}]*background:\s*#ffffff/s);
+  // Transparent product stage — opaque #ffffff plates painted white boxes
+  // on the architectural grid behind every footwear card.
+  assert.match(css, /\.showroom-product\s*\{[^}]*background:\s*transparent/s);
   assert.match(
     css,
     /\.showroom-shelf\s+\.showroom-product\s*\{[^}]*opacity:\s*1/s,

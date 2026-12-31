@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Clean apparel rack cutouts without destroying white garments.
 
-Regenerates lightweight RGB WebPs for the Apparel handrail from the live
-PDP JPEGs (which must already be intact silhouettes on #FFFFFF):
+Prefer scripts/make-apparel-alpha-cutouts.py for the live transparent
+*-v3.webp rack set. This helper still remattes from PDP JPEGs when needed:
 
   - rebuild alpha via exterior flood-fill (not luminance-keying fabric)
   - morphological close so sleeves/collar stay attached
-  - bake onto pure #FFFFFF
+  - write true RGBA WebP (transparent exterior — never bake #FFFFFF plates)
   - ~800px, under ~58 KB each
 
 Does NOT re-polish PDP JPEGs. The Dec 26 polish pass keyed out light
@@ -30,14 +30,15 @@ PUBLIC = ROOT / "public"
 RACK = PUBLIC / "images" / "showroom" / "apparel"
 PDP = PUBLIC / "products" / "apparel"
 
-# Rack WebP ← intact PDP JPEG (already on white).
+# Rack WebP ← intact PDP JPEG (already on white). Live site uses *-v4.webp.
 RACK_FROM_PDP = {
-    "tee-white-v2.webp": "shirt-front-white-v4.jpg",
-    "tee-black.webp": "shirt-front-v3.jpg",
-    "tee-grey-v2.webp": "shirt-front-grey-v5.jpg",
-    "hoodie-white.webp": "hoodie-atelier-white-front-logo.jpg",
-    "hoodie-black-v2.webp": "hoodie-atelier-black-front-logo.jpg",
-    "hoodie-grey.webp": "hoodie-atelier-grey-front-logo.jpg",
+    "tee-white-v4.webp": "shirt-front-white-v4.jpg",
+    "tee-black-v4.webp": "shirt-front-v3.jpg",
+    "tee-grey-v4.webp": "shirt-front-grey-v5.jpg",
+    # White hoodie silhouette must match black — generate via make-apparel-alpha-cutouts.py
+    "hoodie-white-v4.webp": "hoodie-atelier-white-front-logo-v4.jpg",
+    "hoodie-black-v4.webp": "hoodie-atelier-black-front-logo.jpg",
+    "hoodie-grey-v4.webp": "hoodie-atelier-grey-front-logo.jpg",
 }
 
 
@@ -105,9 +106,15 @@ def bake_rack_from_pdp(pdp_path: Path, out_path: Path, max_kb: int = 58) -> None
     soft = blur_channel(closed.astype(np.float32) * 255, 0.7)
     soft[soft < 5] = 0
     alpha = soft / 255.0
-    baked = rgb * alpha[:, :, None] + 255.0 * (1.0 - alpha[:, :, None])
-    baked[soft < 5] = 255
-    out = Image.fromarray(np.clip(baked, 0, 255).astype(np.uint8), "RGB")
+    # True transparent cutout — never bake a white rectangular plate.
+    rgb_out = rgb * alpha[:, :, None]
+    rgba = np.dstack(
+        [
+            np.clip(rgb_out, 0, 255).astype(np.uint8),
+            np.clip(soft, 0, 255).astype(np.uint8),
+        ]
+    )
+    out = Image.fromarray(rgba, "RGBA")
     for q in (90, 85, 80, 75, 70, 65, 60, 55, 50):
         out.save(out_path, "WEBP", quality=q, method=6)
         if out_path.stat().st_size <= max_kb * 1024:
