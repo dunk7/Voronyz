@@ -167,7 +167,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   // —— Loafers (Bringing Comfort to the Office — side_lateral thumbs) ——
   {
     id: "loafers-hero",
-    src: "/images/showroom/loafers/black/side_lateral-v002.webp",
+    src: "/images/showroom/loafers/black/side_lateral-v003.webp",
     alt: "Black Voronyz Loafers side-profile studio render — professional TPU dress loafer, toe right",
     caption: "Loafers",
     layout: "wide",
@@ -175,14 +175,14 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: "loafers-green",
-    src: "/images/showroom/loafers/green/side_lateral-v002.webp",
+    src: "/images/showroom/loafers/green/side_lateral-v003.webp",
     alt: "Alien Green Voronyz Loafers side-profile studio render — Bringing Comfort to the Office",
     layout: "square",
     fit: "cover",
   },
   {
     id: "loafers-sole",
-    src: "/images/showroom/loafers/black/sole-v002.webp",
+    src: "/images/showroom/loafers/black/sole-v003.webp",
     alt: "Black Voronyz Loafers sole view — debossed four-dot VORONYZ logo on the shank",
     layout: "square",
     fit: "cover",

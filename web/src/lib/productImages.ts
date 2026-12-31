@@ -57,7 +57,7 @@ export function getProductThumbnail(input: { slug?: string; images?: unknown }):
     return "/images/showroom/t-rexes/black/side_medial-v730.webp";
   }
   if (input.slug === "loafers") {
-    return "/images/showroom/loafers/black/side_lateral-v002.webp";
+    return "/images/showroom/loafers/black/side_lateral-v003.webp";
   }
   if (input.slug === "antioxidant-trail-mix") return TRAIL_MIX_THUMBNAIL_URL;
   const celticMist = getCelticMistProduct(input.slug);

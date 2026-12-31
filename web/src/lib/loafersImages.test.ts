@@ -35,8 +35,12 @@ test("Loafers match Sport Clogs price tier and lead with side_lateral thumbs", (
   assert.equal(LOAFERS_SHOWROOM_IMAGES[0], loafersRenderPath("black", "side_lateral"));
   assert.equal(getProductThumbnail({ slug: LOAFERS_SLUG }), loafersRenderPath("black", "side_lateral"));
   assert.equal(LOAFERS_SHOWROOM_IMAGES.length, LOAFERS_BLACK_FRAMES.length);
-  assert.equal(LOAFERS_RENDER_CACHE, "v002");
-  assert.doesNotMatch(LOAFERS_SHOWROOM_IMAGES[0], /v001/);
+  assert.equal(LOAFERS_RENDER_CACHE, "v003");
+  assert.doesNotMatch(LOAFERS_SHOWROOM_IMAGES[0], /v002/);
+  assert.deepEqual(
+    [...LOAFERS_BLACK_FRAMES],
+    ["side_lateral", "front_34", "heel", "top", "sole", "pair", "front", "rear_34"],
+  );
 });
 
 test("Loafers: Black multi-angle gallery; Green/White side-only (no Black borrow)", () => {
@@ -67,9 +71,9 @@ test("Loafers: Black multi-angle gallery; Green/White side-only (no Black borrow
 
   const item = SHOWROOM_FOOTWEAR.find((entry) => entry.id === LOAFERS_SLUG);
   assert.ok(item);
-  assert.match(showroomHeroForColor(item!, "black"), /side_lateral-v002\.webp$/);
-  assert.match(showroomHeroForColor(item!, "green"), /side_lateral-v002\.webp$/);
-  assert.match(showroomHeroForColor(item!, "white"), /side_lateral-v002\.webp$/);
+  assert.match(showroomHeroForColor(item!, "black"), /side_lateral-v003\.webp$/);
+  assert.match(showroomHeroForColor(item!, "green"), /side_lateral-v003\.webp$/);
+  assert.match(showroomHeroForColor(item!, "white"), /side_lateral-v003\.webp$/);
   assert.match(item!.description, /Bringing Comfort to the Office/);
 });
 

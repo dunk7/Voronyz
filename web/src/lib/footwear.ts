@@ -115,13 +115,13 @@ export const ALIEN_RUNNERS_SHOWROOM_IMAGES = studioRenderGallery(
  * Real product cutouts (transparent WebP). Lead with side_lateral (heel-LEFT /
  * toe-RIGHT) to match standardized showroom thumbs. Black ships the full
  * gallery; Alien Green / White ship side only — never borrow Black angles.
- * `-v002` busts the prior solid placeholder CDN entries.
+ * `-v003` busts the prior untextured upper CDN entries.
  */
 export const LOAFERS_SLUG = "loafers";
 export const LOAFERS_NAME = "Loafers";
 export const LOAFERS_CAMPAIGN = "Bringing Comfort to the Office";
-export const LOAFERS_RENDER_CACHE = "v002";
-/** Black gallery order: side thumb → three-quarter → heel → top → sole → pair. */
+export const LOAFERS_RENDER_CACHE = "v003";
+/** Black gallery order: side → 3/4 → heel → top → sole → pair → front → rear 3/4. */
 export const LOAFERS_BLACK_FRAMES = [
   "side_lateral",
   "front_34",
@@ -129,6 +129,8 @@ export const LOAFERS_BLACK_FRAMES = [
   "top",
   "sole",
   "pair",
+  "front",
+  "rear_34",
 ] as const;
 /** Live colorways that only have a side cutout (no multi-angle set yet). */
 export const LOAFERS_SIDE_ONLY_COLORS = ["green", "white"] as const;
