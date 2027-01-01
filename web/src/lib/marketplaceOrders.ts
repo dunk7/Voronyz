@@ -947,8 +947,20 @@ export async function attachMarketplaceLabelIfNeeded(
   orderId: string,
   data: ValidatedMarketplaceIngest
 ): Promise<string | null> {
-  if (!data.labelPdfBase64) return data.labelUrl;
-  const labelUrl = await storeOrderLabelPdf(orderId, data.labelPdfBase64);
+  if (!data.labelPdfBase64) return data.labelUrl ?? null;
+  let labelUrl: string;
+  try {
+    labelUrl = await storeOrderLabelPdf(orderId, data.labelPdfBase64);
+  } catch (error) {
+    // Order upsert already succeeded — keep import alive when Blobs is
+    // unavailable (local/dev) or temporarily misconfigured. Prefer any
+    // explicit HTTPS labelUrl from the payload.
+    console.warn(
+      "[marketplaceOrders] label PDF storage failed; falling back to labelUrl",
+      error
+    );
+    return data.labelUrl ?? null;
+  }
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (!order) return labelUrl;
   const existing =
@@ -1059,7 +1071,19 @@ export async function patchMarketplaceFulfillment(
       errors
     );
     if (pdf && errors.length === 0) {
-      existing.labelUrl = await storeOrderLabelPdf(orderId, pdf);
+      try {
+        existing.labelUrl = await storeOrderLabelPdf(orderId, pdf);
+      } catch (error) {
+        console.warn(
+          "[marketplaceOrders] patch label PDF storage failed",
+          error
+        );
+        errors.push({
+          field: "labelPdfBase64",
+          message:
+            "Could not store label PDF (blob storage unavailable). Use labelUrl instead.",
+        });
+      }
     }
   }
 

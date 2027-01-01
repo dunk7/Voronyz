@@ -58,30 +58,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  let result;
   try {
-    const result = await upsertMarketplaceOrder(validated.data);
-    const labelUrl = await attachMarketplaceLabelIfNeeded(
-      result.orderId,
-      validated.data
-    );
-    return NextResponse.json(
-      {
-        ok: true,
-        created: result.created,
-        order: {
-          id: result.orderId,
-          source: result.source,
-          externalOrderId: result.externalOrderId,
-          status: result.status,
-          totalCents: result.totalCents,
-          labelUrl: labelUrl ?? validated.data.labelUrl,
-          trackingNumber: validated.data.trackingNumber,
-          shipByDate: validated.data.shipByDate,
-          externalOrderUrl: validated.data.externalOrderUrl,
-        },
-      },
-      { status: result.created ? 201 : 200 }
-    );
+    result = await upsertMarketplaceOrder(validated.data);
   } catch (error) {
     console.error("[orders/import] upsert failed", error);
     return NextResponse.json(
@@ -89,6 +68,34 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
+
+  let labelUrl: string | null = validated.data.labelUrl ?? null;
+  try {
+    labelUrl =
+      (await attachMarketplaceLabelIfNeeded(result.orderId, validated.data)) ??
+      labelUrl;
+  } catch (error) {
+    console.warn("[orders/import] label attach failed after upsert", error);
+  }
+
+  return NextResponse.json(
+    {
+      ok: true,
+      created: result.created,
+      order: {
+        id: result.orderId,
+        source: result.source,
+        externalOrderId: result.externalOrderId,
+        status: result.status,
+        totalCents: result.totalCents,
+        labelUrl,
+        trackingNumber: validated.data.trackingNumber,
+        shipByDate: validated.data.shipByDate,
+        externalOrderUrl: validated.data.externalOrderUrl,
+      },
+    },
+    { status: result.created ? 201 : 200 }
+  );
 }
 
 export async function PATCH(request: NextRequest) {
