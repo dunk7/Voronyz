@@ -11,6 +11,8 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  Download,
+  ExternalLink,
   Loader2,
   LogOut,
   MessageSquare,
@@ -43,7 +45,10 @@ import {
   footwearSizeDisplayLabel,
   footwearSizeShortLabel,
 } from "@/lib/footwearSizing";
-import { SITE_ORDER_SOURCE } from "@/lib/marketplaceOrders";
+import {
+  formatOrderSourceLabel,
+  SITE_ORDER_SOURCE,
+} from "@/lib/marketplaceOrders";
 import {
   formatShippingAddress,
   type AdminOrder,
@@ -100,6 +105,46 @@ const STATUS_STYLES: Record<string, string> = {
   pending_nano: "bg-sky-50 text-sky-800",
   expired: "bg-neutral-100 text-neutral-600",
 };
+
+function sourceBadgeClass(source: string) {
+  const s = source.toLowerCase();
+  if (s === "etsy") return "bg-orange-50 text-orange-800 ring-orange-200";
+  if (s === "tiktok") return "bg-fuchsia-50 text-fuchsia-800 ring-fuchsia-200";
+  if (s === "ebay") return "bg-blue-50 text-blue-800 ring-blue-200";
+  if (s === "amazon") return "bg-amber-50 text-amber-900 ring-amber-200";
+  if (s === SITE_ORDER_SOURCE || s === "voronyz.com") {
+    return "bg-neutral-900 text-white ring-neutral-900";
+  }
+  return "bg-neutral-100 text-neutral-700 ring-neutral-200";
+}
+
+function formatShipByLabel(shipByDate: string | null | undefined) {
+  if (!shipByDate) return null;
+  const date = new Date(shipByDate);
+  if (Number.isNaN(date.getTime())) return shipByDate;
+  const day = date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const startOfShip = new Date(date);
+  startOfShip.setHours(0, 0, 0, 0);
+  const diffDays = Math.round(
+    (startOfShip.getTime() - startOfToday.getTime()) / 86_400_000
+  );
+  if (diffDays < 0) return { label: `Ship by ${day} (overdue)`, overdue: true };
+  if (diffDays === 0) return { label: `Ship by ${day} (today)`, overdue: false };
+  return { label: `Ship by ${day}`, overdue: false };
+}
+
+function orderLabelHref(order: AdminOrder) {
+  if (!order.labelUrl) return null;
+  if (order.labelUrl.startsWith("http")) return order.labelUrl;
+  if (order.labelUrl.startsWith("/")) return order.labelUrl;
+  return `/api/orders/admin/${order.id}/label`;
+}
 
 function statusClass(status: string) {
   return STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-700";
@@ -977,7 +1022,7 @@ export default function OrdersAdminClient({
           >
             {sourceOptions.map((s) => (
               <option key={s} value={s}>
-                {s === "all" ? "All sources" : s}
+                {s === "all" ? "All sources" : formatOrderSourceLabel(s)}
               </option>
             ))}
           </select>
@@ -1051,8 +1096,11 @@ export default function OrdersAdminClient({
                 ordersView === "all" &&
                 order.status === "completed" &&
                 (index === 0 || isUncompletedOrder(filteredOrders[index - 1]));
+              const source = order.source || SITE_ORDER_SOURCE;
+              const sourceLabel = formatOrderSourceLabel(source);
+              const shipBy = formatShipByLabel(order.shipByDate);
+              const labelHref = orderLabelHref(order);
               const metaBits = [
-                order.source || SITE_ORDER_SOURCE,
                 order.discountCode ? `Code ${order.discountCode}` : null,
                 order.creatorCode ? `Creator ${order.creatorCode}` : null,
               ].filter(Boolean) as string[];
@@ -1084,9 +1132,16 @@ export default function OrdersAdminClient({
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-[15px] font-semibold text-neutral-900">
-                            {shipName}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate text-[15px] font-semibold text-neutral-900">
+                              {shipName}
+                            </p>
+                            <span
+                              className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide ring-1 ${sourceBadgeClass(source)}`}
+                            >
+                              {sourceLabel}
+                            </span>
+                          </div>
                           <p className="truncate text-[13px] text-neutral-600">
                             {lineItemSummary(order.lineItems)}
                           </p>
@@ -1112,6 +1167,20 @@ export default function OrdersAdminClient({
                         <span className="whitespace-nowrap">
                           {formatDate(order.createdAt)}
                         </span>
+                        {shipBy ? (
+                          <>
+                            <span aria-hidden>·</span>
+                            <span
+                              className={
+                                shipBy.overdue
+                                  ? "font-medium text-red-700"
+                                  : "text-neutral-600"
+                              }
+                            >
+                              {shipBy.label}
+                            </span>
+                          </>
+                        ) : null}
                         {order.adminNotes ? (
                           <>
                             <span aria-hidden>·</span>
@@ -1167,8 +1236,43 @@ export default function OrdersAdminClient({
                         </div>
                       )}
 
-                      {metaBits.length > 0 ? (
+                      <div className="flex flex-wrap items-center gap-2 print:hidden">
+                        {order.externalOrderUrl ? (
+                          <a
+                            href={order.externalOrderUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-neutral-800 ring-1 ring-black/10 hover:bg-neutral-50"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            Open on {sourceLabel}
+                          </a>
+                        ) : null}
+                        {labelHref ? (
+                          <a
+                            href={labelHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-md bg-neutral-900 px-2.5 py-1.5 text-[12px] font-medium text-white hover:bg-neutral-800"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            Shipping label
+                          </a>
+                        ) : null}
+                        {order.trackingNumber ? (
+                          <span className="inline-flex items-center rounded-md bg-neutral-100 px-2.5 py-1.5 font-mono text-[11px] text-neutral-700">
+                            Tracking {order.trackingNumber}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      {metaBits.length > 0 ||
+                      order.externalOrderId ||
+                      order.creatorName ? (
                         <p className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-neutral-500">
+                          <span className="font-medium text-neutral-700">
+                            {sourceLabel}
+                          </span>
                           {metaBits.map((bit) => (
                             <span key={bit}>{bit}</span>
                           ))}

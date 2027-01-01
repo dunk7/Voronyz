@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getProductThumbnail } from "@/lib/productImages";
-import { parseOrderMetadata, type AdminOrder, type OrderLineItem } from "@/lib/orderTypes";
+import { toAdminOrder, type OrderLineItem } from "@/lib/orderTypes";
 import { ALLOWED_ORDER_STATUS_FROM } from "@/lib/ordersAdminList";
+import { storeOrderLabelPdf } from "@/lib/marketplaceOrders";
 import {
   isOrdersAdminAuthenticated,
   isOrdersAdminConfigured,
@@ -20,40 +21,10 @@ function enrichLineItemImage(item: OrderLineItem): OrderLineItem {
   };
 }
 
-function toAdminOrder(order: {
-  id: string;
-  status: string;
-  currency: string;
-  subtotalCents: number;
-  totalCents: number;
-  createdAt: Date;
-  updatedAt: Date;
-  metadata: unknown;
-}): AdminOrder {
-  const parsed = parseOrderMetadata(order.metadata);
+function withImages(order: ReturnType<typeof toAdminOrder>) {
   return {
-    id: order.id,
-    status: order.status,
-    currency: order.currency,
-    subtotalCents: order.subtotalCents,
-    totalCents: order.totalCents,
-    createdAt: order.createdAt.toISOString(),
-    updatedAt: order.updatedAt.toISOString(),
-    orderNumber: parsed.orderNumber,
-    customer: parsed.customer,
-    shipping: parsed.shipping,
-    lineItems: parsed.lineItems.map(enrichLineItemImage),
-    paymentMethod: parsed.paymentMethod,
-    discountCode: parsed.discountCode,
-    creatorCode: parsed.creatorCode,
-    creatorName: parsed.creatorName,
-    hasPreOrder: parsed.hasPreOrder,
-    adminNotes: parsed.adminNotes,
-    source: parsed.source,
-    externalOrderId: parsed.externalOrderId,
-    amountPaidCents: parsed.amountPaidCents ?? order.totalCents,
-    marketplaceFeeCents: parsed.marketplaceFeeCents,
-    netCents: parsed.netCents,
+    ...order,
+    lineItems: order.lineItems.map(enrichLineItemImage),
   };
 }
 
@@ -74,7 +45,15 @@ export async function PATCH(
 
   const { id } = await params;
 
-  let body: { status?: string; adminNotes?: string };
+  let body: {
+    status?: string;
+    adminNotes?: string;
+    trackingNumber?: string | null;
+    labelUrl?: string | null;
+    labelPdfBase64?: string | null;
+    shipByDate?: string | null;
+    externalOrderUrl?: string | null;
+  };
   try {
     body = await request.json();
   } catch {
@@ -83,10 +62,26 @@ export async function PATCH(
 
   const hasStatus = typeof body.status === "string";
   const hasNotes = typeof body.adminNotes === "string";
+  const hasTracking = body.trackingNumber !== undefined;
+  const hasLabelUrl = body.labelUrl !== undefined;
+  const hasLabelPdf = typeof body.labelPdfBase64 === "string" && body.labelPdfBase64;
+  const hasShipBy = body.shipByDate !== undefined;
+  const hasExternalUrl = body.externalOrderUrl !== undefined;
 
-  if (!hasStatus && !hasNotes) {
+  if (
+    !hasStatus &&
+    !hasNotes &&
+    !hasTracking &&
+    !hasLabelUrl &&
+    !hasLabelPdf &&
+    !hasShipBy &&
+    !hasExternalUrl
+  ) {
     return NextResponse.json(
-      { error: 'Provide "status" and/or "adminNotes"' },
+      {
+        error:
+          'Provide "status", "adminNotes", "trackingNumber", "labelUrl", "labelPdfBase64", "shipByDate", and/or "externalOrderUrl"',
+      },
       { status: 400 }
     );
   }
@@ -144,6 +139,75 @@ export async function PATCH(
     };
   }
 
+  if (hasTracking) {
+    const tracking =
+      typeof body.trackingNumber === "string" ? body.trackingNumber.trim() : "";
+    metadataUpdate = {
+      ...metadataUpdate,
+      trackingNumber: tracking || null,
+    };
+  }
+
+  if (hasLabelUrl) {
+    const labelUrl =
+      typeof body.labelUrl === "string" ? body.labelUrl.trim() : "";
+    if (labelUrl && !/^https?:\/\//i.test(labelUrl) && !labelUrl.startsWith("/")) {
+      return NextResponse.json(
+        { error: "labelUrl must be an http(s) URL or site path" },
+        { status: 400 }
+      );
+    }
+    metadataUpdate = {
+      ...metadataUpdate,
+      labelUrl: labelUrl || null,
+    };
+  }
+
+  if (hasShipBy) {
+    const shipBy =
+      typeof body.shipByDate === "string" ? body.shipByDate.trim() : "";
+    if (shipBy && Number.isNaN(new Date(shipBy).getTime())) {
+      return NextResponse.json(
+        { error: "shipByDate must be a valid date" },
+        { status: 400 }
+      );
+    }
+    metadataUpdate = {
+      ...metadataUpdate,
+      shipByDate: shipBy || null,
+    };
+  }
+
+  if (hasExternalUrl) {
+    const url =
+      typeof body.externalOrderUrl === "string"
+        ? body.externalOrderUrl.trim()
+        : "";
+    if (url && !/^https?:\/\//i.test(url)) {
+      return NextResponse.json(
+        { error: "externalOrderUrl must be an http(s) URL" },
+        { status: 400 }
+      );
+    }
+    metadataUpdate = {
+      ...metadataUpdate,
+      externalOrderUrl: url || null,
+    };
+  }
+
+  if (hasLabelPdf) {
+    try {
+      const labelUrl = await storeOrderLabelPdf(id, body.labelPdfBase64!);
+      metadataUpdate = { ...metadataUpdate, labelUrl };
+    } catch (error) {
+      console.error("[orders/admin] label upload failed", error);
+      return NextResponse.json(
+        { error: "Failed to store shipping label" },
+        { status: 500 }
+      );
+    }
+  }
+
   const updated = await prisma.order.update({
     where: { id },
     data: {
@@ -152,5 +216,5 @@ export async function PATCH(
     },
   });
 
-  return NextResponse.json({ order: toAdminOrder(updated) });
+  return NextResponse.json({ order: withImages(toAdminOrder(updated)) });
 }

@@ -40,6 +40,10 @@ export type MarketplaceIngestItemInput = {
 export type MarketplaceIngestPayload = {
   source: string;
   externalOrderId: string;
+  /** Deep link back to the order on Etsy / TikTok / eBay / Amazon. */
+  externalOrderUrl?: string | null;
+  /** ISO timestamp or YYYY-MM-DD when the marketplace order was placed. */
+  orderDate?: string | null;
   amountPaidCents: number;
   marketplaceFeeCents?: number | null;
   netCents?: number | null;
@@ -56,6 +60,13 @@ export type MarketplaceIngestPayload = {
     address?: Partial<OrderAddress> | null;
   } | null;
   items: MarketplaceIngestItemInput[];
+  /** Ship-by deadline (ISO or YYYY-MM-DD). */
+  shipByDate?: string | null;
+  trackingNumber?: string | null;
+  /** Public HTTPS URL for a shipping label, or leave blank and send labelPdfBase64. */
+  labelUrl?: string | null;
+  /** Optional base64 (or data-URL) PDF/PNG label; stored in Blobs and linked as labelUrl. */
+  labelPdfBase64?: string | null;
   notes?: string | null;
 };
 
@@ -67,6 +78,8 @@ export type MarketplaceIngestValidationError = {
 export type ValidatedMarketplaceIngest = {
   source: string;
   externalOrderId: string;
+  externalOrderUrl: string | null;
+  orderDate: Date | null;
   amountPaidCents: number;
   marketplaceFeeCents: number | null;
   netCents: number | null;
@@ -75,6 +88,10 @@ export type ValidatedMarketplaceIngest = {
   buyer: OrderCustomer;
   shipping: OrderShipping | null;
   items: OrderLineItem[];
+  shipByDate: string | null;
+  trackingNumber: string | null;
+  labelUrl: string | null;
+  labelPdfBase64: string | null;
   notes: string | null;
 };
 
@@ -197,6 +214,26 @@ export function displayOrderSource(source: string | null | undefined): string {
   return normalized || SITE_ORDER_SOURCE;
 }
 
+/** Friendly badge / filter labels for the /orders admin. */
+export const ORDER_SOURCE_LABELS: Record<string, string> = {
+  "voronyz.com": "voronyz.com",
+  etsy: "Etsy",
+  tiktok: "TikTok Shop",
+  ebay: "eBay",
+  amazon: "Amazon",
+  depop: "Depop",
+  poshmark: "Poshmark",
+  grailed: "Grailed",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  other: "Other",
+};
+
+export function formatOrderSourceLabel(source: string | null | undefined): string {
+  const normalized = displayOrderSource(source).toLowerCase();
+  return ORDER_SOURCE_LABELS[normalized] ?? normalized;
+}
+
 export function isMarketplaceSource(source: string | null | undefined): boolean {
   const normalized = displayOrderSource(source);
   return normalized !== SITE_ORDER_SOURCE;
@@ -254,6 +291,101 @@ function normalizeStatus(raw: unknown): "paid" | "completed" {
   const value = typeof raw === "string" ? raw.trim().toLowerCase() : "";
   if (value === "shipped" || value === "completed") return "completed";
   return "paid";
+}
+
+function parseOptionalHttpUrl(
+  value: unknown,
+  field: string,
+  errors: MarketplaceIngestValidationError[]
+): string | null {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string") {
+    errors.push({ field, message: `${field} must be a string URL` });
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!/^https?:\/\//i.test(trimmed) || trimmed.length > 2000) {
+    errors.push({
+      field,
+      message: `${field} must be an http(s) URL`,
+    });
+    return null;
+  }
+  return trimmed;
+}
+
+function parseOptionalDateString(
+  value: unknown,
+  field: string,
+  errors: MarketplaceIngestValidationError[]
+): { isoDate: string | null; date: Date | null } {
+  if (value == null || value === "") return { isoDate: null, date: null };
+  if (typeof value !== "string") {
+    errors.push({ field, message: `${field} must be a string date` });
+    return { isoDate: null, date: null };
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return { isoDate: null, date: null };
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) {
+    errors.push({
+      field,
+      message: `${field} must be a valid ISO date or YYYY-MM-DD`,
+    });
+    return { isoDate: null, date: null };
+  }
+  // Prefer YYYY-MM-DD for ship-by display when that's what we got.
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+    ? trimmed
+    : parsed.toISOString();
+  return { isoDate, date: parsed };
+}
+
+function parseOptionalTracking(
+  value: unknown,
+  field: string,
+  errors: MarketplaceIngestValidationError[]
+): string | null {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string") {
+    errors.push({ field, message: `${field} must be a string` });
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.length > 120) {
+    errors.push({ field, message: `${field} is too long` });
+    return null;
+  }
+  return trimmed;
+}
+
+function parseOptionalLabelPdf(
+  value: unknown,
+  field: string,
+  errors: MarketplaceIngestValidationError[]
+): string | null {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string") {
+    errors.push({ field, message: `${field} must be a base64 string` });
+    return null;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  // data:application/pdf;base64,.... or raw base64
+  const raw = trimmed.includes(",")
+    ? trimmed.slice(trimmed.indexOf(",") + 1)
+    : trimmed;
+  if (raw.length > 6_000_000) {
+    errors.push({ field, message: `${field} is too large (max ~4.5MB)` });
+    return null;
+  }
+  if (!/^[A-Za-z0-9+/=\s]+$/.test(raw)) {
+    errors.push({ field, message: `${field} must be base64` });
+    return null;
+  }
+  return trimmed;
 }
 
 export function validateMarketplaceIngestPayload(
@@ -452,6 +584,37 @@ export function validateMarketplaceIngestPayload(
         : "";
   const notes = notesRaw.trim() ? notesRaw.trim().slice(0, 4000) : null;
 
+  const externalOrderUrl = parseOptionalHttpUrl(
+    body.externalOrderUrl ?? body.external_order_url ?? body.sourceUrl,
+    "externalOrderUrl",
+    errors
+  );
+  const orderDateParsed = parseOptionalDateString(
+    body.orderDate ?? body.order_date ?? body.orderedAt,
+    "orderDate",
+    errors
+  );
+  const shipByParsed = parseOptionalDateString(
+    body.shipByDate ?? body.ship_by_date ?? body.shipBy,
+    "shipByDate",
+    errors
+  );
+  const trackingNumber = parseOptionalTracking(
+    body.trackingNumber ?? body.tracking_number,
+    "trackingNumber",
+    errors
+  );
+  const labelUrl = parseOptionalHttpUrl(
+    body.labelUrl ?? body.label_url ?? body.shippingLabelUrl,
+    "labelUrl",
+    errors
+  );
+  const labelPdfBase64 = parseOptionalLabelPdf(
+    body.labelPdfBase64 ?? body.label_pdf_base64 ?? body.labelPdf,
+    "labelPdfBase64",
+    errors
+  );
+
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -461,6 +624,8 @@ export function validateMarketplaceIngestPayload(
     data: {
       source,
       externalOrderId,
+      externalOrderUrl,
+      orderDate: orderDateParsed.date,
       amountPaidCents: amountPaidCents!,
       marketplaceFeeCents,
       netCents,
@@ -469,6 +634,10 @@ export function validateMarketplaceIngestPayload(
       buyer,
       shipping,
       items,
+      shipByDate: shipByParsed.isoDate,
+      trackingNumber,
+      labelUrl,
+      labelPdfBase64,
       notes,
     },
   };
@@ -548,7 +717,7 @@ function buildOrderMetadata(
     (typeof existing?.orderNumber === "string" && existing.orderNumber) ||
     `${data.source.toUpperCase()}-${data.externalOrderId}`.slice(0, 64);
 
-  return {
+  const next: Record<string, unknown> = {
     ...(existing ?? {}),
     orderNumber,
     source: data.source,
@@ -560,10 +729,43 @@ function buildOrderMetadata(
     shipping: data.shipping,
     lineItems: data.items,
     paymentMethod: `marketplace:${data.source}`,
-    adminNotes: data.notes,
     marketplaceIngestedAt: new Date().toISOString(),
   };
+
+  // Optional fields: only overwrite when the payload includes them so a
+  // partial re-ingest does not wipe tracking/label/ship-by/notes/url.
+  if (data.notes !== null) next.adminNotes = data.notes;
+  if (data.externalOrderUrl) next.externalOrderUrl = data.externalOrderUrl;
+  if (data.shipByDate) next.shipByDate = data.shipByDate;
+  if (data.trackingNumber) next.trackingNumber = data.trackingNumber;
+  if (data.labelUrl) next.labelUrl = data.labelUrl;
+  if (data.orderDate) next.orderedAt = data.orderDate.toISOString();
+
+  return next;
 }
+
+export type MarketplaceFulfillmentPatch = {
+  source?: string;
+  externalOrderId?: string;
+  orderId?: string;
+  status?: string;
+  trackingNumber?: string | null;
+  labelUrl?: string | null;
+  labelPdfBase64?: string | null;
+  shipByDate?: string | null;
+  notes?: string | null;
+  externalOrderUrl?: string | null;
+};
+
+export type MarketplaceFulfillmentPatchResult = {
+  orderId: string;
+  source: string;
+  externalOrderId: string | null;
+  status: string;
+  trackingNumber: string | null;
+  labelUrl: string | null;
+  shipByDate: string | null;
+};
 
 export type MarketplaceUpsertResult = {
   orderId: string;
@@ -654,6 +856,7 @@ export async function upsertMarketplaceOrder(
       subtotalCents: data.amountPaidCents,
       totalCents: data.amountPaidCents,
       metadata: metadata as Prisma.InputJsonValue,
+      ...(data.orderDate ? { createdAt: data.orderDate } : {}),
     },
   });
 
@@ -693,5 +896,222 @@ export async function upsertMarketplaceOrder(
     externalOrderId: data.externalOrderId,
     status: created.status,
     totalCents: created.totalCents,
+  };
+}
+
+const LABEL_BLOB_STORE = "order-shipping-labels";
+
+export async function storeOrderLabelPdf(
+  orderId: string,
+  labelPdfBase64: string
+): Promise<string> {
+  const { getConfiguredBlobStore } = await import("@/lib/netlifyBlobStore");
+  const raw = labelPdfBase64.includes(",")
+    ? labelPdfBase64.slice(labelPdfBase64.indexOf(",") + 1)
+    : labelPdfBase64;
+  const buffer = Buffer.from(raw.replace(/\s+/g, ""), "base64");
+  const isPng = buffer.length >= 8 && buffer[0] === 0x89 && buffer[1] === 0x50;
+  const contentType = isPng ? "image/png" : "application/pdf";
+  const key = `${orderId}.${isPng ? "png" : "pdf"}`;
+  const store = getConfiguredBlobStore(LABEL_BLOB_STORE);
+  await store.set(key, buffer, {
+    metadata: { contentType, orderId },
+  });
+  // Admin cookie-gated download route (not a public CDN URL).
+  return `/api/orders/admin/${orderId}/label`;
+}
+
+export async function readOrderLabelPdf(
+  orderId: string
+): Promise<{ body: Buffer; contentType: string } | null> {
+  const { getConfiguredBlobStore } = await import("@/lib/netlifyBlobStore");
+  const store = getConfiguredBlobStore(LABEL_BLOB_STORE);
+  for (const ext of ["pdf", "png"] as const) {
+    const key = `${orderId}.${ext}`;
+    const data = await store.get(key, { type: "arrayBuffer" });
+    if (!data) continue;
+    return {
+      body: Buffer.from(data as ArrayBuffer),
+      contentType: ext === "png" ? "image/png" : "application/pdf",
+    };
+  }
+  return null;
+}
+
+/** After upsert, persist an optional label PDF and stamp labelUrl on metadata. */
+export async function attachMarketplaceLabelIfNeeded(
+  orderId: string,
+  data: ValidatedMarketplaceIngest
+): Promise<string | null> {
+  if (!data.labelPdfBase64) return data.labelUrl;
+  const labelUrl = await storeOrderLabelPdf(orderId, data.labelPdfBase64);
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order) return labelUrl;
+  const existing =
+    order.metadata && typeof order.metadata === "object" && !Array.isArray(order.metadata)
+      ? { ...(order.metadata as Record<string, unknown>) }
+      : {};
+  existing.labelUrl = labelUrl;
+  await prisma.order.update({
+    where: { id: orderId },
+    data: { metadata: existing as Prisma.InputJsonValue },
+  });
+  return labelUrl;
+}
+
+/**
+ * Authenticated (ingest secret) partial update for label / tracking / status /
+ * ship-by on an already-imported marketplace order.
+ */
+export async function patchMarketplaceFulfillment(
+  input: MarketplaceFulfillmentPatch
+): Promise<MarketplaceFulfillmentPatchResult> {
+  await ensureMarketplaceOrderKeyStore();
+
+  let orderId = typeof input.orderId === "string" ? input.orderId.trim() : "";
+  let source =
+    typeof input.source === "string"
+      ? normalizeMarketplaceSource(input.source)
+      : "";
+  let externalOrderId =
+    typeof input.externalOrderId === "string"
+      ? input.externalOrderId.trim()
+      : "";
+
+  if (!orderId) {
+    if (!source || !externalOrderId) {
+      throw Object.assign(
+        new Error("Provide orderId, or source + externalOrderId"),
+        { statusCode: 400 }
+      );
+    }
+    const keys = await prisma.$queryRawUnsafe<Array<{ orderId: string }>>(
+      `SELECT "orderId" FROM "MarketplaceOrderKey"
+       WHERE "source" = $1 AND "externalOrderId" = $2
+       LIMIT 1`,
+      source,
+      externalOrderId
+    );
+    if (!keys[0]) {
+      throw Object.assign(new Error("Order not found"), { statusCode: 404 });
+    }
+    orderId = keys[0].orderId;
+  }
+
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order) {
+    throw Object.assign(new Error("Order not found"), { statusCode: 404 });
+  }
+
+  const existing =
+    order.metadata && typeof order.metadata === "object" && !Array.isArray(order.metadata)
+      ? { ...(order.metadata as Record<string, unknown>) }
+      : {};
+
+  if (!source) {
+    source =
+      typeof existing.source === "string"
+        ? normalizeMarketplaceSource(existing.source)
+        : "";
+  }
+  if (!externalOrderId && typeof existing.externalOrderId === "string") {
+    externalOrderId = existing.externalOrderId;
+  }
+
+  const errors: MarketplaceIngestValidationError[] = [];
+  if (input.trackingNumber !== undefined) {
+    existing.trackingNumber = parseOptionalTracking(
+      input.trackingNumber,
+      "trackingNumber",
+      errors
+    );
+  }
+  if (input.labelUrl !== undefined) {
+    existing.labelUrl = parseOptionalHttpUrl(input.labelUrl, "labelUrl", errors);
+  }
+  if (input.shipByDate !== undefined) {
+    existing.shipByDate = parseOptionalDateString(
+      input.shipByDate,
+      "shipByDate",
+      errors
+    ).isoDate;
+  }
+  if (input.externalOrderUrl !== undefined) {
+    existing.externalOrderUrl = parseOptionalHttpUrl(
+      input.externalOrderUrl,
+      "externalOrderUrl",
+      errors
+    );
+  }
+  if (input.notes !== undefined) {
+    const notes =
+      typeof input.notes === "string" ? input.notes.trim().slice(0, 4000) : "";
+    existing.adminNotes = notes || null;
+  }
+  if (input.labelPdfBase64) {
+    const pdf = parseOptionalLabelPdf(
+      input.labelPdfBase64,
+      "labelPdfBase64",
+      errors
+    );
+    if (pdf && errors.length === 0) {
+      existing.labelUrl = await storeOrderLabelPdf(orderId, pdf);
+    }
+  }
+
+  let nextStatus = order.status;
+  if (input.status != null && input.status !== "") {
+    if (typeof input.status !== "string") {
+      errors.push({ field: "status", message: "status must be a string" });
+    } else {
+      const raw = input.status.trim().toLowerCase();
+      if (!["paid", "shipped", "completed"].includes(raw)) {
+        errors.push({
+          field: "status",
+          message: 'status must be "paid", "shipped", or "completed"',
+        });
+      } else {
+        nextStatus = normalizeStatus(raw);
+        if (nextStatus === "completed") {
+          existing.completedAt =
+            existing.completedAt ?? new Date().toISOString();
+        } else if (order.status === "completed" && nextStatus === "paid") {
+          // Explicit paid on a completed order reopens it for fulfillment.
+          existing.completedAt = null;
+        }
+      }
+    }
+  }
+
+  if (errors.length > 0) {
+    throw Object.assign(new Error(errors.map((e) => e.message).join("; ")), {
+      statusCode: 400,
+      errors,
+    });
+  }
+
+  const updated = await prisma.order.update({
+    where: { id: orderId },
+    data: {
+      status: nextStatus,
+      metadata: existing as Prisma.InputJsonValue,
+    },
+  });
+
+  const parsedUrl =
+    typeof existing.labelUrl === "string" ? existing.labelUrl : null;
+  const parsedTracking =
+    typeof existing.trackingNumber === "string" ? existing.trackingNumber : null;
+  const parsedShipBy =
+    typeof existing.shipByDate === "string" ? existing.shipByDate : null;
+
+  return {
+    orderId: updated.id,
+    source: source || displayOrderSource(String(existing.source ?? "")),
+    externalOrderId: externalOrderId || null,
+    status: updated.status,
+    trackingNumber: parsedTracking,
+    labelUrl: parsedUrl,
+    shipByDate: parsedShipBy,
   };
 }

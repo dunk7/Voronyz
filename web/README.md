@@ -55,7 +55,7 @@ For **production deployment**, set these environment variables in your Netlify d
 - `GOOGLE_SITE_VERIFICATION` (or `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`): Google Search Console HTML-tag **content** token only (not the full `<meta>` tag). When set, the root layout emits `google-site-verification`. Leave unset until you have the token from Search Console.
 - `AUTH_STUB_ENABLED`: Set to "false" to disable demo auth (enabled by default)
 - `ORDERS_ADMIN_PASSWORD`: Password for the private `/orders` admin page (server-only; never use `NEXT_PUBLIC_`). Required to view and manage orders at `https://voronyz.com/orders`.
-- `ORDER_INGEST_SECRET`: Shared secret for `POST /api/orders/ingest` (marketplace connectors). When unset, the ingest endpoint returns **503** (no-op). Never use `NEXT_PUBLIC_`.
+- `ORDER_INGEST_SECRET`: Shared secret for `POST /api/orders/import` (and legacy `/api/orders/ingest`) marketplace connectors. When unset, those endpoints return **503**. Never use `NEXT_PUBLIC_`. Copy the generated value from the Cursor Secrets card (or set the same name in Netlify env).
 
 ### SEO / Google Merchant
 
@@ -65,59 +65,104 @@ Public discovery endpoints (production):
 - Robots: `https://voronyz.com/robots.txt` (allows crawling; points at the sitemap)
 - Google Merchant Center product feed: `https://voronyz.com/feed/google.xml` (RSS 2.0 + `g:` namespace from the live catalog)
 
-### Marketplace order ingest
+### Marketplace order import
 
-External marketplaces (Etsy, eBay, Amazon, TikTok Shop, Depop, Poshmark, Grailed, Instagram/Facebook, other) can push paid orders into `/orders` via:
+External marketplaces (Etsy, eBay, Amazon, TikTok Shop, …) push paid orders into `/orders` via:
 
-`POST /api/orders/ingest`
+`POST https://voronyz.com/api/orders/import`  
+(legacy alias: `POST /api/orders/ingest`)
 
 **Auth** (pick one):
 
 - `Authorization: Bearer <ORDER_INGEST_SECRET>`
 - `X-Voronyz-Ingest-Signature: sha256=<hmac-sha256-hex-of-raw-body>` (HMAC key = `ORDER_INGEST_SECRET`)
 
-**Idempotency:** upserts on `(source, externalOrderId)`. Re-posts update the same order.
+**Idempotency:** upserts on `(source, externalOrderId)`. Re-posts update the same order (they do not wipe tracking/label/ship-by when those fields are omitted).
 
-**Example payload:**
+**Example curl:**
 
-```json
-{
-  "source": "etsy",
-  "externalOrderId": "1234567890",
-  "amountPaidCents": 7500,
-  "marketplaceFeeCents": 500,
-  "netCents": 7000,
-  "currency": "usd",
-  "status": "paid",
-  "buyerName": "Jane Doe",
-  "buyer": { "name": "Jane Doe", "email": "jane@example.com" },
-  "shipping": {
-    "name": "Jane Doe",
-    "address": {
-      "line1": "1 Main St",
-      "city": "Austin",
-      "state": "TX",
-      "postal_code": "78701",
-      "country": "US"
-    }
-  },
-  "items": [
-    {
-      "product": "Recovery Air Slides",
-      "sizeLabel": "M11",
-      "color": "black",
-      "quantity": 1,
-      "amountCents": 7500
-    }
-  ],
-  "notes": "Optional fulfillment note"
-}
+```bash
+curl -sS -X POST "https://voronyz.com/api/orders/import" \
+  -H "Authorization: Bearer $ORDER_INGEST_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "source": "etsy",
+    "externalOrderId": "1234567890",
+    "externalOrderUrl": "https://www.etsy.com/your/orders/1234567890",
+    "orderDate": "2026-12-30T18:00:00Z",
+    "amountPaidCents": 7500,
+    "marketplaceFeeCents": 500,
+    "netCents": 7000,
+    "currency": "usd",
+    "status": "paid",
+    "buyerName": "Jane Doe",
+    "buyer": { "name": "Jane Doe", "email": "jane@example.com" },
+    "shipping": {
+      "name": "Jane Doe",
+      "address": {
+        "line1": "1 Main St",
+        "city": "Austin",
+        "state": "TX",
+        "postal_code": "78701",
+        "country": "US"
+      }
+    },
+    "items": [
+      {
+        "product": "Recovery Air Slides",
+        "sizeLabel": "M11",
+        "color": "black",
+        "quantity": 1,
+        "amountCents": 7500
+      }
+    ],
+    "shipByDate": "2027-01-03",
+    "trackingNumber": null,
+    "labelUrl": "https://labels.example.com/1234567890.pdf",
+    "notes": "Optional fulfillment note"
+  }'
 ```
 
-- `source`: marketplace slug (`etsy`, `ebay`, `amazon`, `tiktok`, `depop`, `poshmark`, `grailed`, `instagram`, `facebook`, `other`, …). Site checkouts stay `voronyz.com` and are **not** created through this endpoint.
-- `amountPaidCents`: what the buyer paid (order is stored as **paid** with this total).
-- `status`: `paid` (default), or `shipped` / `completed` (maps to completed in `/orders`).
-- Manual entry: use **Add marketplace order** on `/orders` (same admin password). That path does not need `ORDER_INGEST_SECRET`.
+**JSON fields:**
+
+| Field | Required | Notes |
+|---|---|---|
+| `source` | yes | `etsy` \| `tiktok` \| `ebay` \| `amazon` \| … (not `voronyz.com`) |
+| `externalOrderId` | yes | Marketplace order id |
+| `externalOrderUrl` | no | Deep link shown on `/orders` |
+| `orderDate` | no | ISO / YYYY-MM-DD; sets created time on first insert |
+| `amountPaidCents` | yes | Buyer paid (integer cents) |
+| `marketplaceFeeCents` / `netCents` | no | Fee accounting |
+| `currency` | no | Default `usd` |
+| `status` | no | `paid` (default), `shipped`, or `completed` |
+| `buyerName` / `buyer` | yes | Buyer name required |
+| `shipping` | no | Name + address |
+| `items[]` | yes | `product`, optional `color` / `sizeLabel` / `quantity` / `amountCents` |
+| `shipByDate` | no | ISO / YYYY-MM-DD |
+| `trackingNumber` | no | Carrier tracking |
+| `labelUrl` | no | HTTPS URL to the shipping label |
+| `labelPdfBase64` | no | Base64 (or data-URL) PDF/PNG; stored and linked as `/api/orders/admin/{id}/label` |
+| `notes` | no | Admin notes |
+
+**Update label / tracking / status** (same bearer secret):
+
+```bash
+curl -sS -X PATCH "https://voronyz.com/api/orders/import" \
+  -H "Authorization: Bearer $ORDER_INGEST_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "source": "etsy",
+    "externalOrderId": "1234567890",
+    "trackingNumber": "1Z999",
+    "labelUrl": "https://labels.example.com/1234567890.pdf",
+    "status": "completed"
+  }'
+```
+
+Identify with `{ "orderId": "…" }` **or** `{ "source", "externalOrderId" }`.
+
+- Site checkouts stay `voronyz.com` and are **not** created through this endpoint.
+- Manual entry: **Add marketplace order** on `/orders` (admin password; no ingest secret).
 
 ### Testing Without Environment Variables
 

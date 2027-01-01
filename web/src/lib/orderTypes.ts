@@ -62,6 +62,14 @@ export type AdminOrder = {
   source: string;
   /** Marketplace / external platform order id (null for site orders). */
   externalOrderId?: string | null;
+  /** Deep link to the order on its marketplace (Etsy/TikTok/eBay/Amazon). */
+  externalOrderUrl?: string | null;
+  /** ISO date (YYYY-MM-DD or full ISO) when the order must ship by. */
+  shipByDate?: string | null;
+  /** Carrier tracking number when available. */
+  trackingNumber?: string | null;
+  /** HTTPS URL (or admin label route) for the shipping label PDF/image. */
+  labelUrl?: string | null;
   /** Amount the buyer actually paid (cents); defaults to totalCents. */
   amountPaidCents: number;
   marketplaceFeeCents?: number | null;
@@ -215,6 +223,10 @@ export function parseOrderMetadata(metadata: unknown): {
   adminNotes: string | null;
   source: string;
   externalOrderId: string | null;
+  externalOrderUrl: string | null;
+  shipByDate: string | null;
+  trackingNumber: string | null;
+  labelUrl: string | null;
   amountPaidCents: number | null;
   marketplaceFeeCents: number | null;
   netCents: number | null;
@@ -233,6 +245,10 @@ export function parseOrderMetadata(metadata: unknown): {
       adminNotes: null,
       source: "voronyz.com",
       externalOrderId: null,
+      externalOrderUrl: null,
+      shipByDate: null,
+      trackingNumber: null,
+      labelUrl: null,
       amountPaidCents: null,
       marketplaceFeeCents: null,
       netCents: null,
@@ -325,6 +341,47 @@ export function parseOrderMetadata(metadata: unknown): {
         : "";
   const externalOrderId = externalOrderIdRaw || null;
 
+  const externalOrderUrlRaw =
+    typeof metadata.externalOrderUrl === "string"
+      ? metadata.externalOrderUrl.trim()
+      : typeof metadata.external_order_url === "string"
+        ? metadata.external_order_url.trim()
+        : typeof metadata.sourceUrl === "string"
+          ? metadata.sourceUrl.trim()
+          : "";
+  const externalOrderUrl =
+    externalOrderUrlRaw && /^https?:\/\//i.test(externalOrderUrlRaw)
+      ? externalOrderUrlRaw
+      : null;
+
+  const shipByDateRaw =
+    typeof metadata.shipByDate === "string"
+      ? metadata.shipByDate.trim()
+      : typeof metadata.ship_by_date === "string"
+        ? metadata.ship_by_date.trim()
+        : typeof metadata.shipBy === "string"
+          ? metadata.shipBy.trim()
+          : "";
+  const shipByDate = shipByDateRaw || null;
+
+  const trackingNumberRaw =
+    typeof metadata.trackingNumber === "string"
+      ? metadata.trackingNumber.trim()
+      : typeof metadata.tracking_number === "string"
+        ? metadata.tracking_number.trim()
+        : "";
+  const trackingNumber = trackingNumberRaw || null;
+
+  const labelUrlRaw =
+    typeof metadata.labelUrl === "string"
+      ? metadata.labelUrl.trim()
+      : typeof metadata.label_url === "string"
+        ? metadata.label_url.trim()
+        : typeof metadata.shippingLabelUrl === "string"
+          ? metadata.shippingLabelUrl.trim()
+          : "";
+  const labelUrl = labelUrlRaw || null;
+
   const amountPaidCents =
     typeof metadata.amountPaidCents === "number" &&
     Number.isFinite(metadata.amountPaidCents)
@@ -358,9 +415,63 @@ export function parseOrderMetadata(metadata: unknown): {
     adminNotes,
     source,
     externalOrderId,
+    externalOrderUrl,
+    shipByDate,
+    trackingNumber,
+    labelUrl,
     amountPaidCents,
     marketplaceFeeCents,
     netCents,
+  };
+}
+
+/** Map a Prisma order row (+ parsed metadata) into the admin list DTO. */
+export function toAdminOrder(order: {
+  id: string;
+  status: string;
+  currency: string;
+  subtotalCents: number;
+  totalCents: number;
+  createdAt: Date | string;
+  updatedAt: Date | string;
+  metadata: unknown;
+}): AdminOrder {
+  const parsed = parseOrderMetadata(order.metadata);
+  const createdAt =
+    typeof order.createdAt === "string"
+      ? order.createdAt
+      : order.createdAt.toISOString();
+  const updatedAt =
+    typeof order.updatedAt === "string"
+      ? order.updatedAt
+      : order.updatedAt.toISOString();
+  return {
+    id: order.id,
+    status: order.status,
+    currency: order.currency,
+    subtotalCents: order.subtotalCents,
+    totalCents: order.totalCents,
+    createdAt,
+    updatedAt,
+    orderNumber: parsed.orderNumber,
+    customer: parsed.customer,
+    shipping: parsed.shipping,
+    lineItems: parsed.lineItems,
+    paymentMethod: parsed.paymentMethod,
+    discountCode: parsed.discountCode,
+    creatorCode: parsed.creatorCode,
+    creatorName: parsed.creatorName,
+    hasPreOrder: parsed.hasPreOrder,
+    adminNotes: parsed.adminNotes,
+    source: parsed.source,
+    externalOrderId: parsed.externalOrderId,
+    externalOrderUrl: parsed.externalOrderUrl,
+    shipByDate: parsed.shipByDate,
+    trackingNumber: parsed.trackingNumber,
+    labelUrl: parsed.labelUrl,
+    amountPaidCents: parsed.amountPaidCents ?? order.totalCents,
+    marketplaceFeeCents: parsed.marketplaceFeeCents,
+    netCents: parsed.netCents,
   };
 }
 

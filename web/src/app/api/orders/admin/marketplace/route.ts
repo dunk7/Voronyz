@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProductThumbnail } from "@/lib/productImages";
-import { parseOrderMetadata, type AdminOrder, type OrderLineItem } from "@/lib/orderTypes";
+import { toAdminOrder, type OrderLineItem } from "@/lib/orderTypes";
 import {
   upsertMarketplaceOrder,
   validateMarketplaceManualForm,
@@ -21,40 +21,10 @@ function enrichLineItemImage(item: OrderLineItem): OrderLineItem {
   };
 }
 
-function toAdminOrder(order: {
-  id: string;
-  status: string;
-  currency: string;
-  subtotalCents: number;
-  totalCents: number;
-  createdAt: Date;
-  updatedAt: Date;
-  metadata: unknown;
-}): AdminOrder {
-  const parsed = parseOrderMetadata(order.metadata);
+function withImages(order: ReturnType<typeof toAdminOrder>) {
   return {
-    id: order.id,
-    status: order.status,
-    currency: order.currency,
-    subtotalCents: order.subtotalCents,
-    totalCents: order.totalCents,
-    createdAt: order.createdAt.toISOString(),
-    updatedAt: order.updatedAt.toISOString(),
-    orderNumber: parsed.orderNumber,
-    customer: parsed.customer,
-    shipping: parsed.shipping,
-    lineItems: parsed.lineItems.map(enrichLineItemImage),
-    paymentMethod: parsed.paymentMethod,
-    discountCode: parsed.discountCode,
-    creatorCode: parsed.creatorCode,
-    creatorName: parsed.creatorName,
-    hasPreOrder: parsed.hasPreOrder,
-    adminNotes: parsed.adminNotes,
-    source: parsed.source,
-    externalOrderId: parsed.externalOrderId,
-    amountPaidCents: parsed.amountPaidCents ?? order.totalCents,
-    marketplaceFeeCents: parsed.marketplaceFeeCents,
-    netCents: parsed.netCents,
+    ...order,
+    lineItems: order.lineItems.map(enrichLineItemImage),
   };
 }
 
@@ -103,7 +73,7 @@ export async function POST(request: NextRequest) {
       {
         ok: true,
         created: result.created,
-        order: toAdminOrder(order),
+        order: withImages(toAdminOrder(order)),
       },
       { status: result.created ? 201 : 200 }
     );

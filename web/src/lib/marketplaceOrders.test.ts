@@ -3,6 +3,7 @@ import { createHmac } from "crypto";
 import { test } from "node:test";
 import {
   displayOrderSource,
+  formatOrderSourceLabel,
   normalizeMarketplaceSource,
   parseMarketplaceSizeLabel,
   SITE_ORDER_SOURCE,
@@ -115,6 +116,64 @@ test("shipped status maps to completed", () => {
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal(result.data.status, "completed");
+});
+
+test("formatOrderSourceLabel uses marketplace display names", () => {
+  assert.equal(formatOrderSourceLabel("etsy"), "Etsy");
+  assert.equal(formatOrderSourceLabel("tiktok"), "TikTok Shop");
+  assert.equal(formatOrderSourceLabel("ebay"), "eBay");
+  assert.equal(formatOrderSourceLabel("amazon"), "Amazon");
+  assert.equal(formatOrderSourceLabel("voronyz.com"), "voronyz.com");
+  assert.equal(formatOrderSourceLabel(null), "voronyz.com");
+});
+
+test("validateMarketplaceIngestPayload accepts ship-by, tracking, label, and platform URL", () => {
+  const result = validateMarketplaceIngestPayload({
+    source: "amazon",
+    externalOrderId: "amz-99",
+    externalOrderUrl: "https://sellercentral.amazon.com/orders-v3/order/amz-99",
+    orderDate: "2026-12-30",
+    amountPaidCents: 4500,
+    buyerName: "Max Buyer",
+    shipByDate: "2027-01-03",
+    trackingNumber: "1Z999",
+    labelUrl: "https://labels.example.com/amz-99.pdf",
+    items: [
+      {
+        product: "Heavyweight Tee",
+        color: "white",
+        sizeLabel: "L",
+        quantity: 1,
+        amountCents: 4500,
+      },
+    ],
+  });
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.data.source, "amazon");
+  assert.equal(
+    result.data.externalOrderUrl,
+    "https://sellercentral.amazon.com/orders-v3/order/amz-99"
+  );
+  assert.equal(result.data.shipByDate, "2027-01-03");
+  assert.equal(result.data.trackingNumber, "1Z999");
+  assert.equal(
+    result.data.labelUrl,
+    "https://labels.example.com/amz-99.pdf"
+  );
+  assert.ok(result.data.orderDate instanceof Date);
+});
+
+test("validateMarketplaceIngestPayload rejects non-http label URLs", () => {
+  const result = validateMarketplaceIngestPayload({
+    source: "etsy",
+    externalOrderId: "e2",
+    amountPaidCents: 100,
+    buyerName: "A",
+    items: [{ product: "X" }],
+    labelUrl: "javascript:alert(1)",
+  });
+  assert.equal(result.ok, false);
 });
 
 test("verifyOrderIngestAuth accepts bearer secret", () => {
