@@ -684,9 +684,12 @@ html.site-dark main .footwear-pdp-surface button.pdp-color-chip[aria-pressed="tr
 /* White garments on pure #FFFFFF — subtle edge + contact shadow, no grey plate. */
 .pdp-gallery__stage .v3-gallery-white-silhouette,
 .pdp-gallery .v3-gallery-white-silhouette {
+  /* White apparel on studio white needs a clearer silhouette than footwear —
+   * thumbs especially were vanishing without a slightly stronger edge. */
   filter:
-    drop-shadow(0 0 0.55px rgba(15, 23, 42, 0.32))
-    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.1)) !important;
+    drop-shadow(0 0 0.7px rgba(15, 23, 42, 0.4))
+    drop-shadow(0 1px 3px rgba(15, 23, 42, 0.14))
+    drop-shadow(0 10px 22px rgba(15, 23, 42, 0.08)) !important;
 }
 
 .pdp-gallery__thumbs {
