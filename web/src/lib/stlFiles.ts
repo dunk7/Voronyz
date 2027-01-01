@@ -5,8 +5,8 @@ import type { Spin360Config } from "@/lib/spin360";
 export const STL_FILES_SLUG = "super-high-tech-stl";
 /** Visible storefront name — Blueprints are raw 3D geometry only. */
 export const STL_FILES_NAME = "Blueprints";
-/** Each shoe file is $1. Buying another shoe is another dollar. */
-export const STL_FILES_PRICE_CENTS = 100;
+/** Each shoe file is $10. Buying another shoe is another $10. */
+export const STL_FILES_PRICE_CENTS = 1000;
 
 /**
  * Full-color showroom studio renders — same locked camera as All Footwear.
@@ -26,15 +26,15 @@ export const STL_FILES_IMAGES = [
 ] as const;
 
 export const STL_FILES_DESCRIPTION_SHORT =
-  "Raw 3D geometry files for makers — $1 each. Finished Voronyz footwear is engineered separately.";
+  "Raw 3D geometry files for makers — $10 each. Finished Voronyz footwear is engineered separately.";
 
 export const STL_FILES_DESCRIPTION =
-  "Blueprints are raw 3D geometry files only — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, and Alien Runners. Finished Voronyz footwear is engineered with proprietary multi-density slicer profiles and foaming AIR TPU. Each Blueprint is $1 after checkout.";
+  "Blueprints are raw 3D geometry files only — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, and Alien Runners. Finished Voronyz footwear is engineered with proprietary multi-density slicer profiles and foaming AIR TPU. Each Blueprint is $10 after checkout.";
 
 export const STL_FILES_HOW_ITS_MADE =
-  "Select a model, pay $1, download the Blueprint after checkout. Slice and print in TPU 90A — these are raw geometry files, not factory-tuned print profiles.";
+  "Select a model, pay $10, download the Blueprint after checkout. Slice and print in TPU 90A — these are raw geometry files, not factory-tuned print profiles.";
 
-/** Why Blueprints stay $1 — and why they sit apart from finished footwear. */
+/** Why Blueprints stay priced apart from finished footwear. */
 export const STL_FILES_WHY_ONE_DOLLAR =
   "Blueprints are raw 3D geometry only. Finished Voronyz footwear uses proprietary multi-density slicer profiles and foaming AIR TPU.";
 
@@ -45,7 +45,7 @@ export type StlShoeMedia = {
 };
 
 /**
- * Five purchasable shoe files at $1 each.
+ * Five purchasable shoe files at $10 each.
  * Visible `name` is Nike-style (no "Voronyz" prefix) and must match cart
  * `variantName` so /checkout/success can resolve the download button.
  * Gators are intentionally excluded.
@@ -267,7 +267,7 @@ export function orderPurchasedRequestedShoe(
 export const STL_FILES_SIZES = ["Download"] as const;
 export const STL_FILES_PRIMARY_COLORS = STL_SHOE_FILES.map((shoe) => shoe.id);
 
-/** All five shoes are in stock at $1. */
+/** All five shoes are in stock at $10. */
 export const STL_FILES_VARIANTS = STL_SHOE_FILES.map((shoe) => ({
   color: shoe.id,
   sku: `STL-${shoe.id.toUpperCase()}`,

@@ -2,7 +2,7 @@
 
 ## Catalog
 
-Five $1 shoe files on `/products/super-high-tech-stl` (Gators removed):
+Five $10 shoe files on `/products/super-high-tech-stl` (Gators removed):
 
 | Flavor label (cart `variantName`) | Shoe id | Zip (private) |
 | --- | --- | --- |

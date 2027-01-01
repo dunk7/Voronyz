@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Voronyz",
@@ -148,7 +149,11 @@ export default function TermsPage() {
             <div className="bg-green-50 p-6 rounded-[2px] border border-green-200">
               <h3 className="text-lg font-medium text-green-900 mb-3">Size Exchanges</h3>
               <p className="text-green-800">
-                Custom products are made to order and exchanges are not available. Please consult our size guide before purchasing to ensure the perfect fit.
+                Custom products are made to order and exchanges are not available. Please consult our{" "}
+                <Link href="/size-guide" className="underline underline-offset-2 hover:text-green-950">
+                  size guide
+                </Link>{" "}
+                before purchasing to ensure the perfect fit.
               </p>
             </div>
 

@@ -30,6 +30,7 @@ import {
 } from "@/lib/footwearSizing";
 import { useFilamentSelection } from "@/components/products/FilamentSelection";
 import ShareProductButton from "@/components/products/ShareProductButton";
+import SizeGuideDialog from "@/components/products/SizeGuideDialog";
 import { shouldShowMobileStickyAtc } from "@/lib/pdpMobileStickyAtc";
 import {
   FILAMENT_BULK_PRICE_CENTS,
@@ -38,6 +39,7 @@ import {
   filamentUnitPriceCents,
   isFilamentProductSlug,
 } from "@/lib/filament";
+import { SPORT_CLOGS_SIZE_NOTE } from "@/lib/sizeGuide";
 
 interface VariantProps {
   id: string;
@@ -1210,15 +1212,24 @@ export default function AddToCart({
           )}
 
           <div className="grid gap-1.5">
-            <label className="text-sm font-medium text-neutral-800">
-              {useCatalogSizes
-                ? "Size"
-                : gender === "women"
-                  ? "Women's size"
-                  : gender === "kids"
-                    ? "Kids' size"
-                    : "Men's size"}
-            </label>
+            <div className="flex items-center justify-between gap-3">
+              <label className="text-sm font-medium text-neutral-800">
+                {useCatalogSizes
+                  ? "Size"
+                  : gender === "women"
+                    ? "Women's size"
+                    : gender === "kids"
+                      ? "Kids' size"
+                      : "Men's size"}
+              </label>
+              {!useCatalogSizes ? (
+                <SizeGuideDialog
+                  productNote={
+                    productSlug === "slip-ons" ? SPORT_CLOGS_SIZE_NOTE : null
+                  }
+                />
+              ) : null}
+            </div>
             <div
               className={
                 useSquareSizes ? "pdp-size-grid" : "flex flex-wrap gap-2"
@@ -1298,6 +1309,11 @@ export default function AddToCart({
             {sizeConversionHint ? (
               <p className="text-xs text-neutral-500" aria-live="polite">
                 {sizeConversionHint}
+              </p>
+            ) : null}
+            {!useCatalogSizes && productSlug === "slip-ons" ? (
+              <p className="text-xs text-neutral-600 leading-relaxed">
+                {SPORT_CLOGS_SIZE_NOTE}
               </p>
             ) : null}
           </div>

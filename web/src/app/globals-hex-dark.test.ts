@@ -121,7 +121,7 @@ test("homepage keeps Celtic Mist then Engineering; Blueprints tucked off footwea
   const stlAt = products.indexOf('id="stl-files"');
   const celticAt = products.indexOf('id="celtic-mist"');
   const engineeringAt = products.indexOf('id="engineering"');
-  assert.equal(stlAt, -1, "$1 Blueprints must not sit on the homepage footwear flow");
+  assert.equal(stlAt, -1, "Blueprints must not sit on the homepage footwear flow");
   assert.ok(celticAt >= 0, "expected Celtic Mist section");
   assert.ok(engineeringAt >= 0, "expected Engineering section");
   assert.ok(celticAt < engineeringAt, "Celtic Mist must come before Engineering");
