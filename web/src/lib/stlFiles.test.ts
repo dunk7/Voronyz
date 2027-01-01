@@ -18,10 +18,10 @@ import {
   stlShoeHasFile,
 } from "./stlFiles";
 
-test("STL listing is Blueprints at $1 per shoe file", () => {
+test("STL listing is Blueprints at $10 per shoe file", () => {
   assert.equal(STL_FILES_SLUG, "super-high-tech-stl");
   assert.equal(STL_FILES_NAME, "Blueprints");
-  assert.equal(STL_FILES_PRICE_CENTS, 100);
+  assert.equal(STL_FILES_PRICE_CENTS, 1000);
   assert.equal(isDigitalProductSlug(STL_FILES_SLUG), true);
   assert.equal(isDigitalProductSlug("slip-ons"), false);
   assert.equal(orderIncludesStlDownload([{ productSlug: STL_FILES_SLUG }]), true);
@@ -29,7 +29,7 @@ test("STL listing is Blueprints at $1 per shoe file", () => {
   assert.equal(orderIncludesStlDownload([{ name: "Slip-Ons" }]), false);
 });
 
-test("five $1 shoes with Nike-style names and no Gators", () => {
+test("five $10 shoes with Nike-style names and no Gators", () => {
   assert.deepEqual(
     STL_SHOE_FILES.map((shoe) => shoe.id),
     [
@@ -73,7 +73,7 @@ test("five $1 shoes with Nike-style names and no Gators", () => {
 
   for (const variant of STL_FILES_VARIANTS) {
     assert.equal(variant.stock, 9999);
-    assert.equal(variant.priceCents, 100);
+    assert.equal(variant.priceCents, 1000);
   }
 
   // Success-page download buttons match flavor labels exactly.

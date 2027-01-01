@@ -164,7 +164,7 @@ export function FootwearBuyControls({
       {!isStl ? (
         <p className="showroom-hint">Full details on the product page.</p>
       ) : (
-        <p className="showroom-hint">Downloads after checkout · $1 per shoe file.</p>
+        <p className="showroom-hint">Downloads after checkout · $10 per shoe file.</p>
       )}
 
       <div className="showroom-actions">

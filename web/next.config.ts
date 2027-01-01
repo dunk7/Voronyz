@@ -184,7 +184,7 @@ const nextConfig: NextConfig = {
         destination: "/products/super-high-tech-stl",
         permanent: true,
       },
-      // Blueprints destination — tuck $1 files away from finished footwear.
+      // Blueprints destination — tuck digital files away from finished footwear.
       {
         source: "/digital-files",
         destination: "/blueprints",

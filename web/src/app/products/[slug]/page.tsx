@@ -577,7 +577,7 @@ export default async function ProductDetailPage({
           <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">STL / 3MF</span>
           <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">TPU 90A</span>
           <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">Build-plate only</span>
-          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">$1 Instant download</span>
+          <span className="rounded-[2px] bg-black/5 px-3 py-1 text-xs text-neutral-700">$10 Instant download</span>
         </>
       )}
       {isGators && (
@@ -773,7 +773,7 @@ export default async function ProductDetailPage({
               flavorOptions: STL_SHOE_FILES.map((shoe) => ({
                 id: shoe.id,
                 label: shoe.name,
-                description: shoe.file ? "$1 file" : "Out of stock",
+                description: shoe.file ? "$10 file" : "Out of stock",
               })),
             }),
             ...(isApparel && {
@@ -926,11 +926,11 @@ export default async function ProductDetailPage({
           <h2 className="text-lg font-semibold text-neutral-900 mb-4">FAQs</h2>
           <FAQ
             items={isStlFiles ? [
-              { q: "What do I get?", a: "The print file for the shoe you select — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, or Alien Runners. Each $1 download includes the files you need to slice and print." },
+              { q: "What do I get?", a: "The print file for the shoe you select — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, or Alien Runners. Each $10 download includes the files you need to slice and print." },
               { q: "How do I download it?", a: "After checkout, the confirmation page has a download button for the shoe you bought." },
               { q: "What filament should I use?", a: "TPU-90A, the same material we print footwear with. We sell it on Engineering." },
-              { q: "How much is it?", a: "$1 per printable footwear STL file. Another shoe is another dollar. No shipping — it's a digital download for 3D printed shoes." },
-              { q: "Why $1?", a: "Most footwear brands lock their engineering away. We'd rather open the files and let anyone with a printer test real TPU lattice shoes — more builders printing means better 3D printed footwear for everyone." },
+              { q: "How much is it?", a: "$10 per printable footwear STL file. Another shoe is another $10. No shipping — it's a digital download for 3D printed shoes." },
+              { q: "Why $10?", a: "Most footwear brands lock their engineering away. We'd rather open the files and let anyone with a printer test real TPU lattice shoes — more builders printing means better 3D printed footwear for everyone." },
             ] : isDragonfly ? [
               { q: "What colors are available?", a: "Black, White, and Alien Green for the body and laces." },
               { q: "Are they true to size?", a: "Yes — we offer Men's, Women's, and Kids' sizing. They're designed for a comfortable, snug fit right out of the box." },
@@ -1135,9 +1135,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (slug === STL_FILES_SLUG) {
     return pdpMetadata({
-      titleName: "Blueprints — Raw 3D Footwear Geometry $1",
+      titleName: "Blueprints — Raw 3D Footwear Geometry $10",
       description:
-        "Voronyz Blueprints are raw 3D geometry files only — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, Alien Runners. $1 each. Finished footwear is engineered with proprietary multi-density slicer profiles and foaming AIR TPU.",
+        "Voronyz Blueprints are raw 3D geometry files only — Recovery Air Slides, Sport Clogs, Dragonflies, Apocalypse Boots, Alien Runners. $10 each. Finished footwear is engineered with proprietary multi-density slicer profiles and foaming AIR TPU.",
       images: [STL_FILES_THUMBNAIL_URL, STL_FILES_ALT_IMAGE_URL],
       slug,
     });
