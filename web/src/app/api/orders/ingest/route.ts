@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  attachMarketplaceLabelIfNeeded,
   isOrderIngestConfigured,
   upsertMarketplaceOrder,
   validateMarketplaceIngestPayload,
@@ -48,6 +49,10 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await upsertMarketplaceOrder(validated.data);
+    const labelUrl = await attachMarketplaceLabelIfNeeded(
+      result.orderId,
+      validated.data
+    );
     return NextResponse.json(
       {
         ok: true,
@@ -58,6 +63,10 @@ export async function POST(request: NextRequest) {
           externalOrderId: result.externalOrderId,
           status: result.status,
           totalCents: result.totalCents,
+          labelUrl: labelUrl ?? validated.data.labelUrl,
+          trackingNumber: validated.data.trackingNumber,
+          shipByDate: validated.data.shipByDate,
+          externalOrderUrl: validated.data.externalOrderUrl,
         },
       },
       { status: result.created ? 201 : 200 }
