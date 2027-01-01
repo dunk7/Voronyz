@@ -171,7 +171,7 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
     );
     for (const name of [
       "tee-black-v5.webp",
-      "tee-white-v5.webp",
+      "tee-white-v6.webp",
       "tee-grey-v5.webp",
       "hoodie-black-v5.webp",
       "hoodie-white-v5.webp",
@@ -193,16 +193,17 @@ describe("ApparelRack horizontal browse — no hangers, infinite wrap", () => {
       "../../../public/images/showroom/apparel",
     );
     // Damaged bake was ~3KB (tee) / ~9KB (hoodie) with sleeves erased.
-    // Intact remattes land well above those floors while staying ≤60KB.
-    const tee = statSync(join(apparelDir, "tee-white-v5.webp")).size;
+    // Paper-flat white v5 was ~5.7KB with the logo eaten; intact v6 stays above that.
+    const tee = statSync(join(apparelDir, "tee-white-v6.webp")).size;
     const hoodie = statSync(join(apparelDir, "hoodie-white-v5.webp")).size;
-    assert.ok(tee >= 5 * 1024, `tee-white-v5.webp is only ${tee}B`);
+    assert.ok(tee >= 8 * 1024, `tee-white-v6.webp is only ${tee}B`);
     assert.ok(hoodie >= 10 * 1024, `hoodie-white-v5.webp is only ${hoodie}B`);
   });
 
   test("rack cutouts are true alpha WebPs (no baked white plate)", () => {
-    // showroom.ts must point at the v5 alpha set; CSS must not force a white img plate.
+    // showroom.ts must point at the live alpha set; CSS must not force a white img plate.
     assert.match(showroomLib, /tee-grey-v5\.webp/);
+    assert.match(showroomLib, /tee-white-v6\.webp/);
     assert.match(showroomLib, /hoodie-white-v5\.webp/);
     assert.match(cssSrc, /background:\s*transparent\s*!important/);
   });

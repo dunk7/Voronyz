@@ -186,9 +186,10 @@ const LOAFERS_BY_COLOR = lockedColorways(LOAFERS_SLUG);
 
 const APPAREL_CUTOUTS: Record<string, Record<string, string>> = {
   "voronyz-oversized-tee": {
-    // v5 = true alpha WebP cutouts with choked/refeathered edges (no dark fringe).
+    // v5/v6 = true alpha WebP cutouts with choked/refeathered edges (no dark fringe).
+    // White is v6: fold-preserving retint + grey silhouette (v5 was paper-flat / logo-eaten).
     black: "/images/showroom/apparel/tee-black-v5.webp",
-    white: "/images/showroom/apparel/tee-white-v5.webp",
+    white: "/images/showroom/apparel/tee-white-v6.webp",
     grey: "/images/showroom/apparel/tee-grey-v5.webp",
   },
   "voronyz-core-hoodie": {
