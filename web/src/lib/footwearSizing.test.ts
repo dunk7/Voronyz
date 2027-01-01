@@ -57,7 +57,10 @@ test("boots cap at Men's 13 — never Men's 14+", () => {
   assert.equal(isBootProductSlug("Apocalypse Boots"), true);
   assert.equal(isBootProductSlug("v3-slides"), false);
   const bootMen = sizesForFootwearProduct("apocalypse-boots", "men");
-  assert.deepEqual([...bootMen], ["6", "7", "8", "9", "10", "11", "12", "13"]);
+  assert.deepEqual(
+    [...bootMen],
+    ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13"],
+  );
   assert.equal(bootMen.includes("14"), false);
   assert.equal(bootMen.includes("15"), false);
   // Non-boot footwear keeps the same men's grid (also capped at 13).
@@ -65,10 +68,20 @@ test("boots cap at Men's 13 — never Men's 14+", () => {
     [...sizesForFootwearProduct("v3-slides", "men")],
     [...sizesForFootwearProduct("apocalypse-boots", "men")],
   );
+  assert.deepEqual([...sizesForFootwearGender("kids")], [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+  ]);
 });
 
 test("switching gender keeps overlapping size when available", () => {
   assert.equal(resolveSizeAfterGenderChange("women", "8"), "8");
   assert.equal(resolveSizeAfterGenderChange("kids", "12"), "1");
-  assert.equal(resolveSizeAfterGenderChange("men", "4", ["6"]), "7");
+  assert.equal(resolveSizeAfterGenderChange("men", "4", ["6"]), "4");
+  assert.equal(resolveSizeAfterGenderChange("men", "3", ["4"]), "5");
 });

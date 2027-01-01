@@ -162,7 +162,13 @@ export function FootwearBuyControls({
       ) : null}
 
       {!isStl ? (
-        <p className="showroom-hint">Full details on the product page.</p>
+        <p className="showroom-hint">
+          Full details on the product page.{" "}
+          <Link href="/size-guide" className="underline underline-offset-2">
+            Size guide
+          </Link>
+          .
+        </p>
       ) : (
         <p className="showroom-hint">Downloads after checkout · $10 per shoe file.</p>
       )}

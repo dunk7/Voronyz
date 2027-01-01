@@ -939,7 +939,7 @@ export default async function ProductDetailPage({
               { q: "Can I wash them?", a: "Absolutely. The lattice sole and upper are fully washable — toss them in the washer on a gentle cycle." },
             ] : isSlipOns ? [
               { q: "What colors can I order?", a: "Black, White, and Alien Green. Each pair is one solid body color." },
-              { q: "Are they true to size?", a: "Use the Men's / Women's / Kids' toggles on the product page to pick your usual US size." },
+              { q: "Are they true to size?", a: "Use the Men's / Women's / Kids' toggles and the size guide on the product page to pick your usual US size. With all that cushioning, if you're a half size, we recommend sizing up." },
               { q: "How long does production take?", a: "About 1–2 days to print, then we ship the next business day." },
             ] : isTrailMix ? [
               { q: "What flavors are available?", a: "Wild Berry, Super Protein, and Chocolate — all currently sold out." },

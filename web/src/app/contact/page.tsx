@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -196,7 +197,15 @@ export default function ContactPage() {
             />
             <FAQItem
               question="Do you offer size exchanges?"
-              answer="Custom products are made to order and exchanges are not available. Please use our size guide for the best fit."
+              answer={
+                <>
+                  Custom products are made to order and exchanges are not available. Please use our{" "}
+                  <Link href="/size-guide" className="underline underline-offset-2 hover:text-neutral-900">
+                    size guide
+                  </Link>{" "}
+                  for the best fit.
+                </>
+              }
             />
             <FAQItem
               question="Are your shoes waterproof?"
@@ -256,7 +265,13 @@ function SocialCard({ platform, handle, url, icon, description }: {
   );
 }
 
-function FAQItem({ question, answer }: { question: string; answer: string }) {
+function FAQItem({
+  question,
+  answer,
+}: {
+  question: string;
+  answer: ReactNode;
+}) {
   return (
     <div className="bg-white p-6 rounded-[2px] border border-neutral-200">
       <h3 className="font-medium text-[#111111] mb-2">{question}</h3>

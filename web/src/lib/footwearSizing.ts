@@ -11,8 +11,8 @@ export type FootwearGender = "men" | "women" | "kids";
 
 export const FOOTWEAR_GENDER_STORAGE_KEY = "voronyz-footwear-gender";
 
-/** Men's US sizes for most footwear — never above 13. */
-export const MENS_US_SIZES = ["6", "7", "8", "9", "10", "11", "12", "13"] as const;
+/** Men's US sizes for most footwear — Kids 1–3 live under Kids'; adults start at 4, never above 13. */
+export const MENS_US_SIZES = ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13"] as const;
 /** Boots (Apocalypse Boots, etc.) also cap at Men's 13 — never Men's 14+. */
 export const BOOT_MENS_US_SIZES = MENS_US_SIZES;
 export const BOOT_MENS_US_MAX = 13;

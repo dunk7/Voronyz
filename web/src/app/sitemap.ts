@@ -21,6 +21,7 @@ const STATIC_PATHS: Array<{
   { path: "/apparel/shirts", changeFrequency: "weekly", priority: 0.7 },
   { path: "/apparel/sweaters", changeFrequency: "weekly", priority: 0.7 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/size-guide", changeFrequency: "monthly", priority: 0.55 },
   { path: "/careers", changeFrequency: "monthly", priority: 0.4 },
   { path: "/quiz", changeFrequency: "monthly", priority: 0.5 },
   { path: "/affiliates", changeFrequency: "monthly", priority: 0.4 },
