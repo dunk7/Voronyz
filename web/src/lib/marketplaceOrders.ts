@@ -914,7 +914,11 @@ export async function storeOrderLabelPdf(
   const contentType = isPng ? "image/png" : "application/pdf";
   const key = `${orderId}.${isPng ? "png" : "pdf"}`;
   const store = getConfiguredBlobStore(LABEL_BLOB_STORE);
-  await store.set(key, buffer, {
+  const arrayBuffer = buffer.buffer.slice(
+    buffer.byteOffset,
+    buffer.byteOffset + buffer.byteLength
+  ) as ArrayBuffer;
+  await store.set(key, arrayBuffer, {
     metadata: { contentType, orderId },
   });
   // Admin cookie-gated download route (not a public CDN URL).

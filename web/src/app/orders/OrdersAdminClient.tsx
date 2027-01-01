@@ -118,10 +118,14 @@ function sourceBadgeClass(source: string) {
   return "bg-neutral-100 text-neutral-700 ring-neutral-200";
 }
 
-function formatShipByLabel(shipByDate: string | null | undefined) {
+function formatShipByLabel(
+  shipByDate: string | null | undefined
+): { label: string; overdue: boolean } | null {
   if (!shipByDate) return null;
   const date = new Date(shipByDate);
-  if (Number.isNaN(date.getTime())) return shipByDate;
+  if (Number.isNaN(date.getTime())) {
+    return { label: `Ship by ${shipByDate}`, overdue: false };
+  }
   const day = date.toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
